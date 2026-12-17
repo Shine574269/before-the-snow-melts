@@ -108,3 +108,36 @@ export function makeTextures(sc: Phaser.Scene) {
   });
   tex(sc, 'door', 160, 64, (g) => { g.fillStyle = '#5a7aa8'; g.fillRect(0, 0, 160, 64); g.strokeStyle = '#cfe8ff'; g.lineWidth = 3; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(i * 28 + 10, 0); g.lineTo(i * 28 + 4, 64); g.stroke(); } g.fillStyle = 'rgba(220,240,255,.4)'; g.fillRect(0, 0, 160, 8); });
 }
+
+// ---------- sled race art ----------
+export function makeSledTextures(sc: Phaser.Scene) {
+  tex(sc, 'sSky', 1920, 1080, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#060b26'); gr.addColorStop(.5, '#1a2a62'); gr.addColorStop(.8, '#4a5a9a'); gr.addColorStop(1, '#8a8ab8'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(255,255,255,${rnd(.2, .9)})`; g.fillRect(rnd(0, w), rnd(0, h * .55), rnd(1, 3), rnd(1, 3)); }
+    g.globalCompositeOperation = 'lighter';
+    for (let b = 0; b < 3; b++) { const y0 = 140 + b * 70; for (let x = 0; x < w; x += 6) { const y = y0 + Math.sin(x / 210 + b) * 60 + Math.sin(x / 77) * 14; const a = .05 + .05 * Math.sin(x / 140 + b * 2); const gg = g.createLinearGradient(0, y - 160, 0, y + 20); gg.addColorStop(0, 'rgba(80,255,180,0)'); gg.addColorStop(.7, `rgba(90,255,170,${a})`); gg.addColorStop(1, 'rgba(120,200,255,0)'); g.fillStyle = gg; g.fillRect(x, y - 160, 6, 180); } }
+    g.globalCompositeOperation = 'source-over';
+  });
+  tex(sc, 'sMtn', 1920, 520, (g, w, h) => {
+    for (let layer = 0; layer < 2; layer++) {
+      g.fillStyle = layer ? '#2a3a72' : '#3e4f96'; g.beginPath(); g.moveTo(0, h); let x = 0; while (x <= w) { const pk = rnd(120, 300) * (layer ? 1 : .8); const y = h - pk - layer * 40; g.lineTo(x + 80, y); g.lineTo(x + 170, h - rnd(40, 90)); x += 170; } g.lineTo(w, h); g.closePath(); g.fill();
+    }
+    g.fillStyle = 'rgba(230,240,255,.55)'; for (let i = 0; i < 30; i++) { const x = rnd(0, w), y = rnd(h * .35, h * .6); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 40, y + 30); g.lineTo(x - 40, y + 30); g.fill(); }
+  });
+  tex(sc, 'sPine', 220, 340, (g) => {
+    g.fillStyle = '#3a2a20'; g.fillRect(100, 280, 20, 60);
+    for (let i = 0; i < 6; i++) { const y = 40 + i * 42, wd = 40 + i * 30; g.fillStyle = i % 2 ? '#1f4a5a' : '#2a5a6a'; g.beginPath(); g.moveTo(110, y - 40); g.lineTo(110 + wd, y + 34); g.lineTo(110 - wd, y + 34); g.closePath(); g.fill(); g.fillStyle = '#eef6ff'; g.beginPath(); g.moveTo(110, y - 40); g.lineTo(110 + wd * .7, y + 14); g.quadraticCurveTo(110, y + 2, 110 - wd * .7, y + 14); g.closePath(); g.fill(); }
+  });
+  tex(sc, 'sRock', 200, 120, (g) => { g.fillStyle = '#4a5068'; g.beginPath(); g.moveTo(10, 118); g.lineTo(30, 40); g.lineTo(90, 8); g.lineTo(160, 30); g.lineTo(192, 118); g.closePath(); g.fill(); g.fillStyle = '#eef4ff'; g.beginPath(); g.moveTo(30, 42); g.lineTo(90, 6); g.lineTo(160, 30); g.lineTo(120, 40); g.lineTo(70, 30); g.closePath(); g.fill(); });
+  tex(sc, 'sSnowman', 140, 200, (g) => { g.fillStyle = '#f4f8ff'; g.beginPath(); g.arc(70, 150, 48, 0, 6.283); g.arc(70, 78, 34, 0, 6.283); g.arc(70, 30, 24, 0, 6.283); g.fill(); g.fillStyle = '#ff8a3a'; g.beginPath(); g.moveTo(70, 32); g.lineTo(96, 36); g.lineTo(70, 38); g.fill(); g.fillStyle = '#e2553a'; g.fillRect(40, 52, 60, 10); g.fillStyle = '#2a2030'; g.fillRect(60, 22, 5, 5); g.fillRect(76, 22, 5, 5); });
+  tex(sc, 'sIce', 520, 260, (g) => { const gr = g.createLinearGradient(0, 0, 0, 260); gr.addColorStop(0, '#e8f8ff'); gr.addColorStop(1, '#6ab0e8'); g.fillStyle = gr; g.beginPath(); g.moveTo(0, 260); g.lineTo(20, 60); g.lineTo(90, 20); g.lineTo(170, 50); g.lineTo(260, 0); g.lineTo(360, 40); g.lineTo(450, 10); g.lineTo(500, 70); g.lineTo(520, 260); g.closePath(); g.fill(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 4; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(rnd(40, 480), rnd(40, 120)); g.lineTo(rnd(40, 480), rnd(140, 250)); g.stroke(); } });
+  tex(sc, 'sRamp', 400, 120, (g) => { g.fillStyle = '#c8d8f0'; g.beginPath(); g.moveTo(0, 120); g.lineTo(400, 120); g.lineTo(340, 0); g.lineTo(60, 0); g.closePath(); g.fill(); g.fillStyle = '#ffd47a'; for (let i = 0; i < 5; i++) g.fillRect(60 + i * 60, 4, 30, 8); g.fillStyle = '#8aa0c8'; g.fillRect(0, 100, 400, 20); });
+  tex(sc, 'sSign', 160, 220, (g) => { g.fillStyle = '#5a3a20'; g.fillRect(74, 90, 12, 130); g.fillStyle = '#8a5a30'; g.fillRect(0, 10, 160, 90); g.fillStyle = '#eef6ff'; g.fillRect(0, 4, 160, 10); });
+  tex(sc, 'sSled', 360, 260, (g) => {
+    g.fillStyle = 'rgba(0,0,20,.35)'; g.beginPath(); g.ellipse(180, 236, 170, 22, 0, 0, 6.283); g.fill();
+    g.fillStyle = '#8a4a2a'; g.fillRect(40, 170, 280, 50); g.fillStyle = '#a85a32'; g.fillRect(40, 170, 280, 12); g.fillStyle = '#c8a060'; g.fillRect(30, 218, 300, 10); g.fillRect(30, 228, 12, 14); g.fillRect(318, 228, 12, 14);
+    const back = (x: number, y: number, coat: string, scarf: string, hat: boolean, s: number) => { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = coat; g.beginPath(); g.moveTo(-50, 70); g.quadraticCurveTo(-52, -10, 0, -14); g.quadraticCurveTo(52, -10, 50, 70); g.closePath(); g.fill(); g.fillStyle = scarf; g.fillRect(-36, -14, 72, 16); g.fillRect(16, -2, 14, 40); g.fillStyle = '#2a1a14'; g.beginPath(); g.arc(0, -40, 32, 0, 6.283); g.fill(); if (hat) { g.fillStyle = '#f4f0ea'; g.beginPath(); g.arc(0, -46, 33, Math.PI, 0); g.fill(); g.fillStyle = '#ff9fbe'; g.beginPath(); g.arc(0, -80, 11, 0, 6.283); g.fill(); g.fillStyle = scarf; g.fillRect(-34, -48, 68, 8); } g.restore(); };
+    back(112, 118, '#efe6da', '#e2553a', true, .82); back(214, 150, '#2a4a7a', '#3a9fc8', false, 1);
+  });
+  tex(sc, 'sHole', 300, 90, (g) => { g.fillStyle = '#0a1a3a'; g.beginPath(); g.ellipse(150, 45, 140, 38, 0, 0, 6.283); g.fill(); g.strokeStyle = '#e8f8ff'; g.lineWidth = 6; g.stroke(); });
+}

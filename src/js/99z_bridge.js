@@ -4,3 +4,4 @@ function PhaserCh(key){return function(){const S={isPh:1,update(){},draw(){ctx.f
 CHS[7]=PhaserCh('Undercroft');CHS[8]=ChMirror;CHS[9]=Ch6;CHN.splice(7,0,'钟楼地下');
 window.BT={G,save,say,bark,hint,card,fade,wait,addMem,addClue,addAch,addKill,failLine,nextCh,AU,UI,pop,MEM,
  paused:()=>PAUSED,tok:()=>sceneTok,alive:t=>alive(t),hudHide:id=>hudHide(id)};
+window.__phgo=k=>{AU.init();$('#menu').hidden=true;go(PhaserCh(k));S.isCh=true};
