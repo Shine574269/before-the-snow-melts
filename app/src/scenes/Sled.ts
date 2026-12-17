@@ -121,7 +121,7 @@ export class Sled extends Phaser.Scene {
   step(dt: number, busy: boolean) {
     const bt = BT(), k = this.keys, st = STAGES[this.stage]; const seg = this.segAt(this.pos + PLAYER_Z);
     this.raceT += busy ? 0 : dt; this.crashT -= dt; this.boostT -= dt; this.flash = Math.max(0, this.flash - dt * 2); this.shake = Math.max(0, this.shake - dt * 3);
-    const L = k.LEFT.isDown || k.A.isDown, Rr = k.RIGHT.isDown || k.D.isDown, U = k.UP.isDown || k.W.isDown, D = k.DOWN.isDown || k.S.isDown, Dr = k.K.isDown || k.SHIFT.isDown;
+    const L = k.LEFT.isDown || k.A.isDown || bt.held('left'), Rr = k.RIGHT.isDown || k.D.isDown || bt.held('right'), U = k.UP.isDown || k.W.isDown || bt.held('up'), D = k.DOWN.isDown || k.S.isDown || bt.held('down'), Dr = k.K.isDown || k.SHIFT.isDown || bt.held('dash');
     const sp = this.speed / MAXV; const grip = (seg.ice ? .45 : st.grip) * (this.integ < .5 ? .75 : 1);
     if (!busy) {
       // speed: gravity always pulls the sled; up pushes; down brakes

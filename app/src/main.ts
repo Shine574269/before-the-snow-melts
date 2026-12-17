@@ -10,6 +10,7 @@ import { TrainDef } from './scenes/TrainDef';
 import { Festival } from './scenes/Festival';
 import { Survival } from './scenes/Survival';
 import { Rooftop } from './scenes/Rooftop';
+import { Archive } from './scenes/Archive';
 
 const s = document.createElement('script');
 s.textContent = legacySrc;
@@ -22,6 +23,7 @@ class Boot extends Phaser.Scene {
   constructor() { super('Boot'); }
   create() {
     makeTextures(this);
+    this.input.keyboard!.addCapture('UP,DOWN,LEFT,RIGHT,SPACE');
     if (pending) { const k = pending; pending = null; this.scene.start(k); }
   }
 }
@@ -37,7 +39,7 @@ function ensureGame() {
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     physics: { default: 'arcade', arcade: { debug: false } },
     render: { antialias: true, roundPixels: false },
-    scene: [Boot, Undercroft, Sled, Town, Mirror, TrainDef, Festival, Survival, Rooftop],
+    scene: [Boot, Undercroft, Sled, Town, Mirror, TrainDef, Festival, Survival, Rooftop, Archive],
   });
   (window as any).__ph = game;
   return game;
