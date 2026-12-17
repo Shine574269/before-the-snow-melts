@@ -9,6 +9,7 @@ import { Mirror } from './scenes/Mirror';
 import { TrainDef } from './scenes/TrainDef';
 import { Festival } from './scenes/Festival';
 import { Survival } from './scenes/Survival';
+import { Rooftop } from './scenes/Rooftop';
 
 const s = document.createElement('script');
 s.textContent = legacySrc;
@@ -36,7 +37,7 @@ function ensureGame() {
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     physics: { default: 'arcade', arcade: { debug: false } },
     render: { antialias: true, roundPixels: false },
-    scene: [Boot, Undercroft, Sled, Town, Mirror, TrainDef, Festival, Survival],
+    scene: [Boot, Undercroft, Sled, Town, Mirror, TrainDef, Festival, Survival, Rooftop],
   });
   (window as any).__ph = game;
   return game;
