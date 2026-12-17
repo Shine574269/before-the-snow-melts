@@ -3,6 +3,7 @@ import legacySrc from './legacy.gen.js?raw';
 import Phaser from 'phaser';
 import { makeTextures } from './textures';
 import { Undercroft } from './scenes/Undercroft';
+import { Sled } from './scenes/Sled';
 
 const s = document.createElement('script');
 s.textContent = legacySrc;
@@ -30,7 +31,7 @@ function ensureGame() {
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     physics: { default: 'arcade', arcade: { debug: false } },
     render: { antialias: true, roundPixels: false },
-    scene: [Boot, Undercroft],
+    scene: [Boot, Undercroft, Sled],
   });
   (window as any).__ph = game;
   return game;
