@@ -106,6 +106,7 @@ canvas{width:100%;height:100%;display:block}
 #album .taste{display:flex;align-items:center;gap:.5em;font:400 .7em "Ma Shan Zheng","Noto Serif SC",serif;color:#6a4a2a;margin-bottom:.8em}
 #album .tb{flex:1;display:flex;height:1.4em;border-radius:99px;overflow:hidden;box-shadow:0 1px 2px #0003}
 #album .tb i{display:grid;place-items:center;font-style:normal;color:#2a1810;font-weight:700}
+#album .ach{display:flex;flex-wrap:wrap;gap:.3em;margin-bottom:.8em;font:400 .62em "Ma Shan Zheng","Noto Serif SC",serif}#album .ach b{width:100%;color:#5a3a1e;font-size:1.15em;font-weight:400}#album .ach span{padding:.15em .5em;border:1px dashed #b89a6a;border-radius:99px;color:#a08a6a}#album .ach span.on{background:#ffe8b0;border-style:solid;color:#8a4a1e}
 #album .memo{font:400 .85em/1.6 "Ma Shan Zheng","Noto Serif SC",serif;color:#4a3420}
 #album .memo b{display:block;color:#b8452e;font-size:1.15em;margin-bottom:.2em}
 #album .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1em .7em;padding:.6em .2em}
@@ -165,7 +166,7 @@ canvas{width:100%;height:100%;display:block}
    <h2>在雪融化之前</h2><div class="en">Before the Snow Melts</div>
    <nav><button class="main" id="bStart">开始旅程</button><button id="bCont" hidden>继续</button><button id="bBoard" hidden>排行榜</button><button id="bAlbum" hidden>相册</button><button id="bQuiz" hidden>Dream 小测验</button><button id="bMusic" hidden>背景音乐</button><div id="chsel"></div></nav>
    <div id="pick" hidden><div class="q">在出发之前——你是？</div><div class="opts"><button data-g="m"><canvas width="16" height="20"></canvas><span>男生</span></button><button data-g="f"><canvas width="16" height="20"></canvas><span>女生</span></button></div><button class="back" id="pickBack">返回</button></div>
-   <div class="tip">献给 UoM MSc Robotics 的同学们 · 建议佩戴耳机 · 约 25 分钟 · 通关后解锁排行榜</div>
+   <div class="tip">献给 UoM MSc Robotics 的同学们 · 建议佩戴耳机 · 约 45 分钟 · 通关后解锁排行榜</div>
   </div>
   <div id="mpanel" class="pe" hidden><h3>背景音乐</h3><p class="note">可以为每一章选择你自己设备里的音乐文件。文件只保存在这台设备的浏览器里，不会上传；别人打开链接时听到的仍是默认配乐。</p><div class="rows"></div><button class="btn" id="mClose">完成</button></div>
   <div id="lbPanel" class="pe" hidden><h3>排行榜</h3><div class="res"></div><div class="lbList"></div><p class="lbNote"></p><button class="btn" id="lbClose">完成</button></div>

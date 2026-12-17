@@ -9,6 +9,7 @@ function memIcon(k){const[c,g]=mkC(16,16,4);const r=(x,y,w,h,col)=>{g.fillStyle=
  case'ring':g.strokeStyle='#e8b850';g.lineWidth=2;g.beginPath();g.ellipse(8,9,6,3.5,0,0,7);g.stroke();r(6,3,1,2,'#c9903c');break;
  case'musicbox':r(2,7,12,7,'#7a5038');r(2,7,12,2,'#9a6a48');r(3,4,10,3,'#c9903c');r(6,2,4,2,'#e8b850');r(12,9,3,1,'#e8dcc0');r(14,8,1,3,'#e8dcc0');break;
  case'soup':r(4,5,8,10,'#b8c4d8');r(4,5,8,2,'#e8eef8');r(5,7,6,6,'#8a9ab8');r(6,2,1,2,'#fff');r(9,1,1,3,'#fff');r(3,8,1,4,'#8a9ab8');break;
+ case'firework':{ctx.fillStyle=lg(0,0,0,90,['#050a20','#2a1a40']);ctx.fillRect(0,0,120,90);ctx.save();ctx.globalCompositeOperation='lighter';const cs=['#ff8ab0','#ffd47a','#8ad0ff'];[[30,26],[86,22],[60,40]].forEach(([x,y],j)=>{for(let i=0;i<24;i++){const a=i/24*6.283;ell(x+Math.cos(a)*14,y+Math.sin(a)*14,.9,.9,cs[j])}glow(x,y,16,cs[j],.4)});ctx.restore();fr(0,74,120,16,'#d8e2f4');drawDec({k:'bench'},50,74);drawChar('me',56,71,{st:'sit',face:1});drawChar('yao',66,71,{st:'sit',face:-1});break}
  case'promise':r(2,2,12,12,'#ffe58a');r(2,2,12,2,'#ffd04a');r(4,6,8,1,'#8a6a30');r(4,8,6,1,'#8a6a30');r(4,10,7,1,'#8a6a30');r(10,10,3,3,'#e2553a');break;
  case'booth':r(3,1,10,14,'#f6f1e6');for(let i=0;i<4;i++)r(4,2+i*3,8,2,i%2?'#3fd6a0':'#ffb07a');r(5,2,2,2,'#2b2340');r(9,8,2,2,'#7a5240');break;
  case'heart':r(3,4,4,3,'#ffcf70');r(9,4,4,3,'#ffcf70');r(2,6,12,3,'#ffcf70');r(4,9,8,2,'#ffb04a');r(6,11,4,2,'#ffb04a');r(7,13,2,1,'#ffb04a');r(4,5,2,1,'#fff3c4');break;
@@ -22,6 +23,7 @@ function openAlbum(profile){return new Promise(res=>{const al=$('#album'),grid=a
   if(has)b.onclick=e=>{e.stopPropagation();[...grid.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');memo.innerHTML='';const t=document.createElement('b');t.textContent=MEM[k].n;memo.appendChild(t);memo.appendChild(document.createTextNode(MEM[k].d));AU.sfx('blip',1100)};else b.disabled=true;
   grid.appendChild(b)});
  const cnt={'酸':0,'甜':0,'苦':0,'辣':0};G.mem.forEach(k=>{const f=MEM[k]&&MEM[k].f;if(f)for(const ch of f)if(ch in cnt)cnt[ch]++});const tot=Object.values(cnt).reduce((a,b)=>a+b,0)||1;
+ let ac=al.querySelector('.ach');if(!ac){ac=document.createElement('div');ac.className='ach';al.querySelector('.side').appendChild(ac)}ac.innerHTML='';{const h=document.createElement('b');h.textContent='隐藏成就 '+(G.ach||[]).length+'/'+Object.keys(ACH).length;ac.appendChild(h);for(const k in ACH){const has=(G.ach||[]).includes(k),e=document.createElement('span');e.className=has?'on':'';e.textContent=has?ACH[k][0]:'？？？';e.title=has?ACH[k][1]:'还没发现';ac.appendChild(e)}}
  let ts=al.querySelector('.taste');if(!ts){ts=document.createElement('div');ts.className='taste';al.querySelector('.side').appendChild(ts)}ts.innerHTML='';const cap=document.createElement('span');cap.textContent='今晚的味道';ts.appendChild(cap);const barE=document.createElement('div');barE.className='tb';
  [['酸','#c8d65a'],['甜','#ff9fbe'],['苦','#8a7a9a'],['辣','#ff6a4a']].forEach(([k,c])=>{if(!cnt[k])return;const seg=document.createElement('i');seg.style.background=c;seg.style.flex=cnt[k];seg.textContent=k;barE.appendChild(seg)});ts.appendChild(barE);
  al.hidden=false;const btn=$('#albumClose');UI.album=true;
@@ -47,7 +49,7 @@ function Ch6(){
   if(S.train&&!S.train.back)drawTrain(S.train.x,GY+30);
   drawFx(0,0);if(S.flash>0){S.flash-=.05;ctx.fillStyle='rgba(255,255,255,'+Math.max(0,S.flash)+')';ctx.fillRect(0,0,W,H)}};
  S.start=async function(){const tok=sceneTok;SNOW.wind=-6;SNOW.dens=.5;SNOW.fall=.5;AU.wind(.06);AU.play('ending',2);
-  await fade(0,1.6);await card('CHAPTER 07','在雪融化之前','Before the Snow Melts',3);if(!alive(tok))return;S.walk=true;await wait(4.6);if(!alive(tok))return;S.walk=false;S.me.st='sit';S.yao.st='sit';
+  await fade(0,1.6);await card('CHAPTER 08','在雪融化之前','Before the Snow Melts',3);if(!alive(tok))return;S.walk=true;await wait(4.6);if(!alive(tok))return;S.walk=false;S.me.st='sit';S.yao.st='sit';
   await say(['|Piccadilly 站。危机解除了，雪变得很轻，像是不舍得落地。','yao|调度员说，列车二十分钟后重新发车。','yao|我们终于有时间坐下来了。','me|今晚好长。','yao|嗯。跑过了屋顶，坐过了雪橇，还把市政厅的大钟敲醒了。','yao|这些写进 CPD 报告里，老师会信吗？','yao|要看看吗？我们一路留下的东西。']);
   await openAlbum();if(!alive(tok))return;
   S.yao.face=-1;await say(['yao|……原来才过去了几个小时。']);
@@ -69,7 +71,7 @@ function Ch6(){
   await say(['yao|那——就到这里吧。','yao|梦结束了，也不代表发生过的事情就不存在了。','yao|下次有机会，再一起冒险吧。','yao|一路顺风，队友。','yao|下学期实验室见。别再把小车撞墙了。','me|……你也是。']);
   S.me.st='idle';S.me.x-=2;S.board=60;await wait(3);if(!alive(tok))return;AU.sfx('horn');S.train.state='out';S.train.v=0;await wait(1.5);
   S.yao.st='idle';S.yao.face=-1;bark('拜拜——！','yao',3);await wait(2.5);if(!alive(tok))return;
-  await fade(1,2.5);G.unlocked=7;G.done=true;save();showEnd()};
+  await fade(1,2.5);G.unlocked=8;G.done=true;save();showEnd()};
  return S;
 }
 async function showEnd(){const e=$('#endtx');e.innerHTML='';const L=['世界上有很多条路。','很高兴有一小段，是我们一起走的。','','谢谢你陪我走完这段小小的旅程。','今年认识你，是一件挺开心的事。','希望以后的日子里，我们也能遇到很多好玩的事情。'];

@@ -36,7 +36,7 @@ function Ch5(){
   await fade(0,.5);if(!alive(tok))return;S.failing=false;S.ctrlB=true;bark(failLine())}
  // ---- script ----
  S.start=async function(){const tok=sceneTok;SNOW.wind=-30;SNOW.dens=1;SNOW.fall=1.2;AU.wind(.3);AU.play(null);
-  await fade(0,1);if(FROM_MIRROR){FROM_MIRROR=false;await card('','共享心跳','One Heartbeat',2.6)}else await card('CHAPTER 06','共享心跳','One Heartbeat',3);if(!alive(tok))return;
+  await fade(0,1);if(FROM_MIRROR){FROM_MIRROR=false;await card('','共享心跳','One Heartbeat',2.6)}else await card('CHAPTER 07','共享心跳','One Heartbeat',3);if(!alive(tok))return;
   await say(['|市政厅钟楼的大钟挣脱下来，悬在 Albert Square 的上空。','|它的钟面裂开了，指针胡乱地转着——像一颗乱了节拍的心脏。','yao|它的节拍乱了。像一个失稳的控制回路。','me|那就给它一个稳定的时钟信号。','yao|用什么？','me|用我们的心跳。','yao|手里的灯好像能让人浮起来——抓紧机会！']);
   HB.start(.86);AU.bossSync();ARR.boss.lvl=1;S.phase=1;S.ctrlB=true;hint('方向键移动 · 自动射击 · 别让Dream倒下',5)};
  async function toPhase2(){S.ctrlB=false;const tok=sceneTok;bul.length=0;emit.length=0;AU.sfx('toll');cam.shake=8;
@@ -66,7 +66,7 @@ function Ch5(){
   beams.push({t:.9,big:1});AU.sfx('joint',1.4);cam.shake=12;await wait(.5);await fade(1,.25,'#ffffff');B.dead=1;bul.length=0;emit.length=0;HB.stop();if(!alive(tok))return;
   await wait(1.4);if(!alive(tok))return;AU.sfx('toll');await wait(.6);AU.play('resolve',3);SNOW.wind=-6;SNOW.fall=.6;SNOW.dens=.6;await fade(0,2.2,'#ffffff');
   await say(['|钟声重新响了起来。一下，又一下，和心跳一样的节奏。','yao|……我们，还活着？','me|嗯。两个人都在。','yao|你的手在抖。','me|你的也是。','yao|……哈哈。','|钟芯的碎片落在雪地上，还带着一点温度。','|Dream 口袋里那块停在 04:08 的怀表，滴答一声，重新走了起来。','yao|……它动了。']);
-  addMem('heart');await wait(1.2);nextCh(7)}
+  addMem('heart');await wait(1.2);nextCh(8)}
  // ---- update ----
  S.update=function(dt){S.t+=dt;B.t+=dt*S.slow;HB.pollP();
   const sdt=dt*S.slow;

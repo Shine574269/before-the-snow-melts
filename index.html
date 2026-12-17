@@ -107,6 +107,7 @@ canvas{width:100%;height:100%;display:block}
 #album .taste{display:flex;align-items:center;gap:.5em;font:400 .7em "Ma Shan Zheng","Noto Serif SC",serif;color:#6a4a2a;margin-bottom:.8em}
 #album .tb{flex:1;display:flex;height:1.4em;border-radius:99px;overflow:hidden;box-shadow:0 1px 2px #0003}
 #album .tb i{display:grid;place-items:center;font-style:normal;color:#2a1810;font-weight:700}
+#album .ach{display:flex;flex-wrap:wrap;gap:.3em;margin-bottom:.8em;font:400 .62em "Ma Shan Zheng","Noto Serif SC",serif}#album .ach b{width:100%;color:#5a3a1e;font-size:1.15em;font-weight:400}#album .ach span{padding:.15em .5em;border:1px dashed #b89a6a;border-radius:99px;color:#a08a6a}#album .ach span.on{background:#ffe8b0;border-style:solid;color:#8a4a1e}
 #album .memo{font:400 .85em/1.6 "Ma Shan Zheng","Noto Serif SC",serif;color:#4a3420}
 #album .memo b{display:block;color:#b8452e;font-size:1.15em;margin-bottom:.2em}
 #album .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1em .7em;padding:.6em .2em}
@@ -166,7 +167,7 @@ canvas{width:100%;height:100%;display:block}
    <h2>在雪融化之前</h2><div class="en">Before the Snow Melts</div>
    <nav><button class="main" id="bStart">开始旅程</button><button id="bCont" hidden>继续</button><button id="bBoard" hidden>排行榜</button><button id="bAlbum" hidden>相册</button><button id="bQuiz" hidden>Dream 小测验</button><button id="bMusic" hidden>背景音乐</button><div id="chsel"></div></nav>
    <div id="pick" hidden><div class="q">在出发之前——你是？</div><div class="opts"><button data-g="m"><canvas width="16" height="20"></canvas><span>男生</span></button><button data-g="f"><canvas width="16" height="20"></canvas><span>女生</span></button></div><button class="back" id="pickBack">返回</button></div>
-   <div class="tip">献给 UoM MSc Robotics 的同学们 · 建议佩戴耳机 · 约 25 分钟 · 通关后解锁排行榜</div>
+   <div class="tip">献给 UoM MSc Robotics 的同学们 · 建议佩戴耳机 · 约 45 分钟 · 通关后解锁排行榜</div>
   </div>
   <div id="mpanel" class="pe" hidden><h3>背景音乐</h3><p class="note">可以为每一章选择你自己设备里的音乐文件。文件只保存在这台设备的浏览器里，不会上传；别人打开链接时听到的仍是默认配乐。</p><div class="rows"></div><button class="btn" id="mClose">完成</button></div>
   <div id="lbPanel" class="pe" hidden><h3>排行榜</h3><div class="res"></div><div class="lbList"></div><p class="lbNote"></p><button class="btn" id="lbClose">完成</button></div>
@@ -214,7 +215,7 @@ function load(d){try{const s=d&&d.G?d.G:JSON.parse(localStorage.getItem('btsm1')
 let timers=[],S=null,sceneTok=0,timeScale=1,realT=0;
 const wait=s=>new Promise(r=>timers.push({t:s,r,tok:sceneTok}));
 function tickTimers(dt){if(!timers.length)return;for(const t of timers)t.t-=dt;const d=timers.filter(t=>t.t<=0);timers=timers.filter(t=>t.t>0);d.forEach(t=>{if(t.tok===sceneTok)t.r()})}
-function go(make){sceneTok++;timers=[];timeScale=1;UI.reset();cam.x=0;cam.y=0;cam.shake=0;fxs.length=0;S=make();if(S.start)S.start()}
+function go(make){if(S&&S.leave)try{S.leave()}catch(e){}sceneTok++;timers=[];timeScale=1;UI.reset();cam.x=0;cam.y=0;cam.shake=0;fxs.length=0;S=make();if(S.start)S.start()}
 const alive=tok=>tok===sceneTok;
 
 // ---- camera / particles ----
@@ -228,8 +229,8 @@ function drawFx(ox,oy){for(const p of fxs){ctx.globalAlpha=clamp(p.life/p.max*1.
 // ambient snow (screen space, parallax by depth)
 const SNOW={f:[],wind:-12,dens:1,col:'#eef4ff'};
 for(let i=0;i<160;i++)SNOW.f.push({x:Math.random()*W,y:Math.random()*H,z:rand(.25,1),ph:Math.random()*6.28});
-function updSnow(dt,dcx=0,dcy=0){const n=Math.floor(SNOW.f.length*SNOW.dens);for(let i=0;i<n;i++){const f=SNOW.f[i];f.ph+=dt*1.6;f.x+=(SNOW.wind*f.z+Math.sin(f.ph)*6*f.z)*dt-dcx*f.z;f.y+=(14+26*f.z)*dt*(SNOW.fall||1)-dcy*f.z;if(f.y>H+2){f.y=-2;f.x=Math.random()*W}if(f.y<-3)f.y=H+1;if(f.x<-3)f.x+=W+6;if(f.x>W+3)f.x-=W+6}}
-function drawSnow(front){const n=Math.floor(SNOW.f.length*SNOW.dens);ctx.fillStyle=SNOW.col;for(const a of front?[.75,.95]:[.35,.55]){ctx.globalAlpha=a;ctx.beginPath();for(let i=0;i<n;i++){const f=SNOW.f[i];if(front!==(f.z>.7))continue;if(Math.abs(.35+f.z*.6-a)>.11)continue;const r=f.z>.85?1.1:f.z>.55?.75:.5;ctx.moveTo(f.x+r,f.y);ctx.arc(f.x,f.y,r,0,6.283)}ctx.fill()}ctx.globalAlpha=1}
+function updSnow(dt,dcx=0,dcy=0){const n=Math.floor(SNOW.f.length*Math.min(1,SNOW.dens));for(let i=0;i<n;i++){const f=SNOW.f[i];f.ph+=dt*1.6;f.x+=(SNOW.wind*f.z+Math.sin(f.ph)*6*f.z)*dt-dcx*f.z;f.y+=(14+26*f.z)*dt*(SNOW.fall||1)-dcy*f.z;if(f.y>H+2){f.y=-2;f.x=Math.random()*W}if(f.y<-3)f.y=H+1;if(f.x<-3)f.x+=W+6;if(f.x>W+3)f.x-=W+6}}
+function drawSnow(front){const n=Math.floor(SNOW.f.length*Math.min(1,SNOW.dens));ctx.fillStyle=SNOW.col;for(const a of front?[.75,.95]:[.35,.55]){ctx.globalAlpha=a;ctx.beginPath();for(let i=0;i<n;i++){const f=SNOW.f[i];if(front!==(f.z>.7))continue;if(Math.abs(.35+f.z*.6-a)>.11)continue;const r=f.z>.85?1.1:f.z>.55?.75:.5;ctx.moveTo(f.x+r,f.y);ctx.arc(f.x,f.y,r,0,6.283)}ctx.fill()}ctx.globalAlpha=1}
 
 // screen pop text (DOM, crisp)
 function pop(x,y,t,c='#fff'){const e=document.createElement('div');e.className='pop';e.textContent=t;e.style.left=(x/W*100)+'%';e.style.top=(y/H*100)+'%';e.style.color=c;$('#ui').appendChild(e);setTimeout(()=>e.remove(),950)}
@@ -244,11 +245,12 @@ const MEM={
  ticket:{f:'酸',n:'两张作废的车票',d:'Oxford Road，23:58 的末班车。我们都没赶上——却因此遇见了彼此。'},
  snowman:{f:'甜',n:'雪人 v2.0',d:'你站着发呆的时候，Dream在旁边堆了一个雪人，还用两根树枝给它装了"激光雷达"。它到现在应该还在等车。'},
  bell:{f:'辣',n:'屋顶上的小铃铛',d:'暴风雪追在身后。Dream替你打开了铁门，你在屋檐边拉住了Dream。从那一刻起，不再是"临时"队友。'},
+ firework:{f:'酸甜苦辣',n:'没放完的那支烟花',d:'Albert Square 的圣诞庆典：雪球、热汤、音乐会、心形的烟花。Dream 说「要是时间能停在这一刻就好了」——下一秒，钟真的停了。'},
  photo:{f:'甜',n:'一张失焦的极光照片',d:'雪橇飞起来的那一秒，曼彻斯特的天空亮了。Dream说：失焦才证明那一刻是真的，不是摆拍。'},
  glove:{f:'苦',n:'一只手套',d:'失散的森林里，沿途的灯都是Dream点亮的。手套里夹着一张纸条：「我往钟楼去了。跟着灯走。」'},
  heart:{f:'甜',n:'重新跳动的钟芯',d:'市政厅的大钟重新对上了节拍。两个人，一条生命值。咚——咚——咚。它现在还是温的。'}
 };
-const MEMORDER=['ticket','ring','snowman','bell','musicbox','soup','photo','glove','heart','booth','promise'];
+const MEMORDER=['ticket','ring','snowman','bell','musicbox','soup','photo','firework','glove','heart','booth','promise'];
 function addMem(k){if(G.mem.includes(k))return;G.mem.push(k);save();UI.toast('获得纪念品',MEM[k].n);AU.sfx('pickup')}
 
 // fail lines: from teasing to encouraging
@@ -1110,7 +1112,7 @@ function Ch3(){
    if(k>.45&&!f.photo){f.photo=1;AU.sfx('photo');S.flash=1;addMem('photo')}
    if(k>.25&&!f.b1){f.b1=1;bark('……看上面。')}
    if(k>.33&&!f.b2){f.b2=1;bark('是极光。')}
-   if(k>.6&&!f.b3){f.b3=1;bark('还有那边——四颗星连成一个钩子。白羊座，我的星座。')}
+   if(k>.6&&!f.b3){f.b3=1;bark('还有那边——四颗星连成一个钩子。白羊座，我的星座。');addAch('aries')}
    if(k>=1){S.fly=null;timeScale=1;S.g=true;S.v=150;cam.shake=4;AU.sfx('land');burst(SX,S.y-cam.y,16,'#fff',70,{g:100});bark('——我们还活着！！哈哈哈！')}
   }else if(S.iceEv){if(Math.random()<.3)S.cracks.push(S.d-rand(10,60));
   }else if(S.crash>0){S.crash-=dt;S.v*=.96;S.d+=S.v*dt*.3}
@@ -1182,10 +1184,181 @@ function Ch3(){
  async function ending(){const tok=sceneTok;await wait(1.8);if(!alive(tok))return;
   await say(['yao|呼……我们刚才……飞起来了吧？','yao|极光我拍下来了。……糊了。没关系，糊了才证明是真的。','yao|走吧，前面是 Castlefield 的运河。']);
   AU.sfx('horn');await wait(1.2);if(!alive(tok))return;
-  await say(['|远处传来汽笛声。一列货运列车正从 Castlefield 的高架桥上开过来，车厢上挂着圣诞彩灯。','yao|是往 Piccadilly 方向的！','yao|车厢里装的……全是礼物？','me|跳上去。','yao|——就现在！']);
+  await say(['|雪橇停在 Deansgate 的尽头。远处，市政厅的钟楼下灯火通明。','yao|是圣诞市集！Albert Square 那边还没散！','yao|离下一班车还早……去逛逛？','me|你已经在往那边走了。','yao|——快点跟上！']);
   await fade(1,.5);if(!alive(tok))return;nextCh(4)}
  return S;
 }
+
+// ===== Chapter 4: The Christmas Festival at Albert Square =====
+// the brightest night of the story: snowball duel, co-op kitchen, concert, fireworks
+// — then the clock tower stops and the second half begins
+const ACH={aries:['白羊座星图','在极光里找到了 Dream 的星座'],p0408:['0408','猜中了礼物盒的密码'],spicy:['变态辣挑战','做出了隐藏菜单「变态辣拉面」'],snowking:['雪球之王','在雪球对决里赢了 Dream'],maestro:['完美同步','音乐会同步率达到 90%']};
+function addAch(id){G.ach=G.ach||[];if(G.ach.includes(id)||!ACH[id])return;G.ach.push(id);save();UI.toast('隐藏成就',ACH[id][0]);AU.sfx('perfect',.7)}
+function ChFest(){
+ const GY=150,WW=600,SPOT={snow:{x:96,n:'雪球对决'},cook:{x:214,n:'限时合作厨房'},music:{x:338,n:'广场音乐会'},lock:{x:452,n:'树下的密码礼物盒'},fire:{x:548,n:'烟花'}};
+ const S={t:0,mode:'hub',ctrl:false,p:{x:40,face:1,t:0,mv:0},yx:20,yf:1,done:{},lit:0,stop:0,crowd:[]};
+ for(let i=0;i<26;i++)S.crowd.push({x:rand(10,WW-10),h:rand(.8,1.1),c:pick(['#2a3050','#3a2a40','#2a3a3a','#402a2a']),ph:rand(0,6),need:i/26*3});
+ const doneN=()=>['snow','cook','music'].filter(k=>S.done[k]).length;
+ // ---------- hub ----------
+ S.start=async function(){const tok=sceneTok;SNOW.wind=-20;SNOW.dens=.45;SNOW.fall=.7;AU.wind(.08);AU.play('meet',1);await fade(0,.8);
+  await card('CHAPTER 04','圣诞庆典','Christmas at Albert Square',2.8);if(!alive(tok))return;
+  await say(['|Albert Square。市政厅的钟楼下，圣诞市集还没散。','|热红酒的香味、德国香肠的烟、远处有人在唱 Last Christmas 的跑调版本。','yao|……哇。','yao|我来曼城一年多了，第一次觉得这个广场这么好看。','me|列车呢？','yao|下一班要等午夜之后。在那之前——','yao|先玩个够再说！比赛、做饭、听音乐会，最后一起看烟花！','yao|今天谁也别提 deadline。']);
+  if(!alive(tok))return;S.ctrl=true;hint('<kbd>←</kbd><kbd>→</kbd> 逛市集 · 走到摊位前按 <kbd>E</kbd> 参加',6)};
+ function near(){for(const k in SPOT){if(Math.abs(S.p.x-SPOT[k].x)<16)return k}return null}
+ function updHub(dt){const p=S.p;p.mv=0;if(S.ctrl){if(held('left')){p.x-=72*dt;p.face=-1;p.mv=1}if(held('right')){p.x+=72*dt;p.face=1;p.mv=1}}p.x=clamp(p.x,8,WW-8);p.t+=dt;
+  const tx=p.x-p.face*16;S.yx=lerp(S.yx,tx,dt*2.2);S.yf=Math.abs(tx-S.yx)>2?Math.sign(tx-S.yx):p.face;
+  cam.x=lerp(cam.x,clamp(p.x-W/2,0,WW-W),dt*5);S.lit=lerp(S.lit,doneN()/3,dt*.8);
+  const k=near();if(S.ctrl){if(k){const d=S.done[k];const locked=k==='fire'&&doneN()<3;hudLab('fh',locked?'先把比赛、厨房和音乐会都玩一遍吧（'+doneN()+'/3）':(d&&k!=='fire'?'✓ ':'')+SPOT[k].n+'  ·  按 E',160,128,locked?'#c8d0e8':'#ffe7b0','center');
+    if(hit('act')&&!locked&&!(k==='lock'&&S.done.lock)){S.ctrl=false;hudHide('fh');START[k]()}}else hudHide('fh')}}
+ const START={snow:()=>snowDuel(),cook:()=>cooking(),music:()=>concert(),lock:()=>lockBox(),fire:()=>fireworks()};
+ async function back(lines){const tok=sceneTok;if(lines)await say(lines);if(!alive(tok))return;S.mode='hub';S.ctrl=true;
+  const n=doneN();if(n===1)bark('广场好像比刚才热闹了一点。');if(n===2)bark('灯越来越亮了——都是因为我们哦。');if(n===3&&!S.saidFire){S.saidFire=1;bark('都玩遍了！去广场尽头，烟花快开始了！')}}
+ function drawHub(){ctx.drawImage(BG.sky,0,0,W,H);moon(270-cam.x*.03,24);
+  const off=-cam.x*.35;ctx.drawImage(BG.albert,off-10,56,W*1.5,112);
+  // town hall clock face
+  const cx=off-10+W*.75,cy=74;ell(cx,cy,7,7,S.stop?'#8a90a8':'#f6e7b8');glow(cx,cy,16,'#ffd47a',S.stop?.05:.4);ctx.strokeStyle='#3a2a20';ctx.lineWidth=.8;const ang=S.stop?S.stopA:realT*.6;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(ang)*5,cy+Math.sin(ang)*5);ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(ang/12-1.6)*3.5,cy+Math.sin(ang/12-1.6)*3.5);ctx.stroke();
+  fogBand(118,40,.14);
+  ctx.save();ctx.translate(-cam.x,0);
+  // ground
+  ctx.fillStyle=lg(0,GY,0,H,['#dfe8f8','#b8c6e4']);ctx.fillRect(0,GY,WW,H-GY);for(let x=0;x<WW;x+=24)fr(x,GY+8,14,1,'rgba(150,170,210,.35)');
+  // string lights: more bulbs glow as the square comes alive
+  for(let s=0;s<3;s++){const y0=34+s*12;ctx.strokeStyle='rgba(30,30,50,.6)';ctx.lineWidth=.4;ctx.beginPath();for(let x=0;x<=WW;x+=6){const y=y0+Math.sin(x/WW*Math.PI*4)*6+6;x?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();
+   for(let x=3;x<WW;x+=12){const y=y0+Math.sin(x/WW*Math.PI*4)*6+6,on=S.stop?0:((x*7+s*13)%100)/100<.35+S.lit*.65;const col=['#ff6a5a','#ffd47a','#7ad0ff','#9affb0'][(x/12+s)%4|0];ell(x,y+1,1,1.2,on?col:'#3a3a4a');if(on)glow(x,y+1,5,col,.35+.15*Math.sin(realT*3+x))}}
+  // crowd
+  for(const c of S.crowd){if(c.need>doneN()+.5||S.stop>1.5)continue;const b=Math.sin(realT*2+c.ph)*.6;ctx.fillStyle=c.c;ctx.beginPath();ctx.ellipse(c.x,GY-9*c.h+b,3.2,8*c.h,0,0,6.283);ctx.fill();ell(c.x,GY-19*c.h+b,2.4,2.4,c.c)}
+  // stalls & spots
+  drawStall(SPOT.snow.x-28,GY,'gift');sign(SPOT.snow.x,GY-52,'雪球对决',S.done.snow);
+  drawStall(SPOT.cook.x-28,GY,'food');sign(SPOT.cook.x,GY-52,'合作厨房',S.done.cook);
+  // concert stage
+  {const x=SPOT.music.x;fr(x-34,GY-10,68,10,'#3a2a3a');fr(x-34,GY-10,68,1.5,'#7a5a6a');fr(x-36,GY-56,3,46,'#2a2030');fr(x+33,GY-56,3,46,'#2a2030');fr(x-36,GY-58,72,4,'#4a3050');
+   for(let i=0;i<6;i++){const lx=x-30+i*12;ell(lx,GY-52,1.5,1.5,S.stop?'#444':'#fff2c0');if(!S.stop)glow(lx,GY-52,9,['#ff8ab0','#8ad0ff','#ffd47a'][i%3],.3+.2*Math.sin(realT*4+i))}sign(x,GY-66,'广场音乐会',S.done.music)}
+  drawDec({k:'xmastree'},SPOT.lock.x-8,GY);
+  {const x=SPOT.lock.x+14;fr(x-5,GY-8,10,8,S.done.lock?'#6a5a7a':'#c8443a');fr(x-1,GY-8,2,8,'#ffd47a');fr(x-5,GY-5,10,2,'#ffd47a');if(!S.done.lock){fr(x-2,GY-12,4,3,'#ffd47a')}}
+  drawDec({k:'bench'},SPOT.fire.x-11,GY);drawDec({k:'lamp'},SPOT.fire.x+22,GY);
+  drawChar('yao',S.yx,GY,{face:S.yf,st:Math.abs(S.p.x-S.p.face*16-S.yx)>3?'run':'idle',t:realT});
+  drawChar('me',S.p.x,GY,{face:S.p.face,st:S.p.mv?'run':'idle',t:S.p.t});
+  ctx.restore()}
+ function sign(x,y,t,d){ctx.fillStyle=d?'#5a7a4a':'#5a3a2a';rr(x-20,y,40,10,2);ctx.fill();ctx.fillStyle='#ffe7b0';ctx.font='600 6px "Noto Sans SC",sans-serif';ctx.textAlign='center';ctx.fillText((d?'✓ ':'')+t,x,y+7.5);ctx.textAlign='left'}
+ // ---------- 1. snowball duel ----------
+ const SD={};
+ async function snowDuel(){const tok=sceneTok;await say(['yao|规则很简单：上下移动，按 J 扔雪球。','yao|三十秒，谁砸中对方次数多谁赢。','yao|输了的人……请赢的人喝热可可！','me|你确定？我可是在 lab 里扔过纸团的人。','yao|那正好，我在 lab 里躲过纸团。']);if(!alive(tok))return;
+  Object.assign(SD,{t:32,py:128,yy:128,yv:0,ycd:1.4,cd:0,balls:[],ps:0,ys:0,ytarget:128,hitP:0,hitY:0});S.mode='snow';hint('<kbd>↑</kbd><kbd>↓</kbd> 移动 · <kbd>J</kbd> 扔雪球 · <kbd>K</kbd> 蹲下躲',4)}
+ function updDuel(dt){const d=SD;d.t-=dt;d.cd-=dt;d.ycd-=dt;d.hitP-=dt;d.hitY-=dt;const duck=held('dash');
+  if(held('up'))d.py-=70*dt;if(held('down'))d.py+=70*dt;d.py=clamp(d.py,96,166);
+  if((hit('shoot')||held('shoot'))&&d.cd<=0&&!duck){d.cd=.38;d.balls.push({x:72,y:d.py-10,vx:210,vy:-20,me:1});AU.sfx('shoot',.5)}
+  // Dream: dodges toward a new lane, sometimes lobs
+  if(Math.random()<dt*.9)d.ytarget=rand(98,164);const inc=d.balls.find(b=>b.me&&b.x>170&&Math.abs(b.y-(d.yy-10))<12);if(inc&&Math.random()<dt*3)d.ytarget=d.yy+(d.yy>130?-26:26);
+  d.yy=lerp(d.yy,clamp(d.ytarget,96,166),dt*2.6);
+  if(d.ycd<=0){d.ycd=rand(.8,1.5)*(d.t<12?.75:1);const aim=d.py-10+rand(-10,10);d.balls.push({x:248,y:d.yy-10,vx:-180,vy:(aim-(d.yy-10))*.9,me:0});AU.sfx('shoot',.4)}
+  for(const b of d.balls){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=30*dt;
+   if(b.me&&!b.dead&&Math.abs(b.x-252)<7&&Math.abs(b.y-(d.yy-10))<10){b.dead=1;d.ps++;d.hitY=.4;burst(b.x,b.y,10,'#fff',60);AU.sfx('hit');addKill(252,d.yy-20,60);if(Math.random()<.5)bark(pick(['喂！我还没准备好！','犯规！……好吧不犯规。','嘶——冰到脖子里了！']))}
+   if(!b.me&&!b.dead&&Math.abs(b.x-68)<7&&Math.abs(b.y-(d.py-(duck?4:10)))<(duck?5:10)){b.dead=1;d.ys++;d.hitP=.4;burst(b.x,b.y,10,'#fff',60);AU.sfx('hurt',.5);cam.shake=2;if(Math.random()<.5)bark(pick(['哈！吃我一球！','不是吧，这都躲不开？','你行不行啊？']))}}
+  d.balls=d.balls.filter(b=>!b.dead&&b.x>-10&&b.x<W+10&&b.y<H);hudLab('sd','你 '+d.ps+'  :  '+d.ys+' Dream   ·   '+Math.max(0,Math.ceil(d.t))+'s',160,6,'#ffe7b0','center');
+  if(d.t<=0){S.mode='wait';hudHide('sd');S.done.snow=1;if(G.run)G.run.pts=(G.run.pts||0)+d.ps*40;const win=d.ps>d.ys;if(win&&d.ps>=8)addAch('snowking');
+   back(win?['yao|……我输了？','yao|可以啊，有点东西。热可可我请。','me|要大杯的。','yao|得寸进尺！']:d.ps===d.ys?['yao|平手！那就……各请各的。','me|这也太工程师了。']:['yao|赢啦！热可可，大杯，谢谢。','me|……你刚才是不是偷偷换位置了？','yao|这叫「动态避障」。机器人课没学过吗？'])}}
+ function drawDuel(){const d=SD;ctx.drawImage(BG.sky,0,0,W,H);moon(270,24);layer(BG.manc,0,40);fogBand(120,40,.2);
+  ctx.fillStyle=lg(0,92,0,H,['#e6eefc','#b8c6e4']);ctx.fillRect(0,92,W,H-92);
+  for(const x of[96,224]){for(let i=0;i<4;i++){ctx.fillStyle='#f4f8ff';ctx.beginPath();ctx.ellipse(x,104+i*18,9,6,0,0,6.283);ctx.fill();ctx.fillStyle='#c8d4ec';ctx.fillRect(x-9,104+i*18,18,2)}}
+  const duck=held('dash');ctx.save();if(d.hitP>0)ctx.globalAlpha=.6;drawChar('me',68,d.py+(duck?3:0),{face:1,st:duck?'sit':'idle',t:realT});ctx.restore();
+  ctx.save();if(d.hitY>0)ctx.globalAlpha=.6;drawChar('yao',252,d.yy,{face:-1,st:'idle',t:realT});ctx.restore();
+  for(const b of d.balls){ell(b.x,b.y,2.4,2.4,'#fff');ell(b.x-.6,b.y-.6,1,1,'#ffffffcc')}}
+ // ---------- 2. co-op kitchen ----------
+ const ING={up:'面',down:'汤',left:'肉',right:'辣'},REC=[['饺子',['up','left','down']],['约克郡布丁配烤肉',['up','left','left']],['热可可',['down','down']],['百果馅饼',['up','up']],['番茄鸡蛋面',['up','down','left']]],SPICY=['变态辣拉面',['up','down','right','right','right','right']];
+ const KC={};
+ async function cooking(){const tok=sceneTok;await say(['yao|市集的热食摊老板说他腰闪了，问我们能不能帮忙顶一会儿。','yao|方向键放食材：↑面 ↓汤 ←肉 →辣。','yao|按 E 出餐，要和订单一模一样。我负责切菜和收钱。','me|收钱是最轻松的那个吧。','yao|收钱是最需要智商的那个。']);if(!alive(tok))return;
+  Object.assign(KC,{t:70,pot:[],orders:[],next:.5,served:0,miss:0,fire:false,fired:false,spicy:false,msg:0});S.mode='cook';hint('<kbd>↑</kbd>面 <kbd>↓</kbd>汤 <kbd>←</kbd>肉 <kbd>→</kbd>辣 · <kbd>E</kbd> 出餐 · <kbd>J</kbd> 倒掉重来',6)}
+ function updCook(dt){const k=KC;if(k.fire)return;k.t-=dt;k.next-=dt;
+  if(k.next<=0&&k.orders.length<3){k.next=rand(4,7);let r=pick(REC);if(k.served>=3&&!k.spicy){k.spicy=true;r=SPICY;bark('隐藏菜单？！有人点了「变态辣拉面」……这人一定是我的同类。')}k.orders.push({r,t:r===SPICY?26:20,max:r===SPICY?26:20})}
+  for(const o of k.orders){o.t-=dt;if(o.t<=0){o.gone=1;k.miss++;AU.sfx('miss',.5);bark(pick(['客人走了……','那位客人的眼神好幽怨。']))}}k.orders=k.orders.filter(o=>!o.gone);
+  for(const key of['up','down','left','right'])if(hit(key)&&k.pot.length<7){k.pot.push(key);AU.sfx('blip',500+k.pot.length*90);burst(160,112,4,key==='right'?'#ff5a3a':'#ffe7b0',30)}
+  if(hit('shoot')&&k.pot.length){k.pot=[];AU.sfx('crumble',.4);bark('倒掉倒掉，重新来。')}
+  if(hit('act')&&k.pot.length){const i=k.orders.findIndex(o=>o.r[1].join()===k.pot.join());if(i>=0){const o=k.orders.splice(i,1)[0];k.served++;addKill(160,96,o.r===SPICY?400:120);AU.sfx('perfect',.6);
+    if(o.r===SPICY){addAch('spicy');bark('这才叫拉面！……水，给我水。')}else bark(pick(['出餐！好评！','Dream：这位客人说「比我妈做的还好吃」——那是客套话。','又一份！','你上辈子是不是开饭馆的？']))}
+   else{k.miss++;AU.sfx('miss');bark(pick(['这是什么黑暗料理……','你在做什么？没人点这个！','先看订单！']))}k.pot=[]}
+  if(!k.fired&&k.t<38){k.fired=true;k.fire=true;cam.shake=4;AU.sfx('boom',.5);bark('着火了着火了着火了！！');
+   qte({mode:'tug',time:4.5,title:'锅着火了！←→ 交替狂按灭火',step:.09}).then(ok=>{k.fire=false;if(ok)bark('……呼。我们刚才是不是差点上本地新闻。');else{k.orders.length=0;bark('火是灭了……订单全跑了。没事，继续！')}})}
+  hudLab('kc','出餐 '+k.served+'   ·   '+Math.max(0,Math.ceil(k.t))+'s',160,1,'#ffe7b0','center');
+  if(k.t<=0){S.mode='wait';hudHide('kc');S.done.cook=1;if(G.run)G.run.pts=(G.run.pts||0)+k.served*50;
+   back(k.served>=6?['yao|老板回来了，看着收银箱愣了三秒。','yao|他说要给我们发工资——我说用两碗汤抵。','me|你是不是又没让他放香菜。','yao|当然。']:['yao|嗯……老板回来看到厨房的样子，表情很复杂。','me|至少没烧起来。','yao|烧起来过。','me|……至少后来灭了。'])}}
+ function drawCook(){const k=KC;ctx.fillStyle=lg(0,0,0,H,['#3a2418','#1a100c']);ctx.fillRect(0,0,W,H);glow(160,100,120,'#ff9a4a',.25);
+  for(let i=0;i<8;i++){fr(i*42,44,36,14,'#4a3020');fr(i*42+2,46,32,10,'#5a3a26')}fr(0,120,W,60,'#6a4a32');fr(0,120,W,2,'#8a6a4a');
+  // stove + pot
+  fr(126,112,68,10,'#2a2a30');ctx.fillStyle='#5a6478';rr(138,92,44,22,4);ctx.fill();fr(136,92,48,3,'#7a869c');if(k.fire){for(let i=0;i<10;i++){const fx=140+i*4,fh=10+Math.sin(realT*20+i)*6;ctx.fillStyle=i%2?'#ffb04a':'#ff5a2a';ctx.beginPath();ctx.moveTo(fx,92);ctx.quadraticCurveTo(fx+2,92-fh,fx+4,92);ctx.fill()}glow(160,84,40,'#ff7a2a',.6)}
+  else for(let i=0;i<3;i++){const y=88-((realT*16+i*7)%20);ell(148+i*10+Math.sin(realT*2+i)*2,y,2,3,'rgba(255,255,255,.35)')}
+  // pot contents
+  k.pot.forEach((q,i)=>{const x=110+i*16;ctx.fillStyle=q==='right'?'#c8443a':'#f6ecd2';rr(x,60,13,13,3);ctx.fill();ctx.fillStyle=q==='right'?'#fff':'#5a3a20';ctx.font='700 8px "Noto Sans SC",sans-serif';ctx.textAlign='center';ctx.fillText(ING[q],x+6.5,70)});ctx.textAlign='left';
+  // orders
+  k.orders.forEach((o,i)=>{const x=14+i*102,y=14;ctx.fillStyle=o.r===SPICY?'#ffe0d8':'#fff6dc';rr(x,y,94,24,3);ctx.fill();fr(x,y+21,94*o.t/o.max,3,o.t/o.max<.3?'#ff6a5a':'#8ac07a');
+   ctx.fillStyle='#4a3420';ctx.font='700 7px "Noto Sans SC",sans-serif';ctx.fillText(o.r[0],x+4,y+9);ctx.font='600 6.5px "Noto Sans SC",sans-serif';ctx.fillStyle=o.r===SPICY?'#c8443a':'#6a5a4a';ctx.fillText(o.r[1].map(q=>ING[q]).join(' + '),x+4,y+18)});
+  drawChar('me',100,120,{face:1,st:'build',t:realT});drawChar('yao',224,120,{face:-1,st:'idle',t:realT})}
+ // ---------- 3. concert (rhythm) ----------
+ const MC={},LANE=['left','down','up','right'],LCOL=['#ff8ab0','#8ad0ff','#9affb0','#ffd47a'],BPM=100,MEL=[72,74,76,79,81,84];
+ async function concert(){const tok=sceneTok;await say(['yao|乐队的键盘手没来，主唱在台下急得团团转。','yao|……我会弹一点。你呢？','me|我会按方向键。','yao|够了。你弹旋律，我来和声。','yao|跟着节拍按：←↓↑→。别想太多，听我的节奏。']);if(!alive(tok))return;
+  const R=rng(1225),notes=[];for(let b=4;b<68;b++){if(b%16===15)continue;const n=R()<.82?1:0;if(n)notes.push({b,l:R()*4|0});if(b>36&&R()<.22)notes.push({b:b+.5,l:R()*4|0})}
+  Object.assign(MC,{t:-1.5,notes,hit:0,perfect:0,miss:0,combo:0,best:0,beat:-1,judge:'',jt:0});S.mode='music';AU.play(null,.4);hint('<kbd>←</kbd><kbd>↓</kbd><kbd>↑</kbd><kbd>→</kbd> 在音符落到线上时按下',4)}
+ function updMusic(dt){const m=MC;m.t+=dt;m.jt-=dt;const spb=60/BPM,beat=Math.floor(m.t/spb);
+  if(beat>m.beat&&m.t>=0){m.beat=beat;if(AU.ok()){const t=AU.c.currentTime+.01;if(beat%2===0)INS.kick(t,.3);INS.hat(t,.03);const ch=[[48,55,64],[45,52,60],[41,48,57],[43,50,59]][(beat/4|0)%4];if(beat%4===0){INS.bass(t,mf(ch[0]),spb*3.5,.08);INS.piano(t,mf(ch[1]+12),.04,1.6);INS.piano(t,mf(ch[2]+12),.035,1.6)}}}
+  for(const key of LANE)if(hit(key)){const l=LANE.indexOf(key);let best=null,bd=9;for(const n of m.notes){if(n.done||n.l!==l)continue;const d=Math.abs(n.b*spb-m.t);if(d<bd){bd=d;best=n}}
+   if(best&&bd<.2){best.done=1;m.hit++;m.combo++;m.best=Math.max(m.best,m.combo);const pf=bd<.08;if(pf)m.perfect++;m.judge=pf?'PERFECT':'GOOD';m.jt=.4;burst(70+l*60,150,pf?10:5,LCOL[l],50);if(AU.ok())INS.piano(AU.c.currentTime+.005,mf(MEL[(best.b*3+l)%MEL.length|0]),pf?.12:.08,1.2);if(m.combo%16===0)bark(pick(['对上了！','就是这个节奏！','台下有人在跟着拍手！']))}
+   else{m.combo=0;AU.sfx('miss',.3)}}
+  for(const n of m.notes)if(!n.done&&m.t-n.b*spb>.2){n.done=2;m.miss++;m.combo=0;m.judge='MISS';m.jt=.4}
+  const tot=m.notes.length,acc=Math.round((m.hit+m.perfect*.5)/(tot*1.5)*100);hudLab('mc','同步率 '+acc+'%   ·   连击 '+m.combo,160,6,'#ffe7b0','center');
+  if(m.t>70*spb+1.5){S.mode='wait';hudHide('mc');S.done.music=1;if(G.run)G.run.pts=(G.run.pts||0)+m.hit*15+m.perfect*10;if(acc>=90)addAch('maestro');AU.play('meet',1);
+   back(acc>=70?['|最后一个和弦落下，广场上安静了半秒，然后掌声炸开。','yao|……你听到了吗？我们的节奏完全对上了。','yao|记住这个感觉。说不定以后用得上。','me|什么时候？','yao|不知道。直觉。']:['|掌声稀稀拉拉，但有个小孩一直在喊 encore。','yao|节奏还差一点点。不过——','yao|我们配合得比我想的好。'])}}
+ function drawMusic(){const m=MC,spb=60/BPM;ctx.drawImage(BG.sky,0,0,W,H);layer(BG.manc,0,36);fogBand(110,40,.2);
+  for(let i=0;i<8;i++){const a=-1.2+i*.34+Math.sin(realT*.8+i)*.1;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.08;ctx.fillStyle=LCOL[i%4];ctx.beginPath();ctx.moveTo(160,-10);ctx.lineTo(160+Math.cos(a+1.57)*400-30,H);ctx.lineTo(160+Math.cos(a+1.57)*400+30,H);ctx.fill();ctx.restore()}
+  fr(0,120,W,60,'#2a1a2a');fr(0,120,W,2,'#6a4a6a');
+  for(let l=0;l<4;l++){const x=70+l*60;ctx.fillStyle='rgba(255,255,255,.05)';ctx.fillRect(x-12,0,24,H);ctx.strokeStyle=LCOL[l];ctx.globalAlpha=held(LANE[l])?.9:.35;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(x,150,9,0,6.283);ctx.stroke();ctx.globalAlpha=1;
+   ctx.fillStyle=LCOL[l];ctx.font='700 8px "Noto Sans SC",sans-serif';ctx.textAlign='center';ctx.fillText(['←','↓','↑','→'][l],x,170)}
+  for(const n of m.notes){if(n.done)continue;const y=150-(n.b*spb-m.t)*110;if(y<-10||y>H+10)continue;const x=70+n.l*60;glow(x,y,12,LCOL[n.l],.5);ell(x,y,6,4,LCOL[n.l]);ell(x,y-1,3,1.5,'#fff')}
+  if(m.jt>0){ctx.globalAlpha=Math.min(1,m.jt*3);ctx.fillStyle=m.judge==='MISS'?'#ff8a8a':'#fff2c0';ctx.font='800 12px "Noto Sans SC",sans-serif';ctx.fillText(m.judge,160,110);ctx.globalAlpha=1}ctx.textAlign='left';
+  drawChar('me',22,120,{face:1,st:'idle',t:realT});drawChar('yao',298,120,{face:-1,st:'build',t:realT})}
+ // ---------- hidden: 0408 gift box ----------
+ let lockKey=null;
+ async function lockBox(){const tok=sceneTok;await say(['|圣诞树下压着一个系着红丝带的礼物盒，挂着一把四位数的密码锁。','|标签上写着：「给猜得出密码的人」。字迹……有点眼熟。','yao|别看我。我什么都不知道。']);if(!alive(tok))return;
+  S.mode='lock';S.code='';hint('用数字键输入四位密码 · <kbd>E</kbd> 放弃',8);
+  lockKey=e=>{if(S.mode!=='lock')return;if(/^(Digit|Numpad)\d$/.test(e.code)){e.preventDefault();e.stopPropagation();S.code+=e.code.slice(-1);AU.sfx('blip',700+S.code.length*100);if(S.code.length===4)tryCode()}};addEventListener('keydown',lockKey,true)}
+ async function tryCode(){const c=S.code;S.code='';if(c==='0408'){S.mode='wait';removeEventListener('keydown',lockKey,true);S.done.lock=1;hudHide('lk');AU.sfx('gate');addAch('p0408');
+   back(['|咔哒。锁开了。','|盒子里是一张手写的卡片：「被你猜到了。04.08 是我的生日。——那我就勉强承认，你是很懂我的朋友了。」','yao|……那张卡我是随手放的，真的。','yao|不许笑。'])}
+  else{AU.sfx('miss');cam.shake=2;S.tries=(S.tries||0)+1;bark(S.tries===1?'不对哦。':S.tries===2?'提示：我是白羊座。':'再提示：火象星座，春天出生。四月……几号呢？')}}
+ function updLock(){hudLab('lk','🔒  '+(S.code+'····').slice(0,4).split('').join(' '),160,64,'#ffe7b0','center');if(hit('act')){S.mode='hub';S.ctrl=true;hudHide('lk');removeEventListener('keydown',lockKey,true);bark('想不出来就算啦。')}}
+ // ---------- 4. fireworks & the clock that stops ----------
+ const FW={};
+ async function fireworks(){const tok=sceneTok;await say(['|你们在广场尽头的长椅上坐下。','yao|放烟花的大叔说，前十发让我们来点。','yao|等火箭飞到光圈里再按空格，炸得最大。']);if(!alive(tok))return;
+  Object.assign(FW,{rk:[],sparks:[],n:0,good:0,next:.6,auto:false,word:0});S.mode='fire';AU.play('resolve',1.5);hint('火箭进入光圈时按 <kbd>空格</kbd>',5)}
+ function boom(x,y,big,col,shape){const N=big?70:20;AU.sfx('boom',big?.5:.2);for(let i=0;i<N;i++){let a=i/N*6.283,v=big?rand(40,60):rand(15,30),vx=Math.cos(a)*v,vy=Math.sin(a)*v;
+   if(shape==='heart'){const t=a;vx=16*Math.pow(Math.sin(t),3)*3.2;vy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*3.2}
+   FW.sparks.push({x,y,vx,vy,life:rand(1.4,2.2),c:Array.isArray(col)?pick(col):col})}}
+ function updFire(dt){const f=FW;f.next-=dt;
+  if(!f.auto&&f.n<10&&f.next<=0){f.next=rand(1.3,1.9);f.n++;f.rk.push({x:rand(60,260),y:H,vy:-rand(95,115),col:pick([['#ff8ab0','#ffd0e0'],['#8ad0ff','#e0f4ff'],['#ffd47a','#fff2c0'],['#9affb0','#e0ffe8'],['#ff7a5a','#ffd0b0']])})}
+  for(const r of f.rk){r.y+=r.vy*dt;r.vy+=18*dt;if(!f.auto&&hit('jump')&&!r.dead&&r.y<90){r.dead=1;const ok=Math.abs(r.y-52)<12;if(ok){f.good++;addKill(r.x,r.y,80)}boom(r.x,r.y,ok,r.col)}if(!r.dead&&r.vy>-5){r.dead=1;boom(r.x,r.y,false,r.col)}}
+  f.rk=f.rk.filter(r=>!r.dead);for(const s of f.sparks){s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=22*dt;s.vx*=.985;s.life-=dt}f.sparks=f.sparks.filter(s=>s.life>0);
+  if(!f.auto&&f.n>=10&&!f.rk.length&&f.next<-1){f.auto=true;finale()}}
+ async function finale(){const tok=sceneTok;S.done.fire=1;await wait(.6);if(!alive(tok))return;
+  await say(['yao|最后一发是大叔自己放的。他说是今晚的压轴。']);if(!alive(tok))return;
+  for(let i=0;i<5;i++){boom(rand(80,240),rand(40,70),true,['#ffd47a','#ff8ab0','#8ad0ff']);await wait(.35)}if(!alive(tok))return;
+  await wait(.8);boom(160,56,true,['#ff6a7a','#ffb0c0'],'heart');await wait(2.4);if(!alive(tok))return;
+  await say(['|烟花的余烬慢慢落下来，和雪混在一起。','yao|……今天是我来曼城以后，最开心的一天。','me|才过了半个晚上。','yao|那也算。','yao|要是时间能停在这一刻就好了。','me|别乱许愿。圣诞节许的愿会成真的。','yao|哈哈，那就——']);if(!alive(tok))return;
+  // the clock stops
+  AU.cut();AU.wind(0);SNOW.dens=.2;await wait(1.2);if(!alive(tok))return;S.stop=.01;S.stopA=realT*.6;AU.sfx('toll',.8);cam.shake=3;await wait(2);if(!alive(tok))return;
+  await say(['|——咚。','|市政厅的钟敲了一下，然后停住了。','|指针停在一个不是任何整点的位置。','|广场上的灯，一串一串地暗了下去。','yao|……钟停了。','yao|你听。连风声都没有了。']);if(!alive(tok))return;
+  AU.sfx('rumble',.8);AU.wind(.6);SNOW.wind=-300;SNOW.dens=1.2;SNOW.fall=1.6;cam.shake=8;S.blizzard=1;await wait(1.6);if(!alive(tok))return;
+  await say(['|下一秒，暴雪从城市的每一个方向压过来。','|雪里有东西在动。几十双发着冷光的眼睛。','yao|雪魇……它们是冲着钟楼来的。不——是冲着这个广场来的。','yao|刚才那些人、那些灯、那锅汤、那场音乐会……','me|我们去把时间拿回来。','yao|……嗯。Piccadilly 方向还有一列货运列车在等信号。','yao|这次，换我们守护它们了。']);if(!alive(tok))return;
+  addMem('firework');await fade(1,.8,'#f4f8ff');if(!alive(tok))return;nextCh(5)}
+ function drawFire(){const f=FW;ctx.fillStyle=lg(0,0,0,H,['#050a20','#1a1a40']);ctx.fillRect(0,0,W,H);layer(BG.manc,0,46);
+  ctx.strokeStyle='rgba(255,240,200,.35)';ctx.lineWidth=.8;ctx.setLineDash([2,2]);ctx.beginPath();ctx.ellipse(160,52,150,10,0,0,6.283);ctx.stroke();ctx.setLineDash([]);
+  for(const r of f.rk){ell(r.x,r.y,1.2,1.2,'#fff');glow(r.x,r.y,6,'#ffd47a',.6);for(let i=1;i<6;i++)ell(r.x+rand(-1,1),r.y+i*3,.6,.6,'rgba(255,200,120,'+(.6-i*.1)+')')}
+  ctx.save();ctx.globalCompositeOperation='lighter';for(const s of f.sparks){ctx.globalAlpha=Math.min(1,s.life);ell(s.x,s.y,1,1,s.c);ctx.globalAlpha=Math.min(.5,s.life*.4);ctx.drawImage(glowSpr(s.c),s.x-4,s.y-4,8,8)}ctx.restore();ctx.globalAlpha=1;
+  fr(0,150,W,30,'#d8e2f4');drawDec({k:'bench'},150,150);drawChar('me',156,147,{st:'sit',face:1,t:realT});drawChar('yao',166,147,{st:'sit',face:-1,t:realT});
+  if(S.blizzard){ctx.fillStyle='rgba(220,232,255,.35)';ctx.fillRect(0,0,W,H);for(let i=0;i<14;i++){const x=(i*41+realT*30)%W,y=120+Math.sin(i)*20;ell(x,y,1.4,1.4,'#8af4ff');ell(x+4,y,1.4,1.4,'#8af4ff');glow(x+2,y,8,'#6ad0ff',.4)}}
+  hudLab('fw',f.auto?'':'烟花 '+f.n+' / 10   ·   完美 '+f.good,160,6,'#ffe7b0','center')}
+ // ---------- dispatch ----------
+ S.update=function(dt){S.t+=dt;if(S.stop)S.stop+=dt;if(S.mode==='hub'||S.mode==='wait'||S.mode==='lock'){updHub(dt);if(S.mode==='lock')updLock()}else if(S.mode==='snow')updDuel(dt);else if(S.mode==="cook")updCook(dt);else if(S.mode==='music')updMusic(dt);else if(S.mode==='fire')updFire(dt)};
+ S.draw=function(){if(S.mode==="snow")drawDuel();else if(S.mode==='cook')drawCook();else if(S.mode==='music')drawMusic();else if(S.mode==='fire')drawFire();else drawHub();
+  if(S.mode!=='fire')hudHide('fw')};
+ S.leave=()=>{if(lockKey)removeEventListener('keydown',lockKey,true)};
+ return S}
 
 // ===== Chapter 4: Christmas Train Defence =====
 function ChTrain(){
@@ -1199,8 +1372,8 @@ function ChTrain(){
  async function wipe(){if(S.dead)return;S.dead=true;S.ctrl=false;const tok=sceneTok;AU.sfx('hurt');cam.shake=5;await fade(1,.4);if(!alive(tok))return;
   S.en.length=0;S.eshots.length=0;S.bridges.length=0;S.gift=S.giftMax;S.p.hp=5;S.p.x=120;S.p.y=ROOF-13;S.p.vy=0;S.boss=null;await fade(0,.4);if(!alive(tok))return;S.dead=false;S.ctrl=true;bark(failLine());startWave(S.wave)}
  function hurtP(from){const p=S.p;if(p.inv>0||S.dead)return;p.hp--;p.inv=1.3;p.vx=(p.x<from?-1:1)*120;p.vy=-140;p.g=false;AU.sfx('hurt');cam.shake=3;burst(p.x,p.y+6,10,'#ff9a8a',50);if(p.hp<=0)wipe()}
- S.start=async function(){const tok=sceneTok;SNOW.wind=-260;SNOW.dens=1;SNOW.fall=1.4;AU.play('run',.6);AU.wind(.45);await fade(0,.8);await card('CHAPTER 04','列车保卫战','Christmas Train Defence',2.8);if(!alive(tok))return;
-  await say(['|你们跳上了货运列车的车顶。风大得几乎站不稳。','|车尾那节敞篷车厢里，堆满了包装好的圣诞礼物。','yao|这些是要送去 Piccadilly 的……','|黑暗里，一个个雪魇从两侧飞了过来。','yao|它们想把礼物拖下车！','yao|我守前面，你守后面。','me|这算不算你说的「多智能体协作」？','yao|算。别让我失望。']);
+ S.start=async function(){const tok=sceneTok;SNOW.wind=-260;SNOW.dens=1;SNOW.fall=1.4;AU.play('run',.6);AU.wind(.45);await fade(0,.8);await card('CHAPTER 05','列车保卫战','Christmas Train Defence',2.8);if(!alive(tok))return;
+  await say(['|你们穿过停摆的城市，一路跑到 Castlefield 的高架桥下，跳上了一列货运列车的车顶。风大得几乎站不稳。','|车尾那节敞篷车厢里，堆满了包装好的圣诞礼物。','yao|这些是要送去 Piccadilly 的……','|黑暗里，一个个雪魇从两侧飞了过来。','yao|它们想把礼物拖下车！','yao|我守前面，你守后面。','me|这算不算你说的「多智能体协作」？','yao|算。别让我失望。']);
   S.ctrl=true;hint('<kbd>J</kbd> 射击 · <kbd>↓</kbd> 低头躲桥 · <kbd>空格</kbd> 跳过车厢缝隙',6);startWave(0)};
  S.update=function(dt){S.t+=dt;S.scroll+=dt*260;const p=S.p,Y=S.yao;p.t+=dt;Y.t+=dt;p.inv-=dt;p.cd-=dt;Y.cd-=dt;S.warn-=dt;
   // player
@@ -1238,7 +1411,7 @@ function ChTrain(){
   await say(['yao|呼……你看，礼物一个都没少——好吧，少了几个。','me|够送了。','yao|列车马上就要过运河上的那座桥了，过了桥就是——']);
   AU.play(null,2);AU.sfx('rumble');cam.shake=10;await wait(1.2);if(!alive(tok))return;
   await say(['yao|……那是什么声音？','|山坡上的积雪整片滑了下来，直直冲向桥面。','me|Dream！抓紧——']);
-  AU.sfx('boom');cam.shake=14;await fade(1,.4,'#f4f8ff');await wait(1.2);if(!alive(tok))return;nextCh(5)}
+  AU.sfx('boom');cam.shake=14;await fade(1,.4,'#f4f8ff');await wait(1.2);if(!alive(tok))return;nextCh(6)}
  S.draw=function(){ctx.drawImage(BG.sky,0,0,W,H);moon(260,26);const sc=S.scroll;
   {const w=BG.mtn.lw;let ox=-((sc*.05)%w);for(let x=ox;x<W;x+=w)ctx.drawImage(BG.mtn,x,40,w+.5,110);const w2=BG.manc.lw;ox=-((sc*.22)%w2);for(let x=ox;x<W;x+=w2)ctx.drawImage(BG.manc,x,46,w2+.5,130)}
   fogBand(100,50,.22);
@@ -1361,10 +1534,10 @@ function Ch4(){
   await say(['yao|怎么又把自己搞成这样？','yao|在钟楼下面等你半天，看你那盏灯一直不动，就跑回来了。还说我是笨蛋。','me|手套。你借我的那只，还有你丢的那只。','yao|……你一路捡过来的？留着吧，到站再还。','yao|我就知道你会跟着灯走。比任何定位算法都准。']);
   AU.sfx('toll');cam.shake=6;await wait(1.4);AU.sfx('rumble');cam.shake=10;
   await say(['|远处，市政厅钟楼的钟声忽然停了。整座城市开始摇晃。','yao|……是那个传说。钟的心跳停了。','me|那就让它重新跳起来。','yao|一起？','me|一起。']);
-  nextCh(6)}
+  nextCh(7)}
  S.fuel=100;S.stalk={st:'idle',t:9};
  S.start=async function(){SNOW.wind=-8;SNOW.dens=.35;SNOW.fall=.7;AU.play(null,1.5);AU.wind(.22);S.control=false;
-  $('#fade').style.background='#f4f8ff';await fade(1,.01,'#f4f8ff');await fade(0,2,'#f4f8ff');await card('CHAPTER 05','失散','Into the Silence',3);
+  $('#fade').style.background='#f4f8ff';await fade(1,.01,'#f4f8ff');await fade(0,2,'#f4f8ff');await card('CHAPTER 06','失散','Into the Silence',3);
   await say(['|……','|醒来的时候，身边只剩下风声。','me|Dream？','|没有回答。桥断了，整座城市停了电，对岸一片漆黑。','|只有前面被大雪埋住的公园里，亮着一盏微弱的灯。']);
   S.control=true;hint('<kbd>J</kbd> 射出灯火 · 提灯会慢慢变暗，靠近亮着的路灯可以补充',7)};
  return S;
@@ -1382,7 +1555,7 @@ function ChMirror(){
   x+=110+R()*80}
   for(const px of [1300,2600,3900])S.plates.push({x:px,on:false})})();
  const h=()=>Math.max(0,-S.jy);
- S.start=async function(){const tok=sceneTok;SNOW.wind=-10;SNOW.dens=.5;SNOW.fall=.6;AU.play('meet',1);AU.wind(.1);await fade(0,.9);await card('CHAPTER 06','钟楼镜廊','The Mirror Hall',2.8);if(!alive(tok))return;
+ S.start=async function(){const tok=sceneTok;SNOW.wind=-10;SNOW.dens=.5;SNOW.fall=.6;AU.play('meet',1);AU.wind(.1);await fade(0,.9);await card('CHAPTER 07','钟楼镜廊','The Mirror Hall',2.8);if(!alive(tok))return;
   await say(['|通往钟楼顶端的长廊两侧全是镜子。镜子里的你们，脚踩在天花板上倒着走。','yao|1948 年，曼大造出了世界上第一台能存储程序的电子计算机。Turing 后来也在这里写过程序。','yao|我们俩今晚只需要让一口钟重新走起来——应该不难吧？','yao|我被困在镜子那边了。你按跳，我就跟着你跳。我那边的路，你得替我一起看。']);
   S.ctrl=true;hint('<kbd>空格</kbd> 两人同时跳 · 地上的障碍要跳过，悬着的障碍不能跳',7)};
  async function hurt(){if(S.inv>0)return;S.hp--;S.inv=1.2;S.flash=.6;AU.sfx('hurt');cam.shake=4;if(S.hp<=0){S.ctrl=false;const tok=sceneTok;bark(failLine());await fade(1,.4);if(!alive(tok))return;S.d=0;S.hp=3;S.rot=0;S.rotT=0;S.obs.forEach(o=>o.hit=false);S.plates.forEach(p=>p.on=false);S.jy=0;S.vy=0;S.air=false;await fade(0,.4);S.ctrl=true}}
@@ -1463,7 +1636,7 @@ function Ch5(){
   await fade(0,.5);if(!alive(tok))return;S.failing=false;S.ctrlB=true;bark(failLine())}
  // ---- script ----
  S.start=async function(){const tok=sceneTok;SNOW.wind=-30;SNOW.dens=1;SNOW.fall=1.2;AU.wind(.3);AU.play(null);
-  await fade(0,1);if(FROM_MIRROR){FROM_MIRROR=false;await card('','共享心跳','One Heartbeat',2.6)}else await card('CHAPTER 06','共享心跳','One Heartbeat',3);if(!alive(tok))return;
+  await fade(0,1);if(FROM_MIRROR){FROM_MIRROR=false;await card('','共享心跳','One Heartbeat',2.6)}else await card('CHAPTER 07','共享心跳','One Heartbeat',3);if(!alive(tok))return;
   await say(['|市政厅钟楼的大钟挣脱下来，悬在 Albert Square 的上空。','|它的钟面裂开了，指针胡乱地转着——像一颗乱了节拍的心脏。','yao|它的节拍乱了。像一个失稳的控制回路。','me|那就给它一个稳定的时钟信号。','yao|用什么？','me|用我们的心跳。','yao|手里的灯好像能让人浮起来——抓紧机会！']);
   HB.start(.86);AU.bossSync();ARR.boss.lvl=1;S.phase=1;S.ctrlB=true;hint('方向键移动 · 自动射击 · 别让Dream倒下',5)};
  async function toPhase2(){S.ctrlB=false;const tok=sceneTok;bul.length=0;emit.length=0;AU.sfx('toll');cam.shake=8;
@@ -1493,7 +1666,7 @@ function Ch5(){
   beams.push({t:.9,big:1});AU.sfx('joint',1.4);cam.shake=12;await wait(.5);await fade(1,.25,'#ffffff');B.dead=1;bul.length=0;emit.length=0;HB.stop();if(!alive(tok))return;
   await wait(1.4);if(!alive(tok))return;AU.sfx('toll');await wait(.6);AU.play('resolve',3);SNOW.wind=-6;SNOW.fall=.6;SNOW.dens=.6;await fade(0,2.2,'#ffffff');
   await say(['|钟声重新响了起来。一下，又一下，和心跳一样的节奏。','yao|……我们，还活着？','me|嗯。两个人都在。','yao|你的手在抖。','me|你的也是。','yao|……哈哈。','|钟芯的碎片落在雪地上，还带着一点温度。','|Dream 口袋里那块停在 04:08 的怀表，滴答一声，重新走了起来。','yao|……它动了。']);
-  addMem('heart');await wait(1.2);nextCh(7)}
+  addMem('heart');await wait(1.2);nextCh(8)}
  // ---- update ----
  S.update=function(dt){S.t+=dt;B.t+=dt*S.slow;HB.pollP();
   const sdt=dt*S.slow;
@@ -1630,6 +1803,7 @@ function memIcon(k){const[c,g]=mkC(16,16,4);const r=(x,y,w,h,col)=>{g.fillStyle=
  case'ring':g.strokeStyle='#e8b850';g.lineWidth=2;g.beginPath();g.ellipse(8,9,6,3.5,0,0,7);g.stroke();r(6,3,1,2,'#c9903c');break;
  case'musicbox':r(2,7,12,7,'#7a5038');r(2,7,12,2,'#9a6a48');r(3,4,10,3,'#c9903c');r(6,2,4,2,'#e8b850');r(12,9,3,1,'#e8dcc0');r(14,8,1,3,'#e8dcc0');break;
  case'soup':r(4,5,8,10,'#b8c4d8');r(4,5,8,2,'#e8eef8');r(5,7,6,6,'#8a9ab8');r(6,2,1,2,'#fff');r(9,1,1,3,'#fff');r(3,8,1,4,'#8a9ab8');break;
+ case'firework':{ctx.fillStyle=lg(0,0,0,90,['#050a20','#2a1a40']);ctx.fillRect(0,0,120,90);ctx.save();ctx.globalCompositeOperation='lighter';const cs=['#ff8ab0','#ffd47a','#8ad0ff'];[[30,26],[86,22],[60,40]].forEach(([x,y],j)=>{for(let i=0;i<24;i++){const a=i/24*6.283;ell(x+Math.cos(a)*14,y+Math.sin(a)*14,.9,.9,cs[j])}glow(x,y,16,cs[j],.4)});ctx.restore();fr(0,74,120,16,'#d8e2f4');drawDec({k:'bench'},50,74);drawChar('me',56,71,{st:'sit',face:1});drawChar('yao',66,71,{st:'sit',face:-1});break}
  case'promise':r(2,2,12,12,'#ffe58a');r(2,2,12,2,'#ffd04a');r(4,6,8,1,'#8a6a30');r(4,8,6,1,'#8a6a30');r(4,10,7,1,'#8a6a30');r(10,10,3,3,'#e2553a');break;
  case'booth':r(3,1,10,14,'#f6f1e6');for(let i=0;i<4;i++)r(4,2+i*3,8,2,i%2?'#3fd6a0':'#ffb07a');r(5,2,2,2,'#2b2340');r(9,8,2,2,'#7a5240');break;
  case'heart':r(3,4,4,3,'#ffcf70');r(9,4,4,3,'#ffcf70');r(2,6,12,3,'#ffcf70');r(4,9,8,2,'#ffb04a');r(6,11,4,2,'#ffb04a');r(7,13,2,1,'#ffb04a');r(4,5,2,1,'#fff3c4');break;
@@ -1643,6 +1817,7 @@ function openAlbum(profile){return new Promise(res=>{const al=$('#album'),grid=a
   if(has)b.onclick=e=>{e.stopPropagation();[...grid.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');memo.innerHTML='';const t=document.createElement('b');t.textContent=MEM[k].n;memo.appendChild(t);memo.appendChild(document.createTextNode(MEM[k].d));AU.sfx('blip',1100)};else b.disabled=true;
   grid.appendChild(b)});
  const cnt={'酸':0,'甜':0,'苦':0,'辣':0};G.mem.forEach(k=>{const f=MEM[k]&&MEM[k].f;if(f)for(const ch of f)if(ch in cnt)cnt[ch]++});const tot=Object.values(cnt).reduce((a,b)=>a+b,0)||1;
+ let ac=al.querySelector('.ach');if(!ac){ac=document.createElement('div');ac.className='ach';al.querySelector('.side').appendChild(ac)}ac.innerHTML='';{const h=document.createElement('b');h.textContent='隐藏成就 '+(G.ach||[]).length+'/'+Object.keys(ACH).length;ac.appendChild(h);for(const k in ACH){const has=(G.ach||[]).includes(k),e=document.createElement('span');e.className=has?'on':'';e.textContent=has?ACH[k][0]:'？？？';e.title=has?ACH[k][1]:'还没发现';ac.appendChild(e)}}
  let ts=al.querySelector('.taste');if(!ts){ts=document.createElement('div');ts.className='taste';al.querySelector('.side').appendChild(ts)}ts.innerHTML='';const cap=document.createElement('span');cap.textContent='今晚的味道';ts.appendChild(cap);const barE=document.createElement('div');barE.className='tb';
  [['酸','#c8d65a'],['甜','#ff9fbe'],['苦','#8a7a9a'],['辣','#ff6a4a']].forEach(([k,c])=>{if(!cnt[k])return;const seg=document.createElement('i');seg.style.background=c;seg.style.flex=cnt[k];seg.textContent=k;barE.appendChild(seg)});ts.appendChild(barE);
  al.hidden=false;const btn=$('#albumClose');UI.album=true;
@@ -1668,7 +1843,7 @@ function Ch6(){
   if(S.train&&!S.train.back)drawTrain(S.train.x,GY+30);
   drawFx(0,0);if(S.flash>0){S.flash-=.05;ctx.fillStyle='rgba(255,255,255,'+Math.max(0,S.flash)+')';ctx.fillRect(0,0,W,H)}};
  S.start=async function(){const tok=sceneTok;SNOW.wind=-6;SNOW.dens=.5;SNOW.fall=.5;AU.wind(.06);AU.play('ending',2);
-  await fade(0,1.6);await card('CHAPTER 07','在雪融化之前','Before the Snow Melts',3);if(!alive(tok))return;S.walk=true;await wait(4.6);if(!alive(tok))return;S.walk=false;S.me.st='sit';S.yao.st='sit';
+  await fade(0,1.6);await card('CHAPTER 08','在雪融化之前','Before the Snow Melts',3);if(!alive(tok))return;S.walk=true;await wait(4.6);if(!alive(tok))return;S.walk=false;S.me.st='sit';S.yao.st='sit';
   await say(['|Piccadilly 站。危机解除了，雪变得很轻，像是不舍得落地。','yao|调度员说，列车二十分钟后重新发车。','yao|我们终于有时间坐下来了。','me|今晚好长。','yao|嗯。跑过了屋顶，坐过了雪橇，还把市政厅的大钟敲醒了。','yao|这些写进 CPD 报告里，老师会信吗？','yao|要看看吗？我们一路留下的东西。']);
   await openAlbum();if(!alive(tok))return;
   S.yao.face=-1;await say(['yao|……原来才过去了几个小时。']);
@@ -1690,7 +1865,7 @@ function Ch6(){
   await say(['yao|那——就到这里吧。','yao|梦结束了，也不代表发生过的事情就不存在了。','yao|下次有机会，再一起冒险吧。','yao|一路顺风，队友。','yao|下学期实验室见。别再把小车撞墙了。','me|……你也是。']);
   S.me.st='idle';S.me.x-=2;S.board=60;await wait(3);if(!alive(tok))return;AU.sfx('horn');S.train.state='out';S.train.v=0;await wait(1.5);
   S.yao.st='idle';S.yao.face=-1;bark('拜拜——！','yao',3);await wait(2.5);if(!alive(tok))return;
-  await fade(1,2.5);G.unlocked=7;G.done=true;save();showEnd()};
+  await fade(1,2.5);G.unlocked=8;G.done=true;save();showEnd()};
  return S;
 }
 async function showEnd(){const e=$('#endtx');e.innerHTML='';const L=['世界上有很多条路。','很高兴有一小段，是我们一起走的。','','谢谢你陪我走完这段小小的旅程。','今年认识你，是一件挺开心的事。','希望以后的日子里，我们也能遇到很多好玩的事情。'];
@@ -1761,8 +1936,8 @@ async function runQuiz(forRun){const tok=sceneTok;let ok=0;
  G.quizBest=Math.max(G.quizBest||0,ok);if(forRun&&G.run&&G.run.quiz===undefined)G.run.quiz=ok;save();return ok}
 
 // ===== title, flow, loop =====
-const CHS={1:Ch1,2:Ch2,3:Ch3,4:ChTrain,5:Ch4,6:ChMirror,7:Ch6};
-const CHN=['','末班车','屋顶狂奔','失控的雪橇','列车保卫战','失散','共享心跳','在雪融化之前'];
+const CHS={1:Ch1,2:Ch2,3:Ch3,4:ChFest,5:ChTrain,6:Ch4,7:ChMirror,8:Ch6};
+const CHN=['','末班车','屋顶狂奔','失控的雪橇','圣诞庆典','列车保卫战','失散','共享心跳','在雪融化之前'];
 async function nextCh(n){G.unlocked=Math.max(G.unlocked,n);G.last=n;save();const tok=sceneTok;await fade(1,.8);if(!alive(tok))return;startCh(n)}
 function startCh(n){AU.init();AU.useCustom('c'+n);$('#fade').style.transition='none';$('#fade').style.opacity=1;$('#menu').hidden=true;G.last=n;save();go(CHS[n]);S.isCh=true;$('#pauseBtn').hidden=false}
 window.__go=startCh;window.__dbg={get S(){return S},HB,AU,G,UI};

@@ -28,7 +28,7 @@ function Ch3(){
    if(k>.45&&!f.photo){f.photo=1;AU.sfx('photo');S.flash=1;addMem('photo')}
    if(k>.25&&!f.b1){f.b1=1;bark('……看上面。')}
    if(k>.33&&!f.b2){f.b2=1;bark('是极光。')}
-   if(k>.6&&!f.b3){f.b3=1;bark('还有那边——四颗星连成一个钩子。白羊座，我的星座。')}
+   if(k>.6&&!f.b3){f.b3=1;bark('还有那边——四颗星连成一个钩子。白羊座，我的星座。');addAch('aries')}
    if(k>=1){S.fly=null;timeScale=1;S.g=true;S.v=150;cam.shake=4;AU.sfx('land');burst(SX,S.y-cam.y,16,'#fff',70,{g:100});bark('——我们还活着！！哈哈哈！')}
   }else if(S.iceEv){if(Math.random()<.3)S.cracks.push(S.d-rand(10,60));
   }else if(S.crash>0){S.crash-=dt;S.v*=.96;S.d+=S.v*dt*.3}
@@ -100,7 +100,7 @@ function Ch3(){
  async function ending(){const tok=sceneTok;await wait(1.8);if(!alive(tok))return;
   await say(['yao|呼……我们刚才……飞起来了吧？','yao|极光我拍下来了。……糊了。没关系，糊了才证明是真的。','yao|走吧，前面是 Castlefield 的运河。']);
   AU.sfx('horn');await wait(1.2);if(!alive(tok))return;
-  await say(['|远处传来汽笛声。一列货运列车正从 Castlefield 的高架桥上开过来，车厢上挂着圣诞彩灯。','yao|是往 Piccadilly 方向的！','yao|车厢里装的……全是礼物？','me|跳上去。','yao|——就现在！']);
+  await say(['|雪橇停在 Deansgate 的尽头。远处，市政厅的钟楼下灯火通明。','yao|是圣诞市集！Albert Square 那边还没散！','yao|离下一班车还早……去逛逛？','me|你已经在往那边走了。','yao|——快点跟上！']);
   await fade(1,.5);if(!alive(tok))return;nextCh(4)}
  return S;
 }
