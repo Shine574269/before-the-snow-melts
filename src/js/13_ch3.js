@@ -2,7 +2,7 @@
 function Ch3(){
  const CLIFF=7700,LAND=8420,BRIDGE=8760,END=9200;
  const gaps=[[1700,1800],[4350,4460],[5600,5720],[7000,7120]];
- const gy=x=>{if(x>=CLIFF&&x<LAND)return NaN;for(const g of gaps)if(x>=g[0]&&x<g[1])return NaN;if(x>=LAND)return 168+Math.max(0,(x-BRIDGE))*0;return 120+10*Math.sin(x/150)+6*Math.sin(x/53+2)+(x>CLIFF-400?(x-(CLIFF-400))*.05:0)};
+ const ICE=[2850,3550];const gy=x=>{if(x>=CLIFF&&x<LAND)return NaN;if(x>=ICE[0]&&x<ICE[1])return 128;for(const g of gaps)if(x>=g[0]&&x<g[1])return NaN;if(x>=LAND)return 168+Math.max(0,(x-BRIDGE))*0;return 120+10*Math.sin(x/150)+6*Math.sin(x/53+2)+(x>CLIFF-400?(x-(CLIFF-400))*.05:0)};
  const obs=[];const add=(x,k)=>obs.push({x,k,a:0,fall:0});
  [500,800,1100,1350,2000,3900,5200,6200,6350,7300].forEach(x=>add(x,'rock'));[950,2500,5850].forEach(x=>add(x,'log'));
  [2300,2700,4700,5000,6550].forEach(x=>add(x,'tree'));[3300,3600,3720,4200,5350,6800].forEach(x=>add(x,'branch'));
@@ -10,13 +10,16 @@ function Ch3(){
  const S={t:0,d:0,v:150,y:gy(0),vy:0,g:true,duck:false,crash:0,cp:0,ctrl:false,aur:0,fly:null,flash:0,stop:false};
  const SX=96;
  S.start=async function(){SNOW.wind=-160;SNOW.dens=.8;SNOW.fall=1;AU.play('sled',.8);AU.wind(.25);cam.y=S.y-110;await fade(0,.8);await card('CHAPTER 03','失控的雪橇','Faster Than the Wind',2.8);
-  await say(['yao|就是它！','me|这东西有刹车吗？','yao|有啊。','yao|……我是说，设计图上应该是有的。','yao|放心，我们俩加起来学过一整学期的控制理论。','me|那门课你考得怎么样？','yao|抓紧了！']);
+  await kitchen();
+  await say(['yao|好了，吃饱了。就是它！','me|这东西有刹车吗？','yao|有啊。','yao|……我是说，设计图上应该是有的。','yao|放心，我们俩加起来学过一整学期的控制理论。','me|那门课你考得怎么样？','yao|抓紧了！']);
   S.ctrl=true;hint('<kbd>空格</kbd> 跳跃 · 按住 <kbd>↓</kbd> 低头',6)};
- const barks=[[700,'哈哈哈哈——太快了！！'],[2150,'左边！不对，右边！这玩意儿是开环控制！！'],[3150,'低头！前面有树枝！'],[4600,'树要倒了——跳！'],[5450,'早知道该给它装个 PID 的——！'],[6900,'前面……没路了？！']];
+ const barks=[[700,'哈哈哈哈——太快了！！'],[2150,'左边！不对，右边！这玩意儿是开环控制！！'],[3150,'低头！前面有树枝！'],[4600,'树要倒了——跳！'],[5450,'早知道该给它装个 PID 的——！'],[6900,'前面……没路了？！'],[2900,'冰面在裂！别停下！'],[5050,'后面——雪崩追上来了！！'],[7250,'……其实，我有点恐高。'],[7470,'闭上眼睛也行。我稳着。','me']];
  async function crash(){if(S.crash>0)return;S.crash=1.1;AU.sfx('crash');cam.shake=6;burst(SX,S.y-cam.y-6,24,['#fff','#cfe0ff','#6d4c36'],90,{g:120});
   const tok=sceneTok;await wait(.9);if(!alive(tok))return;await fade(1,.3);S.d=S.cp;S.y=gy(S.d);S.vy=0;S.g=true;S.crash=0;S.v=150+Math.min(60,S.d/CLIFF*60)*.7;obs.forEach(o=>{if(o.x>S.d){o.a=0;o.fall=0}});cam.y=S.y-110;await fade(0,.3);bark(failLine())}
  S.update=function(dt){S.t+=dt;if(S.flash>0)S.flash-=dt*1.5;
-  for(const b of barks)if(!b.done&&S.d>=b[0]){b.done=1;bark(b[1])}
+  for(const b of barks)if(!b.done&&S.d>=b[0]&&S.ctrl){b.done=1;bark(b[1],b[2]||'yao');if(b[0]===5050)AU.sfx('rumble')}
+  if(S.kitchen){updKitchen(dt);return}
+  if(S.d>=ICE[0]&&S.d<ICE[1]&&S.g&&(!S.cracks.length||S.d-S.cracks[S.cracks.length-1]>26)){S.cracks.push(S.d);if(Math.random()<.5)AU.sfx('crumble',.25)}
   if(S.fly){const f=S.fly;f.t+=dt/3.4;const k=Math.min(1,f.t);S.d=lerp(CLIFF,LAND+40,k);S.y=lerp(f.y0,gy(LAND+40),k)-Math.sin(k*Math.PI)*90;
    timeScale=k>.22&&k<.72?.32:1;S.aur=Math.min(1,S.aur+dt*.9);
    if(k>.45&&!f.photo){f.photo=1;AU.sfx('photo');S.flash=1;addMem('photo')}
@@ -46,11 +49,14 @@ function Ch3(){
  function drawSled(x,y,ang){ctx.save();ctx.translate(x,y);ctx.rotate(ang);if(S.crash>0)ctx.rotate((1.1-S.crash)*6);
   const ry=0,f=S.duck;drawChar('me',-6,-3+(f?3:0),{face:1,st:'sit',t:S.t,wind:1});drawChar('yao',6,-3+(f?3:0),{face:1,st:'sit',t:S.t+.3,wind:1});
   fr(-14,-4,30,4,'#7a5038');fr(-14,-4,30,1,'#9a6a48');fr(-15,1,32,1,'#c9cfd9');fr(16,-2,2,3,'#c9cfd9');fr(-13,0,2,2,'#4a3122');fr(12,0,2,2,'#4a3122');ctx.restore()}
- S.draw=function(){ctx.drawImage(BG.sky,0,0);drawAurora(S.aur);
+ S.cracks=[];
+ S.draw=function(){if(S.kitchen){drawKitchen();return}ctx.drawImage(BG.sky,0,0);drawAurora(S.aur);
   const cy=cam.y;layer(BG.mtn,.05,40-cy*.0);layer(BG.pines,.18,70);layer(BG.pinesN,.4,74);
   const ox=cam.x;
   // ground
-  for(let sx=0;sx<W;sx+=2){const h=gy(ox+sx);if(isNaN(h)){fr(sx,150-cy*.3,2,H,'#0a1428');continue}const y=Math.round(h-cy);fr(sx,y,2,H-y,'#dfe9f8');fr(sx,y+3,2,H,'#b9cbe6');fr(sx,y,2,1,'#ffffff')}
+  for(let sx=0;sx<W;sx+=2){const wx=ox+sx,h=gy(wx);if(isNaN(h)){fr(sx,150-cy*.3,2,H,'#0a1428');continue}const y=Math.round(h-cy),ice=wx>=ICE[0]&&wx<ICE[1];fr(sx,y,2,H-y,ice?'#a9cbe4':'#dfe9f8');fr(sx,y+3,2,H,ice?'#6f97bf':'#b9cbe6');fr(sx,y,2,1,ice?'#f4fbff':'#ffffff');if(ice&&(wx>>3)%5===0)fr(sx,y+1,2,1,'#d8ecfa')}
+  for(const c of S.cracks){const x=c-ox,y=128-cy;if(x<-20||x>W)continue;ctx.strokeStyle='#2a4a78';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+4,y+3);ctx.lineTo(x-2,y+6);ctx.lineTo(x+6,y+10);ctx.moveTo(x+4,y+3);ctx.lineTo(x+12,y+4);ctx.stroke()}
+  if(S.d>4980&&S.d<6980&&!S.fly){const k=clamp((S.d-4980)/200,0,1)*clamp((6980-S.d)/200,0,1);const ax=SX-92+Math.sin(S.t*3)*6;ctx.globalAlpha=k;const ag=ctx.createLinearGradient(0,0,ax+40,0);ag.addColorStop(0,'#ffffff');ag.addColorStop(.75,'#e6eefb');ag.addColorStop(1,'rgba(230,238,251,0)');ctx.fillStyle=ag;ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,30);for(let i=0;i<=10;i++)ctx.lineTo(ax+Math.sin(S.t*5+i)*8-(i%2)*10,30+i*15);ctx.lineTo(ax,H);ctx.fill();for(let i=0;i<14;i++)fr(ax+rand(-10,20),rand(30,H),2,2,'#fff');ctx.globalAlpha=1}
   if(cam.x+W>BRIDGE-200){const bx=BRIDGE-120-ox,by=gy(LAND+10)-cy;fr(bx+60,by,400,3,'#6d4c36');for(let i=0;i<40;i++)fr(bx+60+i*10,by,6,3,'#8a6644');fr(bx+60,by-12,400,1,'#a88a66');for(let i=0;i<=8;i++)fr(bx+60+i*50,by-14,2,16,'#4a3122')}
   // obstacles
   for(const o of obs){const x=o.x-ox,gh=gy(o.x)-cy;if(x<-60||x>W+60)continue;
@@ -64,6 +70,26 @@ function Ch3(){
   for(const t of fgTrees){const sx=t.x-ox*1.35+200;if(sx<-30||sx>W+30)continue;const b=H+6;for(let i=0;i<t.h;i++){const w=Math.max(1,(i*.33)|0);fr(sx-w,b-t.h+i,w*2,1,'#060c18')}}
   if(S.flash>0){ctx.fillStyle=`rgba(255,255,255,${clamp(S.flash,0,1)})`;ctx.fillRect(0,0,W,H)}
  };
+ // ---- cooking together: the sour-sweet-bitter-spicy soup ----
+ const KI={on:false,step:0,t:0,res:[],cd:0};const STEPS=[['加姜片','me'],['加辣椒','yao'],['加一勺糖','me'],['加点醋','yao']];
+ function kitchen(){return new Promise(async res=>{S.kitchen=true;KI.res=[];KI.step=0;KI.done=res;
+  await say(['|钟楼旁边的仓库里，除了一架旧雪橇，还有一个小炉子、一口锅和一袋食材。','yao|我们都快冻僵了。上山之前，先煮点热的吧。','yao|你掌勺，我递东西。']);KI.on=true;KI.t=0;hint('指针走到金色区域时按 <kbd>E</kbd> / <kbd>空格</kbd>',6)})}
+ function updKitchen(dt){if(!KI.on)return;KI.t+=dt;KI.cd-=dt;
+  if(KI.cd<=0&&(hit('act')||hit('jump'))){KI.cd=.6;const ph=(Math.sin(KI.t*2.6)+1)/2,good=Math.abs(ph-.5)<.12;KI.res.push(good);AU.sfx(good?'pickup':'miss',.6);
+   const[name,who]=STEPS[KI.step];pop(160,70,good?name+'：刚好':name+'：好像多了点',good?'#ffd47a':'#ffb0a0');burst(160,118,10,['#fff','#ffd47a','#ff8a5a'],40,{g:-40});
+   if(KI.step===1)bark('——啊，手抖了。','yao');if(KI.step===3)bark('啊。醋瓶倒了。','yao');
+   KI.step++;if(KI.step>=STEPS.length){KI.on=false;kitchenEnd()}}}
+ async function kitchenEnd(){$('#hint').hidden=true;await wait(.6);const g=KI.res.filter(Boolean).length;
+  await say(['|锅里的汤咕嘟咕嘟冒着热气。','yao|……我先尝尝。','yao|——辣辣辣辣辣！！','me|辣椒是你倒的。','yao|我手抖了！你加的糖呢？怎么还有点酸？','me|……醋瓶是你碰倒的。','yao|姜也放多了，好苦。'].concat(g>=3?['yao|……不过，好像还挺好喝的？']:['yao|……这是我喝过最奇怪的汤。']).concat(['|两个人边喝边被辣出了眼泪。','yao|这锅汤什么味道都有。','yao|跟今晚一模一样。','|她把剩下的汤灌进了保温杯，塞进背包。','yao|留着。到 Piccadilly 再喝。']));
+  addMem('soup');hudHide('ki');S.kitchen=false;KI.done()}
+ function drawKitchen(){ctx.fillStyle='#160f14';ctx.fillRect(0,0,W,H);const g=ctx.createRadialGradient(160,120,8,160,120,180);g.addColorStop(0,'#6a3a22');g.addColorStop(1,'#140c10');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<8;i++)fr(i*44,0,3,140,'#2a1a14');fr(0,150,W,30,'#2a1e18');fr(0,148,W,2,'#4a3428');
+  fr(20,40,60,8,'#4a3428');fr(26,30,8,10,'#c9903c');fr(40,28,6,12,'#8a3a2a');fr(52,32,10,8,'#e8dcc0');fr(232,60,70,90,'#3a2a22');fr(238,66,58,80,'#4a3628');fr(244,70,44,4,'#7a5038');fr(260,80,12,40,'#7a5038');
+  fr(130,126,60,24,'#2a2a30');fr(134,130,52,6,'#3a3a44');const fl=Math.sin(realT*18);for(let i=0;i<6;i++)fr(138+i*8,136-(i%2)*2-fl,5,6+(i%3),i%2?'#ffb04a':'#ff7a3a');glow(160,138,40,'#ff9a4a',.55);
+  fr(138,108,44,18,'#5a6478');fr(136,108,48,3,'#7a869c');fr(182,112,8,2,'#5a6478');for(let i=0;i<4;i++){const y=104-((realT*20+i*9)%26);fr(146+i*8+Math.sin(realT*2+i)*2,y,2,3,'#e8eef8')}
+  drawChar('me',116,150,{face:1,st:'idle',t:realT});drawChar('yao',208,150,{face:-1,st:'idle',t:realT});
+  if(KI.on){const ph=(Math.sin(KI.t*2.6)+1)/2;fr(100,40,120,8,'#20182a');fr(100+60-14,40,28,8,'#6a5420');fr(100+60-14,40,28,1,'#ffd47a');fr(100+ph*118,36,2,16,'#fff');
+   for(let i=0;i<STEPS.length;i++)fr(124+i*20,56,14,4,i<KI.step?'#ffd47a':'#3a2a30');hudLab('ki',STEPS[Math.min(KI.step,3)][0],160,22,'#ffe7b0','center')}else hudHide('ki')}
  async function ending(){const tok=sceneTok;await wait(1.8);if(!alive(tok))return;
   await say(['yao|呼……我们刚才……飞起来了吧？','me|嗯。','yao|你看到了吗？那个光。','me|看到了。','yao|我拍了一张。……糊了。','yao|没关系，糊了才证明是真的。摆拍的照片都很清楚。','yao|走吧，过了运河上这座桥，离 Piccadilly 就不远了——']);
   AU.play(null,2);AU.sfx('rumble');cam.shake=8;await wait(1.2);if(!alive(tok))return;
