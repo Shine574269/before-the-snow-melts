@@ -27,7 +27,7 @@ function buildMenu(){const cont=$('#bCont'),sel=$('#chsel');sel.innerHTML='';
  if(G.unlocked>1)for(let i=1;i<=G.unlocked;i++){const b=document.createElement('button');b.textContent=String(i).padStart(2,'0')+' '+CHN[i];b.onclick=()=>{if(G.run)G.run.full=false;startCh(i)};sel.appendChild(b)}}
 function showPick(on){$('#pick').hidden=!on;document.querySelector('#menu nav').hidden=on;$('#menu h2').hidden=false;if(on){PICK.sel=G.gender==='f'?1:0;markPick()}}
 const PICK={sel:0};function markPick(){document.querySelectorAll('#pick .opts button').forEach((b,i)=>b.classList.toggle('sel',i===PICK.sel))}
-function pickGender(g){G.gender=g;runReset();G.mem=[];G.snowman=false;G.fails=0;G.done=false;save();showPick(false);startCh(1)}
+function pickGender(g){G.gender=g;runReset();G.mem=[];G.clues=[];G.snowman=false;G.fails=0;G.done=false;save();showPick(false);startCh(1)}
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;realT+=dt;
  try{

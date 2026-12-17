@@ -27,7 +27,7 @@ function Ch5(){
    u.hp--;u.inv=1.2;AU.sfx('hurt');cam.shake=3;burst(u.x,u.y,10,'#ff9a8a',50,{g:0});
    if(u===Y&&Y.hp<=0){Y.down=true;Y.rev=0;bark('我、我没事……你先——','yao')}
    if(u===P&&P.hp<=0)fail();return}
-  if(SH.inv>0)return;SH.hp--;SH.inv=1;if(SH.hp===1&&!S.endured&&S.phase>=2){S.endured=true;S.endure=10;HB.vol=1.6;bark('没事。我在。……撑住，十秒就好。')}AU.sfx('hurt');cam.shake=3;const u=who==='p'?P:Y;burst(u.x,u.y,12,'#ff9a8a',50,{g:0});pop(u.x,u.y-10,'-1','#ff8a8a');
+  if(SH.inv>0)return;if(S.glove>=1){S.glove=0;SH.inv=.8;AU.sfx('shield');pop((P.x+Y.x)/2,(P.y+Y.y)/2-14,'余温手套挡下了','#ffb060');return}SH.hp--;SH.inv=1;if(SH.hp<=0&&skLv('rewind')&&!S.rewound){S.rewound=1;SH.hp=Math.ceil(SH.max/2);bul.length=0;emit.length=0;SH.inv=2;AU.sfx('toll');cam.shake=6;bark('……怀表倒着走了。再来一次——这次别松手。');return}if(SH.hp<=0&&skLv('ember')&&!S.embered){S.embered=1;SH.hp=SH.max;SH.inv=2;bark('灯在，我就在。起来！');return}if(SH.hp===1&&!S.endured&&S.phase>=2){S.endured=true;S.endure=10;HB.vol=1.6;bark('没事。我在。……撑住，十秒就好。')}AU.sfx('hurt');cam.shake=3;const u=who==='p'?P:Y;burst(u.x,u.y,12,'#ff9a8a',50,{g:0});pop(u.x,u.y-10,'-1','#ff8a8a');
   if(SH.hp<=0)fail()}
  async function fail(){if(S.failing)return;S.failing=true;S.fails++;S.endure=0;S.endured=false;S.grab=null;S.grabbed=false;const tok=sceneTok;S.ctrlB=false;timeScale=1;$('#hint').hidden=true;await fade(1,.5);if(!alive(tok))return;
   bul.length=0;emit.length=0;shots.length=0;
@@ -50,6 +50,12 @@ function Ch5(){
   if(m.includes('musicbox')){S.bspd=.88;buffs.push('八音盒：弹幕变慢')}
   if(m.includes('bell')){S.jmul=1.2;buffs.push('铃铛：合击更强')}
   if(m.includes('photo')){S.pwin=.095;buffs.push('极光照片：完美判定更宽')}
+  // abilities learned in the undercroft follow you here
+  if(skLv('shield')){S.gloveCd=Math.max(6,13-skLv('shield')*2);S.glove=1;buffs.push('余温手套：每 '+S.gloveCd+' 秒挡下一次伤害')}
+  if(skLv('reso')){S.bspd=Math.max(.68,(S.bspd||1)*(1-.08*skLv('reso')));buffs.push('时空共振：弹幕变慢')}
+  if(skLv('rewind'))buffs.push('0408 怀表：倒下时时间倒回一次');if(skLv('ember'))buffs.push('永冬提灯：倒下时被 Dream 拉起来一次');
+  if(skLv('phoenix')){S.phx=0;buffs.push('凤凰突袭：蓄满后按 E 发动')}
+  {const bd=G.bond||0;if(bd>0){S.jmul=(S.jmul||1)*(1+bd/200);buffs.push('默契 '+Math.round(bd)+'：合击伤害 +'+Math.round(bd/2)+'%')}}
   SH.hp=SH.max;S.buffs=buffs;await card('SHARED HEARTBEAT','两个人，一条生命值','One heartbeat, two lives',2.4);if(!alive(tok))return;
   B.patT=2.5;S.ctrlB=true;P.inv=Y.inv=SH.inv=1;if(S.buffs.length){UI.toast('一路的回忆，变成了力量',S.buffs.join(' · '));UI.toastT=7}
   hint('跟着心跳按 <kbd>空格</kbd>：合击（要靠近Dream）',6);
@@ -66,7 +72,7 @@ function Ch5(){
   beams.push({t:.9,big:1});AU.sfx('joint',1.4);cam.shake=12;await wait(.5);await fade(1,.25,'#ffffff');B.dead=1;bul.length=0;emit.length=0;HB.stop();if(!alive(tok))return;
   await wait(1.4);if(!alive(tok))return;AU.sfx('toll');await wait(.6);AU.play('resolve',3);SNOW.wind=-6;SNOW.fall=.6;SNOW.dens=.6;await fade(0,2.2,'#ffffff');
   await say(['|钟声重新响了起来。一下，又一下，和心跳一样的节奏。','yao|……我们，还活着？','me|嗯。两个人都在。','yao|你的手在抖。','me|你的也是。','yao|……哈哈。','|钟芯的碎片落在雪地上，还带着一点温度。','|Dream 口袋里那块停在 04:08 的怀表，滴答一声，重新走了起来。','yao|……它动了。','yao|我想起来了。去年平安夜，凌晨四点零八分，我一个人站在 Albert Square。','yao|我对钟楼说：「要是时间停下来就好了。那样我就不算一个人过节，只是……还没到节日。」','yao|今晚在烟花底下，我又说了一遍。','me|钟听见了。','yao|一座钟自己走，会越走越偏，然后停下。一个人也是。','yao|所以它要两个人的心跳——像惠更斯挂在同一根梁上的那两座钟。','me|那你手里的火呢？','yao|大概是今晚那些事吧。汤、雪球、音乐会、烟花……它们让我的手一直是热的。','yao|谢谢你今晚陪我把时间修好，搭档。']);
-  addMem('heart');await wait(1.2);nextCh(9)}
+  addMem('heart');bond(10);await wait(1.2);nextCh(9)}
  // ---- update ----
  S.update=function(dt){S.t+=dt;B.t+=dt*S.slow;HB.pollP();
   const sdt=dt*S.slow;
@@ -75,7 +81,8 @@ function Ch5(){
   // emitters
   for(const e of emit)e.t-=sdt;for(let i=emit.length-1;i>=0;i--)if(emit[i].t<=0){const e=emit.splice(i,1)[0];if(S.ctrlB)e.f()}
   // player movement
-  const ctl=S.ctrlB;let mx=(ctl&&held('right')?1:0)-(ctl&&held('left')?1:0),my=(ctl&&held('down')?1:0)-(ctl&&held('up')?1:0);const ml=Math.hypot(mx,my)||1;
+  const ctl=S.ctrlB;
+  if(S.phase>=2&&S.phase<4&&ctl){if(S.gloveCd&&S.glove<1){S.glove=Math.min(1,(S.glove||0)+dt/S.gloveCd)}if(S.phx!==undefined){S.phx=Math.min(1,S.phx+dt/22*(1+.3*(skLv('phoenix')-1)));if(S.phx>=1&&!S.phxTip){S.phxTip=1;bark('我手心好烫——按 E，凤凰突袭！')}if(S.phx>=1&&hit('act')){S.phx=0;const dm=90*(S.jmul||1);B.hp-=dm;B.hit=.4;cam.shake=10;AU.sfx('boom',.9);for(const b of bul)if(dist(b.x,b.y,Y.x,Y.y)<90)b.life=0;burst(Y.x,Y.y,50,['#ffb04a','#ff6a3a','#fff2c0'],160,{g:-20});pop(B.x,B.y-30,'凤凰突袭 -'+Math.round(dm),'#ffb060');addKill(B.x,B.y,400)}}}let mx=(ctl&&held('right')?1:0)-(ctl&&held('left')?1:0),my=(ctl&&held('down')?1:0)-(ctl&&held('up')?1:0);const ml=Math.hypot(mx,my)||1;
   P.guarding=S.phase>=2&&ctl&&held('dash')&&!P.glock&&P.guard>0;
   const spd=(P.guarding?55:92)*(S.phase===3?.85:1);P.x=clamp(P.x+mx/ml*spd*dt,10,310);P.y=clamp(P.y+my/ml*spd*dt,72,172);if(mx)P.face=mx;
   if(P.guarding){P.guard-=dt*8}else{P.guard=Math.min(100,P.guard+dt*20);if(P.glock&&P.guard>35)P.glock=false}
@@ -180,6 +187,7 @@ function Ch5(){
    for(let i=0;i<5;i++){heartIcon(lx+12+i*8,17+k*5,i<P.hp,'#7fc8ff');heartIcon(lx+12+i*8,28-k*5,i<Y.hp,'#ff9a5a')}hudHide('sh')}
   else if(S.phase>=2&&S.phase<4){hudHide('p');hudHide('y');hudLab('sh','共享心跳',6,13,'#ffd47a');
    const pul=1-clamp((HB.upcoming()-AU.now())/HB.period,0,1);heartIcon(6,25,true,pul>.88?'#ffe0a0':'#ff6b6b');
+   if(S.phx!==undefined){fr(250,170,64,3,'#2a1810');fr(250,170,64*S.phx,3,S.phx>=1?'#ffd47a':'#ff8a3a')}if(S.gloveCd){fr(250,164,64,2,'#2a1810');fr(250,164,64*(S.glove||0),2,'#ffb060')}
    for(let i=0;i<SH.max;i++)fr(16+i*7,26,6,4,i<SH.hp?(SH.inv>0&&Math.floor(S.t*12)%2?'#fff':'#ff6b6b'):'#2a2440');
    bar(6,170,40,2,P.guard/100,P.glock?'#556':'#bfe3ff');hudLab('g','守护',6,161,'#bfe3ff');
    bar(56,170,40,2,1-clamp(Y.push/(S.pushCd||7),0,1),'#ff9a5a');hudLab('h','Dream的援手',56,161,'#ff9a5a');
