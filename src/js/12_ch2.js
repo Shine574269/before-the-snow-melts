@@ -11,20 +11,21 @@ function Ch2(){
  const lever=l.dec.find(d=>d.k==='lever'),bellD=l.dec.find(d=>d.k==='bellpk');
  let rescue=null;
  const S=Plat({lvl:l,start:{x:3*TS,y:7*TS-13},can:{dbl:true,dash:false},comp:true,snow:false,
-  bg(S,ox,oy){ctx.drawImage(BG.sky,0,0);moon(250-cam.x*.01,28);layer(BG.mtn,.06,46);layer(BG.manc,.16,58);fogBand(120,50,.16);ctx.fillStyle='#0a1430';ctx.globalAlpha=.25;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1},
+  bg(S,ox,oy){ctx.drawImage(BG.sky,0,0,W,H);moon(250-cam.x*.01,28);layer(BG.mtn,.06,46);layer(BG.manc,.16,58);fogBand(120,50,.16);ctx.fillStyle='#0a1430';ctx.globalAlpha=.25;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1},
   canHelp:S=>S.p.safe.x>S.wx+30,
   onChili:S=>bark('辣椒！吃了跑得快——我是说真的，火象星座的秘密武器。'),
   onRespawn(S){S.wx=S.cp.x-200;if(rescue&&!rescue.ok){rescue=null;S.trig.find(t=>t.id==='rescue').done=false;for(let x=135;x<=140;x++)delete l.crumb[x+',6']}},
   pre(S,dt){
-   weather(S,dt);if(S.attic){updAttic(S,dt);return}
-   if(!S.wallStop)S.wx+=dt*(S.wallSlow?12:S.p.x>150*TS?90:S.p.x>60*TS?82:72);
+   weather(S,dt);if(S.attic){updAttic(S,dt);return}icicles(S,dt);
+   if(!S.wallStop)S.wx+=dt*(S.wallSlow?12:S.p.x>150*TS?97:S.p.x>60*TS?89:78);
    if(!S.dead&&S.p.x<S.wx+4&&!S.wallStop)S.die('storm');
    if(l.gateOpen&&l.gateY<16)l.gateY+=dt*24;
    if(rescue&&!rescue.ok){rescue.t-=dt;const near=Math.abs(S.p.x-S.c.x)<26&&Math.abs(S.p.y-S.c.y)<30;
-    if(near&&S.control){if(!rescue.h){rescue.h=1;hint('<kbd>E</kbd> 拉住Dream',3)}if(hit('act'))pull(S)}
+    if(near&&S.control&&!rescue.q){rescue.q=true;S.control=false;S.p.vx=0;qte({mode:'seq',keys:qteKeys(['left','right','up','down'],5),time:4.2,title:'按顺序输入，把 Dream 拉上来！'}).then(ok=>{if(!rescue||rescue.ok)return;if(ok)pull(S);else{rescue.q=false;S.control=true;rescue.t=Math.min(rescue.t,2.5);bark('手、手滑了！再来！')}})}
+    if(!near&&S.control&&!rescue.h){rescue.h=1;hint('快回去——靠近 Dream！',3)}
     if(rescue.t<=0&&!S.dead){bark('我……抓不住了——');S.c.mode='follow';S.die('lost')}}
   },
-  fg(S,ox,oy){if(S.attic){drawAttic(S);return}if(S.flash>0){ctx.fillStyle='rgba(230,240,255,'+S.flash+')';ctx.fillRect(0,0,W,H)}if(S.gust>0){ctx.globalAlpha=.5;for(let i=0;i<18;i++){const y=(i*29+S.t*60)%H,x=W-((i*71+S.t*420)%(W+60));fr(x,y,18+i%10,1,'#e8f2ff')}ctx.globalAlpha=1}
+  fg(S,ox,oy){if(S.attic){drawAttic(S);return}for(const c of ICI){const x=c.x-ox,y=c.y-oy;if(c.st==='warn'){glow(x,y+4,6,'#cfe8ff',.6+Math.sin(S.t*30)*.3);ell(x,c.gy-oy,6*(1-c.t/0.7)+2,1.2,'rgba(0,10,30,.35)')}ctx.fillStyle=lg(x-2,0,x+2,0,['#9fc8f0','#eaf6ff','#9fc8f0']);ctx.beginPath();ctx.moveTo(x-2.4,y-8);ctx.lineTo(x+2.4,y-8);ctx.lineTo(x,y+6);ctx.fill()}if(S.flash>0){ctx.fillStyle='rgba(230,240,255,'+S.flash+')';ctx.fillRect(0,0,W,H)}if(S.gust>0){ctx.globalAlpha=.5;for(let i=0;i<18;i++){const y=(i*29+S.t*60)%H,x=W-((i*71+S.t*420)%(W+60));fr(x,y,18+i%10,1,'#e8f2ff')}ctx.globalAlpha=1}
    const ex=S.wx-ox;if(ex>-60){const g=ctx.createLinearGradient(ex-70,0,ex+26,0);g.addColorStop(0,'rgba(225,235,252,.97)');g.addColorStop(.7,'rgba(200,218,245,.6)');g.addColorStop(1,'rgba(200,218,245,0)');ctx.fillStyle=g;ctx.fillRect(0,0,Math.min(W,ex+26),H);
     for(let i=0;i<26;i++){const y=(i*37+S.t*90*(1+i%3))%H,x=ex+((i*53+S.t*140)%40)-30;fr(x,y,10+i%8,1,'#ffffff')}}
    const d=(S.p.x-S.wx)/TS;if(d<9&&!S.wallStop){ctx.fillStyle='rgba(220,232,255,'+(.18*(1-d/9))+')';ctx.fillRect(0,0,W,H)}},
@@ -33,6 +34,8 @@ function Ch2(){
    {x:20,fn:()=>bark('别回头！它比看起来快！')},
    {x:43,fn:()=>bark('烟囱！跳过去！')},
    {x:60,fn:()=>bark('这算不算现实版的路径规划？！')},
+   {x:50,fn:()=>bark('这些烟囱以前都是纺织厂的——曼彻斯特以前叫「棉都」。')},
+   {x:110,fn:()=>bark('平时曼彻斯特只会下雨，今天倒好，直接下雪。')},
    {x:70,fn:()=>bark('小心，那片瓦是松的！')},
    {x:79,fn:S=>{S.can.dash=true;bark('前面太远了——冲过去！');hint('空中按 <kbd>K</kbd> / <kbd>Shift</kbd>：冲刺',6)}},
    {x:88,fn:()=>bark('跟我走这边！我保证是近路！')},
@@ -46,6 +49,10 @@ function Ch2(){
    {x:190,fn:()=>bark('呼……呼……下学期我一定去健身房。')},
    {x:223,fn:end}
   ]});
+ const ICI=[];let iciT=5;
+ function icicles(S,dt){const p=S.p;if(S.control&&!S.wallStop&&p.x>30*TS){iciT-=dt;if(iciT<=0){iciT=rand(2.6,4.2);const x=p.x+rand(50,110),tx=Math.floor(x/TS);let gy=0;for(let ty=0;ty<12;ty++)if(isSolid(l,tx,ty)){gy=ty*TS;break}if(gy)ICI.push({x,y:cam.y-10,gy,st:'warn',t:.7,vy:0})}}
+  for(const c of ICI){if(c.st==='warn'){c.t-=dt;if(c.t<=0)c.st='fall'}else{c.vy+=900*dt;c.y+=c.vy*dt;if(Math.abs(c.x-(p.x+4))<6&&c.y>p.y&&c.y<p.y+14&&p.inv<=0){p.inv=1;p.vx=-140;p.vy=-160;AU.sfx('hurt');cam.shake=4;bark(pick(['冰锥！小心头顶！','没事吧？！快跑！']));c.y=9999}if(c.y>=c.gy){c.dead=true;burst(c.x,c.gy,8,'#dff0ff',50,{g:200});AU.sfx('break',.3)}}}
+  for(let i=ICI.length-1;i>=0;i--)if(ICI[i].dead||ICI[i].y>9000)ICI.splice(i,1)}
  S.wx=-200;S.gustT=8;S.gust=0;S.flash=0;S.boltT=6;
  function weather(S,dt){S.flash=Math.max(0,S.flash-dt*2.5);S.boltT-=dt;if(S.boltT<=0&&!S.attic){S.boltT=rand(7,13);S.flash=.55;setTimeout(()=>AU.sfx('boom',.35),350)}
   if(S.attic||S.wallStop||!S.control||S.p.x<20*TS){S.gust=0;return}
@@ -64,7 +71,7 @@ function Ch2(){
    if(d<.14){AU.note('box',ATN[AT.ok%ATN.length],.16);AT.ok++;burst(160,112,8,'#ffd47a',30,{g:0});if(AT.ok>=AT.need){AT.on=false;atticDone(S)}}
    else{AT.miss++;AU.sfx('miss');bark(pick(['慢一点……一下一下来。','诶，拧过头了。','没事，再来。']))}}}
  async function atticDone(S){const tok=sceneTok;$('#hint').hidden=true;await wait(.4);AU.play('farewell',.5);await wait(1.6);if(!alive(tok))return;
-  await say(['yao|……响了。','yao|这个声音，好像我家楼下那家小卖部门口的风铃。','me|你想家了？','yao|有一点吧。快一年半没回去了。','yao|刚才那条消息，是我妈问我到机场了没有。我回她「快了」。','yao|要是赶不上这班飞机……今年就又是一个人在宿舍过圣诞了。','me|会赶上的。','yao|……嗯。','|你搓了搓冻僵的手。Dream看了一眼，摘下自己的一只手套塞给你。','yao|借你的。到站要还。','me|那你呢？','yao|我有口袋。走吧，风小一点了。']);
+  await say(['yao|……响了。','yao|今天是冬至吧。在我们那儿，冬至要吃饺子——「冬至不端饺子碗，冻掉耳朵没人管」，我妈每年都这么说。','yao|快一年半没回家了。要是赶不上这班飞机，今年又是一个人在宿舍过节。','me|会赶上的。','|你搓了搓冻僵的手。Dream 摘下一只手套塞给你。','yao|借你的，到站要还。走吧，风小一点了。']);
   addMem('musicbox');await fade(1,.4);if(!alive(tok))return;S.attic=false;SNOW.dens=1;AU.play('run',.3);AU.wind(.35);S.wx=S.p.x-260;compTeleport(S,-14);await fade(0,.4);S.wallStop=false;S.control=true}
  function drawAttic(S){ctx.fillStyle='#1c1218';ctx.fillRect(0,0,W,H);
   const g=ctx.createRadialGradient(160,110,10,160,110,170);g.addColorStop(0,'#5a3a2a');g.addColorStop(1,'#1a0f14');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
@@ -85,13 +92,13 @@ function Ch2(){
   await compArc(c,S.p.x-16,S.p.y,.55,20);compTeleport(S,-16);S.control=true;S.wx=Math.max(S.wx,S.p.x-210);S.wallStop=false}
  function startRescue(S){const c=S.c;for(let x=135;x<=140;x++){l.crumb[x+',6']={t:0,gone:true,rs:999};burst(x*TS+8,6*TS+4,6,['#5d3c44','#eef4ff'],60,{g:200})}AU.sfx('crumble');cam.shake=3;
   c.mode='script';c.fn=(c,dt)=>{c.x=141*TS-9;c.y=6*TS+1;c.face=1;c.st='hang'};
-  rescue={t:7,ok:false};S.wallSlow=true;bark('等、等一下——！拉我一把！');}
+  rescue={t:9,ok:false};S.wallSlow=true;bark('等、等一下——！拉我一把！');}
  async function pull(S){rescue.ok=true;S.control=false;AU.sfx('push');const c=S.c;c.fn=null;await compArc(c,141*TS+2,6*TS-13,.35,14);for(let x=135;x<=140;x++)l.crumb[x+',6'].rs=3;compTeleport(S,S.c.x-S.p.x);
   await say(['yao|……谢、谢了。','yao|我刚才真的以为要掉下去了。','me|你替我开了门。这下扯平了。','yao|扯平？不对。','yao|这叫——队友。','yao|比小组作业里的某些队友靠谱多了。']);
   S.wallSlow=false;S.wx=Math.min(S.wx,S.p.x-240);S.control=true}
  async function end(S){S.wallStop=true;S.control=false;S.p.vx=0;bellD.taken=true;AU.sfx('toll');
-  await say(['yao|一个铃铛？大概是从市政厅钟楼上掉下来的。','yao|你拿着吧。以后听到铃声，就会想起今晚被暴风雪追着跑的样子。','me|……这算什么好回忆。','yao|当然算。我们跑赢了。']);
-  addMem('bell');await wait(.8);await say(['yao|你看钟楼后面——雪已经堆成了一座山。','me|曼彻斯特哪来的山？','yao|今晚有了。旁边仓库里正好有一架旧雪橇。','yao|直线下坡，最短路径。别用那种眼神看我。']);nextCh(3)}
+  await say(['yao|可以啊，有点东西。一个铃铛——大概是从市政厅钟楼上掉下来的。','yao|你拿着。以后听到铃声，就会想起今晚被暴风雪追着跑的样子。']);
+  addMem('bell');await wait(.8);await say(['yao|钟楼后面，雪已经堆成了一座山。','me|曼彻斯特哪来的山？','yao|今晚有了。仓库里有架旧雪橇——直线下坡，最短路径。']);nextCh(3)}
  S.start=async function(){SNOW.wind=110;SNOW.dens=1;SNOW.fall=1.3;S.control=false;S.wallStop=true;AU.play('run',.3);AU.wind(.35);await fade(0,.8);await card('CHAPTER 02','屋顶狂奔','Run Through the Night',2.6);S.control=true;S.wallStop=false;S.wx=S.p.x-170};
  return S;
 }

@@ -59,7 +59,7 @@ function Plat(cfg){
  S.update=function(dt){
   S.t+=dt;const p=S.p,l=S.lvl;
   cfg.pre&&cfg.pre(S,dt);
-  if(!S.dead)updPlayer(p,dt,S);
+  if(!S.dead&&!S.catching)updPlayer(p,dt,S);else if(S.catching){p.vy=0;p.vx=0}
   updCrumb(l,dt,[p]);
   if(S.c){trailPush(S);const c=S.c;c.t+=dt;
    if(c.mode==='follow'){followTrail(c,S.trail,dt);c.st=!c.g?'jump':c.moving?'run':'idle';if(!c.moving&&Math.abs(c.x-p.x)>2)c.face=Math.sign(p.x-c.x)}
@@ -82,12 +82,14 @@ function Plat(cfg){
   for(const d of l.dec)if(d.k==='chili'&&!d.taken&&Math.abs(p.x+4-(d.x*TS+8))<12&&Math.abs(p.y+6-(d.y*TS-5))<16){d.taken=true;S.rage=8;AU.sfx('pickup');cam.shake=2;pop(p.x+4-cam.x,p.y-cam.y-10,'辣椒狂暴！','#ff8a4a');burst(p.x+4,p.y+6,16,['#ff7a3a','#ffd47a'],60,{g:-10});if(cfg.onChili)cfg.onChili(S)}
   // checkpoints
   for(const d of l.dec)if(d.cp&&!d.on&&p.x>d.x*TS-4){d.on=true;S.cp={x:d.x*TS+2,y:d.y*TS-13};cfg.onCp&&cfg.onCp(S,d)}
+  // about to fall into a gap: Dream reaches out, you have to grab her hand in time
+  if(!S.dead&&!S.catching&&S.c&&cfg.help!==false&&S.helpCool<=0&&p.vy>60&&p.y>p.safe.y+30&&Math.abs(S.c.x-p.x)<160&&(!cfg.canHelp||cfg.canHelp(S))){
+   let ground=false;const tx=Math.floor((p.x+4)/TS);for(let ty=Math.floor((p.y+p.h)/TS);ty<l.h;ty++)if(isSolid(l,tx,ty)||l.get(tx,ty)==='P'){ground=true;break}
+   if(!ground){S.catching=true;S.helpCool=9;const wasCtl=S.control;S.control=false;compTeleport(S,0);S.c.x=p.safe.x;S.c.y=p.safe.y;S.c.reach=2.5;AU.sfx('push');bark(failLine());
+    qte({mode:'timing',key:pick(['up','left','right']),time:1.3,title:'抓住 Dream 的手！'}).then(ok=>{S.catching=false;S.control=wasCtl;if(!alive)return;if(ok){p.x=p.safe.x;p.y=p.safe.y-1;p.vx=p.vy=0;p.dashT=0;p.inv=.6;compTeleport(S,-14);burst(p.x+4,p.y+6,12,'#fff3c4',50,{g:0});bark(pick(['抓住你了！','手给我——好，上来了。','反应还挺快嘛。']))}else{p.vy=120;bark('啊——没抓住！')}})}}
   // falling
   if(!S.dead&&p.y>l.h*TS+8){
-   if(S.c&&cfg.help!==false&&S.helpCool<=0&&Math.abs(S.c.x-p.x)<150&&(!cfg.canHelp||cfg.canHelp(S))){
-    S.helpCool=9;p.x=p.safe.x;p.y=p.safe.y-1;p.vx=p.vy=0;p.dashT=0;p.inv=.6;compTeleport(S,-14);S.c.reach=.7;AU.sfx('push');burst(p.x+4,p.y+6,10,'#fff3c4',50,{g:0});
-    bark(pick(['抓住你了！','手给我——好，上来了。','差一点点。下次跳早一点？','嘿，我在这儿呢。']));G.fails++;save()}
-   else S.die('fall')}
+   S.die('fall')}
   S.helpCool-=dt;if(S.c&&S.c.reach>0)S.c.reach-=dt;
   // camera
   const tx=clamp(p.x+4-W/2+p.face*28,0,l.w*TS-W),ty=clamp(p.y-H/2+8,0,l.h*TS-H);cam.x=lerp(cam.x,tx,Math.min(1,dt*5));cam.y=lerp(cam.y,ty,Math.min(1,dt*4));
@@ -135,7 +137,8 @@ function drawDec(d,x,y,S){
  case'bin':ctx.fillStyle=lg(x+3,0,x+11,0,['#1a1a22','#3a3a48','#1a1a22']);rr(x+3,y-11,8,11,1.2);ctx.fill();ctx.fillStyle='#2a2a34';rr(x+2.4,y-12.4,9.2,2,1);ctx.fill();ctx.fillStyle='#eef4ff';rr(x+2.4,y-13.4,9.2,1.4,.7);ctx.fill();bee(x+7,y-6,1.1);break;
  case'chili':if(!d.taken){const cy=y-6+Math.sin(realT*3)*1.5;glow(x+8,cy,14,'#ff7a3a',.5);ctx.fillStyle=lg(x+4,0,x+12,0,['#ff5a3a','#c82a1e']);ctx.beginPath();ctx.moveTo(x+5,cy-3);ctx.quadraticCurveTo(x+12,cy-4,x+12,cy+1);ctx.quadraticCurveTo(x+10,cy+4,x+7,cy+5);ctx.quadraticCurveTo(x+9,cy+1,x+5,cy-1);ctx.fill();line(x+5,cy-2,x+3.6,cy-4.2,.9,'#3a8a3a');ell(x+9,cy-2,1,.5,'rgba(255,255,255,.5)')}break;
  case'stall':drawStall(x,y,d.s);break;
- case'tree':{const h=d.h||60;ctx.fillStyle='#1a120c';ctx.fillRect(x+6.5,y-h*.25,3,h*.25);for(let k=0;k<5;k++){const ty=y-h+k*h*.15,w=h*(.08+k*.05);ctx.fillStyle=k%2?'#0e1d34':'#122440';ctx.beginPath();ctx.moveTo(x+8,ty);ctx.quadraticCurveTo(x+8-w*.5,ty+h*.12,x+8-w,ty+h*.22);ctx.lineTo(x+8+w,ty+h*.22);ctx.quadraticCurveTo(x+8+w*.5,ty+h*.12,x+8,ty);ctx.fill();ctx.fillStyle='rgba(150,180,225,.32)';ctx.beginPath();ctx.moveTo(x+8,ty);ctx.quadraticCurveTo(x+8-w*.4,ty+h*.08,x+8-w*.7,ty+h*.14);ctx.quadraticCurveTo(x+8,ty+h*.1,x+8+w*.6,ty+h*.13);ctx.quadraticCurveTo(x+8+w*.3,ty+h*.07,x+8,ty);ctx.fill()}break}
+ case'tree':{const h=d.h||60;if(!d.r)d.r=rng(d.x*13+7);const r=d.r;d.r=rng(d.x*13+7);snowPine(ctx,x+8,y,h,{r:d.r,dark:'#0f2a26',mid:'#18392f',snow:'#c8d6ee',shade:'#7f93b8'});break}
+ case'xmastree':{const h=70;snowPine(ctx,x+8,y,h,{r:rng(408)});const L=[[0,-60],[-6,-48],[6,-44],[-10,-34],[9,-30],[-13,-20],[12,-16],[-4,-26],[3,-38]];L.forEach(([dx,dy],i)=>{const c=['#ff5a4a','#ffd47a','#7fd0ff','#ff9fbe'][i%4],on=(Math.floor(realT*3)+i)%3;ell(x+8+dx,y+dy,1.1,1.1,on?c:'#555');if(on)glow(x+8+dx,y+dy,6,c,.5)});ctx.fillStyle='#ffe08a';ctx.beginPath();for(let i=0;i<10;i++){const rr2=i%2?1.6:4,a2=i/10*6.283-1.57;ctx.lineTo(x+8+Math.cos(a2)*rr2,y-h+2+Math.sin(a2)*rr2)}ctx.fill();glow(x+8,y-h+2,16,'#ffd47a',.7);glow(x+8,y-30,50,'#ffb04a',.18);for(let i=0;i<4;i++){ctx.fillStyle=['#c8352e','#2a8f84','#e8b850','#6a4ac8'][i];rr(x-4+i*6,y-5,5,5,1);ctx.fill()}break}
  case'lantern':{const on=d.on;ctx.fillStyle='#1a2034';ctx.fillRect(x+7,y-20,2,20);rr(x+5,y-2,6,2,1);ctx.fill();lampHead(x+8,y-19,on);if(on){glow(x+8,y-22,26,'#ffc86a',.7);glow(x+8,y-8,56,'#ffb04a',.16)}else glow(x+8,y-22,9,'#ffc86a',.22+Math.sin(realT*3+d.x)*.1);break}
  case'lever':{ctx.fillStyle='#3a4460';rr(x+3,y-4,10,4,1.5);ctx.fill();const a=d.on?.5:-.5;line(x+8,y-3,x+8+Math.sin(a)*9,y-3-Math.cos(a)*9,1.4,'#9aa6c4');ell(x+8+Math.sin(a)*9,y-3-Math.cos(a)*9,1.8,1.8,'#d0463c');break}
  case'bellpk':if(!d.taken){const by=y-10+Math.sin(realT*3)*2;glow(x+8,by,20,'#ffd47a',.6);ctx.fillStyle=lg(x+3,0,x+13,0,['#a87830','#ffe08a','#c9903c']);ctx.beginPath();ctx.moveTo(x+3.5,by+4);ctx.quadraticCurveTo(x+4,by-5.5,x+8,by-5.5);ctx.quadraticCurveTo(x+12,by-5.5,x+12.5,by+4);ctx.closePath();ctx.fill();rr(x+2.6,by+3.4,10.8,1.8,.9);ctx.fill();ell(x+8,by+6,1.2,1.2,'#7a5420');ell(x+8,by-6.6,1.2,1,'#c9903c')}break;

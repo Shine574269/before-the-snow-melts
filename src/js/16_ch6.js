@@ -16,18 +16,17 @@ function memIcon(k){const[c,g]=mkC(16,16,4);const r=(x,y,w,h,col)=>{g.fillStyle=
 function openAlbum(profile){return new Promise(res=>{const al=$('#album'),grid=al.querySelector('.grid'),memo=al.querySelector('.memo');grid.innerHTML='';memo.textContent='选一件看看。';
  let pf=al.querySelector('.profile');if(pf)pf.remove();
  if(profile&&G.done){pf=document.createElement('div');pf.className='profile';const h=document.createElement('b');h.textContent='Dream 的档案';pf.appendChild(h);
-  [['属性','火焰'],['守护星座','白羊座'],['生日','04.08'],['最喜欢','超辣拉面'],['专业','MSc Robotics · UoM'],['随身物品','红围巾、提灯、停在 04:08 的怀表'],['最爱的游戏','无畏契约（也爱看比赛）'],['口味','无辣不欢，绝不吃香菜']].forEach(([k,v])=>{const s=document.createElement('span');s.textContent=k+'：'+v;pf.appendChild(s)});al.insertBefore(pf,grid)}
- MEMORDER.forEach(k=>{const has=G.mem.includes(k),b=document.createElement('button');b.className='it'+(has?'':' empty');
-  if(has){b.appendChild(memIcon(k));const s=document.createElement('span');s.textContent=MEM[k].n;b.appendChild(s);
-   b.onclick=e=>{e.stopPropagation();[...grid.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');memo.innerHTML='';const t=document.createElement('b');t.textContent=MEM[k].n;memo.appendChild(t);memo.appendChild(document.createTextNode(MEM[k].d));AU.sfx('blip',1100)}}
-  else{const s=document.createElement('span');s.textContent='？？？';b.appendChild(s);b.disabled=true}
+  [['属性','火焰'],['守护星座','白羊座'],['生日','04.08'],['最喜欢','超辣拉面'],['专业','MSc Robotics · UoM'],['随身物品','红围巾、提灯、停在 04:08 的怀表'],['最爱的游戏','无畏契约（也爱看比赛）'],['口味','无辣不欢，绝不吃香菜']].forEach(([k,v])=>{const s=document.createElement('span');s.textContent=k+'：'+v;pf.appendChild(s)});al.querySelector('.side').appendChild(pf)}
+ MEMORDER.forEach((k,idx)=>{const has=G.mem.includes(k),b=document.createElement('button');b.className='pol'+(has?'':' empty');b.style.setProperty('--r',((idx*37)%9-4)+'deg');b.style.setProperty('--t',((idx*53)%5)*20+'deg');
+  const ph=has?memSnap(k):document.createElement('div');ph.className='ph';b.appendChild(ph);const cap=document.createElement('span');cap.className='cap';cap.textContent=has?MEM[k].n:'？？？';b.appendChild(cap);
+  if(has)b.onclick=e=>{e.stopPropagation();[...grid.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');memo.innerHTML='';const t=document.createElement('b');t.textContent=MEM[k].n;memo.appendChild(t);memo.appendChild(document.createTextNode(MEM[k].d));AU.sfx('blip',1100)};else b.disabled=true;
   grid.appendChild(b)});
  const cnt={'酸':0,'甜':0,'苦':0,'辣':0};G.mem.forEach(k=>{const f=MEM[k]&&MEM[k].f;if(f)for(const ch of f)if(ch in cnt)cnt[ch]++});const tot=Object.values(cnt).reduce((a,b)=>a+b,0)||1;
- let ts=al.querySelector('.taste');if(!ts){ts=document.createElement('div');ts.className='taste';al.insertBefore(ts,memo)}ts.innerHTML='';const cap=document.createElement('span');cap.textContent='今晚的味道';ts.appendChild(cap);const barE=document.createElement('div');barE.className='tb';
+ let ts=al.querySelector('.taste');if(!ts){ts=document.createElement('div');ts.className='taste';al.querySelector('.side').appendChild(ts)}ts.innerHTML='';const cap=document.createElement('span');cap.textContent='今晚的味道';ts.appendChild(cap);const barE=document.createElement('div');barE.className='tb';
  [['酸','#c8d65a'],['甜','#ff9fbe'],['苦','#8a7a9a'],['辣','#ff6a4a']].forEach(([k,c])=>{if(!cnt[k])return;const seg=document.createElement('i');seg.style.background=c;seg.style.flex=cnt[k];seg.textContent=k;barE.appendChild(seg)});ts.appendChild(barE);
  al.hidden=false;const btn=$('#albumClose');UI.album=true;
  const close=()=>{al.hidden=true;UI.album=false;btn.onclick=null;IN.hit={};res()};btn.onclick=e=>{e.stopPropagation();close()};UI.albumClose=close;
- const first=grid.querySelector('.it:not(.empty)');if(first)setTimeout(()=>first.click(),50)})}
+ const first=grid.querySelector('.pol:not(.empty)');if(first)setTimeout(()=>first.click(),50)})}
 function Ch6(){
  const S={t:0,me:{x:-20,face:1,st:'run'},yao:{x:-36,face:1,st:'run'},train:null,stay:false,stayT:0,lineT:20,ended:false};
  const GY=150,BX=146;
@@ -35,12 +34,12 @@ function Ch6(){
   if(S.walk){for(const[c,tx]of [[S.me,BX],[S.yao,BX+16]]){if(c.x<tx){c.x=Math.min(tx,c.x+42*dt);c.st='run'}else c.st='sit'}}
   if(S.train){const t=S.train;if(t.state==='in'){t.x=lerp(t.x,t.tx,Math.min(1,dt*1.1));}else if(t.state==='out'){t.v+=dt*40;t.x-=t.v*dt}}
   if(S.board){const c=S.me;if(c.x>S.board){c.x-=40*dt;c.st='run';c.face=-1}else{c.st='idle';c.hide=true}}
-  if(S.stay){S.stayT+=dt;S.lineT-=dt;if(S.lineT<=0){S.lineT=rand(18,30);bark(pick(['雪好像小了。','听，钟声。','下次错过末班车，记得先买香肠。','下学期的设计项目，我们一组吧？','下次一起打瓦吧，我带你上分。','冠军赛那天，一起看比赛？','回国第一件事：吃一碗超辣的拉面。不放香菜。','这里的雪，明天会化吗？','……','那个雪人现在应该还在等车吧。','今晚的星星，比平时多。']))}
+  if(S.stay){S.stayT+=dt;S.lineT-=dt;if(S.lineT<=0){S.lineT=rand(18,30);bark(pick(['雪好像小了。','听，钟声。','下次错过末班车，记得先买香肠。','下学期的设计项目，我们一组吧？','下次一起打瓦吧，我带你上分。','冠军赛那天，一起看比赛？','回国第一件事：吃一碗超辣的拉面。不放香菜。','春节的时候，唐人街有舞龙。一起去看？','英国人圣诞节吃百果馅饼，我还是更想吃饺子。','这里的雪，明天会化吗？','……','那个雪人现在应该还在等车吧。','今晚的星星，比平时多。']))}
    if(S.stayT>8&&$('#stay').hidden){$('#stay').hidden=false;$('#stay').style.opacity=1}
    S.yao.face=Math.floor(S.t/6)%3===0?-1:1}
   if(UI.album){if(hit('act'))UI.albumClose&&UI.albumClose()}else if(S.stay&&hit('act'))openAlbum();
  };
- S.draw=function(){ctx.drawImage(BG.dawn,0,0);glow(250,150,90,'#ffd0a0',.25);layer(BG.mtn,0,52);layer(BG.manc,0,44);fogBand(110,40,.2,'255,200,170');
+ S.draw=function(){ctx.drawImage(BG.dawn,0,0,W,H);glow(250,150,90,'#ffd0a0',.25);layer(BG.mtn,0,52);layer(BG.manc,0,44);fogBand(110,40,.2,'255,200,170');
   if(S.train&&S.train.back)drawTrain(S.train.x,GY-4);
   fr(0,GY,W,H-GY,'#2a3150');fr(0,GY,W,4,'#eef4ff');fr(0,GY+4,W,1,'#b5c6e4');for(let x=0;x<W;x+=24)fr(x+4,GY+9,14,1,'#353e62');
   drawPiccadilly(GY);drawDec({k:'lamp'},60,GY);drawDec({k:'lamp'},250,GY);drawDec({k:'bench'},BX-6,GY);drawDec({k:'clock'},212,GY);
@@ -48,7 +47,7 @@ function Ch6(){
   if(S.train&&!S.train.back)drawTrain(S.train.x,GY+30);
   drawFx(0,0);if(S.flash>0){S.flash-=.05;ctx.fillStyle='rgba(255,255,255,'+Math.max(0,S.flash)+')';ctx.fillRect(0,0,W,H)}};
  S.start=async function(){const tok=sceneTok;SNOW.wind=-6;SNOW.dens=.5;SNOW.fall=.5;AU.wind(.06);AU.play('ending',2);
-  await fade(0,1.6);await card('CHAPTER 06','在雪融化之前','Before the Snow Melts',3);if(!alive(tok))return;S.walk=true;await wait(4.6);if(!alive(tok))return;S.walk=false;S.me.st='sit';S.yao.st='sit';
+  await fade(0,1.6);await card('CHAPTER 07','在雪融化之前','Before the Snow Melts',3);if(!alive(tok))return;S.walk=true;await wait(4.6);if(!alive(tok))return;S.walk=false;S.me.st='sit';S.yao.st='sit';
   await say(['|Piccadilly 站。危机解除了，雪变得很轻，像是不舍得落地。','yao|调度员说，列车二十分钟后重新发车。','yao|我们终于有时间坐下来了。','me|今晚好长。','yao|嗯。跑过了屋顶，坐过了雪橇，还把市政厅的大钟敲醒了。','yao|这些写进 CPD 报告里，老师会信吗？','yao|要看看吗？我们一路留下的东西。']);
   await openAlbum();if(!alive(tok))return;
   S.yao.face=-1;await say(['yao|……原来才过去了几个小时。']);
@@ -70,7 +69,7 @@ function Ch6(){
   await say(['yao|那——就到这里吧。','yao|梦结束了，也不代表发生过的事情就不存在了。','yao|下次有机会，再一起冒险吧。','yao|一路顺风，队友。','yao|下学期实验室见。别再把小车撞墙了。','me|……你也是。']);
   S.me.st='idle';S.me.x-=2;S.board=60;await wait(3);if(!alive(tok))return;AU.sfx('horn');S.train.state='out';S.train.v=0;await wait(1.5);
   S.yao.st='idle';S.yao.face=-1;bark('拜拜——！','yao',3);await wait(2.5);if(!alive(tok))return;
-  await fade(1,2.5);G.unlocked=6;G.done=true;save();showEnd()};
+  await fade(1,2.5);G.unlocked=7;G.done=true;save();showEnd()};
  return S;
 }
 async function showEnd(){const e=$('#endtx');e.innerHTML='';const L=['世界上有很多条路。','很高兴有一小段，是我们一起走的。','','谢谢你陪我走完这段小小的旅程。','今年认识你，是一件挺开心的事。','希望以后的日子里，我们也能遇到很多好玩的事情。'];
@@ -88,3 +87,20 @@ function showResult(){const sc=runScore(),res=$('#lbPanel .res');res.innerHTML='
  else{const p=document.createElement('p');p.className='msg';p.textContent='选章游玩不计入排行榜。从「开始旅程」完整通关就能上榜。';res.appendChild(p)}
  $('#lbPanel').hidden=false;renderBoard()}
 function submitLocalOnly(name){const was=BOARD.live;BOARD.live=false;submitScore(name);BOARD.live=was;renderBoard()}
+
+// polaroid snapshots of each memory, painted with the game's own brushes
+function memSnap(k){const[c,g]=mkC(120,90,3);const old=ctx;ctx=g;const sky=(a,b)=>{ctx.fillStyle=lg(0,0,0,90,[a,b]);ctx.fillRect(0,0,120,90)};const ground=(y,col='#e8eefb')=>{ctx.fillStyle=col;ctx.fillRect(0,y,120,90-y)};
+ try{switch(k){
+ case'ticket':sky('#0b1640','#3a4f96');ground(70);drawDec({k:'lamp'},14,70);drawDec({k:'bench'},44,70);drawChar('me',52,64,{st:'sit',face:1});drawChar('yao',62,64,{st:'sit',face:-1});ctx.fillStyle='#f6ecd2';rr(84,20,26,14,1.5);ctx.fill();ctx.fillStyle='#d0463c';ctx.fillRect(104,21,3,12);break;
+ case'ring':sky('#1a1030','#5a3050');ground(76,'#d8e0f4');drawStall(30,76,'ring');drawChar('me',18,76,{face:1});drawChar('yao',100,76,{face:-1,st:'build'});ctx.strokeStyle='#ffd47a';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(60,30,5,2.4,0,0,6.283);ctx.stroke();break;
+ case'snowman':sky('#0b1640','#3a4f96');ground(70);drawSnowman(50,70,1);drawChar('yao',72,70,{face:-1,st:'build'});break;
+ case'bell':sky('#070d2a','#2a3f80');ctx.fillStyle='#4a2a3a';ctx.fillRect(0,66,120,24);ctx.fillStyle='#eef4ff';ctx.fillRect(0,64,120,4);drawDec({k:'bellpk',taken:false},50,64);drawChar('me',30,64,{face:1,wind:1});drawChar('yao',88,64,{face:-1,wind:1});break;
+ case'musicbox':sky('#2a1a16','#5a3a2a');glow(60,50,40,'#ffc86a',.5);ctx.fillStyle='#7a5038';ctx.fillRect(48,52,24,12);ctx.fillStyle='#c9903c';ctx.fillRect(52,46,16,6);drawChar('me',36,74,{st:'sit',face:1});drawChar('yao',84,74,{st:'sit',face:-1});break;
+ case'soup':sky('#2a1810','#6a3a22');glow(60,60,40,'#ff9a4a',.55);ctx.fillStyle='#5a6478';rr(46,48,28,16,3);ctx.fill();for(let i=0;i<3;i++)ell(52+i*8,42-i*2,2,3,'rgba(255,255,255,.5)');drawChar('me',30,80,{face:1});drawChar('yao',90,80,{face:-1});break;
+ case'photo':{ctx.fillStyle='#0b1640';ctx.fillRect(0,0,120,90);ctx.save();ctx.scale(120/W,90/H);auroraOn(ctx,1,rng(3));ctx.restore();ctx.save();ctx.translate(60,58);ctx.rotate(-.15);ctx.fillStyle='#7a5038';ctx.fillRect(-16,-2,32,4);drawChar('me',-6,-1,{st:'sit',face:1,wind:1});drawChar('yao',6,-1,{st:'sit',face:1,wind:1});ctx.restore();ctx.filter='blur(.6px)';ctx.drawImage(c,0,0,120,90);ctx.filter='none';break}
+ case'glove':sky('#03060e','#0b1428');glow(60,46,36,'#ffc86a',.6);drawDec({k:'lantern',on:true},40,70);drawDec({k:'glove'},62,70);break;
+ case'heart':sky('#070d2a','#3a2a5a');glow(60,40,46,'#ffb04a',.6);ctx.fillStyle='#ffd47a';ctx.beginPath();ctx.moveTo(60,58);ctx.bezierCurveTo(40,44,48,26,60,36);ctx.bezierCurveTo(72,26,80,44,60,58);ctx.fill();drawChar('me',30,84,{st:'fly',face:1});drawChar('yao',90,84,{st:'fly',face:-1});break;
+ case'booth':ctx.fillStyle='#f6f1e6';ctx.fillRect(0,0,120,90);for(let i=0;i<2;i++){ctx.fillStyle=i?'#3a4f96':'#5a6fb8';ctx.fillRect(14+i*48,8,44,74);drawChar('me',30+i*48,78,{face:1,blush:i===1});drawChar('yao',44+i*48,78,{face:i?1:-1})}break;
+ case'promise':ctx.fillStyle='#ffe58a';ctx.fillRect(0,0,120,90);ctx.fillStyle='#ffd04a';ctx.fillRect(0,0,120,10);ctx.fillStyle='#6a4a20';ctx.font='7px "Ma Shan Zheng","Noto Serif SC",serif';ctx.fillText('下次比赛一起看。',12,32);ctx.fillText('输了的人请吃超辣拉面',12,48);ctx.fillText('——不放香菜。',12,64);ctx.fillText('Dream',80,80);break;
+ default:sky('#0b1640','#3a4f96')}}catch(e){}
+ ctx=old;return c}
