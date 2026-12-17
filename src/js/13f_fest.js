@@ -1,7 +1,7 @@
 // ===== Chapter 4: The Christmas Festival at Albert Square =====
 // the brightest night of the story: snowball duel, co-op kitchen, concert, fireworks
 // — then the clock tower stops and the second half begins
-const ACH={aries:['白羊座星图','在极光里找到了 Dream 的星座'],p0408:['0408','猜中了礼物盒的密码'],spicy:['变态辣挑战','做出了隐藏菜单「变态辣拉面」'],snowking:['雪球之王','在雪球对决里赢了 Dream'],maestro:['完美同步','音乐会同步率达到 90%']};
+const ACH={aries:['白羊座星图','在极光里找到了 Dream 的星座'],p0408:['0408','猜中了礼物盒的密码'],spicy:['变态辣挑战','做出了隐藏菜单「变态辣拉面」'],snowking:['雪球之王','在雪球对决里赢了 Dream'],maestro:['完美同步','音乐会同步率达到 90%'],bees:['城市的蜜蜂','找齐了藏在曼彻斯特的八只蜜蜂']};
 function addAch(id){G.ach=G.ach||[];if(G.ach.includes(id)||!ACH[id])return;G.ach.push(id);save();UI.toast('隐藏成就',ACH[id][0]);AU.sfx('perfect',.7)}
 function ChFest(){
  const GY=150,WW=600,SPOT={snow:{x:96,n:'雪球对决'},cook:{x:214,n:'限时合作厨房'},music:{x:338,n:'广场音乐会'},lock:{x:452,n:'树下的密码礼物盒'},fire:{x:548,n:'烟花'}};

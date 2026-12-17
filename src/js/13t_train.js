@@ -26,7 +26,7 @@ function ChTrain(){
   if(ctl&&hit('dash')){S.wp=(S.wp+1)%3;AU.sfx('blip',900+S.wp*200);pop(p.x,p.y-12,WPN[S.wp][0],'#bfe8ff');if(!S.wpTip){S.wpTip=1;bark('冰霰弹打一群，冰锥能穿透冰壳。看情况换！')}}
   if(S.rel>0){S.rel-=dt;if(S.rel<=0){S.ammo=6;AU.sfx('gate',.3)}}
   if(ctl&&(hit('shoot')||held('shoot'))&&p.cd<=0&&!(S.wp===1&&S.rel>0)){const sy=p.y+(p.duck?8:5);let vx=p.face*300,vy=0;const tg=S.en.filter(e=>!e.dead&&Math.sign(e.x-p.x)===p.face).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];if(tg){const dx=tg.x-p.x,dy=tg.y-sy;if(Math.abs(dy)<Math.abs(dx)*2.5+30){const L=Math.hypot(dx,dy);vx=dx/L*300;vy=dy/L*300}}
-   if(S.wp===0){p.cd=hit('shoot')?.16:.22;S.shots.push({x:p.x+p.face*6,y:sy,vx,vy,life:.9,me:1,dmg:1});AU.sfx('shoot')}
+   if(S.wp===0){p.cd=hit('shoot')?.16:.22;S.shots.push({x:p.x+p.face*6,y:sy,vx,vy,life:.9,me:1,dmg:(G.items||[]).includes('steady')?1.3:1});AU.sfx('shoot')}
    else if(S.wp===1){p.cd=.5;const a0=Math.atan2(vy,vx);for(let i=-2;i<=2;i++){const a=a0+i*.13;S.shots.push({x:p.x+p.face*6,y:sy,vx:Math.cos(a)*260,vy:Math.sin(a)*260,life:.45,me:1,dmg:1,sp:1})}AU.sfx('crash',.35);cam.shake=1.5;if(--S.ammo<=0)S.rel=1.3}
    else{p.cd=.85;S.shots.push({x:p.x+p.face*6,y:sy,vx:vx*1.3,vy:vy*1.3,life:1,me:1,dmg:3,pierce:1,hitSet:[]});AU.sfx('shield',.5)}}
   // Dream's fire: gauge fills with kills, E unleashes it
