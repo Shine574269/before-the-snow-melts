@@ -18,6 +18,9 @@ function openAlbum(){return new Promise(res=>{const al=$('#album'),grid=al.query
    b.onclick=e=>{e.stopPropagation();[...grid.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');memo.innerHTML='';const t=document.createElement('b');t.textContent=MEM[k].n;memo.appendChild(t);memo.appendChild(document.createTextNode(MEM[k].d));AU.sfx('blip',1100)}}
   else{const s=document.createElement('span');s.textContent='？？？';b.appendChild(s);b.disabled=true}
   grid.appendChild(b)});
+ const cnt={'酸':0,'甜':0,'苦':0,'辣':0};G.mem.forEach(k=>{const f=MEM[k]&&MEM[k].f;if(f)for(const ch of f)if(ch in cnt)cnt[ch]++});const tot=Object.values(cnt).reduce((a,b)=>a+b,0)||1;
+ let ts=al.querySelector('.taste');if(!ts){ts=document.createElement('div');ts.className='taste';al.insertBefore(ts,memo)}ts.innerHTML='';const cap=document.createElement('span');cap.textContent='今晚的味道';ts.appendChild(cap);const barE=document.createElement('div');barE.className='tb';
+ [['酸','#c8d65a'],['甜','#ff9fbe'],['苦','#8a7a9a'],['辣','#ff6a4a']].forEach(([k,c])=>{if(!cnt[k])return;const seg=document.createElement('i');seg.style.background=c;seg.style.flex=cnt[k];seg.textContent=k;barE.appendChild(seg)});ts.appendChild(barE);
  al.hidden=false;const btn=$('#albumClose');UI.album=true;
  const close=()=>{al.hidden=true;UI.album=false;btn.onclick=null;IN.hit={};res()};btn.onclick=e=>{e.stopPropagation();close()};UI.albumClose=close;
  const first=grid.querySelector('.it:not(.empty)');if(first)setTimeout(()=>first.click(),50)})}
@@ -39,12 +42,16 @@ function Ch6(){
   drawDec({k:'canopy',w:20},0,GY);drawDec({k:'lamp'},60,GY);drawDec({k:'lamp'},250,GY);drawDec({k:'bench'},BX-6,GY);drawDec({k:'clock'},212,GY);
   const m=S.me,y=S.yao;if(!y.hide)drawChar('yao',y.x,GY-(y.st==='sit'?6:0),{face:y.face,st:y.st,t:S.t});if(!m.hide)drawChar('me',m.x,GY-(m.st==='sit'?6:0),{face:m.face,st:m.st,t:S.t});
   if(S.train&&!S.train.back)drawTrain(S.train.x,GY+30);
-  drawFx(0,0)};
+  drawFx(0,0);if(S.flash>0){S.flash-=.05;ctx.fillStyle='rgba(255,255,255,'+Math.max(0,S.flash)+')';ctx.fillRect(0,0,W,H)}};
  S.start=async function(){const tok=sceneTok;SNOW.wind=-6;SNOW.dens=.5;SNOW.fall=.5;AU.wind(.06);AU.play('ending',2);
   await fade(0,1.6);await card('CHAPTER 06','在雪融化之前','Before the Snow Melts',3);if(!alive(tok))return;S.walk=true;await wait(4.6);if(!alive(tok))return;S.walk=false;S.me.st='sit';S.yao.st='sit';
   await say(['|Piccadilly 站。危机解除了，雪变得很轻，像是不舍得落地。','yao|调度员说，列车二十分钟后重新发车。','yao|我们终于有时间坐下来了。','me|今晚好长。','yao|嗯。跑过了屋顶，坐过了雪橇，还把市政厅的大钟敲醒了。','yao|这些写进 CPD 报告里，老师会信吗？','yao|要看看吗？我们一路留下的东西。']);
   await openAlbum();if(!alive(tok))return;
-  S.yao.face=-1;await say(['yao|……原来才过去了几个小时。','|远处传来列车的汽笛声。']);AU.sfx('horn');
+  S.yao.face=-1;await say(['yao|……原来才过去了几个小时。']);
+  if(G.mem.includes('soup'))await say(['yao|对了，还有这个。','|她从背包里拿出保温杯，倒了两小杯。还是温的。','yao|……咦？','yao|怎么只剩甜味了？','me|其他味道，路上都尝过了吧。']);
+  await say(['yao|那边有一台老式拍照机！最后拍一张吧。','me|现在？','yao|就现在。三、二——']);
+  for(let i=0;i<4;i++){AU.sfx('photo');S.flash=1;await wait(.7)}if(!alive(tok))return;addMem('booth');
+  await say(['yao|……第三张你闭眼了。','me|第四张你没看镜头。','yao|那张最好。','|远处传来列车的汽笛声。']);AU.sfx('horn');
   S.train={x:420,tx:-40,state:'in',back:true};await wait(3.2);if(!alive(tok))return;
   await say(['yao|你的车到了。','me|你呢？','yao|我的在对面。去机场，回家过圣诞。']);AU.play('farewell',2.5);await wait(2);if(!alive(tok))return;
   await say(['yao|对了——','yao|如果没有错过那班车，你会不会觉得今天更好一点？']);
@@ -53,13 +60,15 @@ function Ch6(){
   else if(c===1)await say(['yao|只是"不错"？……好吧，我接受。','yao|你也是。不错的那种。']);
   else{await say(['yao|……好啊。','yao|反正列车也会等一会儿的。']);S.stay=true;S.lineT=14;hint('<kbd>E</kbd> 翻看相册 · 想走的时候，点「该出发了」',8);
    await new Promise(r=>{$('#stay').onclick=e=>{e.stopPropagation();$('#stay').hidden=true;r()}});if(!alive(tok))return;S.stay=false;$('#hint').hidden=true}
+  await say(['yao|天快亮了。','yao|等太阳出来，雪就会化。曼彻斯特又会变回平常那个下雨的曼彻斯特。','yao|不过——今晚还挺好玩的，对吧？']);
+  if(G.mem.includes('glove'))await say(['me|到站了。手套，还你。','yao|……一只留着吧。','yao|下学期在实验室看到它，就会想起今晚。']);
   await say(['yao|那——就到这里吧。','yao|一路顺风，队友。','yao|下学期实验室见。别再把小车撞墙了。','me|……你也是。']);
   S.me.st='idle';S.me.x-=2;S.board=60;await wait(3);if(!alive(tok))return;AU.sfx('horn');S.train.state='out';S.train.v=0;await wait(1.5);
   S.yao.st='idle';S.yao.face=-1;bark('拜拜——！','yao',3);await wait(2.5);if(!alive(tok))return;
   await fade(1,2.5);G.unlocked=6;G.done=true;save();showEnd()};
  return S;
 }
-async function showEnd(){const e=$('#endtx');e.innerHTML='';const L=['世界上有很多条路。','很高兴有一小段，是我们一起走的。'];
+async function showEnd(){const e=$('#endtx');e.innerHTML='';const L=['世界上有很多条路。','很高兴有一小段，是我们一起走的。','','谢谢你陪我走完这段小小的旅程。','今年认识你，是一件挺开心的事。','希望以后的日子里，我们也能遇到很多好玩的事情。'];
  const ps=L.map(t=>{const p=document.createElement('p');p.textContent=t;e.appendChild(p);return p});const mc=document.createElement('p');mc.className='mc';mc.textContent='Merry Christmas.';e.appendChild(mc);const dd=document.createElement('p');dd.className='dd';dd.textContent='献给 UoM MSc Robotics 的每一位同学 —— Dream';e.appendChild(dd);
  const b=document.createElement('button');b.className='btn again';b.textContent='回到标题';b.onclick=ev=>{ev.stopPropagation();e.hidden=true;toTitle()};e.appendChild(b);
  e.hidden=false;$('#fade').style.opacity=0;const tok=sceneTok;

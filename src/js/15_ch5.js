@@ -18,7 +18,7 @@ function Ch5(){
   ()=>{let a=B.t;for(let i=0;i<30;i++)emit.push({t:i*.08,f:()=>{shoot(B.x,B.y+10,a,62);shoot(B.x,B.y+10,a+Math.PI,62);a+=.27}})},
   ()=>{for(let i=0;i<3;i++)emit.push({t:i*.4,f:()=>bul.push({x:B.x+(i-1)*40,y:B.y+18,vx:(i-1)*12,vy:60,r:5,k:'b',life:5})})},
   ()=>{for(let i=0;i<3;i++)emit.push({t:i*.35,f:()=>fan(Y,7,.15,78)})},
-  ()=>{const gap=8+Math.random()*7|0;for(let i=0;i<11;i++){if(i>=gap-1&&i<=gap+1)continue;bul.push({x:-6,y:72+i*10,vx:55,vy:0,r:2.5,k:'s',life:8})}ring(10,40,B.t)},
+  ()=>{const gap=8+Math.random()*7|0;for(let i=0;i<11;i++){if(i>=gap-1&&i<=gap+1)continue;bul.push({x:-6,y:72+i*10,vx:55,vy:0,r:2.5,k:'s',life:8})}if(!S.grab&&!Y.down){const gy=72+gap*10;pop(Y.x,Y.y-16,P.y>gy?'暗号：往上！':'暗号：往下！','#62d6c6')}ring(10,40,B.t)},
   ()=>{ring(22,52,B.t);emit.push({t:.6,f:()=>fan(P,3,.3,90)});emit.push({t:.9,f:()=>ring(22,52,B.t+.15)})},
   ()=>{for(let i=0;i<16;i++)bul.push({x:rand(10,310),y:rand(-40,0),vx:0,vy:rand(42,60),r:3,k:'f',sw:rand(0,6),life:7});fan(P,5,.2,75)}];
  // ---- helpers ----
@@ -27,9 +27,9 @@ function Ch5(){
    u.hp--;u.inv=1.2;AU.sfx('hurt');cam.shake=3;burst(u.x,u.y,10,'#ff9a8a',50,{g:0});
    if(u===Y&&Y.hp<=0){Y.down=true;Y.rev=0;bark('我、我没事……你先——','yao')}
    if(u===P&&P.hp<=0)fail();return}
-  if(SH.inv>0)return;SH.hp--;SH.inv=1;AU.sfx('hurt');cam.shake=3;const u=who==='p'?P:Y;burst(u.x,u.y,12,'#ff9a8a',50,{g:0});pop(u.x,u.y-10,'-1','#ff8a8a');
+  if(SH.inv>0)return;SH.hp--;SH.inv=1;if(SH.hp===1&&!S.endured&&S.phase>=2){S.endured=true;S.endure=10;HB.vol=1.6;bark('没事。我在。……撑住，十秒就好。')}AU.sfx('hurt');cam.shake=3;const u=who==='p'?P:Y;burst(u.x,u.y,12,'#ff9a8a',50,{g:0});pop(u.x,u.y-10,'-1','#ff8a8a');
   if(SH.hp<=0)fail()}
- async function fail(){if(S.failing)return;S.failing=true;S.fails++;const tok=sceneTok;S.ctrlB=false;timeScale=1;$('#hint').hidden=true;await fade(1,.5);if(!alive(tok))return;
+ async function fail(){if(S.failing)return;S.failing=true;S.fails++;S.endure=0;S.endured=false;S.grab=null;S.grabbed=false;const tok=sceneTok;S.ctrlB=false;timeScale=1;$('#hint').hidden=true;await fade(1,.5);if(!alive(tok))return;
   bul.length=0;emit.length=0;shots.length=0;
   if(S.phase===1){B.hp=BMAX;P.hp=5;Y.hp=5;Y.down=false;P.sh=Y.sh=1}else{S.phase=2;B.hp=P1END;SH.hp=SH.max;S.qte=0;S.slow=1;HB.period=.86;HB.vol=1;AU.bossSync();ARR.boss.lvl=2}
   P.x=140;P.y=150;Y.x=180;Y.y=150;P.inv=Y.inv=SH.inv=1.5;Y.push=0;B.patT=2;
@@ -44,11 +44,20 @@ function Ch5(){
   await wait(1.2);if(!alive(tok))return;
   await say(['|钟声震碎了两人身上的护符。','yao|……护符碎了。','yao|单靠一个人，好像真的不太行。','yao|要不，这次一起？','me|一起。']);
   S.phase=1.5;S.merge=0;AU.sfx('shield');for(let i=0;i<60&&alive(tok);i++){S.merge=i/59;await wait(1/50)}
-  S.phase=2;ARR.boss.lvl=2;SH.hp=SH.max;await card('SHARED HEARTBEAT','两个人，一条生命值','One heartbeat, two lives',2.4);if(!alive(tok))return;
-  B.patT=2.5;S.ctrlB=true;P.inv=Y.inv=SH.inv=1;
+  S.phase=2;ARR.boss.lvl=2;const m=G.mem,buffs=[];
+  if(m.includes('soup')){SH.max=12;buffs.push('酸甜苦辣汤：共享生命 +2')}
+  if(m.includes('ring')){S.pushCd=5;buffs.push('竹圈：Dream的援手更快')}
+  if(m.includes('musicbox')){S.bspd=.88;buffs.push('八音盒：弹幕变慢')}
+  if(m.includes('bell')){S.jmul=1.2;buffs.push('铃铛：合击更强')}
+  if(m.includes('photo')){S.pwin=.095;buffs.push('极光照片：完美判定更宽')}
+  SH.hp=SH.max;S.buffs=buffs;await card('SHARED HEARTBEAT','两个人，一条生命值','One heartbeat, two lives',2.4);if(!alive(tok))return;
+  B.patT=2.5;S.ctrlB=true;P.inv=Y.inv=SH.inv=1;if(S.buffs.length){UI.toast('一路的回忆，变成了力量',S.buffs.join(' · '));UI.toastT=7}
   hint('跟着心跳按 <kbd>空格</kbd>：合击（要靠近Dream）',6);
   await wait(6.5);if(!alive(tok)||S.phase!==2)return;hint('按住 <kbd>K</kbd>：守护——替Dream挡下子弹',6);bark('跟着心跳——咚、咚！');
   await wait(6.5);if(!alive(tok)||S.phase!==2)return;hint('别离得太远，连接会流失',5)}
+ function grabYao(){S.grabbed=true;S.grab={hp:70,x:B.x+34,y:B.y+36};AU.sfx('break');cam.shake=8;burst(Y.x,Y.y,20,'#9fe6ff',80,{g:0});bark('——啊！放开我！');hint('打碎困住 Dream 的冰链！',6)}
+ function freeYao(){const g=S.grab;S.grab=null;AU.sfx('break');AU.sfx('pickup');cam.shake=6;burst(g.x,g.y,30,['#9fe6ff','#fff'],100,{g:60});Y.inv=2;Y.x=clamp(P.x+20,10,310);Y.y=P.y;$('#hint').hidden=true;
+  bark('……你一个人，也打得这么拼命啊。');setTimeout(()=>{if(S.phase===2)bark('队友不就是这样吗。','me')},2600)}
  async function toPhase3(){S.ctrlB=false;S.phase=3;const tok=sceneTok;bul.length=0;emit.length=0;AU.cut();HB.vol=1.35;cam.shake=6;
   bark('……音乐停了。');await wait(1.6);if(!alive(tok))return;bark('只剩心跳了。听——跟着它，一起。');await wait(1.4);if(!alive(tok))return;
   S.slow=.35;S.qte=0;S.curtT=0;S.ctrlB=true;hint('在心跳上按 <kbd>空格</kbd> · 还差 8 拍',30)}
@@ -74,46 +83,51 @@ function Ch5(){
   for(const u of [P,Y])if(S.phase===1&&!u.sh){u.shT-=dt;if(u.shT<=0){u.sh=1;AU.sfx('shield',.5)}}
   // auto fire
   if(ctl&&S.phase<3){P.cd-=dt;if(P.cd<=0){P.cd=.11;shots.push({x:P.x-3,y:P.y-8,vy:-300,d:1},{x:P.x+3,y:P.y-8,vy:-300,d:1});}
-   if(!Y.down){Y.cd-=dt;if(Y.cd<=0){Y.cd=.2;shots.push({x:Y.x,y:Y.y-8,vy:-280,d:1,y2:1})}}}
+   if(!Y.down&&!S.grab){Y.cd-=dt;if(Y.cd<=0){Y.cd=.2;shots.push({x:Y.x,y:Y.y-8,vy:-280,d:1,y2:1})}}}
   // Yao AI
-  if(Y.down){Y.y=Math.min(172,Y.y+20*dt);if(dist(P.x,P.y,Y.x,Y.y)<16){Y.rev+=dt;if(Y.rev>1.1){Y.down=false;Y.hp=3;Y.inv=1.5;AU.sfx('pickup');bark(pick(['……谢了。换我来掩护你！','我还能打！','你拉我起来的样子，好像在屋顶上那次。']))}}else Y.rev=Math.max(0,Y.rev-dt)}
+  if(S.grab){S.grab.x=B.x+34;S.grab.y=B.y+36;Y.x=S.grab.x;Y.y=S.grab.y+12;Y.face=-1}
+  else if(Y.down){Y.y=Math.min(172,Y.y+20*dt);if(dist(P.x,P.y,Y.x,Y.y)<16){Y.rev+=dt;if(Y.rev>1.1){Y.down=false;Y.hp=3;Y.inv=1.5;AU.sfx('pickup');bark(pick(['……谢了。换我来掩护你！','我还能打！','你拉我起来的样子，好像在屋顶上那次。']))}}else Y.rev=Math.max(0,Y.rev-dt)}
   else{const off=S.phase>=2?16:28;if(P.x>270)Y.side=-1;else if(P.x<50)Y.side=1;let tx=P.x+off*Y.side,ty=P.y+3;
    Y.react-=dt;if(Y.react<=0){Y.react=.09;let ax=0,ay=0;for(const b of bul){const dx=Y.x-b.x,dy=Y.y-b.y,L=Math.hypot(dx,dy);if(L<30&&(b.vx*dx+b.vy*dy)>0){ax+=dx/L*(30-L);ay+=dy/L*(30-L)}}Y.dx=ax;Y.dy=ay}
    let vx=(tx-Y.x)*2.2+Y.dx*2.2,vy=(ty-Y.y)*2.2+Y.dy*2.2;const vl=Math.hypot(vx,vy),vm=S.phase===3?70:80;if(vl>vm){vx=vx/vl*vm;vy=vy/vl*vm}
    Y.x=clamp(Y.x+vx*dt,10,310);Y.y=clamp(Y.y+vy*dt,72,172);if(Math.abs(vx)>5)Y.face=Math.sign(vx)}
+  if(S.phase===1&&ctl&&P.hp<=2&&!Y.down&&(S.candy=(S.candy||0)-dt)<=0){S.candy=14;P.hp++;AU.sfx('pickup');beams.push({t:.25,push:{x0:Y.x,y0:Y.y,x1:P.x,y1:P.y}});pop(P.x,P.y-14,'+1 糖果','#ffd47a');bark(S.lowOnce?'接着！糖！':'你行不行啊？……接着，糖！');S.lowOnce=1}
+  if(S.endure>0&&ctl){S.endure-=dt;if(S.endure<=0){bul.length=0;SH.hp=Math.min(SH.max,SH.hp+3);HB.vol=S.phase===3?1.35:1;cam.shake=6;AU.sfx('joint');burst(P.x,P.y,30,['#ffd47a','#fff'],110,{g:0});bark('……撑过去了！我们还在！')}}
+  if(S.phase===2&&ctl&&!S.grabbed&&B.hp<=720)grabYao();
   const d=dist(P.x,P.y,Y.x,Y.y),mx2=(P.x+Y.x)/2,my2=(P.y+Y.y)/2;
   // link drain
-  if(S.phase>=2&&S.phase<4&&ctl){if(d>72){SH.drain+=dt;if(!S.linkWarn){S.linkWarn=1;bark('太远了……我感觉不到你的心跳！')}if(SH.drain>1.4){SH.drain=0;SH.hp--;pop(mx2,my2,'连接流失','#ff8a8a');AU.sfx('miss');if(SH.hp<=0)fail()}}else{SH.drain=Math.max(0,SH.drain-dt);if(d<60)S.linkWarn=0}}
+  if(S.phase>=2&&S.phase<4&&ctl&&!S.grab){if(d>72){SH.drain+=dt;if(!S.linkWarn){S.linkWarn=1;bark('太远了……我感觉不到你的心跳！')}if(SH.drain>1.4){SH.drain=0;SH.hp--;pop(mx2,my2,'连接流失','#ff8a8a');AU.sfx('miss');if(SH.hp<=0)fail()}}else{SH.drain=Math.max(0,SH.drain-dt);if(d<60)S.linkWarn=0}}
   // joint attack on the heartbeat
   if(ctl&&S.phase>=2&&S.phase<4&&hit('jump')&&S.jcd<=0){S.jcd=.3;const n=HB.nearest(),ad=Math.abs(n.d),need=S.phase===3?84:64;
-   if(d>need){pop(mx2,my2-12,'靠近一点','#9fb8e8');AU.sfx('miss')}
-   else if(ad<=.15){const perfect=ad<.07;
+   if(S.grab){pop(P.x,P.y-14,'Dream不在身边……','#9fb8e8');AU.sfx('miss')}
+   else if(d>need){pop(mx2,my2-12,'靠近一点','#9fb8e8');AU.sfx('miss')}
+   else if(ad<=.15){const perfect=ad<(S.pwin||.07);
     if(S.phase===3){S.qte++;HB.period=lerp(.9,.6,S.qte/8);B.hp=Math.max(1,B.hp-28);beams.push({t:.35});AU.sfx(perfect?'perfect':'joint',.8);cam.shake=4;for(const b of bul)if(dist(b.x,b.y,mx2,my2)<60)b.life=0;burst(mx2,my2,18,['#ffd47a','#fff'],80,{g:0});pop(mx2,my2-14,'咚'+'！'.repeat(1),'#ffd47a');
      hint('在心跳上按 <kbd>空格</kbd> · 还差 '+(8-S.qte)+' 拍',30);if(S.qte>=8){$('#hint').hidden=true;finale()}}
-    else{const dm=perfect?70:48;B.hp-=dm;B.hit=.2;beams.push({t:.35});AU.sfx(perfect?'perfect':'joint');cam.shake=5;for(const b of bul)if(dist(b.x,b.y,mx2,my2)<30)b.life=0;pop(mx2,my2-14,perfect?'完美同步！':'同步合击！',perfect?'#ffd47a':'#ffe9b8');if(Math.random()<.3)bark(pick(['就是这样！','咚、咚——！','我们的节奏一样！']))}}
+    else{const dm=(perfect?70:48)*(S.jmul||1);B.hp-=dm;B.hit=.2;beams.push({t:.35});AU.sfx(perfect?'perfect':'joint');cam.shake=5;for(const b of bul)if(dist(b.x,b.y,mx2,my2)<30)b.life=0;pop(mx2,my2-14,perfect?'完美同步！':'同步合击！',perfect?'#ffd47a':'#ffe9b8');if(Math.random()<.3)bark(pick(['就是这样！','咚、咚——！','我们的节奏一样！']))}}
    else{pop(mx2,my2-12,'节奏不对','#9fb8e8');AU.sfx('miss')}}
   // boss patterns
   if(ctl&&S.phase===1||ctl&&S.phase===2){B.patT-=dt;if(B.patT<=0){const L=S.phase===1?P1:P2;L[B.pi%L.length]();B.pi++;B.patT=S.phase===1?2.3:2.1}}
   if(ctl&&S.phase===3){S.curtT-=sdt;if(S.curtT<=0){S.curtT=.55;ring(26,46,B.t*.7);if(Math.random()<.5)fan(P,5,.18,60)}}
   // shots
-  for(const s of shots){s.y+=s.vy*dt;if(Math.abs(s.x-B.x)<26&&s.y<B.y+22&&s.y>B.y-30){s.y=-99;B.hp-=s.d;B.hit=.06;if(Math.random()<.3)fx(s.x,s.y+4,{c:'#ffe7a8',life:.2})}}
+  for(const s of shots){s.y+=s.vy*dt;if(S.grab&&Math.abs(s.x-S.grab.x)<10&&Math.abs(s.y-S.grab.y)<14){s.y=-99;S.grab.hp--;S.grab.hit=.08;if(S.grab.hp<=0)freeYao();continue}if(Math.abs(s.x-B.x)<26&&s.y<B.y+22&&s.y>B.y-30){s.y=-99;B.hp-=s.d;B.hit=.06;if(Math.random()<.3)fx(s.x,s.y+4,{c:'#ffe7a8',life:.2})}}
   for(let i=shots.length-1;i>=0;i--)if(shots[i].y<-10)shots.splice(i,1);
   // bullets
-  for(const b of bul){b.life-=sdt;if(b.k==='f'){b.sw+=sdt*2;b.x+=Math.sin(b.sw)*20*sdt}b.x+=b.vx*sdt;b.y+=b.vy*sdt;
+  for(const b of bul){b.life-=sdt;if(b.k==='f'){b.sw+=sdt*2;b.x+=Math.sin(b.sw)*20*sdt}const bk=S.phase>=2?(S.bspd||1):1;b.x+=b.vx*sdt*bk;b.y+=b.vy*sdt*bk;
    if(b.k==='b'&&b.y>125){b.life=0;cam.shake=2;for(let i=0;i<10;i++)bul.push({x:b.x,y:b.y,vx:Math.cos(i/10*6.283)*50,vy:Math.sin(i/10*6.283)*50,r:2,k:'s',life:6})}
    if(b.x<-20||b.x>340||b.y>200||b.y<-60)b.life=0;if(b.life<=0)continue;
    // guard bubble
    if(P.guarding&&dist(b.x,b.y,P.x,P.y-4)<20+b.r){b.life=0;P.guard-=7;AU.sfx('block');fx(b.x,b.y,{c:'#bfe3ff',life:.25});if(dist(b.x,b.y,Y.x,Y.y)<14)pop(Y.x,Y.y-12,'守住了','#bfe3ff');continue}
    // Yao pushes player out of the way
-   if(S.phase>=2&&Y.push<=0&&!Y.down&&P.inv<=0&&SH.inv<=0){const px=b.x+b.vx*.12*S.slow,py=b.y+b.vy*.12*S.slow;if(dist(px,py,P.x,P.y-5)<b.r+4&&d<90){b.life=0;Y.push=7;const vl=Math.hypot(b.vx,b.vy)||1;let nx=-b.vy/vl,ny=b.vx/vl;if((P.x+nx*18)<12||(P.x+nx*18)>308)nx=-nx,ny=-ny;
+   if(S.phase>=2&&Y.push<=0&&!Y.down&&!S.grab&&P.inv<=0&&SH.inv<=0){const px=b.x+b.vx*.12*S.slow,py=b.y+b.vy*.12*S.slow;if(dist(px,py,P.x,P.y-5)<b.r+4&&d<90){b.life=0;Y.push=S.pushCd||7;const vl=Math.hypot(b.vx,b.vy)||1;let nx=-b.vy/vl,ny=b.vx/vl;if((P.x+nx*18)<12||(P.x+nx*18)>308)nx=-nx,ny=-ny;
      beams.push({t:.25,push:{x0:Y.x,y0:Y.y,x1:P.x,y1:P.y}});Y.x=P.x;Y.y=P.y+2;P.x=clamp(P.x+nx*18,10,310);P.y=clamp(P.y+ny*18,72,172);P.inv=.4;AU.sfx('push');pop(Y.x,Y.y-14,'小心！','#62d6c6');continue}}
    if(dist(b.x,b.y,P.x,P.y-5)<b.r+2){b.life=0;damage('p');continue}
-   if(!Y.down&&dist(b.x,b.y,Y.x,Y.y-5)<b.r+3){b.life=0;damage('y')}}
+   if(!Y.down&&!S.grab&&dist(b.x,b.y,Y.x,Y.y-5)<b.r+3){b.life=0;damage('y')}}
   for(let i=bul.length-1;i>=0;i--)if(bul[i].life<=0)bul.splice(i,1);
   for(const bm of beams)bm.t-=dt;for(let i=beams.length-1;i>=0;i--)if(beams[i].t<=0)beams.splice(i,1);
   // phase transitions
   if(S.phase===1&&B.hp<=P1END&&ctl)toPhase2();
-  if(S.phase===2&&B.hp<=P2END&&ctl)toPhase3();
+  if(S.phase===2&&B.hp<=P2END&&ctl&&!S.grab)toPhase3();
   if(B.hp<1)B.hp=1;
   updAmb(dt);
  };
@@ -167,10 +181,12 @@ function Ch5(){
    const pul=1-clamp((HB.upcoming()-AU.now())/HB.period,0,1);heartIcon(6,25,true,pul>.88?'#ffe0a0':'#ff6b6b');
    for(let i=0;i<SH.max;i++)fr(16+i*7,26,6,4,i<SH.hp?(SH.inv>0&&Math.floor(S.t*12)%2?'#fff':'#ff6b6b'):'#2a2440');
    bar(6,170,40,2,P.guard/100,P.glock?'#556':'#bfe3ff');hudLab('g','守护',6,161,'#bfe3ff');
-   bar(56,170,40,2,1-clamp(Y.push/7,0,1),'#62d6c6');hudLab('h','Dream的援手',56,161,'#62d6c6');
+   bar(56,170,40,2,1-clamp(Y.push/(S.pushCd||7),0,1),'#62d6c6');hudLab('h','Dream的援手',56,161,'#62d6c6');
    if(S.phase===3)for(let i=0;i<8;i++){const on=i<S.qte;fr(128+i*9,166,6,6,on?'#ffd47a':'#2a2a40');if(on)glow(131+i*9,169,6,'#ffd47a',.5)}}
   else{['p','y','sh','g','h'].forEach(hudHide)}
   if(S.phase===3){ctx.fillStyle='rgba(0,0,10,.25)';ctx.fillRect(0,0,W,H)}
+  if(S.endure>0){ctx.fillStyle='rgba(40,40,50,.38)';ctx.fillRect(0,0,W,H);hudLab('end','撑住 '+Math.ceil(S.endure),160,150,'#ffd47a','center')}else hudHide('end')
+  if(S.grab){const g=S.grab;ctx.strokeStyle=g.hit>0?'#fff':'#9fe6ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(B.x+10,B.y+18);ctx.lineTo(g.x,g.y);ctx.stroke();ctx.lineWidth=1;glow(g.x,g.y+6,20,'#9fe6ff',.5);ctx.fillStyle='rgba(180,230,255,.45)';ctx.fillRect(g.x-8,g.y-4,16,22);fr(g.x-8,g.y-6,16,2,'#e8f8ff');g.hit=(g.hit||0)-.016;bar(g.x-12,g.y-12,24,2,g.hp/70,'#9fe6ff')}
  };
  return S;
 }

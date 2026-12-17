@@ -1,6 +1,6 @@
 // ===== Chapter 1: The Last Train =====
 function bgTown(S,ox,oy,o={}){ctx.drawImage(BG.sky,0,0);moon(250-cam.x*.02,30);layer(BG.mtn,.08,38-(o.up||0));layer(BG.town,.25,58-(o.up||0));}
-function interact(S,list){const p=S.p;let near=null;for(const it of list){if(!it.off&&Math.abs(p.x+4-(it.x*TS+12))<22)near=it}
+function interact(S,list){const p=S.p;let near=null;for(const it of list){if(!it.off&&Math.abs(p.x+4-(it.x*TS+12))<28)near=it}
  if(near&&S.control){if(!S._ih||S._ih!==near){S._ih=near;hint('<kbd>E</kbd> '+near.label,2.5)}if(hit('act')){near.fn(S,near)}}else S._ih=null}
 function drawStall(x,y,kind){const w=56;fr(x,y-22,w,22,'#5a3d2b');fr(x,y-22,w,2,'#7a5038');fr(x+2,y-20,w-4,1,'#3a2a20');
  fr(x+3,y-52,3,30,'#3a2a20');fr(x+w-6,y-52,3,30,'#3a2a20');

@@ -61,12 +61,15 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rend
 #pick canvas{width:2.6em;height:3.25em;image-rendering:pixelated}
 #pick .back{padding:.5em 1.1em;font-size:.8em}
 #menu .tip{margin-top:1.1em;font-size:.66em;color:var(--dim)}
-#album{inset:0;background:radial-gradient(ellipse at 50% 30%,#16244ae8,#050a18f5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4% 5%;gap:3%}
+#album{inset:0;background:radial-gradient(ellipse at 50% 30%,#16244ae8,#050a18f5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3% 5%;gap:2.5%;overflow-y:auto}
 #album h3{margin:0;font:700 1.25em "Noto Serif SC",serif}
-#album .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6em;width:min(100%,34em)}
-#album .it{display:flex;flex-direction:column;align-items:center;gap:.2em;padding:.6em .3em;border-radius:8px;background:#0d1838;border:1px solid #ffffff1f;cursor:pointer;font:500 .7em/1.3 "Noto Sans SC",sans-serif;text-align:center;color:var(--ink);min-height:44px}
+#album .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.45em;width:min(100%,40em)}
+#album .taste{display:flex;align-items:center;gap:.6em;width:min(100%,40em);font-size:.68em;color:var(--dim)}
+#album .tb{flex:1;display:flex;height:1.5em;border-radius:99px;overflow:hidden}
+#album .tb i{display:grid;place-items:center;font-style:normal;color:#1a1020;font-weight:700}
+#album .it{display:flex;flex-direction:column;align-items:center;gap:.2em;padding:.4em .2em;border-radius:8px;background:#0d1838;border:1px solid #ffffff1f;cursor:pointer;font:500 .58em/1.25 "Noto Sans SC",sans-serif;text-align:center;color:var(--ink);min-height:44px}
 #album .it.on,#album .it:hover,#album .it:focus-visible{border-color:var(--gold);outline:none}
-#album .it canvas{width:3.2em;height:3.2em;image-rendering:pixelated}
+#album .it canvas{width:2.6em;height:2.6em;image-rendering:pixelated}
 #album .it.empty{opacity:.35;cursor:default}
 #album .memo{min-height:4.6em;max-width:34em;text-align:center;font:500 .85em/1.7 "Noto Serif SC",serif;color:#dbe4f7}
 #album .memo b{display:block;color:var(--gold);font-size:1.05em;margin-bottom:.2em}
@@ -78,7 +81,8 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rend
 #mpanel .lb{flex:1;display:flex;flex-direction:column;font-size:.72em;line-height:1.35}
 #mpanel .lb span{color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mpanel .row .btn{font-size:.62em;padding:.55em 1em;min-height:32px;white-space:nowrap}
-#endtx{inset:0;display:grid;place-content:center;text-align:center;background:#03060ef2;font:500 1.25em/2.1 "Noto Serif SC",serif;padding:6%}
+#endtx{inset:0;display:grid;place-content:center;text-align:center;background:#03060ef2;font:500 1.05em/1.9 "Noto Serif SC",serif;padding:4%}
+#endtx p:empty{height:.8em}
 #endtx p{margin:0;opacity:0;transition:opacity 2s}
 #endtx p.dd{margin-top:1.4em;font:500 .6em/1.6 "Noto Sans SC",sans-serif;color:var(--dim)}
 #endtx p.mc{margin-top:1.2em;color:var(--gold);font:italic 1.2em Georgia,serif}
@@ -648,7 +652,7 @@ function drawTrain(x,y){
 
 // ===== Chapter 1: The Last Train =====
 function bgTown(S,ox,oy,o={}){ctx.drawImage(BG.sky,0,0);moon(250-cam.x*.02,30);layer(BG.mtn,.08,38-(o.up||0));layer(BG.town,.25,58-(o.up||0));}
-function interact(S,list){const p=S.p;let near=null;for(const it of list){if(!it.off&&Math.abs(p.x+4-(it.x*TS+12))<22)near=it}
+function interact(S,list){const p=S.p;let near=null;for(const it of list){if(!it.off&&Math.abs(p.x+4-(it.x*TS+12))<28)near=it}
  if(near&&S.control){if(!S._ih||S._ih!==near){S._ih=near;hint('<kbd>E</kbd> '+near.label,2.5)}if(hit('act')){near.fn(S,near)}}else S._ih=null}
 function drawStall(x,y,kind){const w=56;fr(x,y-22,w,22,'#5a3d2b');fr(x,y-22,w,2,'#7a5038');fr(x+2,y-20,w-4,1,'#3a2a20');
  fr(x+3,y-52,3,30,'#3a2a20');fr(x+w-6,y-52,3,30,'#3a2a20');
@@ -748,6 +752,7 @@ function Ch2(){
   canHelp:S=>S.p.safe.x>S.wx+30,
   onRespawn(S){S.wx=S.cp.x-200;if(rescue&&!rescue.ok){rescue=null;S.trig.find(t=>t.id==='rescue').done=false;for(let x=135;x<=140;x++)delete l.crumb[x+',6']}},
   pre(S,dt){
+   weather(S,dt);if(S.attic){updAttic(S,dt);return}
    if(!S.wallStop)S.wx+=dt*(S.wallSlow?12:S.p.x>150*TS?90:S.p.x>60*TS?82:72);
    if(!S.dead&&S.p.x<S.wx+4&&!S.wallStop)S.die('storm');
    if(l.gateOpen&&l.gateY<16)l.gateY+=dt*24;
@@ -755,7 +760,8 @@ function Ch2(){
     if(near&&S.control){if(!rescue.h){rescue.h=1;hint('<kbd>E</kbd> 拉住Dream',3)}if(hit('act'))pull(S)}
     if(rescue.t<=0&&!S.dead){bark('我……抓不住了——');S.c.mode='follow';S.die('lost')}}
   },
-  fg(S,ox,oy){const ex=S.wx-ox;if(ex>-60){const g=ctx.createLinearGradient(ex-70,0,ex+26,0);g.addColorStop(0,'rgba(225,235,252,.97)');g.addColorStop(.7,'rgba(200,218,245,.6)');g.addColorStop(1,'rgba(200,218,245,0)');ctx.fillStyle=g;ctx.fillRect(0,0,Math.min(W,ex+26),H);
+  fg(S,ox,oy){if(S.attic){drawAttic(S);return}if(S.flash>0){ctx.fillStyle='rgba(230,240,255,'+S.flash+')';ctx.fillRect(0,0,W,H)}if(S.gust>0){ctx.globalAlpha=.5;for(let i=0;i<18;i++){const y=(i*29+S.t*60)%H,x=W-((i*71+S.t*420)%(W+60));fr(x,y,18+i%10,1,'#e8f2ff')}ctx.globalAlpha=1}
+   const ex=S.wx-ox;if(ex>-60){const g=ctx.createLinearGradient(ex-70,0,ex+26,0);g.addColorStop(0,'rgba(225,235,252,.97)');g.addColorStop(.7,'rgba(200,218,245,.6)');g.addColorStop(1,'rgba(200,218,245,0)');ctx.fillStyle=g;ctx.fillRect(0,0,Math.min(W,ex+26),H);
     for(let i=0;i<26;i++){const y=(i*37+S.t*90*(1+i%3))%H,x=ex+((i*53+S.t*140)%40)-30;fr(x,y,10+i%8,1,'#ffffff')}}
    const d=(S.p.x-S.wx)/TS;if(d<9&&!S.wallStop){ctx.fillStyle='rgba(220,232,255,'+(.18*(1-d/9))+')';ctx.fillRect(0,0,W,H)}},
   trig:[
@@ -765,16 +771,51 @@ function Ch2(){
    {x:60,fn:()=>bark('这算不算现实版的路径规划？！')},
    {x:70,fn:()=>bark('小心，那片瓦是松的！')},
    {x:79,fn:S=>{S.can.dash=true;bark('前面太远了——冲过去！');hint('空中按 <kbd>K</kbd> / <kbd>Shift</kbd>：冲刺',6)}},
+   {x:88,fn:()=>bark('跟我走这边！我保证是近路！')},
+   {x:93,fn:()=>bark('可以啊，有点东西。')},
    {x:102,fn:gate},
-   {x:118,fn:()=>bark('刚才那扇门，你欠我一次。')},
+   {x:117,fn:attic},
+   {x:126,fn:()=>bark('刚才那扇门，你欠我一次。')},
    {x:143,id:'rescue',fn:startRescue},
    {x:160,fn:()=>bark('钟楼就在前面！')},
    {x:190,fn:()=>bark('呼……呼……下学期我一定去健身房。')},
    {x:223,fn:end}
   ]});
- S.wx=-200;
+ S.wx=-200;S.gustT=8;S.gust=0;S.flash=0;S.boltT=6;
+ function weather(S,dt){S.flash=Math.max(0,S.flash-dt*2.5);S.boltT-=dt;if(S.boltT<=0&&!S.attic){S.boltT=rand(7,13);S.flash=.55;setTimeout(()=>AU.sfx('boom',.35),350)}
+  if(S.attic||S.wallStop||!S.control||S.p.x<20*TS){S.gust=0;return}
+  S.gustT-=dt;if(S.gustT<=0&&S.gust<=0){S.gust=1.7;S.gustT=rand(6,9);AU.sfx('dash',.8);SNOW.wind=-220;if(!S.gustHint){S.gustHint=1;hint('逆风！按住 <kbd>→</kbd> 顶住',3)}if(!S.p.onGround&&!S.scarf){S.scarf=1;bark('抓紧我的围巾——别被吹下去！')}}
+  if(S.gust>0){S.gust-=dt;S.p.vx-=(S.p.onGround?520:380)*dt;if(S.gust<=0)SNOW.wind=110}}
+ // ---- attic shelter: fix the music box together ----
+ const AT={};
+ async function attic(S){S.wallStop=true;S.control=false;S.p.vx=0;const tok=sceneTok;
+  await say(['yao|风太大了——那扇窗户没锁，先进去躲一下！']);await fade(1,.4);if(!alive(tok))return;
+  S.attic=true;AU.play('meet',1);AU.wind(.15);SNOW.dens=0;Object.assign(AT,{t:0,ok:0,need:5,ph:0,cd:0,done:false,miss:0});await fade(0,.5);if(!alive(tok))return;
+  await say(['|一间堆满旧物的阁楼。纸箱、旧相框，角落里放着一个落满灰的八音盒。','yao|它坏了。发条卡住了。','yao|你扶着，我来拧——跟着节拍，一下一下来。']);
+  hint('光圈收到八音盒时按 <kbd>E</kbd> / <kbd>空格</kbd>',6);AT.on=true}
+ const ATN=[72,76,79,81,79];
+ function updAttic(S,dt){S.t+=0;if(!AT.on)return;AT.t+=dt;AT.cd-=dt;AT.ph=(AT.t%1)/1;
+  if(AT.cd<=0&&(hit('act')||hit('jump'))){AT.cd=.25;const d=Math.min(AT.ph,1-AT.ph);
+   if(d<.14){AU.note('box',ATN[AT.ok%ATN.length],.16);AT.ok++;burst(160,112,8,'#ffd47a',30,{g:0});if(AT.ok>=AT.need){AT.on=false;atticDone(S)}}
+   else{AT.miss++;AU.sfx('miss');bark(pick(['慢一点……一下一下来。','诶，拧过头了。','没事，再来。']))}}}
+ async function atticDone(S){const tok=sceneTok;$('#hint').hidden=true;await wait(.4);AU.play('farewell',.5);await wait(1.6);if(!alive(tok))return;
+  await say(['yao|……响了。','yao|这个声音，好像我家楼下那家小卖部门口的风铃。','me|你想家了？','yao|有一点吧。快一年半没回去了。','yao|刚才那条消息，是我妈问我到机场了没有。我回她「快了」。','yao|要是赶不上这班飞机……今年就又是一个人在宿舍过圣诞了。','me|会赶上的。','yao|……嗯。','|你搓了搓冻僵的手。Dream看了一眼，摘下自己的一只手套塞给你。','yao|借你的。到站要还。','me|那你呢？','yao|我有口袋。走吧，风小一点了。']);
+  addMem('musicbox');await fade(1,.4);if(!alive(tok))return;S.attic=false;SNOW.dens=1;AU.play('run',.3);AU.wind(.35);S.wx=S.p.x-260;compTeleport(S,-14);await fade(0,.4);S.wallStop=false;S.control=true}
+ function drawAttic(S){ctx.fillStyle='#1c1218';ctx.fillRect(0,0,W,H);
+  const g=ctx.createRadialGradient(160,110,10,160,110,170);g.addColorStop(0,'#5a3a2a');g.addColorStop(1,'#1a0f14');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#2a1a16';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(160,-10);ctx.lineTo(0,90);ctx.fill();ctx.beginPath();ctx.moveTo(W,0);ctx.lineTo(160,-10);ctx.lineTo(W,90);ctx.fill();
+  for(let i=0;i<5;i++){fr(20+i*62,0,5,H,'#3a2418')}fr(0,150,W,30,'#3a2a20');for(let i=0;i<W;i+=40)fr(i,150,1,30,'#2a1c16');
+  fr(236,40,44,34,'#20304e');fr(238,42,40,30,'#c8d8f0');for(let i=0;i<8;i++)fr(238+((i*13+S.t*80)%40),42+i*4,6,1,'#fff');fr(257,40,2,34,'#3a2418');fr(236,56,44,2,'#3a2418');
+  fr(30,120,40,30,'#6d4c36');fr(30,120,40,3,'#8a6644');fr(44,104,28,16,'#5a3d2b');fr(46,92,14,12,'#c9b48a');fr(48,94,10,8,'#8a7a60');
+  fr(250,126,44,24,'#5a3d2b');fr(250,126,44,3,'#7a5038');
+  fr(140,128,40,22,'#6d4c36');fr(140,128,40,3,'#8a6644');
+  fr(148,116,24,12,'#7a5038');fr(148,116,24,3,'#9a6a48');fr(152,110,16,6,'#c9903c');fr(156,106,8,4,'#e8b850');fr(172,121,6,2,'#e8dcc0');
+  glow(160,112,60,'#ffc86a',.35);glow(90,90,30,'#ffb04a',.2);fr(88,92,4,10,'#f2ecd8');fr(89,88,2,4,'#ffd47a');glow(90,88,14,'#ffd47a',.6);
+  drawChar('me',128,150,{face:1,st:'sit',t:S.t});drawChar('yao',192,150,{face:-1,st:'sit',t:S.t});
+  if(AT.on){const r=6+AT.ph*40;ctx.strokeStyle='#ffd47a';ctx.globalAlpha=.3+.6*(1-AT.ph);ctx.beginPath();ctx.arc(160,112,r,0,7);ctx.stroke();ctx.globalAlpha=1;ctx.strokeStyle='#fff3c4';ctx.beginPath();ctx.arc(160,112,6,0,7);ctx.stroke();
+   for(let i=0;i<AT.need;i++)fr(140+i*9,78,6,6,i<AT.ok?'#ffd47a':'#3a2a30')}}
  async function gate(S){S.wallStop=true;S.control=false;S.p.vx=0;
-  await say(['me|门锁住了。','yao|上面有个拉杆——我去！你在这儿等着。']);
+  await say(['yao|看吧，我就说这边近！','me|……近？门是锁着的。','yao|……','yao|闭嘴。上面有个拉杆，我去。你在这儿等着。']);
   const c=S.c;await compArc(c,100*TS-2,3*TS-13,.6,30);c.st='idle';await wait(.3);lever.on=true;AU.sfx('gate');l.gateOpen=true;cam.shake=2;bark('开了！快走！');
   await compArc(c,S.p.x-16,S.p.y,.55,20);compTeleport(S,-16);S.control=true;S.wx=Math.max(S.wx,S.p.x-210);S.wallStop=false}
  function startRescue(S){const c=S.c;for(let x=135;x<=140;x++){l.crumb[x+',6']={t:0,gone:true,rs:999};burst(x*TS+8,6*TS+4,6,['#5d3c44','#eef4ff'],60,{g:200})}AU.sfx('crumble');cam.shake=3;
@@ -794,7 +835,7 @@ function Ch2(){
 function Ch3(){
  const CLIFF=7700,LAND=8420,BRIDGE=8760,END=9200;
  const gaps=[[1700,1800],[4350,4460],[5600,5720],[7000,7120]];
- const gy=x=>{if(x>=CLIFF&&x<LAND)return NaN;for(const g of gaps)if(x>=g[0]&&x<g[1])return NaN;if(x>=LAND)return 168+Math.max(0,(x-BRIDGE))*0;return 120+10*Math.sin(x/150)+6*Math.sin(x/53+2)+(x>CLIFF-400?(x-(CLIFF-400))*.05:0)};
+ const ICE=[2850,3550];const gy=x=>{if(x>=CLIFF&&x<LAND)return NaN;if(x>=ICE[0]&&x<ICE[1])return 128;for(const g of gaps)if(x>=g[0]&&x<g[1])return NaN;if(x>=LAND)return 168+Math.max(0,(x-BRIDGE))*0;return 120+10*Math.sin(x/150)+6*Math.sin(x/53+2)+(x>CLIFF-400?(x-(CLIFF-400))*.05:0)};
  const obs=[];const add=(x,k)=>obs.push({x,k,a:0,fall:0});
  [500,800,1100,1350,2000,3900,5200,6200,6350,7300].forEach(x=>add(x,'rock'));[950,2500,5850].forEach(x=>add(x,'log'));
  [2300,2700,4700,5000,6550].forEach(x=>add(x,'tree'));[3300,3600,3720,4200,5350,6800].forEach(x=>add(x,'branch'));
@@ -802,13 +843,16 @@ function Ch3(){
  const S={t:0,d:0,v:150,y:gy(0),vy:0,g:true,duck:false,crash:0,cp:0,ctrl:false,aur:0,fly:null,flash:0,stop:false};
  const SX=96;
  S.start=async function(){SNOW.wind=-160;SNOW.dens=.8;SNOW.fall=1;AU.play('sled',.8);AU.wind(.25);cam.y=S.y-110;await fade(0,.8);await card('CHAPTER 03','失控的雪橇','Faster Than the Wind',2.8);
-  await say(['yao|就是它！','me|这东西有刹车吗？','yao|有啊。','yao|……我是说，设计图上应该是有的。','yao|放心，我们俩加起来学过一整学期的控制理论。','me|那门课你考得怎么样？','yao|抓紧了！']);
+  await kitchen();
+  await say(['yao|好了，吃饱了。就是它！','me|这东西有刹车吗？','yao|有啊。','yao|……我是说，设计图上应该是有的。','yao|放心，我们俩加起来学过一整学期的控制理论。','me|那门课你考得怎么样？','yao|抓紧了！']);
   S.ctrl=true;hint('<kbd>空格</kbd> 跳跃 · 按住 <kbd>↓</kbd> 低头',6)};
- const barks=[[700,'哈哈哈哈——太快了！！'],[2150,'左边！不对，右边！这玩意儿是开环控制！！'],[3150,'低头！前面有树枝！'],[4600,'树要倒了——跳！'],[5450,'早知道该给它装个 PID 的——！'],[6900,'前面……没路了？！']];
+ const barks=[[700,'哈哈哈哈——太快了！！'],[2150,'左边！不对，右边！这玩意儿是开环控制！！'],[3150,'低头！前面有树枝！'],[4600,'树要倒了——跳！'],[5450,'早知道该给它装个 PID 的——！'],[6900,'前面……没路了？！'],[2900,'冰面在裂！别停下！'],[5050,'后面——雪崩追上来了！！'],[7250,'……其实，我有点恐高。'],[7470,'闭上眼睛也行。我稳着。','me']];
  async function crash(){if(S.crash>0)return;S.crash=1.1;AU.sfx('crash');cam.shake=6;burst(SX,S.y-cam.y-6,24,['#fff','#cfe0ff','#6d4c36'],90,{g:120});
   const tok=sceneTok;await wait(.9);if(!alive(tok))return;await fade(1,.3);S.d=S.cp;S.y=gy(S.d);S.vy=0;S.g=true;S.crash=0;S.v=150+Math.min(60,S.d/CLIFF*60)*.7;obs.forEach(o=>{if(o.x>S.d){o.a=0;o.fall=0}});cam.y=S.y-110;await fade(0,.3);bark(failLine())}
  S.update=function(dt){S.t+=dt;if(S.flash>0)S.flash-=dt*1.5;
-  for(const b of barks)if(!b.done&&S.d>=b[0]){b.done=1;bark(b[1])}
+  for(const b of barks)if(!b.done&&S.d>=b[0]&&S.ctrl){b.done=1;bark(b[1],b[2]||'yao');if(b[0]===5050)AU.sfx('rumble')}
+  if(S.kitchen){updKitchen(dt);return}
+  if(S.d>=ICE[0]&&S.d<ICE[1]&&S.g&&(!S.cracks.length||S.d-S.cracks[S.cracks.length-1]>26)){S.cracks.push(S.d);if(Math.random()<.5)AU.sfx('crumble',.25)}
   if(S.fly){const f=S.fly;f.t+=dt/3.4;const k=Math.min(1,f.t);S.d=lerp(CLIFF,LAND+40,k);S.y=lerp(f.y0,gy(LAND+40),k)-Math.sin(k*Math.PI)*90;
    timeScale=k>.22&&k<.72?.32:1;S.aur=Math.min(1,S.aur+dt*.9);
    if(k>.45&&!f.photo){f.photo=1;AU.sfx('photo');S.flash=1;addMem('photo')}
@@ -838,11 +882,14 @@ function Ch3(){
  function drawSled(x,y,ang){ctx.save();ctx.translate(x,y);ctx.rotate(ang);if(S.crash>0)ctx.rotate((1.1-S.crash)*6);
   const ry=0,f=S.duck;drawChar('me',-6,-3+(f?3:0),{face:1,st:'sit',t:S.t,wind:1});drawChar('yao',6,-3+(f?3:0),{face:1,st:'sit',t:S.t+.3,wind:1});
   fr(-14,-4,30,4,'#7a5038');fr(-14,-4,30,1,'#9a6a48');fr(-15,1,32,1,'#c9cfd9');fr(16,-2,2,3,'#c9cfd9');fr(-13,0,2,2,'#4a3122');fr(12,0,2,2,'#4a3122');ctx.restore()}
- S.draw=function(){ctx.drawImage(BG.sky,0,0);drawAurora(S.aur);
+ S.cracks=[];
+ S.draw=function(){if(S.kitchen){drawKitchen();return}ctx.drawImage(BG.sky,0,0);drawAurora(S.aur);
   const cy=cam.y;layer(BG.mtn,.05,40-cy*.0);layer(BG.pines,.18,70);layer(BG.pinesN,.4,74);
   const ox=cam.x;
   // ground
-  for(let sx=0;sx<W;sx+=2){const h=gy(ox+sx);if(isNaN(h)){fr(sx,150-cy*.3,2,H,'#0a1428');continue}const y=Math.round(h-cy);fr(sx,y,2,H-y,'#dfe9f8');fr(sx,y+3,2,H,'#b9cbe6');fr(sx,y,2,1,'#ffffff')}
+  for(let sx=0;sx<W;sx+=2){const wx=ox+sx,h=gy(wx);if(isNaN(h)){fr(sx,150-cy*.3,2,H,'#0a1428');continue}const y=Math.round(h-cy),ice=wx>=ICE[0]&&wx<ICE[1];fr(sx,y,2,H-y,ice?'#a9cbe4':'#dfe9f8');fr(sx,y+3,2,H,ice?'#6f97bf':'#b9cbe6');fr(sx,y,2,1,ice?'#f4fbff':'#ffffff');if(ice&&(wx>>3)%5===0)fr(sx,y+1,2,1,'#d8ecfa')}
+  for(const c of S.cracks){const x=c-ox,y=128-cy;if(x<-20||x>W)continue;ctx.strokeStyle='#2a4a78';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+4,y+3);ctx.lineTo(x-2,y+6);ctx.lineTo(x+6,y+10);ctx.moveTo(x+4,y+3);ctx.lineTo(x+12,y+4);ctx.stroke()}
+  if(S.d>4980&&S.d<6980&&!S.fly){const k=clamp((S.d-4980)/200,0,1)*clamp((6980-S.d)/200,0,1);const ax=SX-92+Math.sin(S.t*3)*6;ctx.globalAlpha=k;const ag=ctx.createLinearGradient(0,0,ax+40,0);ag.addColorStop(0,'#ffffff');ag.addColorStop(.75,'#e6eefb');ag.addColorStop(1,'rgba(230,238,251,0)');ctx.fillStyle=ag;ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,30);for(let i=0;i<=10;i++)ctx.lineTo(ax+Math.sin(S.t*5+i)*8-(i%2)*10,30+i*15);ctx.lineTo(ax,H);ctx.fill();for(let i=0;i<14;i++)fr(ax+rand(-10,20),rand(30,H),2,2,'#fff');ctx.globalAlpha=1}
   if(cam.x+W>BRIDGE-200){const bx=BRIDGE-120-ox,by=gy(LAND+10)-cy;fr(bx+60,by,400,3,'#6d4c36');for(let i=0;i<40;i++)fr(bx+60+i*10,by,6,3,'#8a6644');fr(bx+60,by-12,400,1,'#a88a66');for(let i=0;i<=8;i++)fr(bx+60+i*50,by-14,2,16,'#4a3122')}
   // obstacles
   for(const o of obs){const x=o.x-ox,gh=gy(o.x)-cy;if(x<-60||x>W+60)continue;
@@ -856,6 +903,26 @@ function Ch3(){
   for(const t of fgTrees){const sx=t.x-ox*1.35+200;if(sx<-30||sx>W+30)continue;const b=H+6;for(let i=0;i<t.h;i++){const w=Math.max(1,(i*.33)|0);fr(sx-w,b-t.h+i,w*2,1,'#060c18')}}
   if(S.flash>0){ctx.fillStyle=`rgba(255,255,255,${clamp(S.flash,0,1)})`;ctx.fillRect(0,0,W,H)}
  };
+ // ---- cooking together: the sour-sweet-bitter-spicy soup ----
+ const KI={on:false,step:0,t:0,res:[],cd:0};const STEPS=[['加姜片','me'],['加辣椒','yao'],['加一勺糖','me'],['加点醋','yao']];
+ function kitchen(){return new Promise(async res=>{S.kitchen=true;KI.res=[];KI.step=0;KI.done=res;
+  await say(['|钟楼旁边的仓库里，除了一架旧雪橇，还有一个小炉子、一口锅和一袋食材。','yao|我们都快冻僵了。上山之前，先煮点热的吧。','yao|你掌勺，我递东西。']);KI.on=true;KI.t=0;hint('指针走到金色区域时按 <kbd>E</kbd> / <kbd>空格</kbd>',6)})}
+ function updKitchen(dt){if(!KI.on)return;KI.t+=dt;KI.cd-=dt;
+  if(KI.cd<=0&&(hit('act')||hit('jump'))){KI.cd=.6;const ph=(Math.sin(KI.t*2.6)+1)/2,good=Math.abs(ph-.5)<.12;KI.res.push(good);AU.sfx(good?'pickup':'miss',.6);
+   const[name,who]=STEPS[KI.step];pop(160,70,good?name+'：刚好':name+'：好像多了点',good?'#ffd47a':'#ffb0a0');burst(160,118,10,['#fff','#ffd47a','#ff8a5a'],40,{g:-40});
+   if(KI.step===1)bark('——啊，手抖了。','yao');if(KI.step===3)bark('啊。醋瓶倒了。','yao');
+   KI.step++;if(KI.step>=STEPS.length){KI.on=false;kitchenEnd()}}}
+ async function kitchenEnd(){$('#hint').hidden=true;await wait(.6);const g=KI.res.filter(Boolean).length;
+  await say(['|锅里的汤咕嘟咕嘟冒着热气。','yao|……我先尝尝。','yao|——辣辣辣辣辣！！','me|辣椒是你倒的。','yao|我手抖了！你加的糖呢？怎么还有点酸？','me|……醋瓶是你碰倒的。','yao|姜也放多了，好苦。'].concat(g>=3?['yao|……不过，好像还挺好喝的？']:['yao|……这是我喝过最奇怪的汤。']).concat(['|两个人边喝边被辣出了眼泪。','yao|这锅汤什么味道都有。','yao|跟今晚一模一样。','|她把剩下的汤灌进了保温杯，塞进背包。','yao|留着。到 Piccadilly 再喝。']));
+  addMem('soup');hudHide('ki');S.kitchen=false;KI.done()}
+ function drawKitchen(){ctx.fillStyle='#160f14';ctx.fillRect(0,0,W,H);const g=ctx.createRadialGradient(160,120,8,160,120,180);g.addColorStop(0,'#6a3a22');g.addColorStop(1,'#140c10');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<8;i++)fr(i*44,0,3,140,'#2a1a14');fr(0,150,W,30,'#2a1e18');fr(0,148,W,2,'#4a3428');
+  fr(20,40,60,8,'#4a3428');fr(26,30,8,10,'#c9903c');fr(40,28,6,12,'#8a3a2a');fr(52,32,10,8,'#e8dcc0');fr(232,60,70,90,'#3a2a22');fr(238,66,58,80,'#4a3628');fr(244,70,44,4,'#7a5038');fr(260,80,12,40,'#7a5038');
+  fr(130,126,60,24,'#2a2a30');fr(134,130,52,6,'#3a3a44');const fl=Math.sin(realT*18);for(let i=0;i<6;i++)fr(138+i*8,136-(i%2)*2-fl,5,6+(i%3),i%2?'#ffb04a':'#ff7a3a');glow(160,138,40,'#ff9a4a',.55);
+  fr(138,108,44,18,'#5a6478');fr(136,108,48,3,'#7a869c');fr(182,112,8,2,'#5a6478');for(let i=0;i<4;i++){const y=104-((realT*20+i*9)%26);fr(146+i*8+Math.sin(realT*2+i)*2,y,2,3,'#e8eef8')}
+  drawChar('me',116,150,{face:1,st:'idle',t:realT});drawChar('yao',208,150,{face:-1,st:'idle',t:realT});
+  if(KI.on){const ph=(Math.sin(KI.t*2.6)+1)/2;fr(100,40,120,8,'#20182a');fr(100+60-14,40,28,8,'#6a5420');fr(100+60-14,40,28,1,'#ffd47a');fr(100+ph*118,36,2,16,'#fff');
+   for(let i=0;i<STEPS.length;i++)fr(124+i*20,56,14,4,i<KI.step?'#ffd47a':'#3a2a30');hudLab('ki',STEPS[Math.min(KI.step,3)][0],160,22,'#ffe7b0','center')}else hudHide('ki')}
  async function ending(){const tok=sceneTok;await wait(1.8);if(!alive(tok))return;
   await say(['yao|呼……我们刚才……飞起来了吧？','me|嗯。','yao|你看到了吗？那个光。','me|看到了。','yao|我拍了一张。……糊了。','yao|没关系，糊了才证明是真的。摆拍的照片都很清楚。','yao|走吧，过了运河上这座桥，离 Piccadilly 就不远了——']);
   AU.play(null,2);AU.sfx('rumble');cam.shake=8;await wait(1.2);if(!alive(tok))return;
@@ -874,14 +941,22 @@ function Ch4(){
  l.fill(38,6,41,6,'P');l.fill(43,7,45,7,'P');l.fill(52,7,54,8,'S');l.fill(62,8,63,8,'P');l.fill(100,7,104,8,'S');l.fill(88,7,89,7,'P');l.fill(131,7,132,7,'P');l.fill(133,5,134,5,'P');
  const R=rng(9);for(let x=0;x<170;x+=2+R()*3|0)l.dec.push({k:'tree',x,y:12,h:70+R()*60|0});
  [[2,9],[30,8],[57,9],[78,8],[97,9],[118,9],[146,8]].forEach(([x,y])=>l.dec.push({k:'lantern',x,y,cp:true,on:x===2}));
+ l.fill(72,4,72,7,'G');l.fill(72,0,72,3,'W');l.dec.push({k:'lever',x:67,y:8,on:false});const lever=l.dec[l.dec.length-1];
  l.dec.push({k:'glove',x:84,y:9});const glove=l.dec[l.dec.length-1];
+ const items=[{k:'note',x:48,y:9,t:['|路边的树枝上夹着一张纸条，字迹被冻得有点抖。','|「这边好黑。我把灯一盏一盏点着，你应该看得到吧。」']},
+  {k:'note',x:108,y:9,t:['|又一张纸条。','|「其实我有点怕黑。……不许笑。」']},
+  {k:'food',x:124,y:9,t:['|树洞里放着半根香肠，用纸巾包得好好的，居然还是温的。','|纸巾上写着：「吃完再走。」','me|……真的还剩一半。'],heal:1},
+  {k:'note',x:129,y:9,t:['|最后一张纸条。','|「要是你不来，也没关系的。」','|下面有一行被划掉、又写得更大的字：','|「……骗你的。快点来。」']}];
+ items.forEach(it=>l.dec.push(Object.assign({item:1},it)));
  const en=[[15,'w',7],[28,'w',6],[33,'w',5],[50,'w',6],[56,'s',4],[70,'w',6],[75,'s',3],[96,'w',6],[102,'w',5],[108,'s',4],[120,'w',6],[125,'w',5],[128,'s',3],[140,'w',6],[145,'s',4]].map(([x,k,y])=>({x0:x*TS,y0:y*TS,x:x*TS,y:y*TS,k,hp:k==='s'?2:3,t:R()*6,act:false,dead:false,cd:2,hurt:0}));
  const bolts=[],shots=[];
  const S=Plat({lvl:l,start:{x:3*TS,y:9*TS-13},can:{dbl:true,dash:true},comp:false,failBark:false,
   bg(S,ox,oy){ctx.fillStyle='#050913';ctx.fillRect(0,0,W,H);layer(BG.mtn,.05,30,.35);layer(BG.pinesN,.25,52,.7)},
   onCp(S,d){if(!d.on){d.on=true}S.p.hp=S.p.max;AU.note('bell',76,.06);burst(d.x*TS+8,d.y*TS-23,14,'#ffd47a',40,{g:-10})},
-  onRespawn(S){en.forEach(e=>{if(!e.dead){e.x=e.x0;e.y=e.y0;e.act=false}});shots.length=0;bark('……',null,1.5)},
-  pre(S,dt){const p=S.p;
+  onRespawn(S){S.fuel=100;S.stalk={st:'idle',t:9};en.forEach(e=>{if(e.tmp)e.dead=true});en.forEach(e=>{if(!e.dead){e.x=e.x0;e.y=e.y0;e.act=false}});shots.length=0;bark('……',null,1.5)},
+  pre(S,dt){const p=S.p;fuelStalk(S,dt);
+   interact(S,[{x:67,label:'拉下拉杆',fn:pullLever,off:S.gateT>0}]);if(S.gateT>0){S.gateT-=dt;if(S.gateT<=0){l.gateOpen=false;l.gateY=0;AU.sfx('gate');if(p.x+p.w>72*TS&&p.x<73*TS){p.x=71*TS-p.w;p.vx=-60}}}if(l.gateOpen&&l.gateY<16)l.gateY+=dt*30;
+   for(const it of l.dec)if(it.item&&!it.taken&&S.control&&Math.abs(p.x-it.x*TS)<14&&Math.abs(p.y-(it.y*TS-13))<20)pickItem(S,it);
    S.pianoT=(S.pianoT||3)-dt;if(S.pianoT<0){S.pianoT=rand(3.5,7);AU.note('piano',pick([57,60,64,62,55,52,69]),.06)}
    if(S.control&&hit('shoot')&&p.shootCd<=0){p.shootCd=.24;bolts.push({x:p.x+4+p.face*6,y:p.y+6,vx:p.face*240,life:.6});AU.sfx('shoot')}
    if(!glove.taken&&Math.abs(p.x-glove.x*TS)<14&&Math.abs(p.y-(glove.y*TS-13))<20)pickGlove(S)},
@@ -898,6 +973,7 @@ function Ch4(){
    for(let i=shots.length-1;i>=0;i--)if(shots[i].life<=0)shots.splice(i,1)},
   drawEnts(S,ox,oy){
    if(S.yao)drawChar('yao',S.yao.x-ox,S.yao.y-oy,{face:S.yao.face,st:'idle',t:S.t});
+   for(const it of l.dec)if(it.item&&!it.taken){const x=it.x*TS+8-ox,y=it.y*TS-4-oy+Math.sin(realT*2+it.x)*1;if(it.k==='note'){fr(x-4,y-5,8,6,'#f2ecd8');fr(x-3,y-3,6,1,'#8a7a60');glow(x,y-2,10,'#fff3c4',.4)}else{fr(x-5,y-3,10,4,'#b8683a');fr(x-5,y-3,10,1,'#d8925a');fr(x-6,y,12,2,'#f2ecd8');glow(x,y-1,10,'#ffb04a',.4)}}
    for(const e of en){if(e.dead||!e.act&&Math.abs(e.x-S.p.x)>260)continue;const x=e.x-ox,y=e.y-oy+Math.sin(e.t*4)*1.5;
     ctx.globalAlpha=.85;ctx.fillStyle=e.hurt>0?'#fff':e.k==='s'?'#b9c8ee':'#d9e4fb';ctx.beginPath();ctx.moveTo(x-6,y+8);ctx.quadraticCurveTo(x-7,y-8,x,y-8);ctx.quadraticCurveTo(x+7,y-8,x+6,y+8);for(let i=0;i<4;i++)ctx.lineTo(x+6-i*3-1.5,y+5+((i+Math.floor(e.t*6))%2)*3);ctx.fill();ctx.globalAlpha=1;
     fr(x-3,y-3,2,2,e.k==='s'?'#ff6b6b':'#3a6cff');fr(x+1,y-3,2,2,e.k==='s'?'#ff6b6b':'#3a6cff');glow(x,y,14,e.k==='s'?'#ff8a8a':'#8fb0ff',.35)}
@@ -905,30 +981,51 @@ function Ch4(){
    for(const b of bolts){fr(b.x-2,b.y-1,4,2,'#fff3c4');glow(b.x,b.y,10,'#ffc86a',.6)}},
   fg(S,ox,oy){const p=S.p;dk.globalCompositeOperation='source-over';dk.fillStyle='rgba(2,5,12,.94)';dk.fillRect(0,0,W,H);dk.globalCompositeOperation='destination-out';
    const hole=(x,y,r)=>dk.drawImage(HOLE,x-r,y-r,r*2,r*2);
-   hole(p.x+4-ox,p.y+6-oy,48+Math.sin(S.t*3)*2);
+   hole(p.x+4-ox,p.y+6-oy,(20+30*S.fuel/100)+Math.sin(S.t*3)*2);
+   for(const it of l.dec)if(it.item&&!it.taken)hole(it.x*TS+8-ox,it.y*TS-6-oy,14);
    for(const d of l.dec)if(d.k==='lantern'){const x=d.x*TS+8-ox;if(x>-90&&x<W+90)hole(x,d.y*TS-22-oy,d.on?78:20)}
    if(!glove.taken)hole(glove.x*TS+8-ox,glove.y*TS-4-oy,18);
    for(const b of bolts)hole(b.x-ox,b.y-oy,22);
    for(const e of en)if(!e.dead&&e.act)hole(e.x-ox,e.y-oy,10);
    if(S.yao)hole(S.yao.x-ox,S.yao.y-8-oy,70);
    dk.globalCompositeOperation='source-over';ctx.drawImage(DK,0,0);
-   for(let i=0;i<p.max;i++)heartIcon(6+i*9,6,i<p.hp)}
+   const st=S.stalk;if(st.st!=='idle'){const a=st.st==='warn'?clamp(1-st.t/1.6,0,1):1,ex=W/2+Math.sin(S.t*.7)*30;glow(ex-14,24,26,'#cfe0ff',.5*a);glow(ex+14,24,26,'#cfe0ff',.5*a);fr(ex-18,22,9,3,'#e8f2ff');fr(ex+10,22,9,3,'#e8f2ff');
+    if(st.st==='look'){const bx=st.bx;ctx.fillStyle='rgba(200,220,255,.13)';ctx.beginPath();ctx.moveTo(ex-10,26);ctx.lineTo(bx-34,H);ctx.lineTo(bx+34,H);ctx.lineTo(ex+10,26);ctx.fill()}}
+   for(let i=0;i<p.max;i++)heartIcon(6+i*9,6,i<p.hp);fr(6,15,44,3,'#1a2030');fr(6,15,44*S.fuel/100,3,S.fuel<25?'#ff8a5a':'#ffd47a');hudLab('fuel','提灯',53,12.5,'#ffd47a')}
  });
- function hurt(S,from){const p=S.p;if(p.inv>0||S.dead)return;p.hp--;p.inv=1.3;p.vx=(p.x+4<from?-1:1)*150;p.vy=-170;AU.sfx('hurt');cam.shake=3;burst(p.x+4,p.y+6,10,'#ff9a8a',50);if(p.hp<=0)S.die('hp')}
+ function hurt(S,from){const p=S.p;if(p.inv>0||S.dead||S.saved)return;if(S.ambush&&p.hp<=2){p.hp=1;p.inv=2;rescue(S);return}p.hp--;p.inv=1.3;p.vx=(p.x+4<from?-1:1)*150;p.vy=-170;AU.sfx('hurt');cam.shake=3;burst(p.x+4,p.y+6,10,'#ff9a8a',50);if(p.hp<=0)S.die('hp')}
  async function pickGlove(S){glove.taken=true;S.control=false;S.p.vx=0;AU.sfx('pickup');
-  await say(['|雪地里有一只手套。白色的，绣着一圈青绿色的线。','me|……这是Dream的。','|手套里夹着一张被雪打湿的纸条。','|「如果你看到这个——我往钟楼那边去了。路上的灯是我点的。跟着灯走。」','me|……笨蛋。自己一个人往前跑。']);
+  await say(['|雪地里有一只手套。白色的，绣着一圈青绿色的线。','|和你手上戴着的那只，正好是一对。','me|……这是Dream的。','|手套里夹着一张被雪打湿的纸条。','|「如果你看到这个——我往钟楼那边去了。路上的灯是我点的。跟着灯走。」','me|……笨蛋。自己一个人往前跑。']);
   addMem('glove');S.control=true;bark('跟着灯走。','me')}
- S.trig=[{x:10,fn:()=>bark('……Dream？','me')},{x:40,fn:()=>bark('这些灯……是有人点的。','me')},{x:120,fn:()=>bark('越来越冷了。','me')},{x:138,fn:()=>bark('前面——有光。','me')},{x:155,fn:reunite}];
- async function reunite(S){S.control=false;S.p.vx=0;
-  await say(['yao|……你来了。','me|你没事吧？','yao|膝盖磕了一下。手套也丢了一只。','me|在这儿。','yao|……你一路捡过来的？','yao|我就知道，你会跟着灯走。','yao|比任何定位算法都准。','me|下次别一个人往前跑。','yao|嗯。下次不会了。']);
+ S.trig=[{x:10,fn:()=>bark('……Dream？','me')},{x:40,fn:()=>bark('这些灯……是有人点的。','me')},{x:120,fn:()=>bark('越来越冷了。','me')},{x:76,fn:()=>bark('以前，是她帮我拉的。','me')},{x:138,fn:()=>bark('快到了……前面就是钟楼。','me')},{x:148,fn:ambush}];
+ function fuelStalk(S,dt){const p=S.p;let near=false;for(const d of l.dec)if(d.k==='lantern'&&d.on&&Math.abs(d.x*TS+8-p.x)<70)near=true;
+  if(S.saved)S.fuel=100;else if(near)S.fuel=Math.min(100,S.fuel+40*dt);else if(S.control)S.fuel=Math.max(0,S.fuel-2.6*dt);
+  if(S.fuel<25&&!S.fuelHint){S.fuelHint=1;hint('提灯快灭了——回到亮着的路灯旁补充',4)}
+  const st=S.stalk;if(!S.control||S.ambush||S.saved||p.x<26*TS)return;st.t-=dt;
+  if(st.st==='idle'&&st.t<=0){st.st='warn';st.t=1.6;AU.sfx('rumble',.35);if(!S.eyeHint){S.eyeHint=1;bark('……有什么东西，在黑暗里看着这边。','me');hint('它看过来之前，躲进路灯的光里',4)}}
+  else if(st.st==='warn'&&st.t<=0){st.st='look';st.t=2.4;st.bx=-40;st.hit=false}
+  else if(st.st==='look'){st.bx+=dt*170;if(!st.hit&&Math.abs(st.bx-(p.x+4-cam.x))<30&&!near){st.hit=true;cam.shake=5;AU.sfx('hurt',.6);pop(p.x+4-cam.x,p.y-cam.y-10,'被发现了！','#cfe0ff');S.fuel=Math.max(0,S.fuel-30);
+    for(const sx of [-90,90])en.push({x0:p.x+sx,y0:p.y-20,x:p.x+sx,y:p.y-20,k:'w',hp:2,t:0,act:true,dead:false,cd:2,hurt:0,tmp:1})}
+   if(st.t<=0){st.st='idle';st.t=rand(8,12)}}}
+ async function pullLever(S){lever.on=!lever.on;AU.sfx('gate');l.gateOpen=true;l.gateY=0;S.gateT=3.2;cam.shake=2;if(!S.leverHint){S.leverHint=1;hint('拉杆撑不了几秒——冲过去！',3)}}
+ async function pickItem(S,it){it.taken=true;S.control=false;S.p.vx=0;AU.sfx('pickup',.6);await say(it.t);if(it.heal){S.p.hp=S.p.max;S.fuel=100}S.control=true}
+ async function ambush(S){S.ambush=true;AU.sfx('rumble',.6);cam.shake=6;S.fuel=Math.min(S.fuel,35);bark('……被包围了。','me');const p=S.p;
+  for(let i=0;i<7;i++){const a=i/7*6.283;en.push({x0:p.x,y0:p.y,x:p.x+Math.cos(a)*110,y:p.y-10+Math.sin(a)*60,k:i%3?'w':'s',hp:3,t:i,act:true,dead:false,cd:1.5+i*.3,hurt:0,tmp:1})}
+  const tok=sceneTok;await wait(6);if(alive(tok)&&!S.saved)rescue(S)}
+ async function rescue(S){if(S.saved)return;S.saved=true;const p=S.p;S.control=false;p.vx=0;shots.length=0;
+  S.yao={x:p.x+34,y:p.y+13,face:-1};AU.play('resolve',.15);AU.sfx('joint');cam.shake=8;burst(S.yao.x,S.yao.y-8,40,['#ffd47a','#fff','#ffe7b0'],120,{g:0});
+  for(const e of en)if(!e.dead&&e.act){e.dead=true;burst(e.x,e.y,16,['#dfe9ff','#fff'],70,{g:-20})}
+  for(const d of l.dec)if(d.k==='lantern')d.on=true;
+  await wait(1);
+  await say(['yao|怎么又把自己搞成这样？','me|……Dream？','yao|我在钟楼下面等了好久，看你那盏灯一直不动，就跑回来了。','yao|还说我是笨蛋。','me|你没事吧？','yao|膝盖磕了一下，手套也丢了一只。','me|在这儿。你借我的那只，也一起还你。','yao|……你一路捡过来的？','yao|留着吧。到站再还。','yao|我就知道，你会跟着灯走。','yao|比任何定位算法都准。','me|下次别一个人往前跑。','yao|嗯。下次不会了。']);
   AU.sfx('toll');cam.shake=6;await wait(1.4);AU.sfx('rumble');cam.shake=10;
   await say(['|远处，市政厅钟楼的钟声忽然停了。','|紧接着——整座城市开始摇晃。','yao|……是那个传说。钟的心跳停了。','yao|如果它不再跳动，雪就永远不会停。','me|那就让它重新跳起来。','yao|一起？','me|一起。']);
   nextCh(5)}
- S.yao={x:160*TS,y:9*TS,face:-1};
+ S.fuel=100;S.stalk={st:'idle',t:9};
  S.start=async function(){SNOW.wind=-8;SNOW.dens=.35;SNOW.fall=.7;AU.play(null,1.5);AU.wind(.22);S.control=false;
   $('#fade').style.background='#f4f8ff';await fade(1,.01,'#f4f8ff');await fade(0,2,'#f4f8ff');await card('CHAPTER 04','失散','Into the Silence',3);
   await say(['|……','|醒来的时候，身边只剩下风声。','me|Dream？','|没有回答。桥断了，整座城市停了电，对岸一片漆黑。','|只有前面被大雪埋住的公园里，亮着一盏微弱的灯。']);
-  S.control=true;hint('<kbd>J</kbd> 射出灯火 · 沿着灯走',6)};
+  S.control=true;hint('<kbd>J</kbd> 射出灯火 · 提灯会慢慢变暗，靠近亮着的路灯可以补充',7)};
  return S;
 }
 
@@ -952,7 +1049,7 @@ function Ch5(){
   ()=>{let a=B.t;for(let i=0;i<30;i++)emit.push({t:i*.08,f:()=>{shoot(B.x,B.y+10,a,62);shoot(B.x,B.y+10,a+Math.PI,62);a+=.27}})},
   ()=>{for(let i=0;i<3;i++)emit.push({t:i*.4,f:()=>bul.push({x:B.x+(i-1)*40,y:B.y+18,vx:(i-1)*12,vy:60,r:5,k:'b',life:5})})},
   ()=>{for(let i=0;i<3;i++)emit.push({t:i*.35,f:()=>fan(Y,7,.15,78)})},
-  ()=>{const gap=8+Math.random()*7|0;for(let i=0;i<11;i++){if(i>=gap-1&&i<=gap+1)continue;bul.push({x:-6,y:72+i*10,vx:55,vy:0,r:2.5,k:'s',life:8})}ring(10,40,B.t)},
+  ()=>{const gap=8+Math.random()*7|0;for(let i=0;i<11;i++){if(i>=gap-1&&i<=gap+1)continue;bul.push({x:-6,y:72+i*10,vx:55,vy:0,r:2.5,k:'s',life:8})}if(!S.grab&&!Y.down){const gy=72+gap*10;pop(Y.x,Y.y-16,P.y>gy?'暗号：往上！':'暗号：往下！','#62d6c6')}ring(10,40,B.t)},
   ()=>{ring(22,52,B.t);emit.push({t:.6,f:()=>fan(P,3,.3,90)});emit.push({t:.9,f:()=>ring(22,52,B.t+.15)})},
   ()=>{for(let i=0;i<16;i++)bul.push({x:rand(10,310),y:rand(-40,0),vx:0,vy:rand(42,60),r:3,k:'f',sw:rand(0,6),life:7});fan(P,5,.2,75)}];
  // ---- helpers ----
@@ -961,9 +1058,9 @@ function Ch5(){
    u.hp--;u.inv=1.2;AU.sfx('hurt');cam.shake=3;burst(u.x,u.y,10,'#ff9a8a',50,{g:0});
    if(u===Y&&Y.hp<=0){Y.down=true;Y.rev=0;bark('我、我没事……你先——','yao')}
    if(u===P&&P.hp<=0)fail();return}
-  if(SH.inv>0)return;SH.hp--;SH.inv=1;AU.sfx('hurt');cam.shake=3;const u=who==='p'?P:Y;burst(u.x,u.y,12,'#ff9a8a',50,{g:0});pop(u.x,u.y-10,'-1','#ff8a8a');
+  if(SH.inv>0)return;SH.hp--;SH.inv=1;if(SH.hp===1&&!S.endured&&S.phase>=2){S.endured=true;S.endure=10;HB.vol=1.6;bark('没事。我在。……撑住，十秒就好。')}AU.sfx('hurt');cam.shake=3;const u=who==='p'?P:Y;burst(u.x,u.y,12,'#ff9a8a',50,{g:0});pop(u.x,u.y-10,'-1','#ff8a8a');
   if(SH.hp<=0)fail()}
- async function fail(){if(S.failing)return;S.failing=true;S.fails++;const tok=sceneTok;S.ctrlB=false;timeScale=1;$('#hint').hidden=true;await fade(1,.5);if(!alive(tok))return;
+ async function fail(){if(S.failing)return;S.failing=true;S.fails++;S.endure=0;S.endured=false;S.grab=null;S.grabbed=false;const tok=sceneTok;S.ctrlB=false;timeScale=1;$('#hint').hidden=true;await fade(1,.5);if(!alive(tok))return;
   bul.length=0;emit.length=0;shots.length=0;
   if(S.phase===1){B.hp=BMAX;P.hp=5;Y.hp=5;Y.down=false;P.sh=Y.sh=1}else{S.phase=2;B.hp=P1END;SH.hp=SH.max;S.qte=0;S.slow=1;HB.period=.86;HB.vol=1;AU.bossSync();ARR.boss.lvl=2}
   P.x=140;P.y=150;Y.x=180;Y.y=150;P.inv=Y.inv=SH.inv=1.5;Y.push=0;B.patT=2;
@@ -978,11 +1075,20 @@ function Ch5(){
   await wait(1.2);if(!alive(tok))return;
   await say(['|钟声震碎了两人身上的护符。','yao|……护符碎了。','yao|单靠一个人，好像真的不太行。','yao|要不，这次一起？','me|一起。']);
   S.phase=1.5;S.merge=0;AU.sfx('shield');for(let i=0;i<60&&alive(tok);i++){S.merge=i/59;await wait(1/50)}
-  S.phase=2;ARR.boss.lvl=2;SH.hp=SH.max;await card('SHARED HEARTBEAT','两个人，一条生命值','One heartbeat, two lives',2.4);if(!alive(tok))return;
-  B.patT=2.5;S.ctrlB=true;P.inv=Y.inv=SH.inv=1;
+  S.phase=2;ARR.boss.lvl=2;const m=G.mem,buffs=[];
+  if(m.includes('soup')){SH.max=12;buffs.push('酸甜苦辣汤：共享生命 +2')}
+  if(m.includes('ring')){S.pushCd=5;buffs.push('竹圈：Dream的援手更快')}
+  if(m.includes('musicbox')){S.bspd=.88;buffs.push('八音盒：弹幕变慢')}
+  if(m.includes('bell')){S.jmul=1.2;buffs.push('铃铛：合击更强')}
+  if(m.includes('photo')){S.pwin=.095;buffs.push('极光照片：完美判定更宽')}
+  SH.hp=SH.max;S.buffs=buffs;await card('SHARED HEARTBEAT','两个人，一条生命值','One heartbeat, two lives',2.4);if(!alive(tok))return;
+  B.patT=2.5;S.ctrlB=true;P.inv=Y.inv=SH.inv=1;if(S.buffs.length){UI.toast('一路的回忆，变成了力量',S.buffs.join(' · '));UI.toastT=7}
   hint('跟着心跳按 <kbd>空格</kbd>：合击（要靠近Dream）',6);
   await wait(6.5);if(!alive(tok)||S.phase!==2)return;hint('按住 <kbd>K</kbd>：守护——替Dream挡下子弹',6);bark('跟着心跳——咚、咚！');
   await wait(6.5);if(!alive(tok)||S.phase!==2)return;hint('别离得太远，连接会流失',5)}
+ function grabYao(){S.grabbed=true;S.grab={hp:70,x:B.x+34,y:B.y+36};AU.sfx('break');cam.shake=8;burst(Y.x,Y.y,20,'#9fe6ff',80,{g:0});bark('——啊！放开我！');hint('打碎困住 Dream 的冰链！',6)}
+ function freeYao(){const g=S.grab;S.grab=null;AU.sfx('break');AU.sfx('pickup');cam.shake=6;burst(g.x,g.y,30,['#9fe6ff','#fff'],100,{g:60});Y.inv=2;Y.x=clamp(P.x+20,10,310);Y.y=P.y;$('#hint').hidden=true;
+  bark('……你一个人，也打得这么拼命啊。');setTimeout(()=>{if(S.phase===2)bark('队友不就是这样吗。','me')},2600)}
  async function toPhase3(){S.ctrlB=false;S.phase=3;const tok=sceneTok;bul.length=0;emit.length=0;AU.cut();HB.vol=1.35;cam.shake=6;
   bark('……音乐停了。');await wait(1.6);if(!alive(tok))return;bark('只剩心跳了。听——跟着它，一起。');await wait(1.4);if(!alive(tok))return;
   S.slow=.35;S.qte=0;S.curtT=0;S.ctrlB=true;hint('在心跳上按 <kbd>空格</kbd> · 还差 8 拍',30)}
@@ -1008,46 +1114,51 @@ function Ch5(){
   for(const u of [P,Y])if(S.phase===1&&!u.sh){u.shT-=dt;if(u.shT<=0){u.sh=1;AU.sfx('shield',.5)}}
   // auto fire
   if(ctl&&S.phase<3){P.cd-=dt;if(P.cd<=0){P.cd=.11;shots.push({x:P.x-3,y:P.y-8,vy:-300,d:1},{x:P.x+3,y:P.y-8,vy:-300,d:1});}
-   if(!Y.down){Y.cd-=dt;if(Y.cd<=0){Y.cd=.2;shots.push({x:Y.x,y:Y.y-8,vy:-280,d:1,y2:1})}}}
+   if(!Y.down&&!S.grab){Y.cd-=dt;if(Y.cd<=0){Y.cd=.2;shots.push({x:Y.x,y:Y.y-8,vy:-280,d:1,y2:1})}}}
   // Yao AI
-  if(Y.down){Y.y=Math.min(172,Y.y+20*dt);if(dist(P.x,P.y,Y.x,Y.y)<16){Y.rev+=dt;if(Y.rev>1.1){Y.down=false;Y.hp=3;Y.inv=1.5;AU.sfx('pickup');bark(pick(['……谢了。换我来掩护你！','我还能打！','你拉我起来的样子，好像在屋顶上那次。']))}}else Y.rev=Math.max(0,Y.rev-dt)}
+  if(S.grab){S.grab.x=B.x+34;S.grab.y=B.y+36;Y.x=S.grab.x;Y.y=S.grab.y+12;Y.face=-1}
+  else if(Y.down){Y.y=Math.min(172,Y.y+20*dt);if(dist(P.x,P.y,Y.x,Y.y)<16){Y.rev+=dt;if(Y.rev>1.1){Y.down=false;Y.hp=3;Y.inv=1.5;AU.sfx('pickup');bark(pick(['……谢了。换我来掩护你！','我还能打！','你拉我起来的样子，好像在屋顶上那次。']))}}else Y.rev=Math.max(0,Y.rev-dt)}
   else{const off=S.phase>=2?16:28;if(P.x>270)Y.side=-1;else if(P.x<50)Y.side=1;let tx=P.x+off*Y.side,ty=P.y+3;
    Y.react-=dt;if(Y.react<=0){Y.react=.09;let ax=0,ay=0;for(const b of bul){const dx=Y.x-b.x,dy=Y.y-b.y,L=Math.hypot(dx,dy);if(L<30&&(b.vx*dx+b.vy*dy)>0){ax+=dx/L*(30-L);ay+=dy/L*(30-L)}}Y.dx=ax;Y.dy=ay}
    let vx=(tx-Y.x)*2.2+Y.dx*2.2,vy=(ty-Y.y)*2.2+Y.dy*2.2;const vl=Math.hypot(vx,vy),vm=S.phase===3?70:80;if(vl>vm){vx=vx/vl*vm;vy=vy/vl*vm}
    Y.x=clamp(Y.x+vx*dt,10,310);Y.y=clamp(Y.y+vy*dt,72,172);if(Math.abs(vx)>5)Y.face=Math.sign(vx)}
+  if(S.phase===1&&ctl&&P.hp<=2&&!Y.down&&(S.candy=(S.candy||0)-dt)<=0){S.candy=14;P.hp++;AU.sfx('pickup');beams.push({t:.25,push:{x0:Y.x,y0:Y.y,x1:P.x,y1:P.y}});pop(P.x,P.y-14,'+1 糖果','#ffd47a');bark(S.lowOnce?'接着！糖！':'你行不行啊？……接着，糖！');S.lowOnce=1}
+  if(S.endure>0&&ctl){S.endure-=dt;if(S.endure<=0){bul.length=0;SH.hp=Math.min(SH.max,SH.hp+3);HB.vol=S.phase===3?1.35:1;cam.shake=6;AU.sfx('joint');burst(P.x,P.y,30,['#ffd47a','#fff'],110,{g:0});bark('……撑过去了！我们还在！')}}
+  if(S.phase===2&&ctl&&!S.grabbed&&B.hp<=720)grabYao();
   const d=dist(P.x,P.y,Y.x,Y.y),mx2=(P.x+Y.x)/2,my2=(P.y+Y.y)/2;
   // link drain
-  if(S.phase>=2&&S.phase<4&&ctl){if(d>72){SH.drain+=dt;if(!S.linkWarn){S.linkWarn=1;bark('太远了……我感觉不到你的心跳！')}if(SH.drain>1.4){SH.drain=0;SH.hp--;pop(mx2,my2,'连接流失','#ff8a8a');AU.sfx('miss');if(SH.hp<=0)fail()}}else{SH.drain=Math.max(0,SH.drain-dt);if(d<60)S.linkWarn=0}}
+  if(S.phase>=2&&S.phase<4&&ctl&&!S.grab){if(d>72){SH.drain+=dt;if(!S.linkWarn){S.linkWarn=1;bark('太远了……我感觉不到你的心跳！')}if(SH.drain>1.4){SH.drain=0;SH.hp--;pop(mx2,my2,'连接流失','#ff8a8a');AU.sfx('miss');if(SH.hp<=0)fail()}}else{SH.drain=Math.max(0,SH.drain-dt);if(d<60)S.linkWarn=0}}
   // joint attack on the heartbeat
   if(ctl&&S.phase>=2&&S.phase<4&&hit('jump')&&S.jcd<=0){S.jcd=.3;const n=HB.nearest(),ad=Math.abs(n.d),need=S.phase===3?84:64;
-   if(d>need){pop(mx2,my2-12,'靠近一点','#9fb8e8');AU.sfx('miss')}
-   else if(ad<=.15){const perfect=ad<.07;
+   if(S.grab){pop(P.x,P.y-14,'Dream不在身边……','#9fb8e8');AU.sfx('miss')}
+   else if(d>need){pop(mx2,my2-12,'靠近一点','#9fb8e8');AU.sfx('miss')}
+   else if(ad<=.15){const perfect=ad<(S.pwin||.07);
     if(S.phase===3){S.qte++;HB.period=lerp(.9,.6,S.qte/8);B.hp=Math.max(1,B.hp-28);beams.push({t:.35});AU.sfx(perfect?'perfect':'joint',.8);cam.shake=4;for(const b of bul)if(dist(b.x,b.y,mx2,my2)<60)b.life=0;burst(mx2,my2,18,['#ffd47a','#fff'],80,{g:0});pop(mx2,my2-14,'咚'+'！'.repeat(1),'#ffd47a');
      hint('在心跳上按 <kbd>空格</kbd> · 还差 '+(8-S.qte)+' 拍',30);if(S.qte>=8){$('#hint').hidden=true;finale()}}
-    else{const dm=perfect?70:48;B.hp-=dm;B.hit=.2;beams.push({t:.35});AU.sfx(perfect?'perfect':'joint');cam.shake=5;for(const b of bul)if(dist(b.x,b.y,mx2,my2)<30)b.life=0;pop(mx2,my2-14,perfect?'完美同步！':'同步合击！',perfect?'#ffd47a':'#ffe9b8');if(Math.random()<.3)bark(pick(['就是这样！','咚、咚——！','我们的节奏一样！']))}}
+    else{const dm=(perfect?70:48)*(S.jmul||1);B.hp-=dm;B.hit=.2;beams.push({t:.35});AU.sfx(perfect?'perfect':'joint');cam.shake=5;for(const b of bul)if(dist(b.x,b.y,mx2,my2)<30)b.life=0;pop(mx2,my2-14,perfect?'完美同步！':'同步合击！',perfect?'#ffd47a':'#ffe9b8');if(Math.random()<.3)bark(pick(['就是这样！','咚、咚——！','我们的节奏一样！']))}}
    else{pop(mx2,my2-12,'节奏不对','#9fb8e8');AU.sfx('miss')}}
   // boss patterns
   if(ctl&&S.phase===1||ctl&&S.phase===2){B.patT-=dt;if(B.patT<=0){const L=S.phase===1?P1:P2;L[B.pi%L.length]();B.pi++;B.patT=S.phase===1?2.3:2.1}}
   if(ctl&&S.phase===3){S.curtT-=sdt;if(S.curtT<=0){S.curtT=.55;ring(26,46,B.t*.7);if(Math.random()<.5)fan(P,5,.18,60)}}
   // shots
-  for(const s of shots){s.y+=s.vy*dt;if(Math.abs(s.x-B.x)<26&&s.y<B.y+22&&s.y>B.y-30){s.y=-99;B.hp-=s.d;B.hit=.06;if(Math.random()<.3)fx(s.x,s.y+4,{c:'#ffe7a8',life:.2})}}
+  for(const s of shots){s.y+=s.vy*dt;if(S.grab&&Math.abs(s.x-S.grab.x)<10&&Math.abs(s.y-S.grab.y)<14){s.y=-99;S.grab.hp--;S.grab.hit=.08;if(S.grab.hp<=0)freeYao();continue}if(Math.abs(s.x-B.x)<26&&s.y<B.y+22&&s.y>B.y-30){s.y=-99;B.hp-=s.d;B.hit=.06;if(Math.random()<.3)fx(s.x,s.y+4,{c:'#ffe7a8',life:.2})}}
   for(let i=shots.length-1;i>=0;i--)if(shots[i].y<-10)shots.splice(i,1);
   // bullets
-  for(const b of bul){b.life-=sdt;if(b.k==='f'){b.sw+=sdt*2;b.x+=Math.sin(b.sw)*20*sdt}b.x+=b.vx*sdt;b.y+=b.vy*sdt;
+  for(const b of bul){b.life-=sdt;if(b.k==='f'){b.sw+=sdt*2;b.x+=Math.sin(b.sw)*20*sdt}const bk=S.phase>=2?(S.bspd||1):1;b.x+=b.vx*sdt*bk;b.y+=b.vy*sdt*bk;
    if(b.k==='b'&&b.y>125){b.life=0;cam.shake=2;for(let i=0;i<10;i++)bul.push({x:b.x,y:b.y,vx:Math.cos(i/10*6.283)*50,vy:Math.sin(i/10*6.283)*50,r:2,k:'s',life:6})}
    if(b.x<-20||b.x>340||b.y>200||b.y<-60)b.life=0;if(b.life<=0)continue;
    // guard bubble
    if(P.guarding&&dist(b.x,b.y,P.x,P.y-4)<20+b.r){b.life=0;P.guard-=7;AU.sfx('block');fx(b.x,b.y,{c:'#bfe3ff',life:.25});if(dist(b.x,b.y,Y.x,Y.y)<14)pop(Y.x,Y.y-12,'守住了','#bfe3ff');continue}
    // Yao pushes player out of the way
-   if(S.phase>=2&&Y.push<=0&&!Y.down&&P.inv<=0&&SH.inv<=0){const px=b.x+b.vx*.12*S.slow,py=b.y+b.vy*.12*S.slow;if(dist(px,py,P.x,P.y-5)<b.r+4&&d<90){b.life=0;Y.push=7;const vl=Math.hypot(b.vx,b.vy)||1;let nx=-b.vy/vl,ny=b.vx/vl;if((P.x+nx*18)<12||(P.x+nx*18)>308)nx=-nx,ny=-ny;
+   if(S.phase>=2&&Y.push<=0&&!Y.down&&!S.grab&&P.inv<=0&&SH.inv<=0){const px=b.x+b.vx*.12*S.slow,py=b.y+b.vy*.12*S.slow;if(dist(px,py,P.x,P.y-5)<b.r+4&&d<90){b.life=0;Y.push=S.pushCd||7;const vl=Math.hypot(b.vx,b.vy)||1;let nx=-b.vy/vl,ny=b.vx/vl;if((P.x+nx*18)<12||(P.x+nx*18)>308)nx=-nx,ny=-ny;
      beams.push({t:.25,push:{x0:Y.x,y0:Y.y,x1:P.x,y1:P.y}});Y.x=P.x;Y.y=P.y+2;P.x=clamp(P.x+nx*18,10,310);P.y=clamp(P.y+ny*18,72,172);P.inv=.4;AU.sfx('push');pop(Y.x,Y.y-14,'小心！','#62d6c6');continue}}
    if(dist(b.x,b.y,P.x,P.y-5)<b.r+2){b.life=0;damage('p');continue}
-   if(!Y.down&&dist(b.x,b.y,Y.x,Y.y-5)<b.r+3){b.life=0;damage('y')}}
+   if(!Y.down&&!S.grab&&dist(b.x,b.y,Y.x,Y.y-5)<b.r+3){b.life=0;damage('y')}}
   for(let i=bul.length-1;i>=0;i--)if(bul[i].life<=0)bul.splice(i,1);
   for(const bm of beams)bm.t-=dt;for(let i=beams.length-1;i>=0;i--)if(beams[i].t<=0)beams.splice(i,1);
   // phase transitions
   if(S.phase===1&&B.hp<=P1END&&ctl)toPhase2();
-  if(S.phase===2&&B.hp<=P2END&&ctl)toPhase3();
+  if(S.phase===2&&B.hp<=P2END&&ctl&&!S.grab)toPhase3();
   if(B.hp<1)B.hp=1;
   updAmb(dt);
  };
@@ -1101,10 +1212,12 @@ function Ch5(){
    const pul=1-clamp((HB.upcoming()-AU.now())/HB.period,0,1);heartIcon(6,25,true,pul>.88?'#ffe0a0':'#ff6b6b');
    for(let i=0;i<SH.max;i++)fr(16+i*7,26,6,4,i<SH.hp?(SH.inv>0&&Math.floor(S.t*12)%2?'#fff':'#ff6b6b'):'#2a2440');
    bar(6,170,40,2,P.guard/100,P.glock?'#556':'#bfe3ff');hudLab('g','守护',6,161,'#bfe3ff');
-   bar(56,170,40,2,1-clamp(Y.push/7,0,1),'#62d6c6');hudLab('h','Dream的援手',56,161,'#62d6c6');
+   bar(56,170,40,2,1-clamp(Y.push/(S.pushCd||7),0,1),'#62d6c6');hudLab('h','Dream的援手',56,161,'#62d6c6');
    if(S.phase===3)for(let i=0;i<8;i++){const on=i<S.qte;fr(128+i*9,166,6,6,on?'#ffd47a':'#2a2a40');if(on)glow(131+i*9,169,6,'#ffd47a',.5)}}
   else{['p','y','sh','g','h'].forEach(hudHide)}
   if(S.phase===3){ctx.fillStyle='rgba(0,0,10,.25)';ctx.fillRect(0,0,W,H)}
+  if(S.endure>0){ctx.fillStyle='rgba(40,40,50,.38)';ctx.fillRect(0,0,W,H);hudLab('end','撑住 '+Math.ceil(S.endure),160,150,'#ffd47a','center')}else hudHide('end')
+  if(S.grab){const g=S.grab;ctx.strokeStyle=g.hit>0?'#fff':'#9fe6ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(B.x+10,B.y+18);ctx.lineTo(g.x,g.y);ctx.stroke();ctx.lineWidth=1;glow(g.x,g.y+6,20,'#9fe6ff',.5);ctx.fillStyle='rgba(180,230,255,.45)';ctx.fillRect(g.x-8,g.y-4,16,22);fr(g.x-8,g.y-6,16,2,'#e8f8ff');g.hit=(g.hit||0)-.016;bar(g.x-12,g.y-12,24,2,g.hp/70,'#9fe6ff')}
  };
  return S;
 }
@@ -1129,6 +1242,9 @@ function openAlbum(){return new Promise(res=>{const al=$('#album'),grid=al.query
    b.onclick=e=>{e.stopPropagation();[...grid.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');memo.innerHTML='';const t=document.createElement('b');t.textContent=MEM[k].n;memo.appendChild(t);memo.appendChild(document.createTextNode(MEM[k].d));AU.sfx('blip',1100)}}
   else{const s=document.createElement('span');s.textContent='？？？';b.appendChild(s);b.disabled=true}
   grid.appendChild(b)});
+ const cnt={'酸':0,'甜':0,'苦':0,'辣':0};G.mem.forEach(k=>{const f=MEM[k]&&MEM[k].f;if(f)for(const ch of f)if(ch in cnt)cnt[ch]++});const tot=Object.values(cnt).reduce((a,b)=>a+b,0)||1;
+ let ts=al.querySelector('.taste');if(!ts){ts=document.createElement('div');ts.className='taste';al.insertBefore(ts,memo)}ts.innerHTML='';const cap=document.createElement('span');cap.textContent='今晚的味道';ts.appendChild(cap);const barE=document.createElement('div');barE.className='tb';
+ [['酸','#c8d65a'],['甜','#ff9fbe'],['苦','#8a7a9a'],['辣','#ff6a4a']].forEach(([k,c])=>{if(!cnt[k])return;const seg=document.createElement('i');seg.style.background=c;seg.style.flex=cnt[k];seg.textContent=k;barE.appendChild(seg)});ts.appendChild(barE);
  al.hidden=false;const btn=$('#albumClose');UI.album=true;
  const close=()=>{al.hidden=true;UI.album=false;btn.onclick=null;IN.hit={};res()};btn.onclick=e=>{e.stopPropagation();close()};UI.albumClose=close;
  const first=grid.querySelector('.it:not(.empty)');if(first)setTimeout(()=>first.click(),50)})}
@@ -1150,12 +1266,16 @@ function Ch6(){
   drawDec({k:'canopy',w:20},0,GY);drawDec({k:'lamp'},60,GY);drawDec({k:'lamp'},250,GY);drawDec({k:'bench'},BX-6,GY);drawDec({k:'clock'},212,GY);
   const m=S.me,y=S.yao;if(!y.hide)drawChar('yao',y.x,GY-(y.st==='sit'?6:0),{face:y.face,st:y.st,t:S.t});if(!m.hide)drawChar('me',m.x,GY-(m.st==='sit'?6:0),{face:m.face,st:m.st,t:S.t});
   if(S.train&&!S.train.back)drawTrain(S.train.x,GY+30);
-  drawFx(0,0)};
+  drawFx(0,0);if(S.flash>0){S.flash-=.05;ctx.fillStyle='rgba(255,255,255,'+Math.max(0,S.flash)+')';ctx.fillRect(0,0,W,H)}};
  S.start=async function(){const tok=sceneTok;SNOW.wind=-6;SNOW.dens=.5;SNOW.fall=.5;AU.wind(.06);AU.play('ending',2);
   await fade(0,1.6);await card('CHAPTER 06','在雪融化之前','Before the Snow Melts',3);if(!alive(tok))return;S.walk=true;await wait(4.6);if(!alive(tok))return;S.walk=false;S.me.st='sit';S.yao.st='sit';
   await say(['|Piccadilly 站。危机解除了，雪变得很轻，像是不舍得落地。','yao|调度员说，列车二十分钟后重新发车。','yao|我们终于有时间坐下来了。','me|今晚好长。','yao|嗯。跑过了屋顶，坐过了雪橇，还把市政厅的大钟敲醒了。','yao|这些写进 CPD 报告里，老师会信吗？','yao|要看看吗？我们一路留下的东西。']);
   await openAlbum();if(!alive(tok))return;
-  S.yao.face=-1;await say(['yao|……原来才过去了几个小时。','|远处传来列车的汽笛声。']);AU.sfx('horn');
+  S.yao.face=-1;await say(['yao|……原来才过去了几个小时。']);
+  if(G.mem.includes('soup'))await say(['yao|对了，还有这个。','|她从背包里拿出保温杯，倒了两小杯。还是温的。','yao|……咦？','yao|怎么只剩甜味了？','me|其他味道，路上都尝过了吧。']);
+  await say(['yao|那边有一台老式拍照机！最后拍一张吧。','me|现在？','yao|就现在。三、二——']);
+  for(let i=0;i<4;i++){AU.sfx('photo');S.flash=1;await wait(.7)}if(!alive(tok))return;addMem('booth');
+  await say(['yao|……第三张你闭眼了。','me|第四张你没看镜头。','yao|那张最好。','|远处传来列车的汽笛声。']);AU.sfx('horn');
   S.train={x:420,tx:-40,state:'in',back:true};await wait(3.2);if(!alive(tok))return;
   await say(['yao|你的车到了。','me|你呢？','yao|我的在对面。去机场，回家过圣诞。']);AU.play('farewell',2.5);await wait(2);if(!alive(tok))return;
   await say(['yao|对了——','yao|如果没有错过那班车，你会不会觉得今天更好一点？']);
@@ -1164,13 +1284,15 @@ function Ch6(){
   else if(c===1)await say(['yao|只是"不错"？……好吧，我接受。','yao|你也是。不错的那种。']);
   else{await say(['yao|……好啊。','yao|反正列车也会等一会儿的。']);S.stay=true;S.lineT=14;hint('<kbd>E</kbd> 翻看相册 · 想走的时候，点「该出发了」',8);
    await new Promise(r=>{$('#stay').onclick=e=>{e.stopPropagation();$('#stay').hidden=true;r()}});if(!alive(tok))return;S.stay=false;$('#hint').hidden=true}
+  await say(['yao|天快亮了。','yao|等太阳出来，雪就会化。曼彻斯特又会变回平常那个下雨的曼彻斯特。','yao|不过——今晚还挺好玩的，对吧？']);
+  if(G.mem.includes('glove'))await say(['me|到站了。手套，还你。','yao|……一只留着吧。','yao|下学期在实验室看到它，就会想起今晚。']);
   await say(['yao|那——就到这里吧。','yao|一路顺风，队友。','yao|下学期实验室见。别再把小车撞墙了。','me|……你也是。']);
   S.me.st='idle';S.me.x-=2;S.board=60;await wait(3);if(!alive(tok))return;AU.sfx('horn');S.train.state='out';S.train.v=0;await wait(1.5);
   S.yao.st='idle';S.yao.face=-1;bark('拜拜——！','yao',3);await wait(2.5);if(!alive(tok))return;
   await fade(1,2.5);G.unlocked=6;G.done=true;save();showEnd()};
  return S;
 }
-async function showEnd(){const e=$('#endtx');e.innerHTML='';const L=['世界上有很多条路。','很高兴有一小段，是我们一起走的。'];
+async function showEnd(){const e=$('#endtx');e.innerHTML='';const L=['世界上有很多条路。','很高兴有一小段，是我们一起走的。','','谢谢你陪我走完这段小小的旅程。','今年认识你，是一件挺开心的事。','希望以后的日子里，我们也能遇到很多好玩的事情。'];
  const ps=L.map(t=>{const p=document.createElement('p');p.textContent=t;e.appendChild(p);return p});const mc=document.createElement('p');mc.className='mc';mc.textContent='Merry Christmas.';e.appendChild(mc);const dd=document.createElement('p');dd.className='dd';dd.textContent='献给 UoM MSc Robotics 的每一位同学 —— Dream';e.appendChild(dd);
  const b=document.createElement('button');b.className='btn again';b.textContent='回到标题';b.onclick=ev=>{ev.stopPropagation();e.hidden=true;toTitle()};e.appendChild(b);
  e.hidden=false;$('#fade').style.opacity=0;const tok=sceneTok;
