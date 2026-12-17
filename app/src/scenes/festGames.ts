@@ -1,0 +1,276 @@
+// The festival's three deep mini-games: a tactical snowball match, a spatial co-op kitchen, a full rhythm concert.
+import Phaser from 'phaser';
+
+const BT = () => (window as any).BT;
+const W = 1920, H = 1080;
+const font = (s: number, c = '#ffffff') => ({ fontFamily: '"Noto Sans SC",sans-serif', fontSize: s + 'px', color: c, stroke: '#1a1a3a', strokeThickness: 6 });
+export interface Game { update(dt: number): void; }
+type Done = (res: any) => void;
+const edgeOf = (store: Record<string, boolean>) => (a: string) => { const v = !!BT().held(a); const w = !!store[a]; store[a] = v; return v && !w; };
+
+// =============== SNOWBALL MATCH: best of three, charge / lob / spread, walls, ammo, adaptive Dream ===============
+export class Snowball implements Game {
+  s: Phaser.Scene; done: Done; c: Phaser.GameObjects.Container; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; me: any; dr: any; balls: any[] = []; walls: any[] = []; piles: any[] = []; round = 1; wins = [0, 0]; hits = [0, 0]; hold = 0; slow = 0; pause = 0; usage = { quick: 0, charge: 0, lob: 0, spread: 0, wall: 0 }; finished = false; ps: Phaser.GameObjects.Image; ds: Phaser.GameObjects.Image; prev: Record<string, boolean> = {}; edge = edgeOf(this.prev); ice = false;
+  constructor(s: Phaser.Scene, gender: string, done: Done) {
+    this.s = s; this.done = done; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(30000);
+    this.c.add(s.add.rectangle(0, 0, W, H, 0xeef4ff).setOrigin(0)); this.g = s.add.graphics(); this.c.add(this.g);
+    this.ps = s.add.image(0, 0, gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .9).setScale(1.4); this.ds = s.add.image(0, 0, 'tDream').setOrigin(.5, .9).setScale(1.4); this.c.add([this.ps, this.ds]);
+    this.t = s.add.text(W / 2, 20, '', font(30, '#2a2a5a')).setOrigin(.5, 0).setStroke('#ffffff', 8); this.c.add(this.t);
+    this.c.add(s.add.text(W / 2, 1030, 'WASD 移动 · 点按 J 快投 · 按住 J 蓄力（更快更痛，但会发光被看穿）· L 弧线投（越过雪墙）· Q 散射（耗 2 个）· K 翻滚闪避 · 站在雪堆上按住 E 补雪球', font(24, '#2a2a5a')).setOrigin(.5).setStroke('#ffffff', 6));
+    this.setup();
+  }
+  setup() {
+    const r = this.round; this.ice = r === 3; this.hits = [0, 0]; this.balls = [];
+    this.me = { x: 300, y: 540, ammo: 6, roll: 0, rcd: 0, inv: 0 }; this.dr = { x: 1620, y: 540, ammo: 6, cd: 1.2, tx: 1620, ty: 540, inv: 0, mode: 'duel', dodge: 0, vx: 0, vy: 0 }; this.me.vx = 0; this.me.vy = 0;
+    const L: number[][][] = [[[620, 360], [620, 720], [1300, 360], [1300, 720]], [[760, 540], [1160, 540], [960, 300], [960, 780], [500, 200], [1420, 880]], [[700, 450], [1220, 630], [960, 200], [960, 880]]];
+    this.walls = L[r - 1].map(([x, y]) => ({ x, y, hp: 3 }));
+    this.piles = [[180, 160], [180, 920], [960, 540], [1740, 160], [1740, 920]].map(([x, y]) => ({ x, y }));
+    this.pause = 1.6; BT().bark(['第一局！场地很简单——热热身。', '第二局，墙变多了。', '决胜局！地面结冰了，小心打滑！'][r - 1]);
+  }
+  blockedBy(x: number, y: number) { return this.walls.find(w => w.hp > 0 && Math.abs(w.x - x) < 70 && Math.abs(w.y - y) < 40); }
+  move(o: any, ax: number, ay: number, sp: number, dt: number) {
+    if (this.ice) { o.vx += ax * sp * 3 * dt; o.vy += ay * sp * 3 * dt; o.vx *= .985; o.vy *= .985; } else { o.vx = ax * sp; o.vy = ay * sp; }
+    const nx = Phaser.Math.Clamp(o.x + o.vx * dt, 80, W - 80), ny = Phaser.Math.Clamp(o.y + o.vy * dt, 110, H - 90);
+    if (!this.blockedBy(nx, o.y)) o.x = nx; else o.vx = 0; if (!this.blockedBy(o.x, ny)) o.y = ny; else o.vy = 0;
+  }
+  throw(from: any, who: number, tx: number, ty: number, kind: string) {
+    const a = Math.atan2(ty - from.y, tx - from.x); const sp = kind === 'charge' ? 1350 : kind === 'lob' ? 0 : 820;
+    if (kind === 'lob') { this.balls.push({ x: from.x, y: from.y - 40, sx: from.x, sy: from.y, tx, ty, t: 0, T: .9, who, kind, dmg: 1 }); return; }
+    const n = kind === 'spread' ? 3 : 1; for (let i = 0; i < n; i++) { const aa = a + (i - (n - 1) / 2) * .22; this.balls.push({ x: from.x, y: from.y - 40, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, who, kind, dmg: kind === 'charge' ? 2 : 1, life: 1.6 }); }
+    BT().AU.sfx('shoot', .4);
+  }
+  update(dt: number) {
+    if (this.finished) return; const k = (this.s as any).keys, bt = BT(), JD = Phaser.Input.Keyboard.JustDown, JU = Phaser.Input.Keyboard.JustUp;
+    if (this.pause > 0) { this.pause -= dt; this.draw(); return; }
+    const sdt = dt * (this.slow > 0 ? .35 : 1); this.slow -= dt;
+    const me = this.me, dr = this.dr; me.inv -= dt; dr.inv -= dt; me.rcd -= dt; me.roll -= dt;
+    const ax = (k.D.isDown || k.RIGHT.isDown || bt.held('right') ? 1 : 0) - (k.A.isDown || k.LEFT.isDown || bt.held('left') ? 1 : 0), ay = (k.S.isDown || k.DOWN.isDown || bt.held('down') ? 1 : 0) - (k.W.isDown || k.UP.isDown || bt.held('up') ? 1 : 0); const l = Math.hypot(ax, ay) || 1;
+    if ((JD(k.K) || this.edge('dash')) && me.rcd <= 0) { me.roll = .28; me.rcd = .8; me.inv = .3; if (this.balls.some(b => b.who === 1 && Math.hypot(b.x - me.x, b.y - me.y + 40) < 110)) { this.slow = 1; bt.AU.sfx('perfect', .5); this.pop(me.x, me.y - 160, '完美闪避'); } }
+    this.move(me, ax / l, ay / l, me.roll > 0 ? 900 : this.hold > 0 ? 220 : 380, dt);
+    const near = this.piles.find(p => Math.hypot(p.x - me.x, p.y - me.y) < 70);
+    if (near && (k.E.isDown || bt.held('act'))) { me.fill = (me.fill || 0) + dt; if (me.fill > .45 && me.ammo < 6) { me.fill = 0; me.ammo++; bt.AU.sfx('blip', 800); } } else me.fill = 0;
+    const tgt = { x: dr.x, y: dr.y - 40 };
+    if (k.J.isDown || bt.held('shoot')) this.hold += dt;
+    if ((JU(k.J) || (!bt.held('shoot') && this.prev['_j'] && !k.J.isDown)) && me.ammo > 0) { const kind = this.hold > .45 ? 'charge' : 'quick'; this.usage[kind as 'quick']++; me.ammo--; this.throw(me, 0, tgt.x, tgt.y, kind); this.hold = 0; } else if (!k.J.isDown && !bt.held('shoot')) this.hold = 0;
+    this.prev['_j'] = !!bt.held('shoot');
+    if ((JD(k.L) || this.edge('throw')) && me.ammo > 0) { me.ammo--; this.usage.lob++; this.throw(me, 0, dr.x + dr.vx * .6, dr.y + dr.vy * .6, 'lob'); }
+    if ((JD(k.Q) || this.edge('finisher')) && me.ammo >= 2) { me.ammo -= 2; this.usage.spread++; this.throw(me, 0, tgt.x, tgt.y, 'spread'); }
+    if (this.blockedBy(me.x + 90, me.y) || this.blockedBy(me.x - 90, me.y)) this.usage.wall += dt;
+    this.dream(sdt);
+    for (const b of this.balls) {
+      if (b.kind === 'lob') { b.t += sdt; const u = Math.min(1, b.t / b.T); b.x = b.sx + (b.tx - b.sx) * u; b.y = b.sy - 40 + (b.ty - b.sy) * u - Math.sin(u * Math.PI) * 300; b.h = Math.sin(u * Math.PI) * 300; if (u >= 1) { b.dead = true; this.check(b, b.tx, b.ty, 70); } continue; }
+      b.x += b.vx * sdt; b.y += b.vy * sdt; b.life -= sdt; if (b.life <= 0 || b.x < 0 || b.x > W || b.y < 80 || b.y > H) b.dead = true;
+      const w = this.walls.find(w => w.hp > 0 && Math.abs(w.x - b.x) < 70 && Math.abs(w.y - b.y - 20) < 40); if (w) { w.hp -= b.dmg; b.dead = true; bt.AU.sfx('crumble', .4); continue; }
+      if (!b.dead) this.check(b, b.x, b.y + 40, 46);
+    }
+    this.balls = this.balls.filter(b => !b.dead);
+    if (this.hits[0] >= 3 || this.hits[1] >= 3) this.endRound(this.hits[0] >= 3 ? 0 : 1);
+    this.draw();
+  }
+  check(b: any, x: number, y: number, r: number) {
+    const bt = BT(); const victim = b.who === 0 ? this.dr : this.me; const vi = b.who === 0 ? 1 : 0;
+    if (victim.inv > 0) return; if (Math.hypot(victim.x - x, victim.y - y) < r) { b.dead = true; this.hits[b.who] += b.dmg >= 2 ? 1 : 1; victim.inv = .7; bt.AU.sfx(vi ? 'hit' : 'hurt', .5);
+      this.pop(victim.x, victim.y - 170, b.kind === 'charge' ? '蓄力命中！' : b.kind === 'lob' ? '从天而降！' : '命中！');
+      if (vi) bt.bark(Phaser.Utils.Array.GetRandom(['喂！', '嘶——冰到脖子里了！', '好，这球我记住了。'])); else bt.bark(Phaser.Utils.Array.GetRandom(['哈！吃我一球！', '不是吧，这都躲不开？', '你行不行啊？'])); }
+  }
+  dream(dt: number) {
+    const d = this.dr, me = this.me, bt = BT(); d.cd -= dt; d.dodge -= dt;
+    // she reads your habits: charges get dodged, wall-camping gets lobbed, lobs make her keep moving
+    const u = this.usage, total = u.quick + u.charge + u.lob + u.spread + 1;
+    const lobber = u.wall > 4 || u.lob / total > .35; const charger = u.charge / total > .35;
+    if (charger && this.hold > .3 && d.dodge <= 0) { d.dodge = 1; d.tx = d.x + Phaser.Math.Between(-200, 200); d.ty = Phaser.Math.Clamp(d.y + (Math.random() < .5 ? -260 : 260), 140, 940); if (!(this as any)._readCharge) { (this as any)._readCharge = 1; bt.bark('你一蓄力我就看到了——发光的！'); } }
+    const incoming = this.balls.find(b => b.who === 0 && b.kind !== 'lob' && Math.hypot(b.x - d.x, b.y - d.y) < 260); if (incoming && d.dodge <= 0 && Math.random() < .5) { d.dodge = .6; d.ty = Phaser.Math.Clamp(d.y + (incoming.vy > 0 ? -220 : 220), 140, 940); }
+    if (Math.hypot(d.tx - d.x, d.ty - d.y) < 30) { const cover = this.walls.filter(w => w.hp > 0 && w.x > 900).sort(() => Math.random() - .5)[0]; const roam = lobber || !cover; d.tx = roam ? Phaser.Math.Between(1100, 1760) : cover.x + 110; d.ty = roam ? Phaser.Math.Between(160, 920) : cover.y; }
+    const dx = d.tx - d.x, dy = d.ty - d.y, l = Math.hypot(dx, dy) || 1; this.move(d, dx / l, dy / l, d.dodge > 0 ? 560 : 340, dt);
+    if (d.ammo <= 0) { const p = this.piles.filter(p => p.x > 900)[0]; d.tx = p.x; d.ty = p.y; if (Math.hypot(p.x - d.x, p.y - d.y) < 70) { d.refill = (d.refill || 0) + dt; if (d.refill > .5) { d.refill = 0; d.ammo += 2; } } return; }
+    if (d.cd <= 0) { d.cd = Phaser.Math.FloatBetween(.9, 1.6) * (this.round === 3 ? .8 : 1); d.ammo--;
+      const behindWall = this.walls.some(w => w.hp > 0 && w.x > me.x && w.x < me.x + 200 && Math.abs(w.y - me.y) < 80);
+      if (lobber || behindWall) this.throw(d, 1, me.x + me.vx * .5, me.y + me.vy * .5, 'lob'); else if (Math.random() < .25) this.throw(d, 1, me.x, me.y - 40, 'spread'); else this.throw(d, 1, me.x + me.vx * .25, me.y - 40 + me.vy * .25, Math.random() < .3 ? 'charge' : 'quick'); }
+  }
+  endRound(w: number) {
+    const bt = BT(); this.wins[w]++; this.pause = 2.4; this.balls = [];
+    if (this.wins[0] === 2 || this.wins[1] === 2 || this.round === 3) { this.finished = true; const win = this.wins[0] > this.wins[1];
+      this.s.time.delayedCall(1200, () => { this.c.destroy(); this.done({ win, score: this.wins[0] * 400 + (win ? 600 : 0), usage: this.usage }); }); bt.bark(win ? '……我输了？可以啊，有点东西。' : '赢啦！热可可，大杯，谢谢。'); return; }
+    bt.bark(w === 0 ? '这局算你的。下一局我认真了。' : '这局我的！你的套路我看穿了。'); this.round++; this.s.time.delayedCall(1600, () => this.setup());
+  }
+  pop(x: number, y: number, t: string) { const tx = this.s.add.text(x, y, t, font(36, '#ff5a6a')).setOrigin(.5); this.c.add(tx); this.s.tweens.add({ targets: tx, y: y - 60, alpha: 0, duration: 900, onComplete: () => tx.destroy() }); }
+  draw() {
+    const g = this.g; g.clear();
+    g.fillStyle(this.ice ? 0xcfe8ff : 0xf8fbff, 1).fillRect(0, 80, W, H - 80); g.lineStyle(4, 0xd8a8c8, 1).lineBetween(W / 2, 90, W / 2, H - 70);
+    for (const p of this.piles) { g.fillStyle(0xffffff, 1).fillEllipse(p.x, p.y, 120, 60); g.fillStyle(0xc8d8f8, 1).fillEllipse(p.x + 10, p.y + 14, 90, 22); }
+    for (const w of this.walls) if (w.hp > 0) { g.fillStyle(0xffffff, 1).fillRoundedRect(w.x - 70, w.y - 50, 140, 70 + w.hp * 8, 22); g.fillStyle(0xb8c8ec, 1).fillRoundedRect(w.x - 70, w.y + 10 + w.hp * 8, 140, 12, 6); }
+    for (const b of this.balls) { if (b.kind === 'lob') g.fillStyle(0x8a9ac8, .4).fillEllipse(b.tx, b.ty, 70 * (1 - (b.h || 0) / 400), 24); g.fillStyle(b.kind === 'charge' ? 0x9fe0ff : 0xffffff, 1).fillCircle(b.x, b.y, b.kind === 'charge' ? 18 : 13); g.lineStyle(2, 0x8a9ac8, 1).strokeCircle(b.x, b.y, b.kind === 'charge' ? 18 : 13); }
+    if (this.hold > .45) g.fillStyle(0x9fe0ff, .5 + .3 * Math.sin(this.s.time.now / 50)).fillCircle(this.me.x, this.me.y - 60, 46);
+    this.ps.setPosition(this.me.x, this.me.y).setAlpha(this.me.inv > 0 ? .5 : 1).setFlipX(false); this.ds.setPosition(this.dr.x, this.dr.y).setAlpha(this.dr.inv > 0 ? .5 : 1).setFlipX(true);
+    for (let i = 0; i < 6; i++) g.fillStyle(i < this.me.ammo ? 0xffffff : 0xc8d0e8, 1).fillCircle(60 + i * 34, 130, 12).lineStyle(2, 0x8a9ac8, 1).strokeCircle(60 + i * 34, 130, 12);
+    this.t.setText(`第 ${this.round} 局${this.ice ? '（冰面）' : ''}   ·   本局 ${this.hits[0]} : ${this.hits[1]}（先中 3 次）   ·   总比分 ${this.wins[0]} : ${this.wins[1]}`);
+  }
+}
+
+// =============== CO-OP KITCHEN: move between stations, chop, cook with heat, wash, restock, give Dream orders ===============
+const ING: Record<string, { n: string; c: number; chop?: boolean }> = { noodle: { n: '面', c: 0xffe6a8 }, meat: { n: '肉', c: 0xe88a7a, chop: true }, veg: { n: '菜', c: 0x7ad87a, chop: true }, chili: { n: '辣椒', c: 0xff3a2a }, broth: { n: '汤底', c: 0xc89a5a } };
+const REC = [
+  { n: '饺子', need: ['noodle', 'meat*'], t: 8 }, { n: '番茄鸡蛋面', need: ['noodle', 'veg*'], t: 7 }, { n: '热可可', need: ['broth'], t: 4 },
+  { n: '约克郡布丁', need: ['noodle', 'broth'], t: 9 }, { n: '酸甜苦辣汤', need: ['broth', 'veg*', 'chili'], t: 8 },
+];
+const SPICY = { n: '变态辣拉面', need: ['noodle', 'meat*', 'chili', 'chili', 'chili'], t: 11 };
+export class Kitchen implements Game {
+  s: Phaser.Scene; done: Done; c: Phaser.GameObjects.Container; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; tl: Phaser.GameObjects.Text[] = []; ps: Phaser.GameObjects.Image; ds: Phaser.GameObjects.Image;
+  me = { x: 960, y: 640, hold: null as any, work: 0 }; dr = { x: 700, y: 700, task: 0, work: 0, tx: 700, ty: 700 }; time = 150; served = 0; burnt = 0; failed = 0; orders: any[] = []; nextT = 1; stock: Record<string, number> = { noodle: 6, meat: 4, veg: 4, chili: 4, broth: 5 };
+  board: any = null; pots = [{ x: 1180, y: 300, items: [] as string[], t: 0, heat: 2, fire: 0, done: false, burnt: false, cook: 0 }, { x: 1420, y: 300, items: [] as string[], t: 0, heat: 2, fire: 0, done: false, burnt: false, cook: 0 }];
+  plates = { clean: 3, dirty: 0 }; event = ''; evT = 0; evNext = 35; finished = false; spicyOn = false; prev: Record<string, boolean> = {}; edge = edgeOf(this.prev);
+  ST = { crates: { x: 300, y: 300 }, board: { x: 700, y: 300 }, sink: { x: 1700, y: 640 }, pass: { x: 960, y: 960 }, door: { x: 160, y: 900 }, plates: { x: 1700, y: 900 } };
+  constructor(s: Phaser.Scene, gender: string, done: Done) {
+    this.s = s; this.done = done; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(30000);
+    this.c.add(s.add.rectangle(0, 0, W, H, 0xfff2dc).setOrigin(0)); this.g = s.add.graphics(); this.c.add(this.g);
+    for (let i = 0; i < 16; i++) { const tx = s.add.text(0, 0, '', font(24)).setOrigin(.5); this.tl.push(tx); this.c.add(tx); }
+    this.ps = s.add.image(0, 0, gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .9).setScale(1.4); this.ds = s.add.image(0, 0, 'tDream').setOrigin(.5, .9).setScale(1.4); this.c.add([this.ps, this.ds]);
+    this.t = s.add.text(W / 2, 1036, '', font(24, '#3a2a1a')).setOrigin(.5).setStroke('#ffffff', 6); this.c.add(this.t);
+    BT().bark('左上拿食材，砧板切，炉子煮（↑↓ 调火），右边洗盘子，下面出餐。按 1/2/3 让我切菜/看锅/洗碗！');
+  }
+  near(p: { x: number; y: number }, r = 110) { return Math.hypot(p.x - this.me.x, p.y - this.me.y) < r; }
+  update(dt: number) {
+    if (this.finished) return; const k = (this.s as any).keys, bt = BT(), JD = Phaser.Input.Keyboard.JustDown; const me = this.me;
+    this.time -= dt; this.nextT -= dt; this.evNext -= dt; this.evT -= dt;
+    if (this.evNext <= 0 && !this.event) { this.event = Phaser.Utils.Array.GetRandom(['停电', '客人涌入', '失火']); this.evT = 8; this.evNext = 30; bt.bark({ 停电: '停电了！炉子全灭了——', 客人涌入: '一大波客人涌进来了！', 失火: '着火了着火了！去那口锅按住 E 灭火！' }[this.event]); if (this.event === '失火') this.pots[Phaser.Math.Between(0, 1)].fire = 1; if (this.event === '客人涌入') { this.nextT = 0; for (let i = 0; i < 2; i++) this.addOrder(); } }
+    if (this.evT <= 0) this.event = '';
+    if (this.nextT <= 0 && this.orders.length < 4) { this.nextT = this.event === '客人涌入' ? 4 : Phaser.Math.FloatBetween(8, 13); this.addOrder(); }
+    for (const o of this.orders) { o.t -= dt; if (o.t <= 0) { o.gone = true; this.failed++; bt.AU.sfx('miss', .5); } } this.orders = this.orders.filter(o => !o.gone);
+    if (!this.spicyOn && this.served >= 4 && this.burnt === 0) { this.spicyOn = true; this.orders.push({ r: SPICY, t: 50, max: 50 }); bt.bark('隐藏菜单解锁了——零失误做满四单才有！有人点了「变态辣拉面」！'); }
+    // movement
+    const ax = (k.D.isDown || k.RIGHT.isDown || bt.held('right') ? 1 : 0) - (k.A.isDown || k.LEFT.isDown || bt.held('left') ? 1 : 0), ay = (k.S.isDown || k.DOWN.isDown || bt.held('down') ? 1 : 0) - (k.W.isDown || k.UP.isDown || bt.held('up') ? 1 : 0); const l = Math.hypot(ax, ay) || 1;
+    const atStove = this.pots.find(p => this.near(p, 120));
+    if (!(atStove && (k.UP.isDown || k.DOWN.isDown))) { me.x = Phaser.Math.Clamp(me.x + ax / l * 520 * dt, 120, 1800); me.y = Phaser.Math.Clamp(me.y + ay / l * 520 * dt, 220, 1000); }
+    if (atStove) { if (JD(k.UP) || JD(k.W)) atStove.heat = Math.min(3, atStove.heat + 1); if (JD(k.DOWN) || JD(k.S)) atStove.heat = Math.max(1, atStove.heat - 1); }
+    // Dream's orders
+    if (JD(k.ONE)) this.task(1); if (JD(k.TWO)) this.task(2); if (JD(k.THREE)) this.task(3); if (this.edge('tactic')) this.task(this.dr.task % 3 + 1);
+    // interact (tap) / hold (chop, wash, restock, extinguish)
+    const tap = JD(k.E) || JD(k.J) || this.edge('act'); const hold = k.E.isDown || k.J.isDown || bt.held('act');
+    if (tap) this.use();
+    if (hold) { me.work += dt; this.holdWork(dt); } else me.work = 0;
+    this.cook(dt); this.dream(dt);
+    if (this.time <= 0) this.finish();
+    this.draw();
+  }
+  addOrder() { const r = Phaser.Utils.Array.GetRandom(REC); this.orders.push({ r, t: 45, max: 45 }); }
+  task(i: number) { this.dr.task = i; BT().bark(['', '我来切菜！把要切的放砧板上。', '锅交给我，不会糊的。', '我去洗碗！'][i]); }
+  use() {
+    const me = this.me, bt = BT(), h = me.hold;
+    if (this.near(this.ST.crates, 160) && !h) { const keys = Object.keys(ING); const idx = Math.floor(Phaser.Math.Clamp((me.x - 160) / 70, 0, 4)); const ing = keys[idx]; if (this.stock[ing] > 0) { this.stock[ing]--; me.hold = { ing, chopped: false }; bt.AU.sfx('blip', 900); } else bt.bark(ING[ing].n + '没了！去后门（左下）按住 E 补货！'); return; }
+    if (this.near(this.ST.board) ) { if (h && h.ing && ING[h.ing].chop && !h.chopped && !this.board) { this.board = { ...h, prog: 0 }; me.hold = null; return; } if (!h && this.board && this.board.chopped) { me.hold = this.board; this.board = null; return; } }
+    const pot = this.pots.find(p => this.near(p, 120));
+    if (pot) { if (h && h.ing && !pot.done && !pot.burnt) { if (ING[h.ing].chop && !h.chopped) { bt.bark('先切！'); return; } pot.items.push(h.ing + (h.chopped ? '*' : '')); pot.cook = 0; me.hold = null; bt.AU.sfx('blip', 600); return; }
+      if (h && h.plate && !h.dish && (pot.done || pot.burnt)) { h.dish = pot.burnt ? '焦掉的东西' : this.match(pot.items); pot.items = []; pot.done = false; pot.burnt = false; pot.cook = 0; return; }
+      if (!h && pot.burnt) { pot.items = []; pot.burnt = false; pot.cook = 0; bt.bark('倒掉了。'); return; } }
+    if (this.near(this.ST.plates) && !h && this.plates.clean > 0) { this.plates.clean--; me.hold = { plate: true, dish: null }; return; }
+    if (this.near(this.ST.pass, 140) && h && h.plate && h.dish) { const i = this.orders.findIndex(o => o.r.n === h.dish); if (i >= 0) { const o = this.orders.splice(i, 1)[0]; this.served++; bt.addKill(160, 40, o.r === SPICY ? 500 : 150); bt.AU.sfx('perfect', .6); if (o.r === SPICY) { bt.addAch('spicy'); bt.bark('这才叫拉面！……水，给我水。'); } else bt.bark(Phaser.Utils.Array.GetRandom(['出餐！好评！', '又一份！', '你上辈子是不是开饭馆的？'])); } else { this.failed++; bt.AU.sfx('miss'); bt.bark(h.dish === '焦掉的东西' ? '……这个不能端出去吧。' : '没人点这个！'); } this.plates.dirty++; me.hold = null; return; }
+    if (h && !h.plate && this.near(this.ST.crates, 200)) { this.stock[h.ing]++; me.hold = null; }
+  }
+  holdWork(dt: number) {
+    const me = this.me, bt = BT();
+    if (this.near(this.ST.board) && this.board && !this.board.chopped) { this.board.prog += dt; if (this.board.prog > 1.2) { this.board.chopped = true; bt.AU.sfx('blip', 1200); } }
+    if (this.near(this.ST.sink) && this.plates.dirty > 0 && me.work > 1) { me.work = 0; this.plates.dirty--; this.plates.clean++; bt.AU.sfx('blip', 1000); }
+    if (this.near(this.ST.door) && me.work > 2) { me.work = 0; for (const k in this.stock) this.stock[k] = Math.max(this.stock[k], 4); bt.AU.sfx('gate'); bt.bark('补货完成！'); }
+    const pot = this.pots.find(p => this.near(p, 120)); if (pot && pot.fire > 0 && me.work > 1.4) { pot.fire = 0; me.work = 0; pot.items = []; pot.cook = 0; bt.bark('……呼。灭了。'); }
+  }
+  match(items: string[]) { const key = (a: string[]) => a.slice().sort().join(','); for (const r of [...REC, SPICY]) if (key(r.need) === key(items)) return r.n; return '黑暗料理'; }
+  cook(dt: number) {
+    for (const p of this.pots) { if (!p.items.length || p.done && !p.burnt && false) continue; if (this.event === '停电' || p.fire > 0) continue; if (p.burnt) continue;
+      const r = [...REC, SPICY].find(r => r.n === this.match(p.items)); const need = r ? r.t : 6; const rate = [0, .5, 1, 1.7][p.heat];
+      p.cook += dt * rate; if (!p.done && p.cook >= need) { p.done = true; BT().AU.sfx('pickup', .5); }
+      if (p.done && p.cook >= need + (p.heat === 3 ? 3 : p.heat === 2 ? 7 : 14)) { p.burnt = true; p.done = false; this.burnt++; BT().bark('糊了！火太大了——'); } }
+  }
+  dream(dt: number) {
+    const d = this.dr; const goTo = (x: number, y: number) => { d.tx = x; d.ty = y; };
+    if (d.task === 1) { goTo(this.ST.board.x + 60, this.ST.board.y + 80); if (this.board && !this.board.chopped && Math.hypot(d.x - d.tx, d.y - d.ty) < 40) { this.board.prog += dt * .8; if (this.board.prog > 1.2) this.board.chopped = true; } }
+    if (d.task === 2) { const p = this.pots.find(p => p.done || p.cook > 0) || this.pots[0]; goTo(p.x, p.y + 110); if (Math.hypot(d.x - d.tx, d.y - d.ty) < 40) { for (const q of this.pots) { if (q.done) q.heat = 1; else if (q.items.length) q.heat = 3; if (q.fire > 0) { d.work += dt; if (d.work > 2.2) { q.fire = 0; q.items = []; d.work = 0; } } } } }
+    if (d.task === 3) { goTo(this.ST.sink.x - 80, this.ST.sink.y + 60); if (this.plates.dirty > 0 && Math.hypot(d.x - d.tx, d.y - d.ty) < 40) { d.work += dt; if (d.work > 1.6) { d.work = 0; this.plates.dirty--; this.plates.clean++; } } }
+    const dx = d.tx - d.x, dy = d.ty - d.y, l = Math.hypot(dx, dy); if (l > 5) { d.x += dx / l * Math.min(l, 420 * dt); d.y += dy / l * Math.min(l, 420 * dt); }
+  }
+  finish() { this.finished = true; this.s.time.delayedCall(600, () => { this.c.destroy(); this.done({ served: this.served, burnt: this.burnt, failed: this.failed, score: this.served * 150 - this.failed * 50 }); }); }
+  draw() {
+    const g = this.g, S = this.ST; g.clear(); let ti = 0; const T = (x: number, y: number, s: string, c = '#ffffff') => { const tx = this.tl[ti++]; if (tx) tx.setPosition(x, y).setText(s).setColor(c).setVisible(true); };
+    g.fillStyle(0xe8d0a8, 1); for (let y = 200; y < 1020; y += 80) for (let x = (y / 80 % 2) * 80; x < W; x += 160) g.fillRect(x, y, 80, 80);
+    g.fillStyle(0x8a5a3a, 1).fillRoundedRect(120, 220, 460, 130, 14); Object.keys(ING).forEach((k, i) => { g.fillStyle(ING[k].c, 1).fillRoundedRect(150 + i * 84, 245, 66, 66, 10); T(183 + i * 84, 330, ING[k].n + '×' + this.stock[k], '#fff2c0'); });
+    g.fillStyle(0xd8b07a, 1).fillRoundedRect(S.board.x - 90, S.board.y - 60, 180, 120, 16); if (this.board) { g.fillStyle(ING[this.board.ing].c, 1).fillRoundedRect(S.board.x - 30, S.board.y - 30, 60, 60, 10); g.fillStyle(0x3a2a1a, 1).fillRect(S.board.x - 60, S.board.y + 44, 120, 8); g.fillStyle(0x5aff9a, 1).fillRect(S.board.x - 60, S.board.y + 44, 120 * Math.min(1, this.board.prog / 1.2), 8); }
+    T(S.board.x, S.board.y - 86, '砧板', '#3a2a1a');
+    for (const p of this.pots) { g.fillStyle(0x3a3a4a, 1).fillRoundedRect(p.x - 100, p.y - 70, 200, 150, 16); if (this.event !== '停电') g.fillStyle([0, 0xffb04a, 0xff7a2a, 0xff3a1a][p.heat], 1).fillCircle(p.x, p.y + 50, 14 + p.heat * 6);
+      g.fillStyle(p.burnt ? 0x2a1a1a : 0x8a9ab8, 1).fillEllipse(p.x, p.y, 150, 90); if (p.fire > 0) { g.fillStyle(0xff5a1a, .9).fillTriangle(p.x - 60, p.y, p.x, p.y - 140, p.x + 60, p.y); g.fillStyle(0xffd23a, .9).fillTriangle(p.x - 30, p.y, p.x, p.y - 90, p.x + 30, p.y); }
+      T(p.x, p.y - 100, (p.items.length ? p.items.map(i => ING[i.replace('*', '')].n).join('+') : '空锅') + (p.done ? ' ✓' : p.burnt ? ' 焦' : ''), p.done ? '#9affb0' : '#ffffff'); T(p.x, p.y + 104, '火候 ' + ['', '小', '中', '大'][p.heat], '#3a2a1a'); }
+    g.fillStyle(0x9ad8ff, 1).fillRoundedRect(S.sink.x - 90, S.sink.y - 60, 180, 120, 20); T(S.sink.x, S.sink.y - 86, '洗碗池（脏 ' + this.plates.dirty + '）', '#3a2a1a');
+    g.fillStyle(0xffffff, 1).fillRoundedRect(S.plates.x - 70, S.plates.y - 40, 140, 80, 20); T(S.plates.x, S.plates.y - 66, '干净盘子 ' + this.plates.clean, '#3a2a1a');
+    g.fillStyle(0x5a8a5a, 1).fillRoundedRect(S.pass.x - 200, S.pass.y - 30, 400, 60, 14); T(S.pass.x, S.pass.y - 56, '出餐口', '#3a2a1a');
+    g.fillStyle(0x7a5a3a, 1).fillRoundedRect(S.door.x - 60, S.door.y - 80, 120, 160, 14); T(S.door.x, S.door.y - 104, '后门 · 补货', '#3a2a1a');
+    // orders on top
+    this.orders.forEach((o, i) => { const x = 220 + i * 380; g.fillStyle(o.r === SPICY ? 0xffd0c8 : 0xffffff, 1).fillRoundedRect(x - 170, 20, 340, 120, 14); g.fillStyle(o.t / o.max < .3 ? 0xff5a4a : 0x5aca7a, 1).fillRect(x - 160, 124, 320 * o.t / o.max, 8); T(x, 52, o.r.n, '#3a2a1a'); T(x, 92, o.r.need.map((n: string) => ING[n.replace('*', '')].n + (n.includes('*') ? '(切)' : '')).join(' + ') + ' → 煮', '#6a4a2a'); });
+    const me = this.me; this.ps.setPosition(me.x, me.y); this.ds.setPosition(this.dr.x, this.dr.y);
+    if (me.hold) { const c = me.hold.plate ? 0xffffff : ING[me.hold.ing].c; g.fillStyle(c, 1).fillRoundedRect(me.x - 26, me.y - 190, 52, 40, 10); T(me.x, me.y - 210, me.hold.plate ? (me.hold.dish || '空盘子') : ING[me.hold.ing].n + (me.hold.chopped ? '(切好)' : ''), '#3a2a1a'); }
+    for (; ti < this.tl.length; ti++) this.tl[ti].setVisible(false);
+    this.t.setText(`剩余 ${Math.ceil(this.time)} 秒 · 出餐 ${this.served} · 糊锅 ${this.burnt}${this.event ? ' · ⚠ ' + this.event : ''} · Dream：${['自由', '切菜', '看锅', '洗碗'][this.dr.task]}（1/2/3）· E 拿/放/出餐 · 按住 E 切/洗/补货/灭火 · 在炉前 ↑↓ 调火`);
+  }
+}
+
+// =============== CONCERT: taps, holds, chords, rolls, tempo changes, three songs, arrangement grows with your play ===============
+const SONGS = [
+  { n: '《平安夜，Oxford Road》', bpm: [92], diff: '简单', seed: 1, len: 64 },
+  { n: '《八音盒变奏》', bpm: [100, 120], diff: '普通', seed: 7, len: 80 },
+  { n: '《两颗心跳》', bpm: [110, 140, 96], diff: '困难', seed: 13, len: 96 },
+];
+export class Concert implements Game {
+  s: Phaser.Scene; done: Done; c: Phaser.GameObjects.Container; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; j: Phaser.GameObjects.Text; pick = -1; sel = 0; notes: any[] = []; tt = -2; beatT: number[] = []; lastBeat = -1; combo = 0; best = 0; judge = ''; jt = 0; perfect = 0; good = 0; miss = 0; finished = false; holdOn: any[] = [null, null, null, null]; prev: Record<string, boolean> = {}; layer = 0; menu: Phaser.GameObjects.Text;
+  LANE = ['left', 'down', 'up', 'right']; COL = [0xff8ab0, 0x8ad0ff, 0x9affb0, 0xffd47a];
+  constructor(s: Phaser.Scene, done: Done) {
+    this.s = s; this.done = done; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(30000);
+    this.c.add(s.add.rectangle(0, 0, W, H, 0x1a1040).setOrigin(0)); this.g = s.add.graphics(); this.c.add(this.g);
+    this.t = s.add.text(W / 2, 30, '', font(30, '#ffe7b0')).setOrigin(.5, 0); this.j = s.add.text(W / 2, 520, '', font(64, '#fff2c0')).setOrigin(.5); this.c.add([this.t, this.j]);
+    this.menu = s.add.text(W / 2, 520, '', font(40, '#ffffff')).setOrigin(.5).setAlign('center'); this.c.add(this.menu); this.drawMenu();
+  }
+  drawMenu() { this.menu.setText('选一首歌（↑↓ 选择，回车/J 开始）\n\n' + SONGS.map((s, i) => (i === this.sel ? '▶ ' : '   ') + s.n + '  ·  ' + s.diff + '  ·  BPM ' + s.bpm.join('→')).join('\n\n') + '\n\n单击 · 长按（按住到尾巴）· 和弦（两键同时）· 连打'); }
+  build(song: typeof SONGS[0]) {
+    const R = new Phaser.Math.RandomDataGenerator([String(song.seed)]); this.notes = []; this.beatT = []; let t = 2, b = 0;
+    const seg = Math.ceil(song.len / song.bpm.length);
+    for (let i = 0; i < song.len; i++) { const bpm = song.bpm[Math.min(song.bpm.length - 1, Math.floor(i / seg))]; const spb = 60 / bpm; this.beatT.push(t);
+      if (i % 16 !== 15) { const r = R.frac(); const lane = R.between(0, 3);
+        if (r < .12 && song.diff !== '简单') this.notes.push({ t, lane, len: spb * 2 }); // hold
+        else if (r < .22 && song.diff !== '简单') { this.notes.push({ t, lane, len: 0 }); this.notes.push({ t, lane: (lane + 2) % 4, len: 0, chord: true }); } // chord
+        else if (r < .3 && song.diff === '困难') { for (let k = 0; k < 4; k++) this.notes.push({ t: t + k * spb / 4, lane: (lane + k) % 4, len: 0 }); } // roll
+        else if (r < .85) this.notes.push({ t, lane, len: 0 });
+        if (R.frac() < (song.diff === '简单' ? .1 : .3)) this.notes.push({ t: t + spb / 2, lane: R.between(0, 3), len: 0 }); }
+      t += spb; b++; }
+    this.notes.sort((a, b) => a.t - b.t);
+  }
+  update(dt: number) {
+    const k = (this.s as any).keys, bt = BT(), JD = Phaser.Input.Keyboard.JustDown;
+    if (this.pick < 0) { if (JD(k.UP) || JD(k.W)) { this.sel = (this.sel + 2) % 3; this.drawMenu(); } if (JD(k.DOWN) || JD(k.S)) { this.sel = (this.sel + 1) % 3; this.drawMenu(); } if (JD(k.ENTER) || JD(k.J) || JD(k.SPACE)) { this.pick = this.sel; this.menu.setVisible(false); this.build(SONGS[this.pick]); bt.AU.play(null, .4); bt.bark('你弹旋律，我来和声。打得越准，我加的声部越多。'); } return; }
+    if (this.finished) return; this.tt += dt; this.jt -= dt; const lat = bt.G.lat || 0, now = this.tt - lat;
+    const AU = bt.AU, INS = bt.INS, mf = bt.mf; const ok = AU.ok && AU.ok();
+    // backing track; layers grow with combo
+    const bi = this.beatT.findIndex(x => x > this.tt) - 1; if (bi > this.lastBeat && bi >= 0) { this.lastBeat = bi; this.layer = this.combo > 40 ? 3 : this.combo > 20 ? 2 : this.combo > 8 ? 1 : 0;
+      if (ok) { const t0 = AU.c.currentTime + .01, ch = [[48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59]][(bi >> 2) % 4]; INS.kick(t0, bi % 2 ? .18 : .3); INS.hat(t0, .03); if (bi % 4 === 0) INS.bass(t0, mf(ch[0]), .9, .08); if (this.layer >= 1 && bi % 2 === 0) INS.piano(t0, mf(ch[1] + 12), .04, 1.2); if (this.layer >= 2) INS.piano(t0, mf(ch[2] + 12), .03, 1); if (this.layer >= 3 && bi % 4 === 0) INS.pad(t0, ch.map((m: number) => mf(m + 12)), 1.6, .02); } }
+    const MEL = [72, 74, 76, 79, 81, 84];
+    for (let l = 0; l < 4; l++) { const key = this.LANE[l]; const ks = [[k.LEFT, k.A], [k.DOWN, k.S], [k.UP, k.W], [k.RIGHT, k.D]][l]; const down = ks.some((q: any) => q.isDown) || bt.held(key); const just = ks.some((q: any) => JD(q)) || (down && !this.prev[key]); this.prev[key] = down;
+      if (just) { let best: any = null, bd = 9; for (const n of this.notes) { if (n.hit || n.lane !== l) continue; const d = Math.abs(n.t - now); if (d < bd) { bd = d; best = n; } }
+        if (best && bd < .16) { best.hit = 1; const pf = bd < .06; this.score(pf); if (best.len > 0) this.holdOn[l] = best; if (ok) INS.piano(AU.c.currentTime + .005, mf(MEL[(Math.floor(best.t * 4) + l) % 6]), pf ? .12 : .08, 1.2); } else { this.combo = 0; } }
+      const h = this.holdOn[l]; if (h) { if (!down && now < h.t + h.len - .12) { this.holdOn[l] = null; this.combo = 0; this.miss++; this.setJ('断了'); } else if (now >= h.t + h.len) { this.holdOn[l] = null; this.score(true); } } }
+    for (const n of this.notes) if (!n.hit && now - n.t > .18) { n.hit = 2; this.miss++; this.combo = 0; this.setJ('MISS'); }
+    if (this.tt > this.beatT[this.beatT.length - 1] + 2) this.finish();
+    this.draw(now);
+  }
+  score(pf: boolean) { if (pf) this.perfect++; else this.good++; this.combo++; this.best = Math.max(this.best, this.combo); this.setJ(pf ? 'PERFECT' : 'GOOD'); if (this.combo % 25 === 0) BT().bark(Phaser.Utils.Array.GetRandom(['对上了！', '就是这个节奏！', '台下有人在跟着拍手！'])); }
+  setJ(s: string) { this.judge = s; this.jt = .45; }
+  finish() {
+    this.finished = true; const tot = this.perfect + this.good + this.miss || 1; const acc = (this.perfect + this.good * .6) / tot; const grade = acc > .95 ? 'S' : acc > .85 ? 'A' : acc > .7 ? 'B' : 'C';
+    this.s.time.delayedCall(800, () => { this.c.destroy(); this.done({ acc, grade, best: this.best, song: SONGS[this.pick].n, score: Math.round(acc * 2000) + this.best * 10 }); });
+  }
+  draw(now: number) {
+    const g = this.g; g.clear(); const t = this.s.time.now / 1000;
+    for (let i = 0; i < 10; i++) { const a = -1.3 + i * .29 + Math.sin(t * .7 + i) * .1; g.fillStyle(this.COL[i % 4], .08 + this.layer * .03).fillTriangle(960, -20, 960 + Math.cos(a + 1.57) * 1400 - 80, H, 960 + Math.cos(a + 1.57) * 1400 + 80, H); }
+    const X = (l: number) => 660 + l * 200, HIT = 900, SPD = 620;
+    for (let l = 0; l < 4; l++) { g.fillStyle(0xffffff, .05).fillRect(X(l) - 80, 0, 160, H); g.lineStyle(6, this.COL[l], this.prev[this.LANE[l]] ? 1 : .4).strokeCircle(X(l), HIT, 62); }
+    for (const n of this.notes) { if (n.hit === 2 || (n.hit === 1 && !(n.len && this.holdOn[n.lane] === n))) continue; const y = HIT - (n.t - now) * SPD; if (y < -200 || y > H + 50) continue; const x = X(n.lane);
+      if (n.len) { const y2 = HIT - (n.t + n.len - now) * SPD; g.fillStyle(this.COL[n.lane], .45).fillRoundedRect(x - 26, y2, 52, Math.max(0, Math.min(HIT, y) - y2), 20); }
+      g.fillStyle(this.COL[n.lane], 1).fillEllipse(x, Math.min(y, n.hit ? HIT : y), 110, 44); g.fillStyle(0xffffff, .9).fillEllipse(x, Math.min(y, n.hit ? HIT : y) - 6, 60, 14); if (n.chord) g.lineStyle(4, 0xffffff, 1).strokeEllipse(x, y, 126, 56); }
+    this.j.setText(this.jt > 0 ? this.judge : '').setColor(this.judge === 'MISS' || this.judge === '断了' ? '#ff8a8a' : '#fff2c0');
+    const tot = this.perfect + this.good + this.miss || 1; this.t.setText(`${SONGS[this.pick].n}   ·   连击 ${this.combo}   ·   准确率 ${Math.round((this.perfect + this.good * .6) / tot * 100)}%   ·   Dream 的和声 ${'♪'.repeat(this.layer)}`);
+  }
+}

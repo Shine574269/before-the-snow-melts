@@ -7,6 +7,7 @@ import { Sled } from './scenes/Sled';
 import { Town } from './scenes/Town';
 import { Mirror } from './scenes/Mirror';
 import { TrainDef } from './scenes/TrainDef';
+import { Festival } from './scenes/Festival';
 
 const s = document.createElement('script');
 s.textContent = legacySrc;
@@ -34,7 +35,7 @@ function ensureGame() {
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     physics: { default: 'arcade', arcade: { debug: false } },
     render: { antialias: true, roundPixels: false },
-    scene: [Boot, Undercroft, Sled, Town, Mirror, TrainDef],
+    scene: [Boot, Undercroft, Sled, Town, Mirror, TrainDef, Festival],
   });
   (window as any).__ph = game;
   return game;
