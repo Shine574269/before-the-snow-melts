@@ -105,6 +105,6 @@ export class Archive extends Phaser.Scene {
     const allClues = ['watch', 'lastyear', 'guard', 'huygens', 'blueprint', 'wish'].every(k => ids.includes(k));
     await bt.say(['yao|……所以，钟是被我的愿望按住的。', 'yao|一座钟自己走，会越走越偏，然后停下。一个人也是。', 'me|那就给它两个节拍。', 'yao|……嗯。']); if (!bt.alive(tok)) return;
     if (allClues && wrong <= 2) { bt.addAch && bt.addAch('detective'); await bt.say(['|【隐藏场景 · 去年的平安夜】', '|凌晨四点。Albert Square 空无一人。一个戴白色毛线帽的女生站在钟楼下，手里握着一块怀表。', '|「要是时间停下来就好了。那样我就不算一个人过节，只是……还没到节日。」', '|钟楼的指针，轻轻顿了一下。', 'yao|……原来你连这个都看到了。', 'yao|今年不一样了。今年有人陪我把它修好。']); if (!bt.alive(tok)) return; }
-    bt.toBoss();
+    await bt.fade(1, .6); if (!bt.alive(tok)) return; this.scene.start('Boss');
   }
 }
