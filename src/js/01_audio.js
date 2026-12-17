@@ -94,7 +94,7 @@ AU.note=function(ins,m,v){if(AU.ok())INS[ins](AU.c.currentTime+.01,mf(m),v)};
 const HB={on:false,period:.86,next:0,list:[],vol:1,clk:'p'};
 HB.start=function(period,t0){HB.on=true;HB.period=period;HB.clk=AU.ok()?'a':'p';HB.next=t0!==undefined?t0:AU.now()+.3;HB.list=[]};
 HB.stop=()=>{HB.on=false};
-HB.nearest=function(){const now=AU.now()-(AU.c&&AU.c.outputLatency?AU.c.outputLatency:0);let best=1e9,bt=0;for(const b of HB.list.concat([HB.next])){const d=now-b;if(Math.abs(d)<Math.abs(best)){best=d;bt=b}}return{d:best,t:bt}};
+HB.nearest=function(){const now=AU.now()-(AU.c&&AU.c.outputLatency?AU.c.outputLatency:0)-(G.lat||0);let best=1e9,bt=0;for(const b of HB.list.concat([HB.next])){const d=now-b;if(Math.abs(d)<Math.abs(best)){best=d;bt=b}}return{d:best,t:bt}};
 HB.phase=function(){const now=AU.now();return clamp((HB.next-now)/HB.period,0,1)};
 HB.pollP=function(){if(!HB.on||HB.clk!=='p')return;const now=AU.now();while(HB.next<now+.05){HB.list.push(HB.next);if(HB.list.length>8)HB.list.shift();HB.next+=HB.period}};
 AU.sched=function(){const c=AU.c;if(!c||c.state!=='running')return;const ahead=c.currentTime+.15;

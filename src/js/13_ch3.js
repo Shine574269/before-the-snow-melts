@@ -10,6 +10,7 @@ function Ch3(){
  const S={t:0,d:0,v:150,y:gy(0),vy:0,g:true,duck:false,crash:0,cp:0,ctrl:false,aur:0,fly:null,flash:0,stop:false};
  const SX=96;
  S.start=async function(){SNOW.wind=-160;SNOW.dens=.8;SNOW.fall=1;AU.play('sled',.8);AU.wind(.25);cam.y=S.y-110;await fade(0,.8);await card('CHAPTER 03','失控的雪橇','Faster Than the Wind',2.8);
+  await say(['|路边的热汤摊没人看着，炉子冻得点不着火。','yao|我来。','|Dream 拢起双手凑到炉口。她的手心里亮起一小团橘色的火——炉子「噗」地一声着了。','me|……你刚才是怎么做到的？','yao|我外婆说，心里有火的人不会被冻住。','yao|……别问。我自己也不知道。今晚之前它从来没这样过。']);if(!alive(tok))return;addClue('fire');
   await kitchen();
   await say(['yao|好了，吃饱了。就是它！','me|这东西有刹车吗？','yao|有啊。','yao|……我是说，设计图上应该是有的。','yao|放心，我们俩加起来学过一整学期的控制理论。','me|那门课你考得怎么样？','yao|抓紧了！']);
   S.ctrl=true;S.time=0;hint('<kbd>空格</kbd> 跳跃 · 按住 <kbd>↓</kbd> 低头 · 计时开始！',6)};

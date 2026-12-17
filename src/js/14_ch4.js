@@ -14,6 +14,7 @@ function Ch4(){
   {k:'note',x:108,y:9,t:['|又一张纸条。','|「其实我有点怕黑。……不许笑。」','|「要是现在在宿舍，我应该正窝在被子里看无畏契约的比赛直播。」']},
   {k:'food',x:124,y:9,t:['|树洞里放着半根香肠，用纸巾包得好好的，居然还是温的。','|纸巾上写着：「吃完再走。」','me|……真的还剩一半。'],heal:1},
   {k:'note',x:70,y:8,t:['|路灯杆上贴着一张便签。','|「刚才路过唐人街，牌楼上的灯还亮着。想起去年春节，整条街都是舞龙。」']},
+  {k:'note',x:96,y:9,clue:'lastyear',t:['|一张旧一点的纸条，像是在口袋里放了很久。','|「去年圣诞我也一个人在这儿。宿舍的人都回家了。」','|「凌晨的时候我走到市政厅底下，对着钟楼说了一句话。……那天钟好像也停了一下。还是我记错了？」']},
   {k:'note',x:129,y:9,t:['|最后一张纸条。','|「要是你不来，也没关系的。」','|下面有一行被划掉、又写得更大的字：','|「……骗你的。快点来。」']}];
  items.forEach(it=>l.dec.push(Object.assign({item:1},it)));
  const en=[[15,'w',7],[28,'w',6],[33,'w',5],[50,'w',6],[56,'s',4],[70,'w',6],[75,'s',3],[96,'w',6],[102,'w',5],[108,'s',4],[120,'w',6],[125,'w',5],[128,'s',3],[140,'w',6],[145,'s',4]].map(([x,k,y])=>({x0:x*TS,y0:y*TS,x:x*TS,y:y*TS,k,hp:k==='s'?2:3,t:R()*6,act:false,dead:false,cd:2,hurt:0}));
@@ -77,7 +78,7 @@ function Ch4(){
     for(const sx of [-90,90])en.push({x0:p.x+sx,y0:p.y-20,x:p.x+sx,y:p.y-20,k:'w',hp:2,t:0,act:true,dead:false,cd:2,hurt:0,tmp:1})}
    if(st.t<=0){st.st='idle';st.t=rand(6,9)}}}
  async function pullLever(S){lever.on=!lever.on;AU.sfx('gate');l.gateOpen=true;l.gateY=0;S.gateT=3.2;cam.shake=2;if(!S.leverHint){S.leverHint=1;hint('拉杆撑不了几秒——冲过去！',3)}}
- async function pickItem(S,it){it.taken=true;S.control=false;S.p.vx=0;AU.sfx('pickup',.6);await say(it.t);if(it.heal){S.p.hp=S.p.max;S.fuel=100}S.control=true}
+ async function pickItem(S,it){it.taken=true;S.control=false;S.p.vx=0;AU.sfx('pickup',.6);await say(it.t);if(it.clue)addClue(it.clue);if(it.heal){S.p.hp=S.p.max;S.fuel=100}S.control=true}
  async function ambush(S){S.ambush=true;AU.sfx('rumble',.6);cam.shake=6;S.fuel=Math.min(S.fuel,35);bark('……被包围了。','me');const p=S.p;
   for(let i=0;i<7;i++){const a=i/7*6.283;en.push({x0:p.x,y0:p.y,x:p.x+Math.cos(a)*110,y:p.y-10+Math.sin(a)*60,k:i%3?'w':'s',hp:3,t:i,act:true,dead:false,cd:1.5+i*.3,hurt:0,tmp:1})}
   const tok=sceneTok;await wait(6);if(alive(tok)&&!S.saved)rescue(S)}

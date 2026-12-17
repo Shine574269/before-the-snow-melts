@@ -72,7 +72,7 @@ function Ch2(){
    else{AT.miss++;AU.sfx('miss');bark(pick(['慢一点……一下一下来。','诶，拧过头了。','没事，再来。']))}}}
  async function atticDone(S){const tok=sceneTok;$('#hint').hidden=true;await wait(.4);AU.play('farewell',.5);await wait(1.6);if(!alive(tok))return;
   await say(['yao|……响了。','yao|今天是冬至吧。在我们那儿，冬至要吃饺子——「冬至不端饺子碗，冻掉耳朵没人管」，我妈每年都这么说。','yao|快一年半没回家了。要是赶不上这班飞机，今年又是一个人在宿舍过节。','me|会赶上的。','|你搓了搓冻僵的手。Dream 摘下一只手套塞给你。','yao|借你的，到站要还。走吧，风小一点了。']);
-  addMem('musicbox');await fade(1,.4);if(!alive(tok))return;S.attic=false;SNOW.dens=1;AU.play('run',.3);AU.wind(.35);S.wx=S.p.x-260;compTeleport(S,-14);await fade(0,.4);S.wallStop=false;S.control=true}
+  await say(['|阁楼角落有一本落灰的旧书，书签夹在一页插图上：两座摆钟挂在同一根木梁上。','yao|惠更斯，1665 年。他发现挂在同一根梁上的两座钟，过一夜会自己对上节拍。','yao|耦合振子。控制课讲过——两个系统互相「听」，就会同步。','me|那一座钟自己走呢？','yao|有一点扰动就会越走越偏……最后停下来。','yao|……怎么突然有点冷。']);if(!alive(tok))return;addClue('huygens');addMem('musicbox');await fade(1,.4);if(!alive(tok))return;S.attic=false;SNOW.dens=1;AU.play('run',.3);AU.wind(.35);S.wx=S.p.x-260;compTeleport(S,-14);await fade(0,.4);S.wallStop=false;S.control=true}
  function drawAttic(S){ctx.fillStyle='#1c1218';ctx.fillRect(0,0,W,H);
   const g=ctx.createRadialGradient(160,110,10,160,110,170);g.addColorStop(0,'#5a3a2a');g.addColorStop(1,'#1a0f14');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   ctx.fillStyle='#2a1a16';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(160,-10);ctx.lineTo(0,90);ctx.fill();ctx.beginPath();ctx.moveTo(W,0);ctx.lineTo(160,-10);ctx.lineTo(W,90);ctx.fill();

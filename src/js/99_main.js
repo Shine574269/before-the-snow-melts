@@ -13,6 +13,7 @@ function Title(){const S={t:0};
   drawChar('me',262,gy,{face:1,st:'idle',t:S.t,wind:1})};
  return S}
 function toTitle(){$('#pauseBtn').hidden=true;AU.useCustom('title');$('#fade').style.transition='none';$('#fade').style.opacity=1;go(Title)}
+$('#bCal').onclick=()=>openCal();
 function buildMenu(){const cont=$('#bCont'),sel=$('#chsel');sel.innerHTML='';
  cont.hidden=!(G.last>1&&!G.done);cont.textContent='继续 · 第 '+G.last+' 章';cont.onclick=()=>startCh(G.last);
  $('#bStart').textContent=G.unlocked>1?'重新开始':'开始旅程';$('#bStart').onclick=()=>showPick(true);
