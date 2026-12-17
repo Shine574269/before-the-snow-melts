@@ -32,7 +32,7 @@ function load(d){try{const s=d&&d.G?d.G:JSON.parse(localStorage.getItem('btsm1')
 let timers=[],S=null,sceneTok=0,timeScale=1,realT=0;
 const wait=s=>new Promise(r=>timers.push({t:s,r,tok:sceneTok}));
 function tickTimers(dt){if(!timers.length)return;for(const t of timers)t.t-=dt;const d=timers.filter(t=>t.t<=0);timers=timers.filter(t=>t.t>0);d.forEach(t=>{if(t.tok===sceneTok)t.r()})}
-function go(make){sceneTok++;timers=[];timeScale=1;UI.reset();cam.x=0;cam.y=0;cam.shake=0;fxs.length=0;S=make();if(S.start)S.start()}
+function go(make){if(S&&S.leave)try{S.leave()}catch(e){}sceneTok++;timers=[];timeScale=1;UI.reset();cam.x=0;cam.y=0;cam.shake=0;fxs.length=0;S=make();if(S.start)S.start()}
 const alive=tok=>tok===sceneTok;
 
 // ---- camera / particles ----
@@ -46,8 +46,8 @@ function drawFx(ox,oy){for(const p of fxs){ctx.globalAlpha=clamp(p.life/p.max*1.
 // ambient snow (screen space, parallax by depth)
 const SNOW={f:[],wind:-12,dens:1,col:'#eef4ff'};
 for(let i=0;i<160;i++)SNOW.f.push({x:Math.random()*W,y:Math.random()*H,z:rand(.25,1),ph:Math.random()*6.28});
-function updSnow(dt,dcx=0,dcy=0){const n=Math.floor(SNOW.f.length*SNOW.dens);for(let i=0;i<n;i++){const f=SNOW.f[i];f.ph+=dt*1.6;f.x+=(SNOW.wind*f.z+Math.sin(f.ph)*6*f.z)*dt-dcx*f.z;f.y+=(14+26*f.z)*dt*(SNOW.fall||1)-dcy*f.z;if(f.y>H+2){f.y=-2;f.x=Math.random()*W}if(f.y<-3)f.y=H+1;if(f.x<-3)f.x+=W+6;if(f.x>W+3)f.x-=W+6}}
-function drawSnow(front){const n=Math.floor(SNOW.f.length*SNOW.dens);ctx.fillStyle=SNOW.col;for(const a of front?[.75,.95]:[.35,.55]){ctx.globalAlpha=a;ctx.beginPath();for(let i=0;i<n;i++){const f=SNOW.f[i];if(front!==(f.z>.7))continue;if(Math.abs(.35+f.z*.6-a)>.11)continue;const r=f.z>.85?1.1:f.z>.55?.75:.5;ctx.moveTo(f.x+r,f.y);ctx.arc(f.x,f.y,r,0,6.283)}ctx.fill()}ctx.globalAlpha=1}
+function updSnow(dt,dcx=0,dcy=0){const n=Math.floor(SNOW.f.length*Math.min(1,SNOW.dens));for(let i=0;i<n;i++){const f=SNOW.f[i];f.ph+=dt*1.6;f.x+=(SNOW.wind*f.z+Math.sin(f.ph)*6*f.z)*dt-dcx*f.z;f.y+=(14+26*f.z)*dt*(SNOW.fall||1)-dcy*f.z;if(f.y>H+2){f.y=-2;f.x=Math.random()*W}if(f.y<-3)f.y=H+1;if(f.x<-3)f.x+=W+6;if(f.x>W+3)f.x-=W+6}}
+function drawSnow(front){const n=Math.floor(SNOW.f.length*Math.min(1,SNOW.dens));ctx.fillStyle=SNOW.col;for(const a of front?[.75,.95]:[.35,.55]){ctx.globalAlpha=a;ctx.beginPath();for(let i=0;i<n;i++){const f=SNOW.f[i];if(front!==(f.z>.7))continue;if(Math.abs(.35+f.z*.6-a)>.11)continue;const r=f.z>.85?1.1:f.z>.55?.75:.5;ctx.moveTo(f.x+r,f.y);ctx.arc(f.x,f.y,r,0,6.283)}ctx.fill()}ctx.globalAlpha=1}
 
 // screen pop text (DOM, crisp)
 function pop(x,y,t,c='#fff'){const e=document.createElement('div');e.className='pop';e.textContent=t;e.style.left=(x/W*100)+'%';e.style.top=(y/H*100)+'%';e.style.color=c;$('#ui').appendChild(e);setTimeout(()=>e.remove(),950)}
@@ -62,11 +62,12 @@ const MEM={
  ticket:{f:'酸',n:'两张作废的车票',d:'Oxford Road，23:58 的末班车。我们都没赶上——却因此遇见了彼此。'},
  snowman:{f:'甜',n:'雪人 v2.0',d:'你站着发呆的时候，Dream在旁边堆了一个雪人，还用两根树枝给它装了"激光雷达"。它到现在应该还在等车。'},
  bell:{f:'辣',n:'屋顶上的小铃铛',d:'暴风雪追在身后。Dream替你打开了铁门，你在屋檐边拉住了Dream。从那一刻起，不再是"临时"队友。'},
+ firework:{f:'酸甜苦辣',n:'没放完的那支烟花',d:'Albert Square 的圣诞庆典：雪球、热汤、音乐会、心形的烟花。Dream 说「要是时间能停在这一刻就好了」——下一秒，钟真的停了。'},
  photo:{f:'甜',n:'一张失焦的极光照片',d:'雪橇飞起来的那一秒，曼彻斯特的天空亮了。Dream说：失焦才证明那一刻是真的，不是摆拍。'},
  glove:{f:'苦',n:'一只手套',d:'失散的森林里，沿途的灯都是Dream点亮的。手套里夹着一张纸条：「我往钟楼去了。跟着灯走。」'},
  heart:{f:'甜',n:'重新跳动的钟芯',d:'市政厅的大钟重新对上了节拍。两个人，一条生命值。咚——咚——咚。它现在还是温的。'}
 };
-const MEMORDER=['ticket','ring','snowman','bell','musicbox','soup','photo','glove','heart','booth','promise'];
+const MEMORDER=['ticket','ring','snowman','bell','musicbox','soup','photo','firework','glove','heart','booth','promise'];
 function addMem(k){if(G.mem.includes(k))return;G.mem.push(k);save();UI.toast('获得纪念品',MEM[k].n);AU.sfx('pickup')}
 
 // fail lines: from teasing to encouraging

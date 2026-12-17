@@ -10,8 +10,8 @@ function ChTrain(){
  async function wipe(){if(S.dead)return;S.dead=true;S.ctrl=false;const tok=sceneTok;AU.sfx('hurt');cam.shake=5;await fade(1,.4);if(!alive(tok))return;
   S.en.length=0;S.eshots.length=0;S.bridges.length=0;S.gift=S.giftMax;S.p.hp=5;S.p.x=120;S.p.y=ROOF-13;S.p.vy=0;S.boss=null;await fade(0,.4);if(!alive(tok))return;S.dead=false;S.ctrl=true;bark(failLine());startWave(S.wave)}
  function hurtP(from){const p=S.p;if(p.inv>0||S.dead)return;p.hp--;p.inv=1.3;p.vx=(p.x<from?-1:1)*120;p.vy=-140;p.g=false;AU.sfx('hurt');cam.shake=3;burst(p.x,p.y+6,10,'#ff9a8a',50);if(p.hp<=0)wipe()}
- S.start=async function(){const tok=sceneTok;SNOW.wind=-260;SNOW.dens=1;SNOW.fall=1.4;AU.play('run',.6);AU.wind(.45);await fade(0,.8);await card('CHAPTER 04','列车保卫战','Christmas Train Defence',2.8);if(!alive(tok))return;
-  await say(['|你们跳上了货运列车的车顶。风大得几乎站不稳。','|车尾那节敞篷车厢里，堆满了包装好的圣诞礼物。','yao|这些是要送去 Piccadilly 的……','|黑暗里，一个个雪魇从两侧飞了过来。','yao|它们想把礼物拖下车！','yao|我守前面，你守后面。','me|这算不算你说的「多智能体协作」？','yao|算。别让我失望。']);
+ S.start=async function(){const tok=sceneTok;SNOW.wind=-260;SNOW.dens=1;SNOW.fall=1.4;AU.play('run',.6);AU.wind(.45);await fade(0,.8);await card('CHAPTER 05','列车保卫战','Christmas Train Defence',2.8);if(!alive(tok))return;
+  await say(['|你们穿过停摆的城市，一路跑到 Castlefield 的高架桥下，跳上了一列货运列车的车顶。风大得几乎站不稳。','|车尾那节敞篷车厢里，堆满了包装好的圣诞礼物。','yao|这些是要送去 Piccadilly 的……','|黑暗里，一个个雪魇从两侧飞了过来。','yao|它们想把礼物拖下车！','yao|我守前面，你守后面。','me|这算不算你说的「多智能体协作」？','yao|算。别让我失望。']);
   S.ctrl=true;hint('<kbd>J</kbd> 射击 · <kbd>↓</kbd> 低头躲桥 · <kbd>空格</kbd> 跳过车厢缝隙',6);startWave(0)};
  S.update=function(dt){S.t+=dt;S.scroll+=dt*260;const p=S.p,Y=S.yao;p.t+=dt;Y.t+=dt;p.inv-=dt;p.cd-=dt;Y.cd-=dt;S.warn-=dt;
   // player
@@ -49,7 +49,7 @@ function ChTrain(){
   await say(['yao|呼……你看，礼物一个都没少——好吧，少了几个。','me|够送了。','yao|列车马上就要过运河上的那座桥了，过了桥就是——']);
   AU.play(null,2);AU.sfx('rumble');cam.shake=10;await wait(1.2);if(!alive(tok))return;
   await say(['yao|……那是什么声音？','|山坡上的积雪整片滑了下来，直直冲向桥面。','me|Dream！抓紧——']);
-  AU.sfx('boom');cam.shake=14;await fade(1,.4,'#f4f8ff');await wait(1.2);if(!alive(tok))return;nextCh(5)}
+  AU.sfx('boom');cam.shake=14;await fade(1,.4,'#f4f8ff');await wait(1.2);if(!alive(tok))return;nextCh(6)}
  S.draw=function(){ctx.drawImage(BG.sky,0,0,W,H);moon(260,26);const sc=S.scroll;
   {const w=BG.mtn.lw;let ox=-((sc*.05)%w);for(let x=ox;x<W;x+=w)ctx.drawImage(BG.mtn,x,40,w+.5,110);const w2=BG.manc.lw;ox=-((sc*.22)%w2);for(let x=ox;x<W;x+=w2)ctx.drawImage(BG.manc,x,46,w2+.5,130)}
   fogBand(100,50,.22);
