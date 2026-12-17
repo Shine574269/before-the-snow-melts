@@ -53,3 +53,7 @@ function openCal(){const P=$('#cal'),out=P.querySelector('.res'),dot=P.querySele
  dot.onpointerdown=e=>{e.preventDefault();tap()};
  const kd=e=>{if(e.code==='Space'){e.preventDefault();tap()}};addEventListener('keydown',kd);
  P.querySelector('.cl').onclick=()=>{stop();removeEventListener('keydown',kd);P.hidden=true}}
+
+const skLv=k=>((G.skillLv||{})[k])||((G.skills||[]).includes(k)?1:0);
+function bond(n){G.bond=Math.min(100,(G.bond||0)+n);save();if(n>=3)UI.toast('默契 +'+n,bondTier())}
+function bondTier(){const b=G.bond||0;return b>=100?'共享心跳':b>=75?'并肩作战':b>=50?'默契搭档':b>=25?'逐渐熟悉':'临时队友'}

@@ -56,7 +56,7 @@ function ChTrain(){
   if(Math.random()<.5)fx(rand(0,W),rand(0,ROOF),{vx:-500,vy:0,c:'rgba(255,255,255,.5)',life:.3,s:.6});
  };
  function startBoss(){if(S.boss)return;S.boss=true;bark('……那个大家伙是什么？！');AU.sfx('toll');cam.shake=6;S.en.push({x:-30,y:60,boss:true,hp:26,maxHp:26,t:0,cd:2,hurt:0,dead:false,side:-1});hint('打倒雪魇首领！',4)}
- async function bossDown(){S.done=true;S.ctrl=false;const tok=sceneTok;S.en.forEach(e=>e.dead=true);S.eshots.length=0;bark('可以啊，有点东西！礼物保住了！');await wait(2.2);if(!alive(tok))return;
+ async function bossDown(){S.done=true;S.ctrl=false;const tok=sceneTok;S.en.forEach(e=>e.dead=true);S.eshots.length=0;bark('可以啊，有点东西！礼物保住了！');bond(5);await wait(2.2);if(!alive(tok))return;
   await say(['|首领消散的地方，叮当一声掉下一枚黄铜齿轮。上面刻着一只蜜蜂——曼彻斯特的标志。','yao|这是……钟楼里的零件？它们是从钟里出来的。']);if(!alive(tok))return;addClue('gear');
   await say(['yao|呼……你看，礼物一个都没少——好吧，少了几个。','me|够送了。','yao|列车马上就要过运河上的那座桥了，过了桥就是——']);
   AU.play(null,2);AU.sfx('rumble');cam.shake=10;await wait(1.2);if(!alive(tok))return;

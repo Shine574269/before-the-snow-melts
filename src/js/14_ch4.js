@@ -87,7 +87,7 @@ function Ch4(){
   for(const e of en)if(!e.dead&&e.act){e.dead=true;burst(e.x,e.y,16,['#dfe9ff','#fff'],70,{g:-20})}
   for(const d of l.dec)if(d.k==='lantern')d.on=true;
   await wait(1);
-  await say(['yao|怎么又把自己搞成这样？','yao|在钟楼下面等你半天，看你那盏灯一直不动，就跑回来了。还说我是笨蛋。','me|手套。你借我的那只，还有你丢的那只。','yao|……你一路捡过来的？留着吧，到站再还。','yao|我就知道你会跟着灯走。比任何定位算法都准。']);
+  bond(4);await say(['yao|怎么又把自己搞成这样？','yao|在钟楼下面等你半天，看你那盏灯一直不动，就跑回来了。还说我是笨蛋。','me|手套。你借我的那只，还有你丢的那只。','yao|……你一路捡过来的？留着吧，到站再还。','yao|我就知道你会跟着灯走。比任何定位算法都准。']);
   AU.sfx('toll');cam.shake=6;await wait(1.4);AU.sfx('rumble');cam.shake=10;
   await say(['|钟楼底下传来齿轮碾碎冰块的声音，整座城市跟着晃了一下。','yao|钟楼的大门被冰封死了。……不过市政厅地下有维多利亚时代留下的检修隧道，一直通到钟楼底部。','yao|我提灯，你开路。','me|一起？','yao|一起。']);
   nextCh(7)}

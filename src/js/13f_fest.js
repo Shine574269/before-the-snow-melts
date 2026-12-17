@@ -113,7 +113,7 @@ function ChFest(){
    else{m.combo=0;AU.sfx('miss',.3)}}
   for(const n of m.notes)if(!n.done&&m.t-n.b*spb>.2){n.done=2;m.miss++;m.combo=0;m.judge='MISS';m.jt=.4}
   const tot=m.notes.length,acc=Math.round((m.hit+m.perfect*.5)/(tot*1.5)*100);hudLab('mc','同步率 '+acc+'%   ·   连击 '+m.combo,160,6,'#ffe7b0','center');
-  if(m.t>70*spb+1.5){S.mode='wait';hudHide('mc');S.done.music=1;if(G.run)G.run.pts=(G.run.pts||0)+m.hit*15+m.perfect*10;if(acc>=90)addAch('maestro');AU.play('meet',1);
+  if(m.t>70*spb+1.5){S.mode='wait';hudHide('mc');S.done.music=1;if(G.run)G.run.pts=(G.run.pts||0)+m.hit*15+m.perfect*10;if(acc>=90)addAch('maestro');if(acc>=70)bond(4);AU.play('meet',1);
    back(acc>=70?['|最后一个和弦落下，广场上安静了半秒，然后掌声炸开。','yao|……你听到了吗？我们的节奏完全对上了。','yao|记住这个感觉。说不定以后用得上。','me|什么时候？','yao|不知道。直觉。']:['|掌声稀稀拉拉，但有个小孩一直在喊 encore。','yao|节奏还差一点点。不过——','yao|我们配合得比我想的好。'])}}
  function drawMusic(){const m=MC,spb=60/BPM;ctx.drawImage(BG.sky,0,0,W,H);layer(BG.manc,0,36);fogBand(110,40,.2);
   for(let i=0;i<8;i++){const a=-1.2+i*.34+Math.sin(realT*.8+i)*.1;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.08;ctx.fillStyle=LCOL[i%4];ctx.beginPath();ctx.moveTo(160,-10);ctx.lineTo(160+Math.cos(a+1.57)*400-30,H);ctx.lineTo(160+Math.cos(a+1.57)*400+30,H);ctx.fill();ctx.restore()}
