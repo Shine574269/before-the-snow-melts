@@ -1,0 +1,149 @@
+// CHAPTER 06 — 失散 · alone in the blizzard. Body heat, lantern fuel and health pull against each other.
+// Light drives the shades away but draws the moths in; the tall one can only be avoided.
+import Phaser from 'phaser';
+import { makeTownTextures, building } from '../townArt';
+
+const BT = () => (window as any).BT;
+const WW = 4400, WH = 4400, TOWER = { x: 2200, y: 380 };
+interface Mon { kind: 'shade' | 'moth' | 'tall'; x: number; y: number; vx: number; vy: number; t: number; spr: Phaser.GameObjects.Container; path?: [number, number][]; pi?: number; alert?: number; }
+
+export class Survival extends Phaser.Scene {
+  constructor() { super('Survival'); }
+  tok = 0; p: any; keys: any; solid: { x: number; y: number; w: number; h: number }[] = []; temp = 100; fuel = 70; hp = 5; lamp = true; shelters: any[] = []; shops: any[] = []; lamps: any[] = []; mons: Mon[] = []; prints: any[] = []; dark!: Phaser.GameObjects.RenderTexture; light!: Phaser.GameObjects.Image; hud: any = {}; busy = true; phase = 0; wind = 0; snow!: Phaser.GameObjects.Graphics; flakes: any[] = []; prevHeld: Record<string, boolean> = {}; inv = 0; panel: Phaser.GameObjects.Container | null = null; ended = false; tips = new Set<string>();
+
+  create() {
+    const bt = BT(); this.tok = bt.tok(); makeTownTextures(this);
+    Object.assign(this, { temp: 100, fuel: 70, hp: 5, lamp: true, solid: [], shelters: [], shops: [], lamps: [], mons: [], prints: [], busy: true, phase: 0, panel: null, ended: false }); this.tips.clear();
+    this.cameras.main.setBounds(0, 0, WW, WH).setBackgroundColor('#c8d4ee');
+    this.add.tileSprite(0, 0, WW, WH, 'tSnow').setOrigin(0).setDepth(-100).setTint(0xb8c4e8);
+    for (let i = 0; i < 5; i++) { this.add.tileSprite(0, 700 + i * 800, WW, 220, 'tRoad').setOrigin(0).setDepth(-90).setTint(0x9aa4c8); this.add.tileSprite(500 + i * 850, 0, 220, WH, 'tRoad').setOrigin(0).setDepth(-90).setTint(0x9aa4c8); }
+    // city blocks between the streets
+    const R = new Phaser.Math.RandomDataGenerator(['blizzard']); const styles = ['brick', 'stone', 'glass', 'red'];
+    for (let bx = 0; bx < 5; bx++) for (let by = 0; by < 5; by++) { const x = bx * 850 + 780, y = by * 800 + 980; if (x > WW - 200 || y > WH - 300) continue; if (Math.abs(x + 220 - TOWER.x) < 500 && y < 1000) continue;
+      const w = R.between(380, 520), h = R.between(380, 480), key = 'sv' + bx + by; building(this, key, w, h, R.pick(styles)); this.add.image(x, y, key).setOrigin(0).setDepth(y + h).setTint(0x9aa8d0); this.solid.push({ x: x + 6, y: y + h * .35, w: w - 12, h: h * .65 }); }
+    building(this, 'svTower', 600, 620, 'stone', '市政厅钟楼'); this.add.image(TOWER.x - 300, 40, 'svTower').setOrigin(0).setDepth(660); this.solid.push({ x: TOWER.x - 300, y: 260, w: 600, h: 400 });
+    // shelters with fire barrels (safe & warm), shops to search, lamps Dream lit along her way
+    const S = [[560, 4100], [1450, 3260], [2420, 2480], [1420, 1640], [2480, 980], [3300, 2460]];
+    for (const [x, y] of S) { const g = this.add.graphics().setDepth(y); g.fillStyle(0x3a4a7a, 1).fillRoundedRect(x - 110, y - 120, 220, 30, 10).fillStyle(0x6a8ad8, .35).fillRect(x - 100, y - 90, 200, 90); g.fillStyle(0x4a3a2a, 1).fillRect(x - 20, y - 30, 40, 40); this.add.image(x, y - 40, 'fireball').setDepth(y + 1).setScale(1.4).setBlendMode(Phaser.BlendModes.ADD); this.shelters.push({ x, y }); }
+    const shopSpots: [number, number, string][] = [[800, 3600, 'fuel'], [1300, 2850, 'note1'], [2050, 3300, 'med'], [1800, 2300, 'glove'], [2900, 2900, 'fuel'], [2300, 1700, 'note2'], [1000, 1900, 'warm'], [3100, 1500, 'fuel'], [1900, 1250, 'med']];
+    for (const [x, y, item] of shopSpots) { const g = this.add.graphics().setDepth(y); g.fillStyle(0x7a5a8a, 1).fillRoundedRect(x - 70, y - 100, 140, 100, 10).fillStyle(0xffe8a0, .25).fillRect(x - 50, y - 80, 100, 50); this.add.text(x, y - 120, '废弃小店', { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '22px', color: '#ffe7b0', backgroundColor: '#2a2040aa', padding: { x: 6, y: 2 } }).setOrigin(.5).setDepth(y + 1); this.shops.push({ x, y, item, done: false }); }
+    const L = [[620, 3900], [640, 3400], [1000, 3200], [1450, 3000], [1700, 2700], [2100, 2550], [2250, 2100], [1900, 1850], [1700, 1500], [2000, 1300], [2300, 1100], [2400, 800]];
+    L.forEach(([x, y], i) => { this.add.image(x, y, 'tLamp').setOrigin(.5, 1).setDepth(y); const glow = this.add.image(x, y - 170, 'tGlow').setDepth(4000).setBlendMode(Phaser.BlendModes.ADD).setScale(1.6); this.lamps.push({ x, y: y - 170, on: true, glow, i }); });
+    // monsters by phase
+    const mk = (kind: Mon['kind'], x: number, y: number, path?: [number, number][]) => { const c = this.add.container(x, y).setDepth(y); const g = this.add.graphics(); const s = kind === 'tall' ? 2.2 : kind === 'moth' ? .8 : 1.1;
+      g.fillStyle(kind === 'moth' ? 0xd8c8ff : kind === 'tall' ? 0x10142a : 0x2a3050, kind === 'tall' ? .95 : .85); g.fillEllipse(0, -60 * s, 70 * s, 130 * s); if (kind === 'moth') { g.fillStyle(0xffffff, .6).fillEllipse(-40, -70, 60, 30).fillEllipse(40, -70, 60, 30); }
+      g.fillStyle(kind === 'tall' ? 0xff3a3a : 0x9fd8ff, 1).fillCircle(-12 * s, -80 * s, 6 * s).fillCircle(12 * s, -80 * s, 6 * s); c.add(g); this.mons.push({ kind, x, y, vx: 0, vy: 0, t: Math.random() * 6, spr: c, path, pi: 0, alert: 0 }); };
+    for (const [x, y] of [[900, 3700], [1600, 3400], [1100, 3000], [2000, 2900], [1500, 2600], [2600, 2200], [1600, 2000], [2100, 1500], [1300, 1400]]) mk('shade', x, y);
+    for (const [x, y] of [[1700, 2900], [2300, 2700], [1900, 2100], [2500, 1800], [1500, 1700], [2600, 1300]]) mk('moth', x, y);
+    mk('tall', 1500, 2300, [[1200, 2350], [2300, 2350], [2300, 1800], [1200, 1800]]); mk('tall', 2400, 1350, [[1500, 1250], [2900, 1250]]);
+    const g = bt.G.gender === 'f' ? 'tMeF' : 'tMe';
+    this.p = { x: 560, y: 4200, fx: 0, fy: -1, spr: this.add.image(0, 0, g).setOrigin(.5, .92).setScale(1.2), lan: this.add.image(0, 0, 'lantern').setScale(1.6), pt: 0 };
+    this.cameras.main.startFollow(this.p.spr, true, .1, .1);
+    this.snow = this.add.graphics().setScrollFactor(0).setDepth(6000); for (let i = 0; i < 260; i++) this.flakes.push({ x: Math.random() * 1920, y: Math.random() * 1080, z: Math.random() });
+    this.dark = this.add.renderTexture(0, 0, 1920, 1080).setOrigin(0).setScrollFactor(0).setDepth(5000); this.light = this.make.image({ key: 'light', add: false }).setOrigin(.5);
+    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,F,L,C,SHIFT', false);
+    const st = (s: number, c = '#ffffff') => ({ fontFamily: '"Noto Sans SC",sans-serif', fontSize: s + 'px', color: c, stroke: '#0a0c18', strokeThickness: 6 });
+    this.hud.g = this.add.graphics().setScrollFactor(0).setDepth(7000); this.hud.t = this.add.text(40, 40, '', st(26)).setScrollFactor(0).setDepth(7001).setLineSpacing(14); this.hud.p = this.add.text(960, 940, '', st(30, '#ffe7b0')).setOrigin(.5).setScrollFactor(0).setDepth(7001);
+    bt.AU.play(null); bt.AU.wind(.7); this.intro();
+  }
+  async intro() {
+    const bt = BT(), tok = this.tok; await bt.fade(0, 1); if (!bt.alive(tok)) return;
+    await bt.card('CHAPTER 06', '失散', 'Alone in the Blizzard', 2.6); if (!bt.alive(tok)) return;
+    await bt.say(['|雪崩过后，你一个人醒在陌生的街口。', '|Dream 不见了。手里只剩她塞给你的提灯。', '|风雪里，远处有一盏灯亮着。又一盏。——是她点的吗？', 'me|……Dream？']); if (!bt.alive(tok)) return;
+    bt.hint('<kbd>WASD</kbd> 移动 · <kbd>F</kbd> 开/关提灯 · 按住 <kbd>E</kbd> 搜索小店 · <kbd>C</kbd> 查看技能 · 体温低了去有火桶的避风处', 10);
+    this.busy = false; this.tip('temp', '好冷……体温在往下掉。前面有个避风处，里面有火。');
+  }
+  tip(id: string, line: string) { if (this.tips.has(id)) return; this.tips.add(id); BT().bark(line, 'me'); }
+  edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
+  update(_t: number, dms: number) {
+    const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .05); this.wind = Math.sin(this.time.now / 4000) * .6 + .4;
+    this.drawSnow(dt);
+    if (bt.paused() || this.panel) { this.render(); return; } const busy = this.busy || bt.UI.active();
+    if (!busy) this.tick(dt);
+    this.updMons(busy ? 0 : dt); this.render();
+  }
+  tick(dt: number) {
+    const p = this.p, k = this.keys, bt = BT(), JD = Phaser.Input.Keyboard.JustDown;
+    const ax = (k.D.isDown || k.RIGHT.isDown || bt.held('right') ? 1 : 0) - (k.A.isDown || k.LEFT.isDown || bt.held('left') ? 1 : 0), ay = (k.S.isDown || k.DOWN.isDown || bt.held('down') ? 1 : 0) - (k.W.isDown || k.UP.isDown || bt.held('up') ? 1 : 0); const l = Math.hypot(ax, ay) || 1;
+    if (ax || ay) { p.fx = ax / l; p.fy = ay / l; }
+    const cold = this.temp < 25 ? .6 : 1, sp = 300 * cold * dt; const nx = Phaser.Math.Clamp(p.x + ax / l * sp - this.wind * 20 * dt, 40, WW - 40), ny = Phaser.Math.Clamp(p.y + ay / l * sp, 40, WH - 40);
+    const hit = (x: number, y: number) => this.solid.some(b => x + 22 > b.x && x - 22 < b.x + b.w && y > b.y && y - 6 < b.y + b.h); if (!hit(nx, p.y)) p.x = nx; if (!hit(p.x, ny)) p.y = ny;
+    if ((ax || ay) && (p.pt -= dt) <= 0) { p.pt = .22; const pr = this.add.ellipse(p.x + (Math.random() - .5) * 14, p.y, 16, 9, 0x6a7ab0, .5).setDepth(-50); this.prints.push({ s: pr, t: 9 }); }
+    for (const q of this.prints) { q.t -= dt * (1 + this.wind); q.s.setAlpha(Math.max(0, q.t / 9) * .5); } this.prints = this.prints.filter(q => { if (q.t <= 0) { q.s.destroy(); return false; } return true; });
+    if (JD(k.F) || this.edge('throw')) { this.lamp = !this.lamp && this.fuel > 0; bt.AU.sfx('blip', this.lamp ? 1200 : 600); if (this.lamp) this.tip('moth', '……那些发着白光的东西在往灯这边飞？'); else this.tip('dark', '关了灯，那些黑影就会靠近。'); }
+    if (JD(k.C) || this.edge('tactic')) this.skillPanel();
+    // resources
+    const shelter = this.shelters.find(s => Math.hypot(s.x - p.x, s.y - p.y) < 150); const nearLamp = this.lamps.some(q => q.on && Math.hypot(q.x - p.x, q.y + 170 - p.y) < 160);
+    if (this.lamp) { this.fuel = Math.max(0, this.fuel - dt * 2.2); if (this.fuel <= 0) { this.lamp = false; bt.bark('灯……灭了。', 'me'); } }
+    this.temp = Phaser.Math.Clamp(this.temp + (shelter ? 18 : nearLamp ? 2 : -(1.5 + this.wind * 1.6) + (this.lamp ? .6 : 0)) * dt, 0, 100);
+    if (shelter && !this.tips.has('sh')) { this.tips.add('sh'); bt.bark('火……好暖。在这里怪物进不来。', 'me'); }
+    if (this.temp <= 0) { this.inv -= dt; if (this.inv <= 0) { this.inv = 2; this.hurt(); } } if (this.temp < 30) this.tip('cold', '手指冻得没知觉了……得找火。');
+    // search shops
+    const shop = this.shops.find(s => !s.done && Math.hypot(s.x - p.x, s.y - p.y) < 120);
+    this.hud.p.setText(shop ? '按住 E 搜索废弃小店' : shelter ? '避风处 · 体温回升中' : '');
+    if (shop && (k.E.isDown || bt.held('act'))) { shop.t = (shop.t || 0) + dt; if (shop.t > 1.6) this.loot(shop); } else if (shop) shop.t = 0;
+    // phases & ending
+    const prog = 1 - (p.y - 600) / 3600; this.phase = prog > .75 ? 3 : prog > .45 ? 2 : prog > .2 ? 1 : 0;
+    if (Math.hypot(p.x - TOWER.x, p.y - 760) < 260 && !this.ended) this.ambush();
+  }
+  async loot(s: any) {
+    const bt = BT(), tok = this.tok; s.done = true; bt.AU.sfx('pickup', .6);
+    const L: Record<string, () => Promise<void>> = {
+      fuel: async () => { this.fuel = Math.min(100, this.fuel + 45); bt.UI.toast('找到了', '灯油 +45'); },
+      med: async () => { this.hp = Math.min(5, this.hp + 2); bt.UI.toast('找到了', '急救包 · 生命 +2'); },
+      warm: async () => { this.temp = Math.min(100, this.temp + 40); bt.UI.toast('找到了', '暖宝宝 · 体温 +40'); },
+      glove: async () => { this.busy = true; await bt.say(['|柜台上放着一只红色的手套。', '|是 Dream 借你的那只……不，这是另一只。她把自己剩下的那只也留在这儿了。', '|手套里塞着一张纸条：「戴上。别冻着。」']); bt.addMem('glove'); this.temp = 100; this.busy = false; },
+      note1: async () => { this.busy = true; await bt.say(['|门上贴着一张纸条，字迹被冻得有点抖。', '|「这边好黑。我把灯一盏一盏点着，你应该看得到吧。顺着灯走。」', '|「其实我有点怕黑。……不许笑。」']); this.busy = false; },
+      note2: async () => { this.busy = true; await bt.say(['|一张旧一点的纸条，像是在口袋里放了很久。', '|「去年圣诞我也一个人在这儿。宿舍的人都回家了。」', '|「凌晨的时候我走到市政厅底下，对着钟楼说了一句话……那天钟好像也停了一下。还是我记错了？」', '|下面一行新写的字：「……骗你的，不怕黑。快点来。」']); bt.addClue('lastyear'); this.busy = false; },
+    };
+    await L[s.item](); if (!bt.alive(tok)) return;
+  }
+  hurt() { const bt = BT(); this.hp--; bt.AU.sfx('hurt'); this.cameras.main.shake(200, .01); this.cameras.main.flash(120, 255, 80, 80); if (this.hp === 2) bt.bark('……要是她在就好了。她一定会说「你行不行啊」。', 'me'); if (this.hp <= 0) this.down(); }
+  async down() {
+    const bt = BT(), tok = this.tok; this.busy = true; await bt.fade(1, .6); if (!bt.alive(tok)) return;
+    const sh = this.shelters.filter(s => s.y > this.p.y - 200).sort((a, b) => Math.hypot(a.x - this.p.x, a.y - this.p.y) - Math.hypot(b.x - this.p.x, b.y - this.p.y))[0] || this.shelters[0];
+    this.p.x = sh.x; this.p.y = sh.y + 40; this.hp = 3; this.temp = 70; this.fuel = Math.max(this.fuel, 30); await bt.fade(0, .6); if (!bt.alive(tok)) return; bt.bark('……在火边醒过来了。不能再硬撑了。', 'me'); this.busy = false;
+  }
+  updMons(dt: number) {
+    const p = this.p, bt = BT(); const R = this.lamp ? 380 : 140;
+    for (const m of this.mons) { m.t += dt; const dx = p.x - m.x, dy = p.y - m.y, d = Math.hypot(dx, dy) || 1; const safe = this.shelters.some(s => Math.hypot(s.x - p.x, s.y - p.y) < 150);
+      if (m.kind === 'shade') { if (this.lamp && d < R + 40) { m.vx = -dx / d * 260; m.vy = -dy / d * 260; } else if (d < 700 && !safe) { m.vx = dx / d * (this.lamp ? 90 : 170); m.vy = dy / d * (this.lamp ? 90 : 170); } else { m.vx = Math.cos(m.t * .5) * 40; m.vy = Math.sin(m.t * .4) * 40; } }
+      if (m.kind === 'moth') { if (this.lamp && d < 900 && !safe) { m.vx = dx / d * 230 + Math.cos(m.t * 6) * 80; m.vy = dy / d * 230 + Math.sin(m.t * 6) * 80; if (d < 600) this.tip('moth2', '它们是冲着灯来的——关灯！'); } else { m.vx = Math.cos(m.t) * 60; m.vy = Math.sin(m.t * 1.3) * 60; } }
+      if (m.kind === 'tall') { const tgt = m.path![m.pi!]; const tx = tgt[0] - m.x, ty = tgt[1] - m.y, td = Math.hypot(tx, ty); if (td < 20) m.pi = (m.pi! + 1) % m.path!.length; const see = d < (this.lamp ? 520 : 260) && !safe; m.alert = see ? Math.min(1.5, m.alert! + dt) : Math.max(0, m.alert! - dt); const chase = m.alert! > .8;
+        if (chase) { m.vx = dx / d * 250; m.vy = dy / d * 250; this.tip('tall', '那个高的……打不过。躲开它的视线，关灯，绕路！'); } else { m.vx = tx / (td || 1) * 110; m.vy = ty / (td || 1) * 110; } }
+      m.x += m.vx * dt; m.y += m.vy * dt; m.spr.setPosition(m.x, m.y + Math.sin(m.t * 3) * 6).setDepth(m.y).setAlpha(m.kind === 'tall' && m.alert! > .8 ? 1 : .85);
+      if (dt > 0 && d < (m.kind === 'tall' ? 90 : 60) && !safe) { this.inv -= dt; if (this.inv <= 0) { this.inv = 1.2; this.hurt(); if (m.kind !== 'tall') { m.x -= dx / d * 200; m.y -= dy / d * 200; } } } }
+  }
+  skillPanel() {
+    const bt = BT(); const sk: string[] = bt.G.skills || []; const c = this.add.container(0, 0).setScrollFactor(0).setDepth(20000); this.panel = c;
+    c.add(this.add.rectangle(0, 0, 1920, 1080, 0x05070f, .85).setOrigin(0)); c.add(this.add.text(960, 140, '技能', { fontFamily: '"Noto Serif SC",serif', fontSize: '56px', color: '#ffe7b0' }).setOrigin(.5));
+    const DREAM = ['烈焰辣椒', '凤凰突袭', '余温手套', '永冬提灯', 'Dream 的火（E）', '联合终结技（Q）', '冰火风暴', '时空共振', '极限救援'];
+    DREAM.forEach((n, i) => c.add(this.add.text(560 + (i % 3) * 400, 320 + Math.floor(i / 3) * 120, n, { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '34px', color: '#5a5a6a', backgroundColor: '#1a1a24', padding: { x: 18, y: 12 } }).setOrigin(.5)));
+    c.add(this.add.text(960, 760, 'Dream 不在身边。这些能力都用不了了。' + (sk.length ? '\n你只剩下冰霜和机械：' + sk.filter(s => ['parry', 'frost', 'hook', 'rewind'].includes(s)).length + ' 项。' : ''), { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '34px', color: '#c8d0e8', align: 'center' }).setOrigin(.5));
+    c.add(this.add.text(960, 940, '按 C 关闭', { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '28px', color: '#8a9ac8' }).setOrigin(.5));
+    const close = (e: KeyboardEvent) => { if (e.code === 'KeyC' || e.code === 'Escape') { this.input.keyboard!.off('keydown', close); c.destroy(); this.panel = null; } }; this.input.keyboard!.on('keydown', close);
+  }
+  async ambush() {
+    const bt = BT(), tok = this.tok; this.ended = true; this.busy = true; bt.AU.sfx('rumble', .6); this.cameras.main.shake(600, .01);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; const c = this.add.container(this.p.x + Math.cos(a) * 300, this.p.y + Math.sin(a) * 220).setDepth(this.p.y); const g = this.add.graphics(); g.fillStyle(0x2a3050, .9).fillEllipse(0, -60, 70, 130).fillStyle(0x9fd8ff, 1).fillCircle(-12, -80, 6).fillCircle(12, -80, 6); c.add(g); this.tweens.add({ targets: c, x: this.p.x + Math.cos(a) * 140, y: this.p.y + Math.sin(a) * 100, duration: 2400 }); this.time.delayedCall(4200, () => { this.tweens.add({ targets: c, alpha: 0, duration: 400 }); }); }
+    await bt.say(['|钟楼底下，雪魇从四面八方围了过来。', '|提灯的火苗缩成了一粒豆。', 'me|……被包围了。']); if (!bt.alive(tok)) return;
+    this.cameras.main.flash(500, 255, 160, 80); bt.AU.sfx('boom', .8); this.lamp = true; this.fuel = 100; this.temp = 100;
+    await new Promise(r => this.time.delayedCall(900, r)); if (!bt.alive(tok)) return;
+    bt.bond(4); await bt.say(['|一道火光从背后扫过来，雪魇尖叫着散开。', 'yao|怎么又把自己搞成这样？', 'yao|在钟楼下面等你半天，看你那盏灯一直不动，就跑回来了。', 'me|手套。你剩下的那只，你也留给我了。', 'yao|……你一路捡过来的？留着吧，到站再还。', 'yao|我就知道你会跟着灯走。比任何定位算法都准。', '|你打开技能界面——那些灰掉的格子，一格一格重新亮了起来。', 'yao|钟楼的大门被冰封死了。……市政厅地下有维多利亚时代的检修隧道，一直通到钟楼底部。', 'yao|我提灯，你开路。']);
+    if (!bt.alive(tok)) return; await bt.fade(1, .6); bt.nextCh(7);
+  }
+  drawSnow(dt: number) { const g = this.snow; g.clear(); for (const f of this.flakes) { f.x -= (300 + this.wind * 900) * dt * (.5 + f.z); f.y += (120 + f.z * 200) * dt; if (f.x < 0) f.x += 1920; if (f.y > 1080) f.y -= 1080; g.fillStyle(0xffffff, .5 + f.z * .5).fillRect(f.x, f.y, 2 + f.z * 6 + this.wind * 8, 2 + f.z * 2); } }
+  render() {
+    const p = this.p, cam = this.cameras.main; p.spr.setPosition(p.x, p.y).setDepth(p.y).setFlipX(p.fx < 0).setAlpha(this.inv > .8 ? .6 : 1); p.lan.setPosition(p.x + 34 * (p.fx < 0 ? -1 : 1), p.y - 70).setDepth(p.y + 1).setVisible(true).setTint(this.lamp ? 0xffffff : 0x5a5a6a);
+    const rt = this.dark, L = this.light; rt.clear(); rt.fill(0x05070f, .78 + this.wind * .1);
+    const stamp = (x: number, y: number, s: number) => { L.setScale(s); rt.erase(L, x - cam.scrollX, y - cam.scrollY); };
+    stamp(p.x, p.y - 60, this.lamp ? 3.4 * (.6 + .4 * this.fuel / 100) : 1.1);
+    for (const q of this.lamps) if (q.on) stamp(q.x, q.y, 2.2 + Math.sin(this.time.now / 200 + q.i) * .1);
+    for (const s of this.shelters) stamp(s.x, s.y - 40, 2.6);
+    const g = this.hud.g; g.clear(); const bar = (y: number, v: number, c: number) => { g.fillStyle(0x10141f, .8).fillRect(40, y, 360, 18); g.fillStyle(c, 1).fillRect(40, y, 360 * v, 18); };
+    bar(50, this.temp / 100, this.temp < 30 ? 0x6ab8ff : 0xffb060); bar(100, this.fuel / 100, 0xffd47a); bar(150, this.hp / 5, 0xff6a7a);
+    this.hud.t.setText(`        体温 ${Math.round(this.temp)}\n        灯油 ${Math.round(this.fuel)}${this.lamp ? '' : '（灯已关）'}\n        生命 ${this.hp}/5`).setPosition(400, 40);
+    // compass: wind and the clock tower
+    const ang = Math.atan2(TOWER.y - p.y, TOWER.x - p.x); g.fillStyle(0x10141f, .7).fillCircle(1820, 100, 60); g.lineStyle(5, 0xffd47a, .45).lineBetween(1820, 100, 1820 + Math.cos(ang) * 50, 100 + Math.sin(ang) * 50); g.fillStyle(0xffffff, .8).fillCircle(1820 - this.wind * 40, 100, 6);
+  }
+}
