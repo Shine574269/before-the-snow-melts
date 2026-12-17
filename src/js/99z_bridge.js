@@ -1,7 +1,7 @@
 // ===== bridge: lets the Phaser chapters share save data, dialogue, audio and progress with the classic engine =====
 function PhaserCh(key){return function(){const S={isPh:1,update(){},draw(){ctx.fillStyle='#02040a';ctx.fillRect(0,0,W,H)},
  start(){const el=$('#ph');if(el)el.hidden=false;window.PH&&window.PH.start(key)},leave(){const el=$('#ph');if(el)el.hidden=true;window.PH&&window.PH.stop()}};return S}}
-CHS[1]=PhaserCh('Town');CHS[2]=PhaserCh('Rooftop');CHS[3]=PhaserCh('Sled');CHS[4]=PhaserCh('Festival');CHS[5]=PhaserCh('TrainDef');CHS[6]=PhaserCh('Survival');CHS[7]=PhaserCh('Undercroft');CHS[8]=PhaserCh('Mirror');CHS[9]=Ch6;CHN.splice(7,0,'钟楼地下');CHN[8]='钟楼镜廊 · 共享心跳';
+CHS[1]=PhaserCh('Town');CHS[2]=PhaserCh('Rooftop');CHS[3]=PhaserCh('Sled');CHS[4]=PhaserCh('Festival');CHS[5]=PhaserCh('TrainDef');CHS[6]=PhaserCh('Survival');CHS[7]=PhaserCh('Undercroft');CHS[8]=PhaserCh('Mirror');CHS[9]=PhaserCh('Dawn');CHN.splice(7,0,'钟楼地下');CHN[8]='钟楼镜廊 · 共享心跳';
 window.BT={G,save,say,bark,hint,card,fade,wait,addMem,addClue,addAch,addKill,failLine,nextCh,AU,UI,pop,MEM,
  paused:()=>PAUSED,INS,mf,held:a=>TOUCH&&held(a),hit:a=>TOUCH&&hit(a),bond,bondTier,tok:()=>sceneTok,alive:t=>alive(t),hudHide:id=>hudHide(id)};
 window.__phgo=k=>{AU.init();$('#menu').hidden=true;go(PhaserCh(k));S.isCh=true};
@@ -15,3 +15,7 @@ window.BT.afterMirror=afterMirror;
 
 window.BT.memSnap=k=>memSnap(k);window.BT.choose=o=>choose(o);
 window.BT.toBoss=async()=>{const tok=sceneTok;await fade(1,.6);if(!alive(tok))return;$('#ph').hidden=true;window.PH&&window.PH.stop();FROM_MIRROR=true;go(Ch5);S.isCh=true};
+window.BT.openAlbum=()=>openAlbum();
+window.BT.showStay=()=>{if($('#stay').hidden){$('#stay').hidden=false;$('#stay').style.opacity=1}};
+window.BT.waitStay=()=>new Promise(r=>{$('#stay').onclick=e=>{e.stopPropagation();$('#stay').hidden=true;$('#hint').hidden=true;r()}});
+window.BT.finishGame=()=>{G.unlocked=9;G.done=true;save();$('#ph').hidden=true;window.PH&&window.PH.stop();showEnd()};

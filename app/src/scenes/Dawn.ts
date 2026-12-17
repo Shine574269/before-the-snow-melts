@@ -1,0 +1,74 @@
+// CHAPTER 09 — 在雪融化之前 · Piccadilly at dawn. The same goodbye, now in light.
+import Phaser from 'phaser';
+import { makeTownTextures } from '../townArt';
+
+const BT = () => (window as any).BT;
+const W = 1920, H = 1080, GY = 840;
+
+export class Dawn extends Phaser.Scene {
+  constructor() { super('Dawn'); }
+  tok = 0; g!: Phaser.GameObjects.Graphics; fx!: Phaser.GameObjects.Graphics; me!: Phaser.GameObjects.Image; yao!: Phaser.GameObjects.Image; train = { x: 2400, tx: 2400, v: 0, out: false }; flash = 0; stay = false; stayT = 0; lineT = 14; sun = 0; flakes: any[] = [];
+  create() {
+    const bt = BT(); this.tok = bt.tok(); makeTownTextures(this); Object.assign(this, { train: { x: 2400, tx: 2400, v: 0, out: false }, flash: 0, stay: false, sun: 0 });
+    this.g = this.add.graphics(); this.fx = this.add.graphics().setDepth(40);
+    this.me = this.add.image(-120, GY, bt.G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .92).setScale(1.5).setDepth(20);
+    this.yao = this.add.image(-260, GY, 'tDream').setOrigin(.5, .92).setScale(1.5).setDepth(20);
+    this.add.text(960, 265, 'Manchester Piccadilly', { fontFamily: '"Noto Serif SC",serif', fontSize: '40px', color: '#ffffff' }).setOrigin(.5).setDepth(5);
+    for (let i = 0; i < 70; i++) this.flakes.push({ x: Math.random() * W, y: Math.random() * H, z: Math.random() });
+    bt.AU.play('ending', 2); bt.AU.wind(.04); this.run();
+  }
+  wait(s: number) { return new Promise(r => this.time.delayedCall(s * 1000, r)); }
+  async run() {
+    const bt = BT(), tok = this.tok, ok = () => bt.alive(tok);
+    await bt.fade(0, 1.6); if (!ok()) return; await bt.card('CHAPTER 09', '在雪融化之前', 'Before the Snow Melts', 3); if (!ok()) return;
+    this.tweens.add({ targets: this.me, x: 980, duration: 4200 }); this.tweens.add({ targets: this.yao, x: 1080, duration: 4400 }); await this.wait(4.6); if (!ok()) return;
+    this.me.y = GY - 18; this.yao.y = GY - 18;
+    await bt.say(['|Piccadilly 站。危机解除了，雪变得很轻，像是不舍得落地。', 'yao|调度员说，列车二十分钟后重新发车。', 'yao|我们终于有时间坐下来了。', 'me|今晚好长。', 'yao|嗯。跑过了屋顶，坐过了雪橇，还把市政厅的大钟敲醒了。', 'yao|这些写进 CPD 报告里，老师会信吗？', 'yao|要看看吗？我们一路留下的东西。']); if (!ok()) return;
+    await bt.openAlbum(); if (!ok()) return;
+    await bt.say(['yao|……原来才过去了几个小时。']); if (!ok()) return;
+    if ((bt.G.mem || []).includes('soup')) { await bt.say(['yao|对了，还有这个。', '|她从背包里拿出保温杯，倒了两小杯。还是温的。', 'yao|……咦？怎么只剩甜味了？', 'me|其他味道，路上都尝过了吧。']); if (!ok()) return; }
+    await bt.say(['yao|那边有一台老式拍照机！最后拍一张吧。', 'me|现在？', 'yao|就现在。三、二——']); if (!ok()) return;
+    for (let i = 0; i < 4; i++) { bt.AU.sfx('photo'); this.flash = 1; await this.wait(.7); } if (!ok()) return; bt.addMem('booth');
+    await bt.say(['yao|……第三张你闭眼了。', 'me|第四张你没看镜头。', 'yao|那张最好。', '|远处传来列车的汽笛声。']); if (!ok()) return; bt.AU.sfx('horn');
+    this.train.tx = 200; await this.wait(3.2); if (!ok()) return;
+    await bt.say(['yao|你的车到了。', 'me|你呢？', 'yao|我的在对面。去机场，回家过圣诞。']); if (!ok()) return; bt.AU.play('farewell', 2.5); await this.wait(2); if (!ok()) return;
+    await bt.say(['yao|对了——', 'yao|如果没有错过那班车，你会不会觉得今天更好一点？']); if (!ok()) return;
+    const c = await bt.choose(['还是今天比较有意思。', '至少认识了一个不错的队友。', '要不，再待一会儿吧。']); if (!ok()) return;
+    if (c === 0) await bt.say(['yao|嗯。我也这么觉得。']);
+    else if (c === 1) await bt.say(['yao|只是「不错」？……好吧，我接受。', 'yao|你也是。不错的那种。']);
+    else { await bt.say(['yao|……好啊。', 'yao|反正列车也会等一会儿的。']); if (!ok()) return; this.stay = true; this.lineT = 10; bt.hint('<kbd>E</kbd> 翻看相册 · 想走的时候，点「该出发了」', 8); await bt.waitStay(); if (!ok()) return; this.stay = false; }
+    if (!ok()) return;
+    await bt.say(['yao|天快亮了。', 'yao|等太阳出来，雪就会化。曼彻斯特又会变回平常那个下雨的曼彻斯特。', 'yao|不过——今晚还挺好玩的，对吧？']); if (!ok()) return;
+    if ((bt.G.mem || []).includes('glove')) { await bt.say(['me|到站了。手套，还你。', 'yao|……一只留着吧。', 'yao|下学期在实验室看到它，就会想起今晚。']); if (!ok()) return; }
+    await bt.say(['yao|对了，这个给你。', '|她撕下一张便签，在上面写了几行字。', 'yao|「下次比赛一起看。输了的人请吃超辣拉面——不放香菜。」', 'yao|别弄丢了，这是约定。']); if (!ok()) return; bt.addMem('promise');
+    await bt.say(['yao|那——就到这里吧。', 'yao|梦结束了，也不代表发生过的事情就不存在了。', 'yao|下次有机会，再一起冒险吧。', 'yao|一路顺风，队友。', 'yao|下学期实验室见。别再把小车撞墙了。', 'me|……你也是。']); if (!ok()) return;
+    this.me.y = GY; this.tweens.add({ targets: this.me, x: 420, duration: 2600 }); await this.wait(2.8); if (!ok()) return; this.me.setVisible(false);
+    bt.AU.sfx('horn'); this.train.out = true; await this.wait(1.5); if (!ok()) return;
+    this.yao.y = GY; this.yao.setFlipX(true); bt.bark('拜拜——！', 'yao', 3); await this.wait(2.5); if (!ok()) return;
+    await bt.fade(1, 2.5); bt.finishGame();
+  }
+  update(_t: number, dms: number) {
+    const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .05), t = this.time.now / 1000; this.sun = Math.min(1, this.sun + dt / 120);
+    if (this.train.out) { this.train.v += dt * 300; this.train.x -= this.train.v * dt; } else this.train.x += (this.train.tx - this.train.x) * Math.min(1, dt * 1.1);
+    if (this.stay) { this.stayT += dt; this.lineT -= dt; if (this.lineT <= 0) { this.lineT = Phaser.Math.FloatBetween(16, 26); bt.bark(Phaser.Utils.Array.GetRandom(['雪好像小了。', '听，钟声。', '下学期的设计项目，我们一组吧？', '下次一起打瓦吧，我带你上分。', '冠军赛那天，一起看比赛？', '回国第一件事：吃一碗超辣的拉面。不放香菜。', '春节的时候，唐人街有舞龙。一起去看？', '英国人圣诞节吃百果馅饼，我还是更想吃饺子。'])); } if (this.stayT > 8) bt.showStay(); if (!bt.UI.album && (bt.hit('act') || Phaser.Input.Keyboard.JustDown(this.input.keyboard!.addKey('E', false)))) bt.openAlbum(); }
+    const g = this.g; g.clear();
+    // sunrise sky over Piccadilly
+    const top = Phaser.Display.Color.Interpolate.ColorWithColor(Phaser.Display.Color.ValueToColor(0x3a4a9a), Phaser.Display.Color.ValueToColor(0x6a9ae8), 100, this.sun * 100);
+    g.fillGradientStyle(Phaser.Display.Color.GetColor(top.r, top.g, top.b), Phaser.Display.Color.GetColor(top.r, top.g, top.b), 0xffb08a, 0xffd8a8, 1).fillRect(0, 0, W, 620);
+    g.fillStyle(0xfff0c0, .9).fillCircle(1500, 560 - this.sun * 120, 90); g.fillStyle(0xffe8b0, .25).fillCircle(1500, 560 - this.sun * 120, 170);
+    for (let i = 0; i < 16; i++) { const x = i * 130, h = 140 + (i * 67 % 180); g.fillStyle(0x8a7ab0, 1).fillRect(x, 620 - h, 120, h); for (let wy = 640 - h; wy < 600; wy += 34) for (let wx = x + 10; wx < x + 110; wx += 28) g.fillStyle((wx + wy + i) % 4 ? 0xffe0a0 : 0x6a5a90, 1).fillRect(wx, wy, 14, 18); }
+    // the glass train shed
+    for (let i = 0; i < 6; i++) { const x0 = i * 340 - 40; g.lineStyle(14, 0x5a6a9a, 1).beginPath(); g.arc(x0 + 170, 620, 200, Math.PI, 0); g.strokePath(); g.fillStyle(0xbfe0ff, .18).fillRect(x0, 420, 340, 200); }
+    g.fillStyle(0xffffff, .9).fillRoundedRect(640, 230, 640, 70, 16); g.fillStyle(0x2a3a6a, 1).fillRoundedRect(650, 240, 620, 50, 12);
+    g.fillStyle(0xb8a8d8, 1).fillRect(0, 620, W, 190); g.fillStyle(0x8a7ab0, 1).fillRect(0, 780, W, 30);
+    // train (behind platform)
+    const tx = this.train.x; g.fillStyle(0x2a5ad8, 1).fillRoundedRect(tx, 600, 1500, 200, 30); g.fillStyle(0xffd23a, 1).fillRect(tx, 740, 1500, 18); for (let w = 0; w < 12; w++) g.fillStyle(0xd8f0ff, 1).fillRoundedRect(tx + 50 + w * 120, 630, 90, 80, 12);
+    // platform
+    g.fillStyle(0xd8dcec, 1).fillRect(0, 800, W, 280); g.fillStyle(0xffd23a, 1).fillRect(0, 800, W, 14); g.fillStyle(0xf8fbff, 1).fillRect(0, 814, W, 10);
+    g.fillStyle(0x7a5a3a, 1).fillRoundedRect(930, 790, 220, 20, 8).fillRect(950, 810, 14, 40).fillRect(1116, 810, 14, 40);
+    g.fillStyle(0x3a3a5a, 1).fillRect(1500, 520, 14, 300); g.fillStyle(0xffffff, 1).fillCircle(1507, 520, 46); g.lineStyle(5, 0x2a2a3a, 1).strokeCircle(1507, 520, 46).lineBetween(1507, 520, 1507, 490).lineBetween(1507, 520, 1530, 526);
+    g.fillStyle(0xd8303a, 1).fillRoundedRect(280, 640, 140, 180, 16); g.fillStyle(0xfff4d8, 1).fillRect(300, 670, 100, 70);
+    const f = this.fx; f.clear(); for (const fl of this.flakes) { fl.y += (20 + fl.z * 40) * dt; fl.x += Math.sin(t + fl.z * 6) * 10 * dt; if (fl.y > H) { fl.y = -10; fl.x = Math.random() * W; } f.fillStyle(0xffffff, .5 + fl.z * .4).fillCircle(fl.x, fl.y, 2 + fl.z * 3); }
+    if (this.flash > 0) { this.flash -= dt * 3; f.fillStyle(0xffffff, Math.max(0, this.flash)).fillRect(0, 0, W, H); }
+  }
+}
