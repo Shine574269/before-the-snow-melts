@@ -1,12 +1,13 @@
 // ===== core =====
 const W=320,H=180,TS=16;
 const $=s=>document.querySelector(s);
-const cv=$('#cv');let ctx=cv.getContext('2d');cv.width=W;cv.height=H;ctx.imageSmoothingEnabled=false;
+const SC=Math.min(4,Math.max(2,Math.round((window.devicePixelRatio||1)*2)));
+const cv=$('#cv');let ctx=cv.getContext('2d');cv.width=W*SC;cv.height=H*SC;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 const dist=(a,b,c,d)=>Math.hypot(c-a,d-b);
 function rng(seed){let s=(seed>>>0)||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
 function hash(x,y){let h=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263))>>>0;h=Math.imul(h^(h>>>13),1274126177)>>>0;return((h^(h>>>16))>>>0)/4294967296}
-const fr=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x|0,y|0,w,h)};
+const fr=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
 
 // ---- input ----
 const KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'jump',KeyL:'jump',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',KeyX:'dash',KeyJ:'shoot',KeyZ:'shoot',KeyE:'act',Enter:'act',Digit1:'n1',Digit2:'n2',Digit3:'n3',Numpad1:'n1',Numpad2:'n2',Numpad3:'n3'};
@@ -14,7 +15,7 @@ const IN={held:{},hit:{},any:false};
 const held=a=>!!IN.held[a],hit=a=>!!IN.hit[a];
 function press(a){if(!IN.held[a])IN.hit[a]=true;IN.held[a]=true;IN.any=true;AU.init()}
 function release(a){IN.held[a]=false}
-addEventListener('keydown',e=>{const a=KEYMAP[e.code];if(!a)return;if(e.target&&e.target.tagName==='BUTTON'&&(a==='jump'||a==='act'))e.preventDefault();if(['jump','left','right','up','down'].includes(a))e.preventDefault();if(e.repeat)return;press(a)});
+addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;const a=KEYMAP[e.code];if(!a)return;if(e.target&&e.target.tagName==='BUTTON'&&(a==='jump'||a==='act'))e.preventDefault();if(['jump','left','right','up','down'].includes(a))e.preventDefault();if(e.repeat)return;press(a)});
 addEventListener('keyup',e=>{const a=KEYMAP[e.code];if(a)release(a)});
 addEventListener('blur',()=>{IN.held={}});
 document.querySelectorAll('#touch button').forEach(b=>{const a=b.dataset.a;
@@ -23,7 +24,7 @@ document.querySelectorAll('#touch button').forEach(b=>{const a=b.dataset.a;
 $('#stage').addEventListener('pointerdown',()=>AU.init());
 
 // ---- save ----
-const G={gender:'m',unlocked:1,mem:[],fails:0,snowman:false,last:1};
+const G={run:{play:0,perf:0,joints:0,full:false},gender:'m',unlocked:1,mem:[],fails:0,snowman:false,last:1};
 function save(){try{localStorage.setItem('btsm1',JSON.stringify(G))}catch(e){}}
 function load(d){try{const s=d&&d.G?d.G:JSON.parse(localStorage.getItem('btsm1')||'null');if(s)Object.assign(G,s)}catch(e){}}
 
@@ -40,13 +41,13 @@ const fxs=[];
 function fx(x,y,o){fxs.push(Object.assign({x,y,vx:0,vy:0,life:.6,max:.6,c:'#fff',s:1,g:0,drag:0},o));if(o&&o.life)fxs[fxs.length-1].max=o.life}
 function burst(x,y,n,c,sp=60,o={}){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=rand(.3,1)*sp;fx(x,y,Object.assign({vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(.3,.8),c:Array.isArray(c)?pick(c):c,s:Math.random()<.3?2:1,g:40,drag:2},o))}}
 function updFx(dt){for(const p of fxs){p.life-=dt;p.vy+=p.g*dt;p.vx*=1-Math.min(1,p.drag*dt);p.vy*=1-Math.min(1,p.drag*dt*.5);p.x+=p.vx*dt;p.y+=p.vy*dt}for(let i=fxs.length-1;i>=0;i--)if(fxs[i].life<=0)fxs.splice(i,1)}
-function drawFx(ox,oy){for(const p of fxs){ctx.globalAlpha=clamp(p.life/p.max*1.5,0,1);fr(p.x-ox-p.s/2,p.y-oy-p.s/2,p.s,p.s,p.c)}ctx.globalAlpha=1}
+function drawFx(ox,oy){for(const p of fxs){ctx.globalAlpha=clamp(p.life/p.max*1.5,0,1);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x-ox,p.y-oy,p.s*.55+.2,0,6.283);ctx.fill()}ctx.globalAlpha=1}
 
 // ambient snow (screen space, parallax by depth)
 const SNOW={f:[],wind:-12,dens:1,col:'#eef4ff'};
 for(let i=0;i<160;i++)SNOW.f.push({x:Math.random()*W,y:Math.random()*H,z:rand(.25,1),ph:Math.random()*6.28});
 function updSnow(dt,dcx=0,dcy=0){const n=Math.floor(SNOW.f.length*SNOW.dens);for(let i=0;i<n;i++){const f=SNOW.f[i];f.ph+=dt*1.6;f.x+=(SNOW.wind*f.z+Math.sin(f.ph)*6*f.z)*dt-dcx*f.z;f.y+=(14+26*f.z)*dt*(SNOW.fall||1)-dcy*f.z;if(f.y>H+2){f.y=-2;f.x=Math.random()*W}if(f.y<-3)f.y=H+1;if(f.x<-3)f.x+=W+6;if(f.x>W+3)f.x-=W+6}}
-function drawSnow(front){const n=Math.floor(SNOW.f.length*SNOW.dens);for(let i=0;i<n;i++){const f=SNOW.f[i];if(front!==(f.z>.7))continue;ctx.globalAlpha=.35+f.z*.6;fr(f.x,f.y,f.z>.85?2:1,f.z>.85?2:1,SNOW.col)}ctx.globalAlpha=1}
+function drawSnow(front){const n=Math.floor(SNOW.f.length*SNOW.dens);ctx.fillStyle=SNOW.col;for(const a of front?[.75,.95]:[.35,.55]){ctx.globalAlpha=a;ctx.beginPath();for(let i=0;i<n;i++){const f=SNOW.f[i];if(front!==(f.z>.7))continue;if(Math.abs(.35+f.z*.6-a)>.11)continue;const r=f.z>.85?1.1:f.z>.55?.75:.5;ctx.moveTo(f.x+r,f.y);ctx.arc(f.x,f.y,r,0,6.283)}ctx.fill()}ctx.globalAlpha=1}
 
 // screen pop text (DOM, crisp)
 function pop(x,y,t,c='#fff'){const e=document.createElement('div');e.className='pop';e.textContent=t;e.style.left=(x/W*100)+'%';e.style.top=(y/H*100)+'%';e.style.color=c;$('#ui').appendChild(e);setTimeout(()=>e.remove(),950)}
@@ -56,6 +57,7 @@ const MEM={
  ring:{n:'套圈的竹圈',f:'辣',d:'圣诞集市的套圈摊。你负责扔，Dream负责问摊主「曼城还是曼联」。赢了两杯热可可，然后被追了半条街。'},
  musicbox:{n:'修好的八音盒',f:'苦',d:'躲进阁楼避风时一起修好的。它放的那段旋律，Dream说像她小时候家楼下的声音。'},
  soup:{n:'酸甜苦辣汤',f:'酸甜苦辣',d:'仓库里煮的一锅汤：辣椒是她倒的，糖是你加的，醋是不小心碰翻的。什么味都有，就像今晚。'},
+ promise:{n:'一张便签约定',f:'甜',d:'「下次比赛一起看。输了的人请吃超辣拉面——不放香菜。」Dream 写的字有点歪。'},
  booth:{n:'最后一张合照',f:'甜',d:'Piccadilly 站的老式拍照机。四格照片里，有一格两个人都没看镜头。'},
  ticket:{f:'酸',n:'两张作废的车票',d:'Oxford Road，23:58 的末班车。我们都没赶上——却因此遇见了彼此。'},
  snowman:{f:'甜',n:'雪人 v2.0',d:'你站着发呆的时候，Dream在旁边堆了一个雪人，还用两根树枝给它装了"激光雷达"。它到现在应该还在等车。'},
@@ -64,7 +66,7 @@ const MEM={
  glove:{f:'苦',n:'一只手套',d:'失散的森林里，沿途的灯都是Dream点亮的。手套里夹着一张纸条：「我往钟楼去了。跟着灯走。」'},
  heart:{f:'甜',n:'重新跳动的钟芯',d:'市政厅的大钟重新对上了节拍。两个人，一条生命值。咚——咚——咚。它现在还是温的。'}
 };
-const MEMORDER=['ticket','ring','snowman','bell','musicbox','soup','photo','glove','heart','booth'];
+const MEMORDER=['ticket','ring','snowman','bell','musicbox','soup','photo','glove','heart','booth','promise'];
 function addMem(k){if(G.mem.includes(k))return;G.mem.push(k);save();UI.toast('获得纪念品',MEM[k].n);AU.sfx('pickup')}
 
 // fail lines: from teasing to encouraging

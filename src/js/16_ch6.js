@@ -1,5 +1,5 @@
 // ===== Chapter 6: Before the Snow Melts =====
-function memIcon(k){const[c,g]=mkC(16,16);const r=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+function memIcon(k){const[c,g]=mkC(16,16,4);const r=(x,y,w,h,col)=>{g.fillStyle=col;g.beginPath();g.roundRect?g.roundRect(x,y,w,h,Math.min(w,h)*.35):g.rect(x,y,w,h);g.fill()};
  switch(k){
  case'ticket':r(1,5,12,7,'#e9dcc0');r(3,3,12,7,'#f6ecd2');r(5,5,7,1,'#8a7a60');r(5,7,5,1,'#8a7a60');r(12,4,2,5,'#d0463c');r(3,3,12,1,'#fff');break;
  case'snowman':r(4,9,8,6,'#f1f6ff');r(5,4,6,5,'#fbfdff');r(6,6,1,1,'#222');r(9,6,1,1,'#222');r(7,7,2,1,'#ff8a3c');r(4,8,8,1,'#e0463c');r(5,2,6,2,'#2b2340');break;
@@ -9,10 +9,14 @@ function memIcon(k){const[c,g]=mkC(16,16);const r=(x,y,w,h,col)=>{g.fillStyle=co
  case'ring':g.strokeStyle='#e8b850';g.lineWidth=2;g.beginPath();g.ellipse(8,9,6,3.5,0,0,7);g.stroke();r(6,3,1,2,'#c9903c');break;
  case'musicbox':r(2,7,12,7,'#7a5038');r(2,7,12,2,'#9a6a48');r(3,4,10,3,'#c9903c');r(6,2,4,2,'#e8b850');r(12,9,3,1,'#e8dcc0');r(14,8,1,3,'#e8dcc0');break;
  case'soup':r(4,5,8,10,'#b8c4d8');r(4,5,8,2,'#e8eef8');r(5,7,6,6,'#8a9ab8');r(6,2,1,2,'#fff');r(9,1,1,3,'#fff');r(3,8,1,4,'#8a9ab8');break;
+ case'promise':r(2,2,12,12,'#ffe58a');r(2,2,12,2,'#ffd04a');r(4,6,8,1,'#8a6a30');r(4,8,6,1,'#8a6a30');r(4,10,7,1,'#8a6a30');r(10,10,3,3,'#e2553a');break;
  case'booth':r(3,1,10,14,'#f6f1e6');for(let i=0;i<4;i++)r(4,2+i*3,8,2,i%2?'#3fd6a0':'#ffb07a');r(5,2,2,2,'#2b2340');r(9,8,2,2,'#7a5240');break;
  case'heart':r(3,4,4,3,'#ffcf70');r(9,4,4,3,'#ffcf70');r(2,6,12,3,'#ffcf70');r(4,9,8,2,'#ffb04a');r(6,11,4,2,'#ffb04a');r(7,13,2,1,'#ffb04a');r(4,5,2,1,'#fff3c4');break;
  }return c}
-function openAlbum(){return new Promise(res=>{const al=$('#album'),grid=al.querySelector('.grid'),memo=al.querySelector('.memo');grid.innerHTML='';memo.textContent='选一件看看。';
+function openAlbum(profile){return new Promise(res=>{const al=$('#album'),grid=al.querySelector('.grid'),memo=al.querySelector('.memo');grid.innerHTML='';memo.textContent='选一件看看。';
+ let pf=al.querySelector('.profile');if(pf)pf.remove();
+ if(profile&&G.done){pf=document.createElement('div');pf.className='profile';const h=document.createElement('b');h.textContent='Dream 的档案';pf.appendChild(h);
+  [['属性','火焰'],['守护星座','白羊座'],['生日','04.08'],['最喜欢','超辣拉面'],['专业','MSc Robotics · UoM'],['随身物品','红围巾、提灯、停在 04:08 的怀表'],['最爱的游戏','无畏契约（也爱看比赛）'],['口味','无辣不欢，绝不吃香菜']].forEach(([k,v])=>{const s=document.createElement('span');s.textContent=k+'：'+v;pf.appendChild(s)});al.insertBefore(pf,grid)}
  MEMORDER.forEach(k=>{const has=G.mem.includes(k),b=document.createElement('button');b.className='it'+(has?'':' empty');
   if(has){b.appendChild(memIcon(k));const s=document.createElement('span');s.textContent=MEM[k].n;b.appendChild(s);
    b.onclick=e=>{e.stopPropagation();[...grid.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');memo.innerHTML='';const t=document.createElement('b');t.textContent=MEM[k].n;memo.appendChild(t);memo.appendChild(document.createTextNode(MEM[k].d));AU.sfx('blip',1100)}}
@@ -31,15 +35,15 @@ function Ch6(){
   if(S.walk){for(const[c,tx]of [[S.me,BX],[S.yao,BX+16]]){if(c.x<tx){c.x=Math.min(tx,c.x+42*dt);c.st='run'}else c.st='sit'}}
   if(S.train){const t=S.train;if(t.state==='in'){t.x=lerp(t.x,t.tx,Math.min(1,dt*1.1));}else if(t.state==='out'){t.v+=dt*40;t.x-=t.v*dt}}
   if(S.board){const c=S.me;if(c.x>S.board){c.x-=40*dt;c.st='run';c.face=-1}else{c.st='idle';c.hide=true}}
-  if(S.stay){S.stayT+=dt;S.lineT-=dt;if(S.lineT<=0){S.lineT=rand(18,30);bark(pick(['雪好像小了。','听，钟声。','下次错过末班车，记得先买香肠。','下学期的设计项目，我们一组吧？','这里的雪，明天会化吗？','……','那个雪人现在应该还在等车吧。','今晚的星星，比平时多。']))}
+  if(S.stay){S.stayT+=dt;S.lineT-=dt;if(S.lineT<=0){S.lineT=rand(18,30);bark(pick(['雪好像小了。','听，钟声。','下次错过末班车，记得先买香肠。','下学期的设计项目，我们一组吧？','下次一起打瓦吧，我带你上分。','冠军赛那天，一起看比赛？','回国第一件事：吃一碗超辣的拉面。不放香菜。','这里的雪，明天会化吗？','……','那个雪人现在应该还在等车吧。','今晚的星星，比平时多。']))}
    if(S.stayT>8&&$('#stay').hidden){$('#stay').hidden=false;$('#stay').style.opacity=1}
    S.yao.face=Math.floor(S.t/6)%3===0?-1:1}
   if(UI.album){if(hit('act'))UI.albumClose&&UI.albumClose()}else if(S.stay&&hit('act'))openAlbum();
  };
- S.draw=function(){ctx.drawImage(BG.dawn,0,0);glow(250,150,90,'#ffd0a0',.25);layer(BG.mtn,0,52);layer(BG.town,0,74);
+ S.draw=function(){ctx.drawImage(BG.dawn,0,0);glow(250,150,90,'#ffd0a0',.25);layer(BG.mtn,0,52);layer(BG.manc,0,44);fogBand(110,40,.2,'255,200,170');
   if(S.train&&S.train.back)drawTrain(S.train.x,GY-4);
   fr(0,GY,W,H-GY,'#2a3150');fr(0,GY,W,4,'#eef4ff');fr(0,GY+4,W,1,'#b5c6e4');for(let x=0;x<W;x+=24)fr(x+4,GY+9,14,1,'#353e62');
-  drawDec({k:'canopy',w:20},0,GY);drawDec({k:'lamp'},60,GY);drawDec({k:'lamp'},250,GY);drawDec({k:'bench'},BX-6,GY);drawDec({k:'clock'},212,GY);
+  drawPiccadilly(GY);drawDec({k:'lamp'},60,GY);drawDec({k:'lamp'},250,GY);drawDec({k:'bench'},BX-6,GY);drawDec({k:'clock'},212,GY);
   const m=S.me,y=S.yao;if(!y.hide)drawChar('yao',y.x,GY-(y.st==='sit'?6:0),{face:y.face,st:y.st,t:S.t});if(!m.hide)drawChar('me',m.x,GY-(m.st==='sit'?6:0),{face:m.face,st:m.st,t:S.t});
   if(S.train&&!S.train.back)drawTrain(S.train.x,GY+30);
   drawFx(0,0);if(S.flash>0){S.flash-=.05;ctx.fillStyle='rgba(255,255,255,'+Math.max(0,S.flash)+')';ctx.fillRect(0,0,W,H)}};
@@ -62,7 +66,8 @@ function Ch6(){
    await new Promise(r=>{$('#stay').onclick=e=>{e.stopPropagation();$('#stay').hidden=true;r()}});if(!alive(tok))return;S.stay=false;$('#hint').hidden=true}
   await say(['yao|天快亮了。','yao|等太阳出来，雪就会化。曼彻斯特又会变回平常那个下雨的曼彻斯特。','yao|不过——今晚还挺好玩的，对吧？']);
   if(G.mem.includes('glove'))await say(['me|到站了。手套，还你。','yao|……一只留着吧。','yao|下学期在实验室看到它，就会想起今晚。']);
-  await say(['yao|那——就到这里吧。','yao|一路顺风，队友。','yao|下学期实验室见。别再把小车撞墙了。','me|……你也是。']);
+  await say(['yao|对了，这个给你。','|她撕下一张便签，在上面写了几行字。','yao|「下次比赛一起看。输了的人请吃超辣拉面——不放香菜。」','yao|别弄丢了，这是约定。']);addMem('promise');
+  await say(['yao|那——就到这里吧。','yao|梦结束了，也不代表发生过的事情就不存在了。','yao|下次有机会，再一起冒险吧。','yao|一路顺风，队友。','yao|下学期实验室见。别再把小车撞墙了。','me|……你也是。']);
   S.me.st='idle';S.me.x-=2;S.board=60;await wait(3);if(!alive(tok))return;AU.sfx('horn');S.train.state='out';S.train.v=0;await wait(1.5);
   S.yao.st='idle';S.yao.face=-1;bark('拜拜——！','yao',3);await wait(2.5);if(!alive(tok))return;
   await fade(1,2.5);G.unlocked=6;G.done=true;save();showEnd()};
@@ -70,6 +75,16 @@ function Ch6(){
 }
 async function showEnd(){const e=$('#endtx');e.innerHTML='';const L=['世界上有很多条路。','很高兴有一小段，是我们一起走的。','','谢谢你陪我走完这段小小的旅程。','今年认识你，是一件挺开心的事。','希望以后的日子里，我们也能遇到很多好玩的事情。'];
  const ps=L.map(t=>{const p=document.createElement('p');p.textContent=t;e.appendChild(p);return p});const mc=document.createElement('p');mc.className='mc';mc.textContent='Merry Christmas.';e.appendChild(mc);const dd=document.createElement('p');dd.className='dd';dd.textContent='献给 UoM MSc Robotics 的每一位同学 —— Dream';e.appendChild(dd);
- const b=document.createElement('button');b.className='btn again';b.textContent='回到标题';b.onclick=ev=>{ev.stopPropagation();e.hidden=true;toTitle()};e.appendChild(b);
+ 
  e.hidden=false;$('#fade').style.opacity=0;const tok=sceneTok;
- for(const p of ps.concat([mc,dd])){await wait(1.8);if(!alive(tok))return;p.style.opacity=1}await wait(2.5);b.style.opacity=1}
+ for(const p of ps.concat([mc,dd])){await wait(p.textContent?1.6:.4);if(!alive(tok))return;p.style.opacity=1}await wait(3);if(!alive(tok))return;
+ e.hidden=true;S.ended=true;showResult()}
+function showResult(){const sc=runScore(),res=$('#lbPanel .res');res.innerHTML='';
+ const h=document.createElement('div');h.className='tot';h.textContent=sc.total+' 分';res.appendChild(h);
+ const ul=document.createElement('div');ul.className='parts';sc.parts.forEach(([k,v])=>{const r=document.createElement('span');r.textContent=k+'  '+(v>=0?'+':'')+v;ul.appendChild(r)});res.appendChild(ul);
+ if(G.run&&G.run.quiz===undefined){const qb=document.createElement('button');qb.className='btn';qb.textContent='加分题：你有多了解 Dream？';qb.onclick=async()=>{$('#lbPanel').hidden=true;await runQuiz(true);showResult()};res.appendChild(qb)}
+ if(G.run&&G.run.full){const f=document.createElement('form');f.className='sub';const inp=document.createElement('input');inp.id='nick';inp.maxLength=12;inp.placeholder='你的名字';inp.autocomplete='off';const bt=document.createElement('button');bt.className='btn main';bt.type='submit';bt.textContent='上榜';f.appendChild(inp);f.appendChild(bt);
+  f.onsubmit=async ev=>{ev.preventDefault();bt.disabled=true;const r=await submitScore(inp.value);const m=document.createElement('p');m.className='msg';m.textContent=r==='ok'?'已经上榜啦！':r==='kept'?'你之前的成绩更好，已经保留。':r==='denied'?'这个链接没有给你写入排行榜的权限，成绩先存在这台设备上了。':'已保存在这台设备上。';if(r==='denied')submitLocalOnly(inp.value);f.replaceWith(m)};res.appendChild(f)}
+ else{const p=document.createElement('p');p.className='msg';p.textContent='选章游玩不计入排行榜。从「开始旅程」完整通关就能上榜。';res.appendChild(p)}
+ $('#lbPanel').hidden=false;renderBoard()}
+function submitLocalOnly(name){const was=BOARD.live;BOARD.live=false;submitScore(name);BOARD.live=was;renderBoard()}

@@ -12,7 +12,7 @@ function Ch3(){
  S.start=async function(){SNOW.wind=-160;SNOW.dens=.8;SNOW.fall=1;AU.play('sled',.8);AU.wind(.25);cam.y=S.y-110;await fade(0,.8);await card('CHAPTER 03','失控的雪橇','Faster Than the Wind',2.8);
   await kitchen();
   await say(['yao|好了，吃饱了。就是它！','me|这东西有刹车吗？','yao|有啊。','yao|……我是说，设计图上应该是有的。','yao|放心，我们俩加起来学过一整学期的控制理论。','me|那门课你考得怎么样？','yao|抓紧了！']);
-  S.ctrl=true;hint('<kbd>空格</kbd> 跳跃 · 按住 <kbd>↓</kbd> 低头',6)};
+  S.ctrl=true;S.time=0;hint('<kbd>空格</kbd> 跳跃 · 按住 <kbd>↓</kbd> 低头 · 计时开始！',6)};
  const barks=[[700,'哈哈哈哈——太快了！！'],[2150,'左边！不对，右边！这玩意儿是开环控制！！'],[3150,'低头！前面有树枝！'],[4600,'树要倒了——跳！'],[5450,'早知道该给它装个 PID 的——！'],[6900,'前面……没路了？！'],[2900,'冰面在裂！别停下！'],[5050,'后面——雪崩追上来了！！'],[7250,'……其实，我有点恐高。'],[7470,'闭上眼睛也行。我稳着。','me']];
  async function crash(){if(S.crash>0)return;S.crash=1.1;AU.sfx('crash');cam.shake=6;burst(SX,S.y-cam.y-6,24,['#fff','#cfe0ff','#6d4c36'],90,{g:120});
   const tok=sceneTok;await wait(.9);if(!alive(tok))return;await fade(1,.3);S.d=S.cp;S.y=gy(S.d);S.vy=0;S.g=true;S.crash=0;S.v=150+Math.min(60,S.d/CLIFF*60)*.7;obs.forEach(o=>{if(o.x>S.d){o.a=0;o.fall=0}});cam.y=S.y-110;await fade(0,.3);bark(failLine())}
@@ -25,6 +25,7 @@ function Ch3(){
    if(k>.45&&!f.photo){f.photo=1;AU.sfx('photo');S.flash=1;addMem('photo')}
    if(k>.25&&!f.b1){f.b1=1;bark('……看上面。')}
    if(k>.33&&!f.b2){f.b2=1;bark('是极光。')}
+   if(k>.6&&!f.b3){f.b3=1;bark('还有那边——四颗星连成一个钩子。白羊座，我的星座。')}
    if(k>=1){S.fly=null;timeScale=1;S.g=true;S.v=150;cam.shake=4;AU.sfx('land');burst(SX,S.y-cam.y,16,'#fff',70,{g:100});bark('——我们还活着！！哈哈哈！')}
   }else if(S.crash>0){S.crash-=dt;S.v*=.96;S.d+=S.v*dt*.3}
   else if(S.ctrl||S.stop){
@@ -40,19 +41,21 @@ function Ch3(){
     if(dx>-14&&dx<12&&S.crash<=0){const gh=gy(o.x),top=S.y-(S.duck?11:22),bot=S.y;
      let hitb=false;if(o.k==='rock')hitb=bot>gh-10;else if(o.k==='log')hitb=bot>gh-8;else if(o.k==='tree')hitb=o.fall>.6?bot>gh-10:bot>gh-30;else if(o.k==='branch')hitb=top<gh-15&&bot>gh-34;
      if(hitb)crash()}}
-   if(S.d>=BRIDGE-120&&!S.stop){S.stop=true;S.ctrl=false;ending()}
+   if(S.ctrl&&!S.stop)S.time=(S.time||0)+dt;
+   if(S.d>=BRIDGE-120&&!S.stop){S.stop=true;S.ctrl=false;const tt=S.time||0,best=G.sledBest||0;if(!best||tt<best){G.sledBest=tt;save()}UI.toast('雪橇竞速','用时 '+tt.toFixed(1)+' 秒 · 最佳 '+(G.sledBest||tt).toFixed(1)+' 秒');ending()}
   }
   if(S.v>0&&S.g&&S.crash<=0&&Math.random()<.6)fx(S.d-14,S.y,{vx:-S.v*.3,vy:-rand(10,40),c:'#f2f7ff',life:.4,g:60});
   cam.x=S.d-SX;const ty=(isNaN(S.y)?cam.y+110:S.y)-112;cam.y=lerp(cam.y,ty,Math.min(1,dt*3));
  };
- function drawAurora(a){if(a<=0)return;ctx.save();ctx.globalCompositeOperation='lighter';for(let b=0;b<3;b++){for(let x=0;x<W;x+=2){const y=20+b*14+Math.sin(x/37+S.t*.6+b)*10+Math.sin(x/13+S.t*1.3)*3;const g=ctx.createLinearGradient(0,y,0,y+34);g.addColorStop(0,`rgba(${b===1?140:80},${b===2?120:255},${b===1?220:170},${.35*a})`);g.addColorStop(1,'rgba(40,120,180,0)');ctx.fillStyle=g;ctx.fillRect(x,y,2,34)}}ctx.restore()}
+ const ARIES=[[208,30],[226,24],[240,27],[247,35]];
+ function drawAurora(a){if(a<=0)return;if(a>.5){const k=(a-.5)*2;ctx.strokeStyle=`rgba(255,220,170,${.45*k})`;ctx.lineWidth=.4;ctx.beginPath();ARIES.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();ARIES.forEach(([x,y])=>{glow(x,y,6,'#ffe7c0',.8*k);ell(x,y,.8,.8,'#fff8e8')})}ctx.save();ctx.globalCompositeOperation='lighter';for(let b=0;b<3;b++){for(let x=0;x<W;x+=2){const y=20+b*14+Math.sin(x/37+S.t*.6+b)*10+Math.sin(x/13+S.t*1.3)*3;const g=ctx.createLinearGradient(0,y,0,y+34);g.addColorStop(0,`rgba(${b===1?140:80},${b===2?120:255},${b===1?220:170},${.35*a})`);g.addColorStop(1,'rgba(40,120,180,0)');ctx.fillStyle=g;ctx.fillRect(x,y,2,34)}}ctx.restore()}
  function drawSled(x,y,ang){ctx.save();ctx.translate(x,y);ctx.rotate(ang);if(S.crash>0)ctx.rotate((1.1-S.crash)*6);
   const ry=0,f=S.duck;drawChar('me',-6,-3+(f?3:0),{face:1,st:'sit',t:S.t,wind:1});drawChar('yao',6,-3+(f?3:0),{face:1,st:'sit',t:S.t+.3,wind:1});
   fr(-14,-4,30,4,'#7a5038');fr(-14,-4,30,1,'#9a6a48');fr(-15,1,32,1,'#c9cfd9');fr(16,-2,2,3,'#c9cfd9');fr(-13,0,2,2,'#4a3122');fr(12,0,2,2,'#4a3122');ctx.restore()}
  S.cracks=[];
  S.draw=function(){if(S.kitchen){drawKitchen();return}ctx.drawImage(BG.sky,0,0);drawAurora(S.aur);
   const cy=cam.y;layer(BG.mtn,.05,40-cy*.0);layer(BG.pines,.18,70);layer(BG.pinesN,.4,74);
-  const ox=cam.x;
+  const ox=cam.x;if(ox>BRIDGE-900)drawViaduct(BRIDGE*.6-ox*.6-120,160-cy*.3,520);
   // ground
   for(let sx=0;sx<W;sx+=2){const wx=ox+sx,h=gy(wx);if(isNaN(h)){fr(sx,150-cy*.3,2,H,'#0a1428');continue}const y=Math.round(h-cy),ice=wx>=ICE[0]&&wx<ICE[1];fr(sx,y,2,H-y,ice?'#a9cbe4':'#dfe9f8');fr(sx,y+3,2,H,ice?'#6f97bf':'#b9cbe6');fr(sx,y,2,1,ice?'#f4fbff':'#ffffff');if(ice&&(wx>>3)%5===0)fr(sx,y+1,2,1,'#d8ecfa')}
   for(const c of S.cracks){const x=c-ox,y=128-cy;if(x<-20||x>W)continue;ctx.strokeStyle='#2a4a78';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+4,y+3);ctx.lineTo(x-2,y+6);ctx.lineTo(x+6,y+10);ctx.moveTo(x+4,y+3);ctx.lineTo(x+12,y+4);ctx.stroke()}
@@ -73,14 +76,14 @@ function Ch3(){
  // ---- cooking together: the sour-sweet-bitter-spicy soup ----
  const KI={on:false,step:0,t:0,res:[],cd:0};const STEPS=[['加姜片','me'],['加辣椒','yao'],['加一勺糖','me'],['加点醋','yao']];
  function kitchen(){return new Promise(async res=>{S.kitchen=true;KI.res=[];KI.step=0;KI.done=res;
-  await say(['|钟楼旁边的仓库里，除了一架旧雪橇，还有一个小炉子、一口锅和一袋食材。','yao|我们都快冻僵了。上山之前，先煮点热的吧。','yao|你掌勺，我递东西。']);KI.on=true;KI.t=0;hint('指针走到金色区域时按 <kbd>E</kbd> / <kbd>空格</kbd>',6)})}
+  await say(['|钟楼旁边的仓库里，除了一架旧雪橇，还有一个小炉子、一口锅和一袋食材。','yao|这么冷的天，要是有碗超辣拉面就好了。','yao|没有拉面，那就煮汤。辣椒多放点——我是火象星座，不怕辣。','me|我怕。','yao|还有，不许放香菜。一片都不行。','me|……这里本来就没有香菜。','yao|那就好。我只是先说清楚。','yao|你掌勺，我递东西。']);KI.on=true;KI.t=0;hint('指针走到金色区域时按 <kbd>E</kbd> / <kbd>空格</kbd>',6)})}
  function updKitchen(dt){if(!KI.on)return;KI.t+=dt;KI.cd-=dt;
   if(KI.cd<=0&&(hit('act')||hit('jump'))){KI.cd=.6;const ph=(Math.sin(KI.t*2.6)+1)/2,good=Math.abs(ph-.5)<.12;KI.res.push(good);AU.sfx(good?'pickup':'miss',.6);
    const[name,who]=STEPS[KI.step];pop(160,70,good?name+'：刚好':name+'：好像多了点',good?'#ffd47a':'#ffb0a0');burst(160,118,10,['#fff','#ffd47a','#ff8a5a'],40,{g:-40});
    if(KI.step===1)bark('——啊，手抖了。','yao');if(KI.step===3)bark('啊。醋瓶倒了。','yao');
    KI.step++;if(KI.step>=STEPS.length){KI.on=false;kitchenEnd()}}}
  async function kitchenEnd(){$('#hint').hidden=true;await wait(.6);const g=KI.res.filter(Boolean).length;
-  await say(['|锅里的汤咕嘟咕嘟冒着热气。','yao|……我先尝尝。','yao|——辣辣辣辣辣！！','me|辣椒是你倒的。','yao|我手抖了！你加的糖呢？怎么还有点酸？','me|……醋瓶是你碰倒的。','yao|姜也放多了，好苦。'].concat(g>=3?['yao|……不过，好像还挺好喝的？']:['yao|……这是我喝过最奇怪的汤。']).concat(['|两个人边喝边被辣出了眼泪。','yao|这锅汤什么味道都有。','yao|跟今晚一模一样。','|她把剩下的汤灌进了保温杯，塞进背包。','yao|留着。到 Piccadilly 再喝。']));
+  await say(['|锅里的汤咕嘟咕嘟冒着热气。','yao|……我先尝尝。','yao|——辣辣辣辣辣！！','me|辣椒是你倒的。','yao|我手抖了！你加的糖呢？怎么还有点酸？','me|……醋瓶是你碰倒的。','yao|姜也放多了，好苦。'].concat(g>=3?['yao|……不过，好像还挺好喝的？']:['yao|……这是我喝过最奇怪的汤。']).concat(['|两个人边喝边被辣出了眼泪。','|你瞥了一眼窗台上的一小盆香菜。Dream 默默把它挪到了你够不着的地方。','yao|这锅汤什么味道都有。','yao|跟今晚一模一样。','|她把剩下的汤灌进了保温杯，塞进背包。','yao|留着。到 Piccadilly 再喝。']));
   addMem('soup');hudHide('ki');S.kitchen=false;KI.done()}
  function drawKitchen(){ctx.fillStyle='#160f14';ctx.fillRect(0,0,W,H);const g=ctx.createRadialGradient(160,120,8,160,120,180);g.addColorStop(0,'#6a3a22');g.addColorStop(1,'#140c10');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   for(let i=0;i<8;i++)fr(i*44,0,3,140,'#2a1a14');fr(0,150,W,30,'#2a1e18');fr(0,148,W,2,'#4a3428');
