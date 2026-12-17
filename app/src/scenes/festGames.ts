@@ -120,13 +120,15 @@ export class Kitchen implements Game {
   board: any = null; pots = [{ x: 1180, y: 300, items: [] as string[], t: 0, heat: 2, fire: 0, done: false, burnt: false, cook: 0 }, { x: 1420, y: 300, items: [] as string[], t: 0, heat: 2, fire: 0, done: false, burnt: false, cook: 0 }];
   plates = { clean: 3, dirty: 0 }; event = ''; evT = 0; evNext = 35; finished = false; spicyOn = false; prev: Record<string, boolean> = {}; edge = edgeOf(this.prev);
   ST = { crates: { x: 300, y: 300 }, board: { x: 700, y: 300 }, sink: { x: 1700, y: 640 }, pass: { x: 960, y: 960 }, door: { x: 160, y: 900 }, plates: { x: 1700, y: 900 } };
-  constructor(s: Phaser.Scene, gender: string, done: Done) {
+  tut = false;
+  constructor(s: Phaser.Scene, gender: string, done: Done, tutorial = false) {
+    this.tut = tutorial; if (tutorial) { this.time = 70; this.evNext = 9999; this.stock = { noodle: 4, meat: 2, veg: 4, chili: 4, broth: 6 }; }
     this.s = s; this.done = done; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(30000);
     this.c.add(s.add.rectangle(0, 0, W, H, 0xfff2dc).setOrigin(0)); this.g = s.add.graphics(); this.c.add(this.g);
     for (let i = 0; i < 16; i++) { const tx = s.add.text(0, 0, '', font(24)).setOrigin(.5); this.tl.push(tx); this.c.add(tx); }
     this.ps = s.add.image(0, 0, gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .9).setScale(1.4); this.ds = s.add.image(0, 0, 'tDream').setOrigin(.5, .9).setScale(1.4); this.c.add([this.ps, this.ds]);
     this.t = s.add.text(W / 2, 1036, '', font(24, '#3a2a1a')).setOrigin(.5).setStroke('#ffffff', 6); this.c.add(this.t);
-    BT().bark('左上拿食材，砧板切，炉子煮（↑↓ 调火），右边洗盘子，下面出餐。按 1/2/3 让我切菜/看锅/洗碗！');
+    BT().bark(this.tut ? '教学：左上拿食材 → 菜要先放砧板按住 E 切 → 放进锅 → 拿干净盘子盛出来 → 送到出餐口。今晚就做酸甜苦辣汤和热可可！' : '左上拿食材，砧板切，炉子煮（↑↓ 调火），右边洗盘子，下面出餐。按 1/2/3 让我切菜/看锅/洗碗！');
   }
   near(p: { x: number; y: number }, r = 110) { return Math.hypot(p.x - this.me.x, p.y - this.me.y) < r; }
   update(dt: number) {
@@ -136,7 +138,7 @@ export class Kitchen implements Game {
     if (this.evT <= 0) this.event = '';
     if (this.nextT <= 0 && this.orders.length < 4) { this.nextT = this.event === '客人涌入' ? 4 : Phaser.Math.FloatBetween(8, 13); this.addOrder(); }
     for (const o of this.orders) { o.t -= dt; if (o.t <= 0) { o.gone = true; this.failed++; bt.AU.sfx('miss', .5); } } this.orders = this.orders.filter(o => !o.gone);
-    if (!this.spicyOn && this.served >= 4 && this.burnt === 0) { this.spicyOn = true; this.orders.push({ r: SPICY, t: 50, max: 50 }); bt.bark('隐藏菜单解锁了——零失误做满四单才有！有人点了「变态辣拉面」！'); }
+    if (!this.tut && !this.spicyOn && this.served >= 4 && this.burnt === 0) { this.spicyOn = true; this.orders.push({ r: SPICY, t: 50, max: 50 }); bt.bark('隐藏菜单解锁了——零失误做满四单才有！有人点了「变态辣拉面」！'); }
     // movement
     const ax = (k.D.isDown || k.RIGHT.isDown || bt.held('right') ? 1 : 0) - (k.A.isDown || k.LEFT.isDown || bt.held('left') ? 1 : 0), ay = (k.S.isDown || k.DOWN.isDown || bt.held('down') ? 1 : 0) - (k.W.isDown || k.UP.isDown || bt.held('up') ? 1 : 0); const l = Math.hypot(ax, ay) || 1;
     const atStove = this.pots.find(p => this.near(p, 120));
@@ -152,7 +154,7 @@ export class Kitchen implements Game {
     if (this.time <= 0) this.finish();
     this.draw();
   }
-  addOrder() { const r = Phaser.Utils.Array.GetRandom(REC); this.orders.push({ r, t: 45, max: 45 }); }
+  addOrder() { const r = this.tut ? (this.served % 2 ? REC[2] : REC[4]) : Phaser.Utils.Array.GetRandom(REC); this.orders.push({ r, t: 45, max: 45 }); }
   task(i: number) { this.dr.task = i; BT().bark(['', '我来切菜！把要切的放砧板上。', '锅交给我，不会糊的。', '我去洗碗！'][i]); }
   use() {
     const me = this.me, bt = BT(), h = me.hold;
