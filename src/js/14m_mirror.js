@@ -10,7 +10,7 @@ function ChMirror(){
   x+=110+R()*80}
   for(const px of [1300,2600,3900])S.plates.push({x:px,on:false})})();
  const h=()=>Math.max(0,-S.jy);
- S.start=async function(){const tok=sceneTok;SNOW.wind=-10;SNOW.dens=.5;SNOW.fall=.6;AU.play('meet',1);AU.wind(.1);await fade(0,.9);await card('CHAPTER 07','钟楼镜廊','The Mirror Hall',2.8);if(!alive(tok))return;
+ S.start=async function(){const tok=sceneTok;SNOW.wind=-10;SNOW.dens=.5;SNOW.fall=.6;AU.play('meet',1);AU.wind(.1);await fade(0,.9);await card('CHAPTER 08','钟楼镜廊','The Mirror Hall',2.8);if(!alive(tok))return;
   await say(['|通往钟楼顶端的长廊两侧全是镜子。镜子里的你们，脚踩在天花板上倒着走。','yao|1948 年，曼大造出了世界上第一台能存储程序的电子计算机。Turing 后来也在这里写过程序。','yao|我们俩今晚只需要让一口钟重新走起来——应该不难吧？','yao|我被困在镜子那边了。你按跳，我就跟着你跳。我那边的路，你得替我一起看。']);
   S.ctrl=true;hint('<kbd>空格</kbd> 两人同时跳 · 地上的障碍要跳过，悬着的障碍不能跳',7)};
  async function hurt(){if(S.inv>0)return;S.hp--;S.inv=1.2;S.flash=.6;AU.sfx('hurt');cam.shake=4;if(S.hp<=0){S.ctrl=false;const tok=sceneTok;bark(failLine());await fade(1,.4);if(!alive(tok))return;S.d=0;S.hp=3;S.rot=0;S.rotT=0;S.obs.forEach(o=>o.hit=false);S.plates.forEach(p=>p.on=false);S.jy=0;S.vy=0;S.air=false;await fade(0,.4);S.ctrl=true}}

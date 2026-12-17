@@ -6,8 +6,9 @@ const CLUE={
  fire:{n:'Dream 手心的火',d:'炉子点不着时，Dream 拢起双手，手心里亮起一小团火。她说：外婆讲过，心里有火的人不会被冻住。……她自己也不知道为什么。'},
  wish:{n:'烟花下的愿望',d:'Dream 在烟花下说「要是时间能停在这一刻就好了」。下一秒，市政厅的钟真的停了。'},
  gear:{n:'刻着蜜蜂的齿轮',d:'列车上的雪魇首领消散后，留下一枚黄铜齿轮，上面刻着曼彻斯特的蜜蜂。它是从钟楼里掉出来的。'},
+ blueprint:{n:'钟楼的设计图',d:'钟楼地下室里找到的 1877 年设计图。钟芯旁边画着两个并排的摆锤，页边有一行褪色的铅笔字：Two beats keep time.'},
  lastyear:{n:'去年的纸条',d:'黑暗里 Dream 留下的纸条：「去年圣诞我也一个人在这儿。凌晨的时候，我对着钟楼说了一句话……那天钟好像也停了一下。」'}};
-const CLUEORDER=['legend','watch','huygens','fire','wish','gear','lastyear'];
+const CLUEORDER=['legend','watch','huygens','fire','wish','gear','lastyear','blueprint'];
 function addClue(k){G.clues=G.clues||[];if(G.clues.includes(k)||!CLUE[k])return;G.clues.push(k);save();UI.toast('获得线索 '+G.clues.length+'/'+CLUEORDER.length,CLUE[k].n);AU.sfx('blip',1500)}
 const hasClue=k=>(G.clues||[]).includes(k);
 
