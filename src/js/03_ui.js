@@ -1,0 +1,38 @@
+// ===== UI (DOM overlay) =====
+const UI={lines:null,i:0,shown:0,full:'',done:null,barkT:0,hintT:0,toastT:0,choice:null,blipN:0};
+const NAMES={yao:'Dream',me:'你',sys:'告示'};
+UI.active=()=>!!UI.lines||!!UI.choice;
+UI.reset=function(){UI.lines=null;UI.choice=null;$('#dlg').hidden=true;$('#choices').hidden=true;$('#bark').hidden=true;$('#hint').hidden=true;$('#hud').innerHTML='';$('#card').hidden=true;$('#album').hidden=true;$('#stay').hidden=true;$('#endtx').hidden=true};
+function say(lines){return new Promise(res=>{UI.lines=lines.map(l=>{const k=l.indexOf('|');return k<0?{w:'',t:l}:{w:l.slice(0,k),t:l.slice(k+1)}});UI.i=-1;UI.done=res;UI.adv(true)})}
+UI.adv=function(force){
+ if(!UI.lines)return;
+ if(!force&&UI.shown<UI.full.length){UI.shown=UI.full.length;return}
+ UI.i++;
+ if(UI.i>=UI.lines.length){UI.lines=null;$('#dlg').hidden=true;const d=UI.done;UI.done=null;IN.hit={};d&&d();return}
+ const L=UI.lines[UI.i],nmEl=$('#dlg .nm'),tx=$('#dlg .tx');
+ $('#dlg').hidden=false;nmEl.hidden=!L.w;nmEl.textContent=NAMES[L.w]||L.w;nmEl.className='nm '+L.w;
+ tx.className='tx'+(L.w?'':' nar');UI.full=L.t;UI.shown=0;tx.textContent='';
+};
+$('#dlg').addEventListener('pointerdown',e=>{e.stopPropagation();AU.init();UI.adv()});
+UI.update=function(dt){
+ if(UI.lines&&UI.shown<UI.full.length){const prev=UI.shown|0;UI.shown=Math.min(UI.full.length,UI.shown+dt*38);if((UI.shown|0)>prev){$('#dlg .tx').textContent=UI.full.slice(0,UI.shown|0);if((UI.blipN++)%2===0){const w=UI.lines[UI.i].w;AU.sfx('blip',w==='yao'?980:w==='me'?620:780)}}}
+ $('#dlg .more').style.visibility=UI.lines&&UI.shown>=UI.full.length?'visible':'hidden';
+ if(UI.lines&&(hit('act')||hit('jump')))UI.adv();
+ if(UI.choice){const n=UI.choice.length;if(hit('down'))UI.sel=(UI.sel+1)%n,UI.mark();if(hit('up'))UI.sel=(UI.sel+n-1)%n,UI.mark();
+  if(hit('act')||hit('jump'))UI.pick(UI.sel);['n1','n2','n3'].forEach((k,i)=>{if(hit(k)&&i<n)UI.pick(i)})}
+ if(UI.barkT>0){UI.barkT-=dt;if(UI.barkT<=0)$('#bark').hidden=true}
+ if(UI.hintT>0){UI.hintT-=dt;if(UI.hintT<=0)$('#hint').hidden=true}
+ if(UI.toastT>0){UI.toastT-=dt;if(UI.toastT<=0)$('#toast').hidden=true}
+};
+function bark(t,w='yao',d){const e=$('#bark');e.innerHTML='';if(w){const b=document.createElement('b');b.textContent=(NAMES[w]||w)+'：';e.appendChild(b)}e.appendChild(document.createTextNode(t));e.hidden=false;UI.barkT=d||Math.max(2.2,t.length*.13)}
+function hint(html,d=5){const e=$('#hint');e.innerHTML=html;e.hidden=false;UI.hintT=d}
+UI.toast=function(a,b){const e=$('#toast');e.innerHTML='';const s=document.createElement('small');s.textContent=a;e.appendChild(s);e.appendChild(document.createTextNode(b));e.hidden=false;UI.toastT=3.6};
+function choose(opts){return new Promise(res=>{const box=$('#choices');box.innerHTML='';UI.choice=opts;UI.sel=0;UI.res=res;
+ opts.forEach((o,i)=>{const b=document.createElement('button');const sp=document.createElement('span');sp.textContent=(i+1)+'';b.appendChild(sp);b.appendChild(document.createTextNode(o));b.onclick=e=>{e.stopPropagation();UI.pick(i)};box.appendChild(b)});box.hidden=false;UI.mark()})}
+UI.mark=()=>[...$('#choices').children].forEach((b,i)=>b.classList.toggle('sel',i===UI.sel));
+UI.pick=function(i){if(!UI.choice)return;UI.choice=null;$('#choices').hidden=true;IN.hit={};AU.sfx('blip',880);const r=UI.res;UI.res=null;r(i)};
+async function card(no,zh,en,d=3.2){const c=$('#card');c.querySelector('.no').textContent=no;c.querySelector('.zh').textContent=zh;c.querySelector('.en').textContent=en;c.style.opacity=0;c.hidden=false;await wait(.05);c.style.opacity=1;await wait(d);c.style.opacity=0;await wait(1);c.hidden=true}
+async function fade(to,d=.5,col='#000'){const f=$('#fade');f.style.background=col;f.style.transition='opacity '+d+'s';f.style.opacity=to;await wait(d)}
+// HUD labels (DOM, crisp Chinese)
+function hudLab(id,txt,x,y,col,align='left'){let e=document.getElementById('L'+id);if(!e){e=document.createElement('div');e.id='L'+id;e.className='lab';$('#hud').appendChild(e)}if(e.textContent!==txt)e.textContent=txt;e.style.left=(x/W*100)+'%';e.style.top=(y/H*100)+'%';e.style.color=col||'';e.style.transform=align==='center'?'translateX(-50%)':align==='right'?'translateX(-100%)':'';e.hidden=false;return e}
+function hudHide(id){const e=document.getElementById('L'+id);if(e)e.hidden=true}
