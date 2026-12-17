@@ -89,7 +89,7 @@ export class Mirror extends Phaser.Scene {
   async finish() {
     const bt = BT(), tok = this.tok;
     await bt.say(['|最后一面镜子碎开，Dream 从镜子那一边跌了出来，正好撞在你身上。', 'yao|……哎哟。', 'yao|你刚才，连我那边的路都替我看了。', 'me|你也一直跟着我的节奏走。', 'yao|这就叫——默契？']); if (!bt.alive(tok)) return;
-    bt.afterMirror();
+    this.scene.start('Archive');
   }
   toggleRecord() {
     const bt = BT(); if (this.L.rule !== 'echo') return;
