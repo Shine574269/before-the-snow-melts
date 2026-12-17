@@ -89,7 +89,7 @@ function Ch4(){
   await wait(1);
   await say(['yao|怎么又把自己搞成这样？','yao|在钟楼下面等你半天，看你那盏灯一直不动，就跑回来了。还说我是笨蛋。','me|手套。你借我的那只，还有你丢的那只。','yao|……你一路捡过来的？留着吧，到站再还。','yao|我就知道你会跟着灯走。比任何定位算法都准。']);
   AU.sfx('toll');cam.shake=6;await wait(1.4);AU.sfx('rumble');cam.shake=10;
-  await say(['|远处，市政厅钟楼的钟声忽然停了。整座城市开始摇晃。','yao|……是那个传说。钟的心跳停了。','me|那就让它重新跳起来。','yao|一起？','me|一起。']);
+  await say(['|钟楼底下传来齿轮碾碎冰块的声音，整座城市跟着晃了一下。','yao|钟楼的大门被冰封死了。……不过市政厅地下有维多利亚时代留下的检修隧道，一直通到钟楼底部。','yao|我提灯，你开路。','me|一起？','yao|一起。']);
   nextCh(7)}
  S.fuel=100;S.stalk={st:'idle',t:9};
  S.start=async function(){SNOW.wind=-8;SNOW.dens=.35;SNOW.fall=.7;AU.play(null,1.5);AU.wind(.22);S.control=false;
