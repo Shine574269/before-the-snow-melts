@@ -7,12 +7,13 @@ function Ch2(){
  [[71,77,7],[135,140,6],[170,173,6]].forEach(([a,b,t])=>l.fill(a,t,b,t,'C'));
  l.fill(44,4,44,5,'W');l.fill(106,0,106,2,'W');l.fill(106,3,106,6,'G');l.fill(99,3,102,3,'P');l.fill(150,3,150,5,'W');
  [[31,6],[54,5],[79,7],[93,7],[128,6],[156,5],[181,7],[211,5]].forEach(([x,y])=>l.dec.push({k:'lamp',x,y,cp:true}));
- l.dec.push({k:'lever',x:100,y:3,on:false},{k:'tower',x:228,y:5},{k:'bellpk',x:224,y:5});
+ l.dec.push({k:'chili',x:57,y:5},{k:'lever',x:100,y:3,on:false},{k:'tower',x:228,y:5},{k:'bellpk',x:224,y:5});
  const lever=l.dec.find(d=>d.k==='lever'),bellD=l.dec.find(d=>d.k==='bellpk');
  let rescue=null;
  const S=Plat({lvl:l,start:{x:3*TS,y:7*TS-13},can:{dbl:true,dash:false},comp:true,snow:false,
-  bg(S,ox,oy){ctx.drawImage(BG.sky,0,0);moon(250-cam.x*.01,28);layer(BG.mtn,.06,46);layer(BG.town,.2,72);ctx.fillStyle='#0a1430';ctx.globalAlpha=.25;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1},
+  bg(S,ox,oy){ctx.drawImage(BG.sky,0,0);moon(250-cam.x*.01,28);layer(BG.mtn,.06,46);layer(BG.manc,.16,58);fogBand(120,50,.16);ctx.fillStyle='#0a1430';ctx.globalAlpha=.25;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1},
   canHelp:S=>S.p.safe.x>S.wx+30,
+  onChili:S=>bark('辣椒！吃了跑得快——我是说真的，火象星座的秘密武器。'),
   onRespawn(S){S.wx=S.cp.x-200;if(rescue&&!rescue.ok){rescue=null;S.trig.find(t=>t.id==='rescue').done=false;for(let x=135;x<=140;x++)delete l.crumb[x+',6']}},
   pre(S,dt){
    weather(S,dt);if(S.attic){updAttic(S,dt);return}
@@ -35,12 +36,13 @@ function Ch2(){
    {x:70,fn:()=>bark('小心，那片瓦是松的！')},
    {x:79,fn:S=>{S.can.dash=true;bark('前面太远了——冲过去！');hint('空中按 <kbd>K</kbd> / <kbd>Shift</kbd>：冲刺',6)}},
    {x:88,fn:()=>bark('跟我走这边！我保证是近路！')},
-   {x:93,fn:()=>bark('可以啊，有点东西。')},
+   {x:93,fn:()=>bark('可以啊，看来这次没找错队友。')},
    {x:102,fn:gate},
    {x:117,fn:attic},
    {x:126,fn:()=>bark('刚才那扇门，你欠我一次。')},
+   {x:160,fn:()=>bark('这卡点跳，比我打瓦的时候还刺激。')},
    {x:143,id:'rescue',fn:startRescue},
-   {x:160,fn:()=>bark('钟楼就在前面！')},
+   {x:166,fn:()=>bark('钟楼就在前面！')},
    {x:190,fn:()=>bark('呼……呼……下学期我一定去健身房。')},
    {x:223,fn:end}
   ]});

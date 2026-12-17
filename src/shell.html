@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#070d1c;--ink:#eef2fb;--dim:#93a6c9;--gold:#ffcc6e;--teal:#62d6c6;--red:#f0655b;--panel:#0b1530}
+:root{color-scheme:dark;--bg:#070d1c;--ink:#eef2fb;--dim:#93a6c9;--gold:#ffcc6e;--teal:#ffa070;--red:#f0655b;--panel:#0b1530}
 :root[data-theme=light]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -16,13 +16,13 @@ header h1 small{font:italic 400 .72em/1 Georgia,serif;color:var(--dim);margin-le
 header p{margin:0;color:var(--dim);font-size:13px}
 header p b{color:var(--ink);font-weight:500}
 #stage{position:relative;width:min(100%,calc((100dvh - 96px)*16/9),1280px);aspect-ratio:16/9;container-type:inline-size;border-radius:8px;overflow:hidden;background:#050a16;box-shadow:0 0 0 1px #2b3f68,0 24px 70px #000c,0 0 140px #ffcc6e18}
-canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+canvas{width:100%;height:100%;display:block}
 #ui{position:absolute;inset:0;pointer-events:none;font-size:clamp(12px,2.3cqw,21px)}
 #ui>*{position:absolute}
 .pe{pointer-events:auto}
 #dlg{left:3%;right:3%;top:5%;min-height:22%;padding:1.1em 1.4em 1em;background:linear-gradient(#0c1734f2,#081026f7);border:1px solid #ffffff26;border-radius:10px;box-shadow:0 8px 30px #000a;font:500 1em/1.6 "Noto Serif SC",serif;cursor:pointer}
 #dlg .nm{position:absolute;top:-.85em;left:1em;padding:.1em .8em;border-radius:6px;font:700 .82em/1.5 "Noto Sans SC",sans-serif;background:#2b3a5c;color:#fff}
-#dlg .nm.yao{background:#2a8f84}#dlg .nm.me{background:#b8423a}#dlg .nm.sys{background:#7a6428}
+#dlg .nm.yao{background:#c8553a}#dlg .nm.me{background:#2f6fa8}#dlg .nm.sys{background:#7a6428}
 #dlg .tx{white-space:pre-wrap}
 #dlg .tx.nar{color:#c8d4ec;font-style:italic}
 #dlg .more{position:absolute;right:1em;bottom:.5em;color:var(--gold);animation:bob 1s infinite}
@@ -47,7 +47,8 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rend
 #menu{inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 6% 7%;background:linear-gradient(90deg,#050b1ccc 0%,#050b1c66 45%,transparent 70%)}
 #menu h2{margin:0;font:900 3.1em/1.05 "Noto Serif SC",serif;letter-spacing:.06em;text-shadow:0 0 30px #ffcc6e44}
 #menu .en{font:italic 1.05em Georgia,serif;color:var(--gold);margin:.35em 0 1.3em}
-#menu nav{display:flex;flex-direction:column;gap:.45em;align-items:flex-start}
+#menu nav{display:flex;flex-wrap:wrap;gap:.45em;align-items:center;max-width:32em}
+#menu nav .main{margin-right:.3em}
 #menu button,.btn{font:500 .95em/1 "Noto Sans SC",sans-serif;color:var(--ink);background:#0c1734cc;border:1px solid #ffffff2e;border-radius:99px;padding:.7em 1.4em;cursor:pointer;min-height:40px}
 #menu button:hover,#menu button:focus-visible,.btn:hover,.btn:focus-visible{border-color:var(--gold);color:#fff;outline:none;background:#1a2650}
 #menu button.main{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:700}
@@ -62,7 +63,9 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rend
 #menu .tip{margin-top:1.1em;font-size:.66em;color:var(--dim)}
 #album{inset:0;background:radial-gradient(ellipse at 50% 30%,#16244ae8,#050a18f5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3% 5%;gap:2.5%;overflow-y:auto}
 #album h3{margin:0;font:700 1.25em "Noto Serif SC",serif}
-#album .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.45em;width:min(100%,40em)}
+#album .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.45em;width:min(100%,40em)}
+#album .profile{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em 1em;max-width:36em;padding:.6em 1em;border-radius:10px;background:#2a1a1ccc;border:1px solid #ff9a5a55;font-size:.66em;color:#ffe2cf}
+#album .profile b{width:100%;text-align:center;color:#ffb07a;font-size:1.15em}
 #album .taste{display:flex;align-items:center;gap:.6em;width:min(100%,40em);font-size:.68em;color:var(--dim)}
 #album .tb{flex:1;display:flex;height:1.5em;border-radius:99px;overflow:hidden}
 #album .tb i{display:grid;place-items:center;font-style:normal;color:#1a1020;font-weight:700}
@@ -80,6 +83,23 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rend
 #mpanel .lb{flex:1;display:flex;flex-direction:column;font-size:.72em;line-height:1.35}
 #mpanel .lb span{color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mpanel .row .btn{font-size:.62em;padding:.55em 1em;min-height:32px;white-space:nowrap}
+#lbPanel{inset:0;background:radial-gradient(ellipse at 50% 20%,#1a2a52f2,#050a18f9);display:flex;flex-direction:column;align-items:center;gap:.5em;padding:3.5% 5%;overflow-y:auto}
+#lbPanel h3{margin:0;font:700 1.2em "Noto Serif SC",serif}
+#lbPanel .res{display:flex;flex-direction:column;align-items:center;gap:.35em}
+#lbPanel .res:empty{display:none}
+#lbPanel .tot{font:900 2em/1 "Noto Serif SC",serif;color:var(--gold)}
+#lbPanel .parts{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em .9em;font-size:.62em;color:var(--dim)}
+#lbPanel .sub{display:flex;gap:.5em}
+#lbPanel input{font:16px "Noto Sans SC",sans-serif;padding:.45em .8em;border-radius:99px;border:1px solid #ffffff40;background:#0c1734;color:var(--ink);width:10em;min-height:40px}
+#lbPanel input:focus{outline:2px solid var(--gold)}
+#lbPanel .msg{margin:0;font-size:.7em;color:var(--gold);text-align:center}
+.lbList{display:grid;gap:.25em;width:min(100%,30em)}
+.lbRow{display:grid;grid-template-columns:2em minmax(0,1fr) 5em 8em;gap:.5em;align-items:center;padding:.35em .8em;border-radius:8px;background:#0d1838;font-size:.68em}
+.lbRow span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbRow span:nth-child(3){color:var(--gold);font-weight:700;text-align:right}
+.lbRow span:nth-child(4){color:var(--dim);text-align:right}
+.lbRow.me{outline:1px solid var(--gold)}
+.lbEmpty,.lbNote{margin:0;font-size:.62em;color:var(--dim);text-align:center}
 #endtx{inset:0;display:grid;place-content:center;text-align:center;background:#03060ef2;font:500 1.05em/1.9 "Noto Serif SC",serif;padding:4%}
 #endtx p:empty{height:.8em}
 #endtx p{margin:0;opacity:0;transition:opacity 2s}
@@ -124,11 +144,12 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rend
   <div id="endtx" class="pe" hidden></div>
   <div id="menu" class="pe" hidden>
    <h2>在雪融化之前</h2><div class="en">Before the Snow Melts</div>
-   <nav><button class="main" id="bStart">开始旅程</button><button id="bCont" hidden>继续</button><button id="bMusic">背景音乐</button><div id="chsel"></div></nav>
+   <nav><button class="main" id="bStart">开始旅程</button><button id="bCont" hidden>继续</button><button id="bBoard" hidden>排行榜</button><button id="bAlbum" hidden>相册</button><button id="bQuiz" hidden>Dream 小测验</button><button id="bMusic" hidden>背景音乐</button><div id="chsel"></div></nav>
    <div id="pick" hidden><div class="q">在出发之前——你是？</div><div class="opts"><button data-g="m"><canvas width="16" height="20"></canvas><span>男生</span></button><button data-g="f"><canvas width="16" height="20"></canvas><span>女生</span></button></div><button class="back" id="pickBack">返回</button></div>
-   <div class="tip">献给 UoM MSc Robotics 的同学们 · 建议佩戴耳机 · 约 20 分钟</div>
+   <div class="tip">献给 UoM MSc Robotics 的同学们 · 建议佩戴耳机 · 约 25 分钟 · 通关后解锁排行榜</div>
   </div>
   <div id="mpanel" class="pe" hidden><h3>背景音乐</h3><p class="note">可以为每一章选择你自己设备里的音乐文件。文件只保存在这台设备的浏览器里，不会上传；别人打开链接时听到的仍是默认配乐。</p><div class="rows"></div><button class="btn" id="mClose">完成</button></div>
+  <div id="lbPanel" class="pe" hidden><h3>排行榜</h3><div class="res"></div><div class="lbList"></div><p class="lbNote"></p><button class="btn" id="lbClose">完成</button></div>
   <div id="fade"></div>
  </div>
 </div>

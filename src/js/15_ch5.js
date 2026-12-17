@@ -18,7 +18,7 @@ function Ch5(){
   ()=>{let a=B.t;for(let i=0;i<30;i++)emit.push({t:i*.08,f:()=>{shoot(B.x,B.y+10,a,62);shoot(B.x,B.y+10,a+Math.PI,62);a+=.27}})},
   ()=>{for(let i=0;i<3;i++)emit.push({t:i*.4,f:()=>bul.push({x:B.x+(i-1)*40,y:B.y+18,vx:(i-1)*12,vy:60,r:5,k:'b',life:5})})},
   ()=>{for(let i=0;i<3;i++)emit.push({t:i*.35,f:()=>fan(Y,7,.15,78)})},
-  ()=>{const gap=8+Math.random()*7|0;for(let i=0;i<11;i++){if(i>=gap-1&&i<=gap+1)continue;bul.push({x:-6,y:72+i*10,vx:55,vy:0,r:2.5,k:'s',life:8})}if(!S.grab&&!Y.down){const gy=72+gap*10;pop(Y.x,Y.y-16,P.y>gy?'暗号：往上！':'暗号：往下！','#62d6c6')}ring(10,40,B.t)},
+  ()=>{const gap=8+Math.random()*7|0;for(let i=0;i<11;i++){if(i>=gap-1&&i<=gap+1)continue;bul.push({x:-6,y:72+i*10,vx:55,vy:0,r:2.5,k:'s',life:8})}if(!S.grab&&!Y.down){const gy=72+gap*10;pop(Y.x,Y.y-16,P.y>gy?'暗号：往上！':'暗号：往下！','#ff9a5a')}ring(10,40,B.t)},
   ()=>{ring(22,52,B.t);emit.push({t:.6,f:()=>fan(P,3,.3,90)});emit.push({t:.9,f:()=>ring(22,52,B.t+.15)})},
   ()=>{for(let i=0;i<16;i++)bul.push({x:rand(10,310),y:rand(-40,0),vx:0,vy:rand(42,60),r:3,k:'f',sw:rand(0,6),life:7});fan(P,5,.2,75)}];
  // ---- helpers ----
@@ -42,7 +42,7 @@ function Ch5(){
  async function toPhase2(){S.ctrlB=false;const tok=sceneTok;bul.length=0;emit.length=0;AU.sfx('toll');cam.shake=8;
   for(const u of [P,Y])burst(u.x,u.y,20,'#bfe3ff',70,{g:0});P.sh=Y.sh=0;Y.down=false;Y.hp=Math.max(Y.hp,1);
   await wait(1.2);if(!alive(tok))return;
-  await say(['|钟声震碎了两人身上的护符。','yao|……护符碎了。','yao|单靠一个人，好像真的不太行。','yao|要不，这次一起？','me|一起。']);
+  await say(['|钟声震碎了两人身上的护符。','yao|……护符碎了。','yao|单靠一个人，好像真的不太行。','yao|要不，这次一起？','me|一起。','yao|……这次，我们一起。']);
   S.phase=1.5;S.merge=0;AU.sfx('shield');for(let i=0;i<60&&alive(tok);i++){S.merge=i/59;await wait(1/50)}
   S.phase=2;ARR.boss.lvl=2;const m=G.mem,buffs=[];
   if(m.includes('soup')){SH.max=12;buffs.push('酸甜苦辣汤：共享生命 +2')}
@@ -53,18 +53,19 @@ function Ch5(){
   SH.hp=SH.max;S.buffs=buffs;await card('SHARED HEARTBEAT','两个人，一条生命值','One heartbeat, two lives',2.4);if(!alive(tok))return;
   B.patT=2.5;S.ctrlB=true;P.inv=Y.inv=SH.inv=1;if(S.buffs.length){UI.toast('一路的回忆，变成了力量',S.buffs.join(' · '));UI.toastT=7}
   hint('跟着心跳按 <kbd>空格</kbd>：合击（要靠近Dream）',6);
-  await wait(6.5);if(!alive(tok)||S.phase!==2)return;hint('按住 <kbd>K</kbd>：守护——替Dream挡下子弹',6);bark('跟着心跳——咚、咚！');
+  await wait(6.5);if(!alive(tok)||S.phase!==2)return;hint('按住 <kbd>K</kbd>：守护——替Dream挡下子弹',6);bark('听得到吗？跟着这个节奏，剩下的交给我。');
   await wait(6.5);if(!alive(tok)||S.phase!==2)return;hint('别离得太远，连接会流失',5)}
  function grabYao(){S.grabbed=true;S.grab={hp:70,x:B.x+34,y:B.y+36};AU.sfx('break');cam.shake=8;burst(Y.x,Y.y,20,'#9fe6ff',80,{g:0});bark('——啊！放开我！');hint('打碎困住 Dream 的冰链！',6)}
  function freeYao(){const g=S.grab;S.grab=null;AU.sfx('break');AU.sfx('pickup');cam.shake=6;burst(g.x,g.y,30,['#9fe6ff','#fff'],100,{g:60});Y.inv=2;Y.x=clamp(P.x+20,10,310);Y.y=P.y;$('#hint').hidden=true;
   bark('……你一个人，也打得这么拼命啊。');setTimeout(()=>{if(S.phase===2)bark('队友不就是这样吗。','me')},2600)}
  async function toPhase3(){S.ctrlB=false;S.phase=3;const tok=sceneTok;bul.length=0;emit.length=0;AU.cut();HB.vol=1.35;cam.shake=6;
   bark('……音乐停了。');await wait(1.6);if(!alive(tok))return;bark('只剩心跳了。听——跟着它，一起。');await wait(1.4);if(!alive(tok))return;
+  bark('……这比看决赛加时赛还紧张。');await wait(1.6);if(!alive(tok))return;
   S.slow=.35;S.qte=0;S.curtT=0;S.ctrlB=true;hint('在心跳上按 <kbd>空格</kbd> · 还差 8 拍',30)}
  async function finale(){S.ctrlB=false;S.phase=4;const tok=sceneTok;S.slow=1;
   beams.push({t:.9,big:1});AU.sfx('joint',1.4);cam.shake=12;await wait(.5);await fade(1,.25,'#ffffff');B.dead=1;bul.length=0;emit.length=0;HB.stop();if(!alive(tok))return;
   await wait(1.4);if(!alive(tok))return;AU.sfx('toll');await wait(.6);AU.play('resolve',3);SNOW.wind=-6;SNOW.fall=.6;SNOW.dens=.6;await fade(0,2.2,'#ffffff');
-  await say(['|钟声重新响了起来。一下，又一下，和心跳一样的节奏。','yao|……我们，还活着？','me|嗯。两个人都在。','yao|你的手在抖。','me|你的也是。','yao|……哈哈。','|钟芯的碎片落在雪地上，还带着一点温度。']);
+  await say(['|钟声重新响了起来。一下，又一下，和心跳一样的节奏。','yao|……我们，还活着？','me|嗯。两个人都在。','yao|你的手在抖。','me|你的也是。','yao|……哈哈。','|钟芯的碎片落在雪地上，还带着一点温度。','|Dream 口袋里那块停在 04:08 的怀表，滴答一声，重新走了起来。','yao|……它动了。']);
   addMem('heart');await wait(1.2);nextCh(6)}
  // ---- update ----
  S.update=function(dt){S.t+=dt;B.t+=dt*S.slow;HB.pollP();
@@ -102,9 +103,9 @@ function Ch5(){
    if(S.grab){pop(P.x,P.y-14,'Dream不在身边……','#9fb8e8');AU.sfx('miss')}
    else if(d>need){pop(mx2,my2-12,'靠近一点','#9fb8e8');AU.sfx('miss')}
    else if(ad<=.15){const perfect=ad<(S.pwin||.07);
-    if(S.phase===3){S.qte++;HB.period=lerp(.9,.6,S.qte/8);B.hp=Math.max(1,B.hp-28);beams.push({t:.35});AU.sfx(perfect?'perfect':'joint',.8);cam.shake=4;for(const b of bul)if(dist(b.x,b.y,mx2,my2)<60)b.life=0;burst(mx2,my2,18,['#ffd47a','#fff'],80,{g:0});pop(mx2,my2-14,'咚'+'！'.repeat(1),'#ffd47a');
+    if(S.phase===3){S.qte++;if(G.run&&perfect)G.run.perf++;HB.period=lerp(.9,.6,S.qte/8);B.hp=Math.max(1,B.hp-28);beams.push({t:.35});AU.sfx(perfect?'perfect':'joint',.8);cam.shake=4;for(const b of bul)if(dist(b.x,b.y,mx2,my2)<60)b.life=0;burst(mx2,my2,18,['#ffd47a','#fff'],80,{g:0});pop(mx2,my2-14,'咚'+'！'.repeat(1),'#ffd47a');
      hint('在心跳上按 <kbd>空格</kbd> · 还差 '+(8-S.qte)+' 拍',30);if(S.qte>=8){$('#hint').hidden=true;finale()}}
-    else{const dm=(perfect?70:48)*(S.jmul||1);B.hp-=dm;B.hit=.2;beams.push({t:.35});AU.sfx(perfect?'perfect':'joint');cam.shake=5;for(const b of bul)if(dist(b.x,b.y,mx2,my2)<30)b.life=0;pop(mx2,my2-14,perfect?'完美同步！':'同步合击！',perfect?'#ffd47a':'#ffe9b8');if(Math.random()<.3)bark(pick(['就是这样！','咚、咚——！','我们的节奏一样！']))}}
+    else{if(G.run){if(perfect)G.run.perf++;else G.run.joints++}const dm=(perfect?70:48)*(S.jmul||1);B.hp-=dm;B.hit=.2;beams.push({t:.35});AU.sfx(perfect?'perfect':'joint');cam.shake=5;for(const b of bul)if(dist(b.x,b.y,mx2,my2)<30)b.life=0;pop(mx2,my2-14,perfect?'完美同步！':'同步合击！',perfect?'#ffd47a':'#ffe9b8');if(Math.random()<.3)bark(pick(['就是这样！','咚、咚——！','我们的节奏一样！']))}}
    else{pop(mx2,my2-12,'节奏不对','#9fb8e8');AU.sfx('miss')}}
   // boss patterns
   if(ctl&&S.phase===1||ctl&&S.phase===2){B.patT-=dt;if(B.patT<=0){const L=S.phase===1?P1:P2;L[B.pi%L.length]();B.pi++;B.patT=S.phase===1?2.3:2.1}}
@@ -120,7 +121,7 @@ function Ch5(){
    if(P.guarding&&dist(b.x,b.y,P.x,P.y-4)<20+b.r){b.life=0;P.guard-=7;AU.sfx('block');fx(b.x,b.y,{c:'#bfe3ff',life:.25});if(dist(b.x,b.y,Y.x,Y.y)<14)pop(Y.x,Y.y-12,'守住了','#bfe3ff');continue}
    // Yao pushes player out of the way
    if(S.phase>=2&&Y.push<=0&&!Y.down&&!S.grab&&P.inv<=0&&SH.inv<=0){const px=b.x+b.vx*.12*S.slow,py=b.y+b.vy*.12*S.slow;if(dist(px,py,P.x,P.y-5)<b.r+4&&d<90){b.life=0;Y.push=S.pushCd||7;const vl=Math.hypot(b.vx,b.vy)||1;let nx=-b.vy/vl,ny=b.vx/vl;if((P.x+nx*18)<12||(P.x+nx*18)>308)nx=-nx,ny=-ny;
-     beams.push({t:.25,push:{x0:Y.x,y0:Y.y,x1:P.x,y1:P.y}});Y.x=P.x;Y.y=P.y+2;P.x=clamp(P.x+nx*18,10,310);P.y=clamp(P.y+ny*18,72,172);P.inv=.4;AU.sfx('push');pop(Y.x,Y.y-14,'小心！','#62d6c6');continue}}
+     beams.push({t:.25,push:{x0:Y.x,y0:Y.y,x1:P.x,y1:P.y}});Y.x=P.x;Y.y=P.y+2;P.x=clamp(P.x+nx*18,10,310);P.y=clamp(P.y+ny*18,72,172);P.inv=.4;AU.sfx('push');pop(Y.x,Y.y-14,'小心！','#ff9a5a');continue}}
    if(dist(b.x,b.y,P.x,P.y-5)<b.r+2){b.life=0;damage('p');continue}
    if(!Y.down&&!S.grab&&dist(b.x,b.y,Y.x,Y.y-5)<b.r+3){b.life=0;damage('y')}}
   for(let i=bul.length-1;i>=0;i--)if(bul[i].life<=0)bul.splice(i,1);
@@ -148,14 +149,14 @@ function Ch5(){
   const sw=Math.sin(S.t*3)*4;fr(-2+sw,25,5,5,'#2a3460');ctx.restore()}
  function bar(x,y,w,h,v,c,bg='#1a2240'){fr(x-1,y-1,w+2,h+2,'#0a0f20');fr(x,y,w,h,bg);fr(x,y,Math.max(0,w*v)|0,h,c);fr(x,y,Math.max(0,w*v)|0,1,'#ffffff55')}
  S.draw=function(){ctx.drawImage(BG.sky,0,0);moon(270,26);layer(BG.mtn,0,46);
-  const shk=Math.sin(S.t*30)*(S.phase>=1&&!B.dead?1:0);ctx.save();ctx.translate(shk,0);layer(BG.town,0,84);ctx.restore();
+  const shk=Math.sin(S.t*30)*(S.phase>=1&&!B.dead?1:0);ctx.save();ctx.translate(shk,0);ctx.drawImage(BG.albert,0,92,W,90);ctx.restore();
   ctx.fillStyle='rgba(255,150,60,.08)';ctx.fillRect(0,120,W,60);
   if(!B.dead)drawBell(B.x,B.y);
   // tether
-  if(S.phase>=1.5&&S.phase<4){const d=dist(P.x,P.y,Y.x,Y.y),far=d>72;const k=S.phase===1.5?S.merge:1;ctx.strokeStyle=far?(Math.floor(S.t*10)%2?'#ff6b6b':'#7a2b2b'):'#7ff0e0';ctx.globalAlpha=.6*k;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(P.x,P.y-6);const mx=(P.x+Y.x)/2,my=(P.y+Y.y)/2+6+Math.sin(S.t*4)*2;ctx.quadraticCurveTo(mx,my,Y.x,Y.y-6);ctx.stroke();ctx.globalAlpha=1}
+  if(S.phase>=1.5&&S.phase<4){const d=dist(P.x,P.y,Y.x,Y.y),far=d>72;const k=S.phase===1.5?S.merge:1;ctx.strokeStyle=far?(Math.floor(S.t*10)%2?'#ff6b6b':'#7a2b2b'):'#ffd0a8';ctx.globalAlpha=.6*k;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(P.x,P.y-6);const mx=(P.x+Y.x)/2,my=(P.y+Y.y)/2+6+Math.sin(S.t*4)*2;ctx.quadraticCurveTo(mx,my,Y.x,Y.y-6);ctx.stroke();ctx.globalAlpha=1}
   // beat ring
   if(S.phase>=2&&S.phase<4){const now=AU.now(),nb=HB.upcoming(),ph=clamp((nb-now)/HB.period,0,1),mx=(P.x+Y.x)/2,my=(P.y+Y.y)/2-5;ctx.strokeStyle='#ffd47a';ctx.globalAlpha=.25+.6*(1-ph);ctx.beginPath();ctx.arc(mx,my,6+ph*30,0,7);ctx.stroke();ctx.globalAlpha=1;if(ph>.9||ph<.06)glow(mx,my,18,'#ffd47a',.5)}
-  for(const s of shots)fr(s.x-1,s.y-3,2,5,s.y2?'#7ff0e0':'#ffe7a8');
+  for(const s of shots)fr(s.x-1,s.y-3,2,5,s.y2?'#ffb06a':'#bfe8ff');
   // characters
   for(const u of [[Y,'yao'],[P,'me']]){const o=u[0];if(o.inv>0&&Math.floor(o.inv*16)%2&&!(o===Y&&Y.down))continue;
    if(S.phase>=2)glow(o.x,o.y-6,16,'#ffb04a',.35);drawChar(u[1],o.x,o.y+2,{face:o.face,st:o===Y&&Y.down?'fall':'fly',t:o.t,alpha:o===Y&&Y.down?.55:1});
@@ -164,9 +165,9 @@ function Ch5(){
   if(Y.down){ctx.strokeStyle='#ffd47a';ctx.beginPath();ctx.arc(Y.x,Y.y-5,12,-1.57,-1.57+Y.rev/1.1*6.283);ctx.stroke()}
   if(P.guarding){ctx.fillStyle='rgba(150,210,255,.18)';ctx.strokeStyle='#bfe3ff';ctx.beginPath();ctx.arc(P.x,P.y-4,20,0,7);ctx.fill();ctx.stroke()}
   // beams
-  for(const bm of beams){if(bm.push){ctx.strokeStyle='#62d6c6';ctx.globalAlpha=bm.t*4;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(bm.push.x0,bm.push.y0-5);ctx.lineTo(bm.push.x1,bm.push.y1-5);ctx.stroke();ctx.lineWidth=1;ctx.globalAlpha=1;continue}
+  for(const bm of beams){if(bm.push){ctx.strokeStyle='#ff9a5a';ctx.globalAlpha=bm.t*4;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(bm.push.x0,bm.push.y0-5);ctx.lineTo(bm.push.x1,bm.push.y1-5);ctx.stroke();ctx.lineWidth=1;ctx.globalAlpha=1;continue}
    const a=Math.min(1,bm.t*3);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;ctx.strokeStyle='#ffd47a';ctx.lineWidth=bm.big?10:4;
-   for(const u of [P,Y]){ctx.beginPath();ctx.moveTo(u.x,u.y-6);ctx.lineTo(B.x,B.y+4);ctx.stroke()}ctx.strokeStyle='#fff';ctx.lineWidth=bm.big?4:1.5;for(const u of [P,Y]){ctx.beginPath();ctx.moveTo(u.x,u.y-6);ctx.lineTo(B.x,B.y+4);ctx.stroke()}ctx.restore();ctx.lineWidth=1;glow(B.x,B.y,40,'#ffd47a',a)}
+   for(const u of [P,Y]){ctx.strokeStyle=u===P?'#8fd8ff':'#ff9a4a';ctx.beginPath();ctx.moveTo(u.x,u.y-6);ctx.quadraticCurveTo((u.x+B.x)/2+(u===P?-14:14)*Math.sin(S.t*20),(u.y+B.y)/2,B.x,B.y+4);ctx.stroke()}ctx.strokeStyle='#fff';ctx.lineWidth=bm.big?4:1.5;for(const u of [P,Y]){ctx.beginPath();ctx.moveTo(u.x,u.y-6);ctx.lineTo(B.x,B.y+4);ctx.stroke()}ctx.restore();ctx.lineWidth=1;glow(B.x,B.y,40,'#ffd47a',a)}
   // bullets
   for(const b of bul){const x=b.x|0,y=b.y|0;if(b.k==='b'){glow(x,y,12,'#8fd0ff',.5);ctx.fillStyle='#cfe8ff';ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill();fr(x-1,y-2,2,2,'#fff')}
    else if(b.k==='f'){fr(x-2,y,5,1,'#e8f2ff');fr(x,y-2,1,5,'#e8f2ff');fr(x,y,1,1,'#7fd0ff')}
@@ -175,13 +176,13 @@ function Ch5(){
   // HUD
   if(!B.dead&&S.phase>=1){bar(100,8,120,3,B.hp/BMAX,S.phase===3?'#ffb04a':'#7fd0ff');hudLab('boss','停摆之钟',160,1,'#cfe0ff','center')}else hudHide('boss');
   if(S.phase===1||S.phase===1.5){const k=S.phase===1.5?S.merge:0;const lx=lerp(6,40,k);
-   hudLab('p','你',lx,14,'#ff9a8a');hudLab('y','Dream',lx,25,'#62d6c6');
-   for(let i=0;i<5;i++){heartIcon(lx+12+i*8,17+k*5,i<P.hp,'#ff6b6b');heartIcon(lx+12+i*8,28-k*5,i<Y.hp,'#62d6c6')}hudHide('sh')}
+   hudLab('p','你',lx,14,'#9fd8ff');hudLab('y','Dream',lx,25,'#ff9a5a');
+   for(let i=0;i<5;i++){heartIcon(lx+12+i*8,17+k*5,i<P.hp,'#7fc8ff');heartIcon(lx+12+i*8,28-k*5,i<Y.hp,'#ff9a5a')}hudHide('sh')}
   else if(S.phase>=2&&S.phase<4){hudHide('p');hudHide('y');hudLab('sh','共享心跳',6,13,'#ffd47a');
    const pul=1-clamp((HB.upcoming()-AU.now())/HB.period,0,1);heartIcon(6,25,true,pul>.88?'#ffe0a0':'#ff6b6b');
    for(let i=0;i<SH.max;i++)fr(16+i*7,26,6,4,i<SH.hp?(SH.inv>0&&Math.floor(S.t*12)%2?'#fff':'#ff6b6b'):'#2a2440');
    bar(6,170,40,2,P.guard/100,P.glock?'#556':'#bfe3ff');hudLab('g','守护',6,161,'#bfe3ff');
-   bar(56,170,40,2,1-clamp(Y.push/(S.pushCd||7),0,1),'#62d6c6');hudLab('h','Dream的援手',56,161,'#62d6c6');
+   bar(56,170,40,2,1-clamp(Y.push/(S.pushCd||7),0,1),'#ff9a5a');hudLab('h','Dream的援手',56,161,'#ff9a5a');
    if(S.phase===3)for(let i=0;i<8;i++){const on=i<S.qte;fr(128+i*9,166,6,6,on?'#ffd47a':'#2a2a40');if(on)glow(131+i*9,169,6,'#ffd47a',.5)}}
   else{['p','y','sh','g','h'].forEach(hudHide)}
   if(S.phase===3){ctx.fillStyle='rgba(0,0,10,.25)';ctx.fillRect(0,0,W,H)}

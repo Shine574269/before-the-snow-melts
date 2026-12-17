@@ -48,15 +48,29 @@ const MEL={};
 (()=>{let s=0;THEME.split('|').forEach(bar=>{bar.trim().split(' ').forEach(tok=>{const[n,d]=tok.split(':');MEL[s]=[nm(n),(+d||1)*2];s+=(+d||1)*2})})})();
 function themeArr(o){return{bpm:o.bpm,tick(t,s,sd){const ls=s%96,bar=(ls/6|0),b=ls%6,ch=CH[CHORDS[bar]],n=MEL[ls];
  if(n&&o.mel)o.mel(t,n[0],n[1]*sd,b,s);if(o.acc)o.acc(t,ch,b,sd,bar,s)}}}
+// original ballad theme (4/4, I-V-vi-IV), used for the tender scenes
+const LOVE='E5:2 G5:2 C6:3 B5:1|B5:2 D5:2 G5:4|C6:2 B5:2 A5:2 E5:2|F5:4 A5:2 C6:2|E6:3 D6:1 C6:2 G5:2|D6:4 B5:2 G5:2|A5:2 C6:2 F5:2 A5:2|G5:6 E5:1 F5:1|C5:2 E5:2 G5:3 F5:1|D5:2 B4:2 D5:4|E5:2 G5:2 C6:2 B5:2|A5:4 F5:2 A5:2|G5:3 E5:1 G5:2 C6:2|B5:4 D6:2 B5:2|C6:2 A5:2 F5:2 D5:2|C5:8';
+const LCH=['C','G','Am','F','C','G','F','G','Am','G','C','F','C','G','F','C'];const LMEL={};
+(()=>{let s=0;LOVE.split('|').forEach(bar=>{bar.trim().split(' ').forEach(tok=>{const[n,d]=tok.split(':');LMEL[s]=[nm(n),+d];s+=+d})})})();
+function loveArr(o){return{bpm:o.bpm,tick(t,s,sd){const ls=s%128,bar=ls>>3,b=ls%8,ch=CH[LCH[bar]],n=LMEL[ls];
+ if(n&&o.mel)o.mel(t,n[0],n[1]*sd);
+ const arp=[ch[0]-12,ch[2]-12,ch[0],ch[1],ch[2],ch[1],ch[0],ch[2]-12];if(o.arp)o.arp(t,arp[b],b,sd);
+ if(b===0&&o.pad)INS.pad(t,ch.map(f=>mf(f)),sd*8,o.pad);if(b===0&&o.bass)INS.piano(t,mf(ch[0]-24),o.bass,3)}}}
 const ARR={
- title:themeArr({bpm:70,mel:(t,m)=>INS.box(t,mf(m),.13),acc:(t,ch,b)=>{if(b===0)INS.piano(t,mf(ch[0]-12),.07,2.4);if(b===3)INS.box(t,mf(ch[2]+12),.04)}}),
- meet:themeArr({bpm:84,mel:(t,m)=>INS.box(t,mf(m),.15),acc:(t,ch,b)=>{if(b===0)INS.piano(t,mf(ch[0]-12),.1,1.6);if(b===2||b===4){INS.piano(t,mf(ch[1]),.045,.8);INS.piano(t,mf(ch[2]),.04,.8)}}}),
+ title:loveArr({bpm:66,mel:(t,m)=>INS.box(t,mf(m),.13),arp:(t,m,b)=>{if(b%2===0)INS.piano(t,mf(m),.035,1.4)},bass:.06}),
+ meetOld:themeArr({bpm:84,mel:(t,m)=>INS.box(t,mf(m),.15),acc:(t,ch,b)=>{if(b===0)INS.piano(t,mf(ch[0]-12),.1,1.6);if(b===2||b===4){INS.piano(t,mf(ch[1]),.045,.8);INS.piano(t,mf(ch[2]),.04,.8)}}}),
  run:themeArr({bpm:156,mel:(t,m,d,b)=>{INS.piano(t,mf(m),.12,.7);if(b===0)INS.bell(t,mf(m+12),.035)},acc:(t,ch,b,sd)=>{INS.hat(t,b%2?.03:.05);if(b===0||b===3)INS.kick(t,.42);if(b===2||b===5)nz(t,.09,.07,'bandpass',1800,AU.mus);if(b%2===0)INS.bass(t,mf(ch[b===2?2:0]-12),sd*1.8,.09)}}),
  sled:themeArr({bpm:126,mel:(t,m)=>{INS.piano(t,mf(m),.13,1.2);INS.lead(t,mf(m-12),.25,.02)},acc:(t,ch,b,sd,bar)=>{if(b===0){INS.pad(t,ch.map(mf),sd*6,.03);INS.kick(t,.38);INS.bass(t,mf(ch[0]-12),sd*2,.1)}if(b===3){INS.hat(t,.05);INS.bass(t,mf(ch[0]-12),sd*2,.08)}if(b===5&&bar%2)INS.bell(t,mf(ch[2]+24),.03);if(b%2)INS.hat(t,.025)}}),
- resolve:themeArr({bpm:72,mel:(t,m)=>INS.piano(t,mf(m),.14,2.2),acc:(t,ch,b,sd)=>{if(b===0){INS.pad(t,ch.map(f=>mf(f)),sd*6,.022);INS.piano(t,mf(ch[0]-12),.08,2.5)}if(b===2||b===4)INS.piano(t,mf(ch[b/2]),.035,1)}}),
- ending:themeArr({bpm:66,mel:(t,m)=>INS.piano(t,mf(m),.12,2.4),acc:(t,ch,b)=>{if(b===0)INS.piano(t,mf(ch[0]-12),.07,3);if(b===1||b===3||b===5)INS.piano(t,mf(ch[(b-1)/2]+12),.025,1.2)}}),
- farewell:themeArr({bpm:62,mel:(t,m)=>INS.box(t,mf(m),.15),acc:(t,ch,b,sd)=>{if(b===0)INS.pad(t,ch.map(f=>mf(f+12)),sd*6,.012)}})
+ resolveOld:themeArr({bpm:72,mel:(t,m)=>INS.piano(t,mf(m),.14,2.2),acc:(t,ch,b,sd)=>{if(b===0){INS.pad(t,ch.map(f=>mf(f)),sd*6,.022);INS.piano(t,mf(ch[0]-12),.08,2.5)}if(b===2||b===4)INS.piano(t,mf(ch[b/2]),.035,1)}}),
+ endingOld:themeArr({bpm:66,mel:(t,m)=>INS.piano(t,mf(m),.12,2.4),acc:(t,ch,b)=>{if(b===0)INS.piano(t,mf(ch[0]-12),.07,3);if(b===1||b===3||b===5)INS.piano(t,mf(ch[(b-1)/2]+12),.025,1.2)}}),
+ farewellOld:themeArr({bpm:62,mel:(t,m)=>INS.box(t,mf(m),.15),acc:(t,ch,b,sd)=>{if(b===0)INS.pad(t,ch.map(f=>mf(f+12)),sd*6,.012)}})
 };
+Object.assign(ARR,{
+ meet:loveArr({bpm:76,mel:(t,m)=>INS.box(t,mf(m),.15),arp:(t,m,b)=>INS.piano(t,mf(m),b%4?.03:.05,1.2),bass:.07}),
+ resolve:loveArr({bpm:70,mel:(t,m,d)=>{INS.piano(t,mf(m),.15,2.2);INS.lead(t,mf(m-12),d,.018)},arp:(t,m)=>INS.piano(t,mf(m),.04,1.4),pad:.024,bass:.09}),
+ ending:loveArr({bpm:64,mel:(t,m)=>INS.piano(t,mf(m),.13,2.6),arp:(t,m,b)=>INS.piano(t,mf(m),b%2?.025:.04,1.8),pad:.014,bass:.07}),
+ farewell:loveArr({bpm:58,mel:(t,m)=>INS.box(t,mf(m),.15),arp:(t,m,b)=>{if(b%2===0)INS.box(t,mf(m+12),.035)}})
+});
 // boss: 4/4 synced to the heartbeat (2 beats per heartbeat)
 const BOSSM=[['A4',2],['C5',2],['E5',4],['F5',2],['E5',2],['C5',4],['G5',2],['E5',2],['C5',2],['D5',2],['E5',8]];
 const BOSSMEL={};(()=>{let s=0;BOSSM.forEach(([n,d])=>{BOSSMEL[s]=[nm(n),d];s+=d})})();
