@@ -13,6 +13,7 @@ function Ch4(){
  const items=[{k:'note',x:48,y:9,t:['|路边的树枝上夹着一张纸条，字迹被冻得有点抖。','|「这边好黑。我把灯一盏一盏点着，你应该看得到吧。」']},
   {k:'note',x:108,y:9,t:['|又一张纸条。','|「其实我有点怕黑。……不许笑。」','|「要是现在在宿舍，我应该正窝在被子里看无畏契约的比赛直播。」']},
   {k:'food',x:124,y:9,t:['|树洞里放着半根香肠，用纸巾包得好好的，居然还是温的。','|纸巾上写着：「吃完再走。」','me|……真的还剩一半。'],heal:1},
+  {k:'note',x:70,y:8,t:['|路灯杆上贴着一张便签。','|「刚才路过唐人街，牌楼上的灯还亮着。想起去年春节，整条街都是舞龙。」']},
   {k:'note',x:129,y:9,t:['|最后一张纸条。','|「要是你不来，也没关系的。」','|下面有一行被划掉、又写得更大的字：','|「……骗你的。快点来。」']}];
  items.forEach(it=>l.dec.push(Object.assign({item:1},it)));
  const en=[[15,'w',7],[28,'w',6],[33,'w',5],[50,'w',6],[56,'s',4],[70,'w',6],[75,'s',3],[96,'w',6],[102,'w',5],[108,'s',4],[120,'w',6],[125,'w',5],[128,'s',3],[140,'w',6],[145,'s',4]].map(([x,k,y])=>({x0:x*TS,y0:y*TS,x:x*TS,y:y*TS,k,hp:k==='s'?2:3,t:R()*6,act:false,dead:false,cd:2,hurt:0}));
@@ -31,7 +32,7 @@ function Ch4(){
   ents(S,dt){const p=S.p;
    for(const b of bolts){b.x+=b.vx*dt;b.life-=dt;if(Math.random()<.7)fx(b.x,b.y,{c:'#ffd47a',life:.2});if(isSolid(l,Math.floor(b.x/TS),Math.floor(b.y/TS)))b.life=0;
     for(const e of en)if(!e.dead&&e.act&&Math.abs(e.x-b.x)<9&&Math.abs(e.y-b.y)<10&&b.life>0){b.life=0;e.hp--;e.hurt=.15;e.x+=Math.sign(b.vx)*6;AU.sfx('hit');burst(b.x,b.y,6,'#ffe7a8',40);
-     if(e.hp<=0){e.dead=true;AU.sfx('kill');burst(e.x,e.y,22,['#dfe9ff','#9fb8e8','#fff'],70,{g:-20})}}}
+     if(e.hp<=0){e.dead=true;AU.sfx('kill');addKill(e.x-cam.x,e.y-cam.y,e.k==='s'?150:100);burst(e.x,e.y,22,['#dfe9ff','#9fb8e8','#fff'],70,{g:-20})}}}
    for(let i=bolts.length-1;i>=0;i--)if(bolts[i].life<=0)bolts.splice(i,1);
    for(const e of en){if(e.dead)continue;e.t+=dt;e.hurt-=dt;if(!e.act&&Math.abs(e.x-p.x)<210)e.act=true;if(!e.act)continue;
     if(e.k==='w'){const dx=p.x+4-e.x,dy=p.y+5-e.y,L=Math.hypot(dx,dy)||1;e.x+=dx/L*36*dt;e.y+=dy/L*30*dt+Math.sin(e.t*3)*10*dt}
@@ -74,7 +75,7 @@ function Ch4(){
   else if(st.st==='warn'&&st.t<=0){st.st='look';st.t=2.4;st.bx=-40;st.hit=false}
   else if(st.st==='look'){st.bx+=dt*170;if(!st.hit&&Math.abs(st.bx-(p.x+4-cam.x))<30&&!near){st.hit=true;cam.shake=5;AU.sfx('hurt',.6);pop(p.x+4-cam.x,p.y-cam.y-10,'被发现了！','#cfe0ff');S.fuel=Math.max(0,S.fuel-30);
     for(const sx of [-90,90])en.push({x0:p.x+sx,y0:p.y-20,x:p.x+sx,y:p.y-20,k:'w',hp:2,t:0,act:true,dead:false,cd:2,hurt:0,tmp:1})}
-   if(st.t<=0){st.st='idle';st.t=rand(8,12)}}}
+   if(st.t<=0){st.st='idle';st.t=rand(6,9)}}}
  async function pullLever(S){lever.on=!lever.on;AU.sfx('gate');l.gateOpen=true;l.gateY=0;S.gateT=3.2;cam.shake=2;if(!S.leverHint){S.leverHint=1;hint('拉杆撑不了几秒——冲过去！',3)}}
  async function pickItem(S,it){it.taken=true;S.control=false;S.p.vx=0;AU.sfx('pickup',.6);await say(it.t);if(it.heal){S.p.hp=S.p.max;S.fuel=100}S.control=true}
  async function ambush(S){S.ambush=true;AU.sfx('rumble',.6);cam.shake=6;S.fuel=Math.min(S.fuel,35);bark('……被包围了。','me');const p=S.p;
@@ -85,13 +86,13 @@ function Ch4(){
   for(const e of en)if(!e.dead&&e.act){e.dead=true;burst(e.x,e.y,16,['#dfe9ff','#fff'],70,{g:-20})}
   for(const d of l.dec)if(d.k==='lantern')d.on=true;
   await wait(1);
-  await say(['yao|怎么又把自己搞成这样？','me|……Dream？','yao|我在钟楼下面等了好久，看你那盏灯一直不动，就跑回来了。','yao|还说我是笨蛋。','me|你没事吧？','yao|膝盖磕了一下，手套也丢了一只。','me|在这儿。你借我的那只，也一起还你。','yao|……你一路捡过来的？','yao|留着吧。到站再还。','yao|我就知道，你会跟着灯走。','yao|比任何定位算法都准。','me|下次别一个人往前跑。','yao|嗯。下次不会了。']);
+  await say(['yao|怎么又把自己搞成这样？','yao|在钟楼下面等你半天，看你那盏灯一直不动，就跑回来了。还说我是笨蛋。','me|手套。你借我的那只，还有你丢的那只。','yao|……你一路捡过来的？留着吧，到站再还。','yao|我就知道你会跟着灯走。比任何定位算法都准。']);
   AU.sfx('toll');cam.shake=6;await wait(1.4);AU.sfx('rumble');cam.shake=10;
-  await say(['|远处，市政厅钟楼的钟声忽然停了。','|紧接着——整座城市开始摇晃。','yao|……是那个传说。钟的心跳停了。','yao|如果它不再跳动，雪就永远不会停。','me|那就让它重新跳起来。','yao|一起？','me|一起。']);
-  nextCh(5)}
+  await say(['|远处，市政厅钟楼的钟声忽然停了。整座城市开始摇晃。','yao|……是那个传说。钟的心跳停了。','me|那就让它重新跳起来。','yao|一起？','me|一起。']);
+  nextCh(6)}
  S.fuel=100;S.stalk={st:'idle',t:9};
  S.start=async function(){SNOW.wind=-8;SNOW.dens=.35;SNOW.fall=.7;AU.play(null,1.5);AU.wind(.22);S.control=false;
-  $('#fade').style.background='#f4f8ff';await fade(1,.01,'#f4f8ff');await fade(0,2,'#f4f8ff');await card('CHAPTER 04','失散','Into the Silence',3);
+  $('#fade').style.background='#f4f8ff';await fade(1,.01,'#f4f8ff');await fade(0,2,'#f4f8ff');await card('CHAPTER 05','失散','Into the Silence',3);
   await say(['|……','|醒来的时候，身边只剩下风声。','me|Dream？','|没有回答。桥断了，整座城市停了电，对岸一片漆黑。','|只有前面被大雪埋住的公园里，亮着一盏微弱的灯。']);
   S.control=true;hint('<kbd>J</kbd> 射出灯火 · 提灯会慢慢变暗，靠近亮着的路灯可以补充',7)};
  return S;

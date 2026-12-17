@@ -1,7 +1,7 @@
 // ===== core =====
 const W=320,H=180,TS=16;
 const $=s=>document.querySelector(s);
-const SC=Math.min(4,Math.max(2,Math.round((window.devicePixelRatio||1)*2)));
+const SC=(()=>{const d=window.devicePixelRatio||1,sw=Math.min(1280,Math.max(screen.width||1280,screen.height||720)),hi=(navigator.hardwareConcurrency||4)>=6;return Math.max(3,Math.min(hi?8:6,Math.ceil(sw*d/W)))})();
 const cv=$('#cv');let ctx=cv.getContext('2d');cv.width=W*SC;cv.height=H*SC;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 const dist=(a,b,c,d)=>Math.hypot(c-a,d-b);
@@ -10,12 +10,12 @@ function hash(x,y){let h=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263))>>>0
 const fr=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
 
 // ---- input ----
-const KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'jump',KeyL:'jump',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',KeyX:'dash',KeyJ:'shoot',KeyZ:'shoot',KeyE:'act',Enter:'act',Digit1:'n1',Digit2:'n2',Digit3:'n3',Numpad1:'n1',Numpad2:'n2',Numpad3:'n3'};
+const KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'jump',KeyL:'jump',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash',KeyX:'dash',KeyJ:'shoot',KeyZ:'shoot',KeyE:'act',Enter:'act',Escape:'pause',KeyP:'pause',Tab:'skip',KeyQ:'skip',Digit1:'n1',Digit2:'n2',Digit3:'n3',Numpad1:'n1',Numpad2:'n2',Numpad3:'n3'};
 const IN={held:{},hit:{},any:false};
 const held=a=>!!IN.held[a],hit=a=>!!IN.hit[a];
 function press(a){if(!IN.held[a])IN.hit[a]=true;IN.held[a]=true;IN.any=true;AU.init()}
 function release(a){IN.held[a]=false}
-addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;const a=KEYMAP[e.code];if(!a)return;if(e.target&&e.target.tagName==='BUTTON'&&(a==='jump'||a==='act'))e.preventDefault();if(['jump','left','right','up','down'].includes(a))e.preventDefault();if(e.repeat)return;press(a)});
+addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;const a=KEYMAP[e.code];if(!a)return;if(e.target&&e.target.tagName==='BUTTON'&&(a==='jump'||a==='act'))e.preventDefault();if(['jump','left','right','up','down','skip'].includes(a))e.preventDefault();if(e.repeat)return;press(a)});
 addEventListener('keyup',e=>{const a=KEYMAP[e.code];if(a)release(a)});
 addEventListener('blur',()=>{IN.held={}});
 document.querySelectorAll('#touch button').forEach(b=>{const a=b.dataset.a;
@@ -70,5 +70,11 @@ const MEMORDER=['ticket','ring','snowman','bell','musicbox','soup','photo','glov
 function addMem(k){if(G.mem.includes(k))return;G.mem.push(k);save();UI.toast('获得纪念品',MEM[k].n);AU.sfx('pickup')}
 
 // fail lines: from teasing to encouraging
-const FAILL=[['哈，脚滑了？','这一下可以写进实验报告。','……你确定刚才那是故意的？'],['这次算风的锅。','再调一次参数？','没事，我也差点。'],['慢一点也没关系。','我们不急。','深呼吸，再来一次。'],['你已经比刚才稳多了。','别灰心——我就在你旁边。','我等你。多久都行。']];
+const FAILL=[['不是吧，这都能掉下去？','哈，脚滑了？','这一下可以写进实验报告。','……你确定刚才那是故意的？'],['这次算风的锅。','再调一次参数？','你行不行啊？……开玩笑的。','没事，我也差点。'],['慢一点也没关系。','我们不急。','深呼吸，再来一次。'],['你已经比刚才稳多了。','别灰心——我就在你旁边。','我等你。多久都行。']];
 function failLine(){G.fails++;save();const tier=G.fails<3?0:G.fails<5?1:G.fails<8?2:3;return pick(FAILL[tier])}
+
+// ---- arcade juice: combo points and hit-stop ----
+let HITSTOP=0,PAUSED=false;const COMBO={n:0,t:0};
+function hitStop(t){HITSTOP=Math.max(HITSTOP,t)}
+function addKill(sx,sy,pts){COMBO.n++;COMBO.t=2.4;const m=1+Math.min(COMBO.n-1,9)*.15,s=Math.round(pts*m);if(G.run)G.run.pts=(G.run.pts||0)+s;pop(sx,sy-8,'+'+s+(COMBO.n>1?'  ×'+COMBO.n:''),COMBO.n>4?'#ffb04a':'#ffe7b0');hitStop(.045);if(COMBO.n===5||COMBO.n===10)AU.sfx('perfect',.6)}
+function tickCombo(dt){if(COMBO.t>0){COMBO.t-=dt;if(COMBO.t<=0)COMBO.n=0}const e=document.getElementById('combo');if(e){if(COMBO.n>1){e.hidden=false;e.firstChild.textContent=COMBO.n;e.style.opacity=Math.min(1,COMBO.t*1.5)}else e.hidden=true}}

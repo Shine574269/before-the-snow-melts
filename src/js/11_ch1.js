@@ -1,5 +1,5 @@
 // ===== Chapter 1: The Last Train =====
-function bgTown(S,ox,oy,o={}){ctx.drawImage(BG.sky,0,0);moon(250-cam.x*.02,30);layer(BG.mtn,.08,38-(o.up||0));layer(BG.manc,.22,48-(o.up||0));fogBand(110,40,.18);}
+function bgTown(S,ox,oy,o={}){ctx.drawImage(BG.sky,0,0,W,H);moon(250-cam.x*.02,30);layer(BG.mtn,.08,38-(o.up||0));layer(BG.manc,.22,48-(o.up||0));fogBand(110,40,.18);}
 function interact(S,list){const p=S.p;let near=null;for(const it of list){if(!it.off&&Math.abs(p.x+4-(it.x*TS+12))<28)near=it}
  if(near&&S.control){if(!S._ih||S._ih!==near){S._ih=near;hint('<kbd>E</kbd> '+near.label,2.5)}if(hit('act')){near.fn(S,near)}}else S._ih=null}
 function drawStall(x,y,kind){const w=56;fr(x,y-22,w,22,'#5a3d2b');fr(x,y-22,w,2,'#7a5038');fr(x+2,y-20,w-4,1,'#3a2a20');
@@ -20,7 +20,7 @@ function Ch1(){
  l.fill(89,6,106,6,'R');l.fill(89,7,106,9,'B');[91,94,98,102,105].forEach(x=>l.set(x,8,'w'));l.fill(107,0,108,9,'#');
  l.dec.push({k:'house',x:45,y:10,w:4,h:3,door:1},{k:'house',x:52,y:10,w:3,h:4},{k:'house',x:60,y:10,w:4,h:3,door:1},{k:'house',x:70,y:10,w:3,h:3},{k:'house',x:76,y:10,w:5,h:3,door:1},
   {k:'train',x:0,y:10,off:0},{k:'oxroad',x:0,y:10,w:240},{k:'bin',x:24,y:10},{k:'bin',x:66,y:10},{k:'clock',x:13,y:10},{k:'bench',x:21,y:10},{k:'lamp',x:17,y:10},{k:'lamp',x:44,y:10},{k:'lamp',x:57,y:10},{k:'lamp',x:74,y:10},{k:'board',x:79,y:10},
-  {k:'stall',x:25,y:10,s:'food'},{k:'stall',x:34,y:10,s:'ring'},{k:'stall',x:39,y:10,s:'gift'});
+  {k:'xmastree',x:30,y:10},{k:'stall',x:25,y:10,s:'food'},{k:'stall',x:34,y:10,s:'ring'},{k:'stall',x:39,y:10,s:'gift'});
  const train=l.dec.find(d=>d.k==='train'),board=l.dec.find(d=>d.k==='board');
  let met=false,mini=null,chase=null;const owner={x:36.6*TS,face:-1,st:'look',t:0};
  const S=Plat({lvl:l,start:{x:TS,y:10*TS-13},can:{},comp:false,
@@ -84,14 +84,12 @@ function Ch1(){
  async function caught(S){S.control=false;chase.on=false;AU.sfx('hurt');cam.shake=3;G.fails++;const tok=sceneTok;await fade(1,.3);if(!alive(tok))return;
   S.p.x=37*TS;S.p.y=10*TS-13;S.p.vx=0;owner.x=S.p.x-100;compTeleport(S,-14);await fade(0,.3);bark(pick(['被逮到了……趁他喘气，再跑一次！','他居然跑得过我们？！','快快快，他又追上来了！']));S.control=true;chase.on=true}
  async function escape(S){chase.on=false;owner.st='idle';S.control=false;S.p.vx=0;AU.play('meet',1.5);
-  await say(['|你们拐进一条小巷，背贴着砖墙，听着脚步声越跑越远。','yao|……哈。哈哈哈哈哈。','me|你还笑！','yao|你扔圈的时候手一直在抖，我全看见了。','me|那是谁问老板「曼城还是曼联」的？','yao|学术问题。他回答得很认真。','|两杯热可可，居然一滴都没洒。','yao|干杯，共犯。',
-   'yao|……不过说真的，要不是你在站台上发呆，我们说不定能赶上。','me|要不是你去买香肠——','yao|香肠是无辜的。','yao|你那杯好像比我的甜。','|她不由分说地喝了一口你的。','me|喂。',
-   '|Dream的手机亮了一下。屏幕上是一条消息：「妈妈：到机场了吗？」','|她看了一眼，把手机扣了过去。','yao|……没什么。走吧。']);
+  await say(['|你们拐进一条小巷，背贴着砖墙，听着脚步声越跑越远。','yao|……哈哈哈哈！你扔圈的时候手一直在抖。','me|那是谁问老板「曼城还是曼联」的？','yao|学术问题。他回答得很认真。干杯，共犯。','|摊主追丢了你们，却在门口塞给你们两个圣诞拉炮。拉开，掉出两顶纸皇冠和一个冷笑话。','yao|「圣诞老人最怕什么天气？」……「没有烟囱的房子」？这算什么天气啊！','|Dream 的手机亮了一下：「妈妈：到机场了吗？」她看了一眼，把手机扣了过去。','yao|……没什么。走吧。']);
   owner.x=-300;S.control=true}
  async function readBoard(S){board.read=true;S.control=false;
-  await say(['sys|【通知】暴风雪预警，今夜所有列车停运。请旅客注意安全。','sys|【城市传说】冬至最长的夜里，若市政厅钟楼的大钟停止跳动，曼彻斯特将被大雪永远掩埋。'].concat(met?['yao|钟也会"跳动"？那它就是一个靠时钟信号运行的系统嘛。','me|只是传说。','yao|传说一般都是这么开场的。']:['me|……钟会停止跳动？']));S.control=true}
+  await say(['sys|【通知】暴风雪预警，今夜所有列车停运。明日圣诞节，全线无列车服务。','sys|【城市小知识】1830 年，世界上第一条城际客运铁路从曼彻斯特开出，起点就是今天科学与工业博物馆里的 Liverpool Road 站。','sys|【城市传说】冬至最长的夜里，若市政厅钟楼的大钟停止跳动，曼彻斯特将被大雪永远掩埋。'].concat(met?['yao|钟也会"跳动"？那它就是一个靠时钟信号运行的系统嘛。','me|只是传说。','yao|传说一般都是这么开场的。']:['me|……钟会停止跳动？']));S.control=true}
  async function meet(S){S.control=false;S.p.vx=0;AU.play('meet',2);
-  await say(['yao|你也是来赶末班车的？','me|……我看起来像是赶上了吗？','yao|不像。你看起来像刚跑完马拉松，然后发现终点线被人搬走了。','me|那你呢？','yao|等等——你是 MSc Robotics 的吧？我在实验室见过你。','me|你也是？','yao|我叫 Dream。别问为什么，反正不是让你来这里睡觉的。','yao|今晚在实验室调激光雷达，点云怎么都对不上，一抬头已经十一点半了。','yao|冲过来之前，还顺路去圣诞集市买了根香肠。','yao|然后车就走了。','me|……','yao|别这么看我，香肠很好吃的。而且那家不放香菜——我专门问过。','yao|广播说要等暴风雪过去。可天气预报说，这场雪今晚不会停。','yao|不过 Piccadilly 那边还有一班开往机场的凌晨夜车。我早上六点的飞机，回家过圣诞。','yao|大路全被雪堵死了，只能绕远路，穿过整座城那种远。','yao|所以才需要队友嘛——临时的，就像小组作业那样。到了 Piccadilly 就解散。','yao|喏，这个给你。两张一模一样的作废车票——也算某种缘分？','|她低头看了一眼手里的旧怀表。指针停在 04:08。','me|你的表停了。','yao|一直停在这儿。奶奶给的，04:08 是我的生日。坏了也舍不得换。']);
+  await say(['yao|你也是来赶末班车的？','me|……我看起来像赶上了吗？','yao|不像。像刚跑完马拉松，发现终点线被人搬走了。','yao|等等——你是 MSc Robotics 的吧？我叫 Dream。别问为什么，反正不是让你来这里睡觉的。','yao|调激光雷达调到十一点半，又顺路买了根香肠——然后车就走了。不放香菜的那家，我专门问过。','yao|明天就是圣诞节，英国的火车圣诞节全停。今晚赶不上，我早上六点回国的飞机就没了。','yao|Piccadilly 还有一班开往机场的凌晨夜车。大路全被雪堵死了，只能穿过整座城。','yao|所以——临时组个队？像小组作业那样，到站就解散。','yao|喏，两张一模一样的作废车票，一人一张。','|她低头看了一眼旧怀表，指针停在 04:08。','yao|奶奶给的。04:08 是我的生日。坏了也舍不得换。']);
   addMem('ticket');met=true;S.c=newComp(21*TS+8,10*TS-13);S.trail=[{x:S.c.x,y:S.c.y,g:true},{x:S.p.x,y:S.p.y,g:true}];S.c.i=0;S.control=true;hint('站着不动的时候，Dream会自己找点事做',4)}
  async function end(S){S.control=false;S.p.vx=0;AU.wind(.5);SNOW.wind=-60;SNOW.dens=1;
   await say(['yao|……那团白色的东西，是在朝我们过来吗？','me|是暴风雪。','yao|我知道是暴风雪！我是在问它为什么在追我们！','yao|——跑！沿着屋顶，往市政厅钟楼的方向！']);

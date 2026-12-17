@@ -2,7 +2,7 @@
 <meta name="claude:search" content="A short 2D pixel-art adventure game set on a snowy night: you miss the last train, team up with a stranger named Yao, race across rooftops ahead of a blizzard, ride a runaway sled, search a dark forest alone and fight a bullet-hell boss with one shared heartbeat. Deep blue snow scenes with warm golden lights, Chinese dialogue, keyboard and touch controls. Also known as Before the Snow Melts, a narrative platformer and rhythm boss fight.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#070d1c;--ink:#eef2fb;--dim:#93a6c9;--gold:#ffcc6e;--teal:#ffa070;--red:#f0655b;--panel:#0b1530}
 :root[data-theme=light]{color-scheme:dark}
@@ -61,20 +61,6 @@ canvas{width:100%;height:100%;display:block}
 #pick canvas{width:2.6em;height:3.9em;image-rendering:pixelated}
 #pick .back{padding:.5em 1.1em;font-size:.8em}
 #menu .tip{margin-top:1.1em;font-size:.66em;color:var(--dim)}
-#album{inset:0;background:radial-gradient(ellipse at 50% 30%,#16244ae8,#050a18f5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3% 5%;gap:2.5%;overflow-y:auto}
-#album h3{margin:0;font:700 1.25em "Noto Serif SC",serif}
-#album .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.45em;width:min(100%,40em)}
-#album .profile{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em 1em;max-width:36em;padding:.6em 1em;border-radius:10px;background:#2a1a1ccc;border:1px solid #ff9a5a55;font-size:.66em;color:#ffe2cf}
-#album .profile b{width:100%;text-align:center;color:#ffb07a;font-size:1.15em}
-#album .taste{display:flex;align-items:center;gap:.6em;width:min(100%,40em);font-size:.68em;color:var(--dim)}
-#album .tb{flex:1;display:flex;height:1.5em;border-radius:99px;overflow:hidden}
-#album .tb i{display:grid;place-items:center;font-style:normal;color:#1a1020;font-weight:700}
-#album .it{display:flex;flex-direction:column;align-items:center;gap:.2em;padding:.4em .2em;border-radius:8px;background:#0d1838;border:1px solid #ffffff1f;cursor:pointer;font:500 .58em/1.25 "Noto Sans SC",sans-serif;text-align:center;color:var(--ink);min-height:44px}
-#album .it.on,#album .it:hover,#album .it:focus-visible{border-color:var(--gold);outline:none}
-#album .it canvas{width:2.6em;height:2.6em;image-rendering:pixelated}
-#album .it.empty{opacity:.35;cursor:default}
-#album .memo{min-height:4.6em;max-width:34em;text-align:center;font:500 .85em/1.7 "Noto Serif SC",serif;color:#dbe4f7}
-#album .memo b{display:block;color:var(--gold);font-size:1.05em;margin-bottom:.2em}
 #mpanel{inset:0;background:radial-gradient(ellipse at 50% 20%,#16244ae8,#050a18f7);display:flex;flex-direction:column;align-items:center;gap:.6em;padding:4% 5%;overflow-y:auto}
 #mpanel h3{margin:0;font:700 1.2em "Noto Serif SC",serif}
 #mpanel .note{margin:0;max-width:36em;text-align:center;color:var(--dim);font-size:.68em;line-height:1.6}
@@ -100,6 +86,37 @@ canvas{width:100%;height:100%;display:block}
 .lbRow span:nth-child(4){color:var(--dim);text-align:right}
 .lbRow.me{outline:1px solid var(--gold)}
 .lbEmpty,.lbNote{margin:0;font-size:.62em;color:var(--dim);text-align:center}
+#dlg .skip{position:absolute;right:1em;top:-.9em;padding:.1em .7em;border-radius:6px;background:#1a2547;border:1px solid #ffffff30;font:600 .62em/1.6 "Noto Sans SC",sans-serif;color:var(--dim);cursor:pointer}
+#dlg .skip:hover{color:#fff;border-color:var(--gold)}
+#combo{right:3%;top:13%;text-align:right;font:700 .7em/1 "Noto Sans SC",sans-serif;color:#ffe7b0;text-shadow:0 0 8px #ff8a3a,0 1px 2px #000;transition:opacity .2s}
+#combo b{display:block;font:900 2.2em/1 "Noto Serif SC",serif;color:#ffd47a}
+#pauseBtn{right:1.5%;top:2%;width:2.2em;height:2.2em;border-radius:50%;border:1px solid #ffffff40;background:#0c1734aa;color:#fff;font-size:.7em;cursor:pointer;min-width:32px;min-height:32px}
+#pause{inset:0;background:#050a18e6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em}
+#pause h3{margin:0;font:700 1.6em "Noto Serif SC",serif;letter-spacing:.2em}
+#pause .pbtns{display:flex;flex-direction:column;gap:.5em;align-items:stretch}
+#pause .keys{margin:0;max-width:30em;text-align:center;font-size:.62em;color:var(--dim);line-height:1.7}
+#album{z-index:20;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5em;padding:2.5% 3%;background:repeating-linear-gradient(90deg,#3a2414 0 3px,#4a2e1a 3px 9px,#3f2716 9px 14px),#3a2414;overflow:hidden}
+#album .book{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);width:min(100%,62em);height:88%;border-radius:6px;background:#2a3a26;padding:.5em;box-shadow:0 12px 30px #0009}
+#album .pg{position:relative;min-height:0;overflow-y:auto;padding:1em 1.1em;background:radial-gradient(circle at 20% 80%,#d8b88066 0 8%,transparent 9%),radial-gradient(circle at 75% 15%,#c8a06a44 0 6%,transparent 7%),linear-gradient(135deg,#f2e3c2,#e6d0a4);color:#4a3420;box-shadow:inset 0 0 30px #a07a4a66}
+#album .pg.left{border-radius:4px 0 0 4px;border-right:1px solid #b89a6a}#album .pg.right{border-radius:0 4px 4px 0}
+#album h3{margin:0;font:400 1.5em/1.2 "Ma Shan Zheng","Noto Serif SC",serif;color:#5a3a1e}
+#album .to{margin:.2em 0 .8em;font:400 .85em "Ma Shan Zheng","Noto Serif SC",serif;color:#8a5a3a}
+#album .profile{display:flex;flex-direction:column;gap:.15em;margin-bottom:.8em;padding:.6em .7em;background:#fff6dccc;border:1px dashed #c89a6a;font-size:.6em;color:#5a3a1e;transform:rotate(-1deg)}
+#album .profile b{font:400 1.4em "Ma Shan Zheng","Noto Serif SC",serif;color:#c8553a}
+#album .taste{display:flex;align-items:center;gap:.5em;font:400 .7em "Ma Shan Zheng","Noto Serif SC",serif;color:#6a4a2a;margin-bottom:.8em}
+#album .tb{flex:1;display:flex;height:1.4em;border-radius:99px;overflow:hidden;box-shadow:0 1px 2px #0003}
+#album .tb i{display:grid;place-items:center;font-style:normal;color:#2a1810;font-weight:700}
+#album .memo{font:400 .85em/1.6 "Ma Shan Zheng","Noto Serif SC",serif;color:#4a3420}
+#album .memo b{display:block;color:#b8452e;font-size:1.15em;margin-bottom:.2em}
+#album .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1em .7em;padding:.6em .2em}
+#album .pol{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:.3em;padding:.35em .35em .5em;background:#fbf7ee;border:0;box-shadow:0 3px 8px #5a3a1a55;transform:rotate(var(--r));cursor:pointer;transition:transform .2s;min-height:44px}
+#album .pol::before{content:"";position:absolute;top:-.5em;left:50%;width:3.2em;height:1em;transform:translateX(-50%) rotate(var(--t));background:repeating-linear-gradient(45deg,#f6c8b8cc 0 5px,#ffe8d8cc 5px 10px);box-shadow:0 1px 1px #0002}
+#album .pol:hover,#album .pol.on,#album .pol:focus-visible{transform:rotate(0) scale(1.06);outline:none;z-index:2}
+#album .pol.on{box-shadow:0 0 0 2px #e8a040,0 4px 12px #5a3a1a77}
+#album .pol .ph{width:100%;aspect-ratio:4/3;height:auto;display:block;background:#d8ccb0}
+#album .pol .cap{font:400 .62em/1.2 "Ma Shan Zheng","Noto Serif SC",serif;color:#4a3420;text-align:center}
+#album .pol.empty{opacity:.45;cursor:default}
+@media (max-width:700px){#album .book{grid-template-columns:minmax(0,1fr);height:auto;max-height:88%;overflow-y:auto}#album .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #endtx{inset:0;display:grid;place-content:center;text-align:center;background:#03060ef2;font:500 1.05em/1.9 "Noto Serif SC",serif;padding:4%}
 #endtx p:empty{height:.8em}
 #endtx p{margin:0;opacity:0;transition:opacity 2s}
@@ -136,9 +153,11 @@ canvas{width:100%;height:100%;display:block}
   <div id="bark" hidden></div>
   <div id="hint" hidden></div>
   <div id="toast" hidden></div>
-  <div id="dlg" class="pe" hidden><span class="nm"></span><div class="tx"></div><span class="more">▼</span></div>
+  <div id="dlg" class="pe" hidden><span class="nm"></span><div class="tx"></div><span class="more">▼</span><span class="skip" title="跳过这段对话（Tab）">跳过 ⏭</span></div>
+  <div id="combo" hidden><b>0</b>连击</div>
+  <button id="pauseBtn" class="pe" hidden aria-label="暂停">❚❚</button>
   <div id="choices" class="pe" hidden></div>
-  <div id="album" class="pe" hidden><h3>一起留下的东西</h3><div class="grid"></div><div class="memo"></div><button class="btn" id="albumClose">合上相册</button></div>
+  <div id="album" class="pe" hidden><div class="book"><div class="pg left"><h3>想一直记住的那一晚</h3><p class="to">To 一起赶过末班车的你</p><div class="side"></div><div class="memo"></div></div><div class="pg right"><div class="grid"></div></div></div><button class="btn" id="albumClose">合上相册</button></div>
   <button id="stay" class="btn pe" hidden>该出发了</button>
   <div id="card" hidden><div class="no"></div><div class="zh"></div><div class="en"></div></div>
   <div id="endtx" class="pe" hidden></div>
@@ -150,6 +169,7 @@ canvas{width:100%;height:100%;display:block}
   </div>
   <div id="mpanel" class="pe" hidden><h3>背景音乐</h3><p class="note">可以为每一章选择你自己设备里的音乐文件。文件只保存在这台设备的浏览器里，不会上传；别人打开链接时听到的仍是默认配乐。</p><div class="rows"></div><button class="btn" id="mClose">完成</button></div>
   <div id="lbPanel" class="pe" hidden><h3>排行榜</h3><div class="res"></div><div class="lbList"></div><p class="lbNote"></p><button class="btn" id="lbClose">完成</button></div>
+  <div id="pause" class="pe" hidden><h3>暂停</h3><div class="pbtns"><button class="btn main" id="pResume">继续游戏</button><button class="btn" id="pRestart">重新开始本章</button><button class="btn" id="pTitle">回到标题</button></div><p class="keys">←→ 移动 · 空格 跳跃 / 合击 · ↓ 低头 · K 冲刺 / 守护 · J 射击 · E 互动 · Tab 跳过对话 · Esc / P 暂停</p></div>
   <div id="fade"></div>
  </div>
 </div>
