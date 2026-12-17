@@ -2,6 +2,8 @@
 // Steering runs through a PID controller the player tunes before the start.
 import Phaser from 'phaser';
 import { makeSledTextures } from '../textures';
+import { makeTownTextures } from '../townArt';
+import { Kitchen } from './festGames';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080, SEG = 200, ROAD = 2200, DRAW = 220, CAM_H = 1100, FOV = 100, DEPTH = 1 / Math.tan((FOV / 2) * Math.PI / 180);
@@ -23,7 +25,7 @@ export class Sled extends Phaser.Scene {
   pid = { kp: 2.4, ki: .4, kd: .9 }; yaw = 0; eInt = 0; ePrev = 0; integ = 1; drift = 0; driftOn = false; boost = 0; boostT = 0; air = 0; airMax = 0; pitch = 0; raceT = 0; stage = 0; avaZ = 0; meltG = 1; busy = true; tuning = false; cp = 0; rescue: any = null; shake = 0; nearN = 0; landN = 0; crashT = 0; sled!: Phaser.GameObjects.Image; sky!: Phaser.GameObjects.Image; mtn!: Phaser.GameObjects.TileSprite; flash = 0; said = new Set<string>(); stageStart: number[] = [];
 
   create() {
-    const bt = BT(); this.tok = bt.tok(); makeSledTextures(this);
+    const bt = BT(); this.tok = bt.tok(); makeSledTextures(this); makeTownTextures(this);
     Object.assign(this, { pos: 0, speed: 0, px: 0, yaw: 0, eInt: 0, integ: 1, drift: 0, boost: 0, air: 0, raceT: 0, stage: 0, meltG: 1, busy: true, cp: 0, rescue: null, nearN: 0, landN: 0 });
     this.said.clear(); this.pool = [];
     if (bt.G.pid) Object.assign(this.pid, bt.G.pid);
@@ -32,9 +34,9 @@ export class Sled extends Phaser.Scene {
     this.g = this.add.graphics().setDepth(-10);
     this.sled = this.add.image(W / 2, H - 40, 'sSled').setOrigin(.5, 1).setDepth(9000).setScale(1.05);
     this.build();
-    const kb = this.input.keyboard!; this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,K,SHIFT,E,SPACE,ENTER,J', false);
-    this.makeHud(); bt.AU.play('sled', 1); bt.AU.wind(.35);
-    this.tune();
+    const kb = this.input.keyboard!; this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,K,SHIFT,E,SPACE,ENTER,J,ONE,TWO,THREE', false);
+    this.makeHud(); bt.AU.play('meet', 1); bt.AU.wind(.15);
+    this.cook();
   }
 
   // ---------- track ----------
@@ -70,6 +72,18 @@ export class Sled extends Phaser.Scene {
   }
   segAt(z: number) { return this.segs[Math.floor(z / SEG) % this.segs.length]; }
 
+  // ---------- the soup kitchen: the cooking tutorial and the first sign of Dream's fire ----------
+  mini: any = null;
+  async cook() {
+    const bt = BT(), tok = this.tok; await bt.fade(0, .6); if (!bt.alive(tok)) return;
+    await bt.card('CHAPTER 03', '失控的雪橇', 'Faster Than the Wind', 2.6); if (!bt.alive(tok)) return;
+    await bt.say(['|Deansgate 的尽头，路边的热汤摊没人看着，炉子冻得点不着火。', 'yao|我来。', '|Dream 拢起双手凑到炉口。她的手心里亮起一小团橘色的火——炉子「噗」地一声着了。', 'me|……你刚才是怎么做到的？', 'yao|我外婆说，心里有火的人不会被冻住。', 'yao|……别问。我自己也不知道。今晚之前它从来没这样过。', 'yao|既然炉子着了——做碗汤再走。酸甜苦辣都要有，不放香菜。']); if (!bt.alive(tok)) return;
+    bt.addClue('fire');
+    await new Promise<void>(res => { this.mini = new Kitchen(this, bt.G.gender, () => { this.mini = null; res(); }, true); }); if (!bt.alive(tok)) return;
+    bt.addMem('soup');
+    await bt.say(['yao|酸是我想家，甜是今晚，苦是赶不上车，辣是——我就是爱吃辣。', 'yao|好了，吃饱了。……那边停着一架雪橇。就是它！', 'me|这东西有刹车吗？', 'yao|设计图上应该是有的。放心，我们俩加起来学过一整学期的控制理论。', 'yao|出发前，先把转向的控制参数调一下。']); if (!bt.alive(tok)) return;
+    bt.AU.play('sled', 1); bt.AU.wind(.35); this.tune();
+  }
   // ---------- PID tuning ----------
   tune() {
     const bt = BT(); this.tuning = true; const cont = this.add.container(0, 0).setDepth(20000); let sel = 0;
@@ -103,7 +117,6 @@ export class Sled extends Phaser.Scene {
       draw();
     };
     kb.on('keydown', onKey);
-    bt.fade(0, .5);
   }
   async go() {
     const bt = BT(), tok = this.tok;
@@ -115,6 +128,7 @@ export class Sled extends Phaser.Scene {
   // ---------- update ----------
   update(_t: number, dms: number) {
     const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .05);
+    if (this.mini) { if (!bt.paused()) this.mini.update(dt); return; }
     if (!bt.paused() && !this.tuning) this.step(dt, this.busy || bt.UI.active());
     this.render();
   }
