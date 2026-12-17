@@ -5,6 +5,8 @@ import { makeTextures } from './textures';
 import { Undercroft } from './scenes/Undercroft';
 import { Sled } from './scenes/Sled';
 import { Town } from './scenes/Town';
+import { Mirror } from './scenes/Mirror';
+import { TrainDef } from './scenes/TrainDef';
 
 const s = document.createElement('script');
 s.textContent = legacySrc;
@@ -32,7 +34,7 @@ function ensureGame() {
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     physics: { default: 'arcade', arcade: { debug: false } },
     render: { antialias: true, roundPixels: false },
-    scene: [Boot, Undercroft, Sled, Town],
+    scene: [Boot, Undercroft, Sled, Town, Mirror, TrainDef],
   });
   (window as any).__ph = game;
   return game;

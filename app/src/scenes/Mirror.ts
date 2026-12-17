@@ -1,0 +1,142 @@
+// CHAPTER 08 — 钟楼镜廊 · a five-layer mirror puzzle: two agents, one controller.
+// Layers: sync · mirrored · take turns · frictionless gravity with portals · a time echo of yourself.
+import Phaser from 'phaser';
+import LEVELS from '../mirror_levels.json';
+import { makeTownTextures } from '../townArt';
+
+const BT = () => (window as any).BT;
+const T = 100, GX = [60, 960], GY = 120;
+type V = [number, number];
+const DIR: Record<string, V> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const LINES = [
+  ['yao|这条镜廊……镜子里的我被困住了。', 'yao|我们俩只能一起动：你往哪走，我也往哪走。', 'yao|两个智能体，同一个控制输入——环境不同，结果就不同。利用墙把我们错开。'],
+  ['yao|第二层的镜子是反的。你往左，我往右。', 'yao|镜像映射，x 变成 -x。线性变换，别慌。'],
+  ['yao|这一层可以分开行动了——按空格切换你控制谁。', 'yao|你那边的机关开我这边的门，我这边的机关开你那边的门。分布式协作。'],
+  ['yao|地板没有摩擦了……一动就停不下来。', 'yao|紫色的门是空间折叠，进去会从另一扇出来。', 'yao|想清楚再动——一旦启动，系统就停不下来。'],
+  ['yao|最后一层。三块机关要同时踩下。', 'yao|可我们只有两个人……', 'yao|……不对。按 E 录下你的动作，再按 E 时间倒回，过去的你会再走一遍。', 'yao|过去的你也是你。三个智能体，一个目标。'],
+];
+
+export class Mirror extends Phaser.Scene {
+  constructor() { super('Mirror'); }
+  tok = 0; lv = 0; L: any; gl: string[] = []; gr: string[] = []; p: V = [0, 0]; d: V = [0, 0]; ctrl = 0; moves = 0; hist: any[] = []; busy = true; anim = 0; rep = 0; heldDir = ''; prevHeld: Record<string, boolean> = {};
+  rec: { on: boolean; start: any; moves: string[] } = { on: false, start: null, moves: [] }; echo: { pos: V; moves: string[]; i: number } | null = null; latched = false;
+  g!: Phaser.GameObjects.Graphics; ps!: Phaser.GameObjects.Image; ds!: Phaser.GameObjects.Image; es!: Phaser.GameObjects.Image; hud!: Phaser.GameObjects.Text; keys: any;
+
+  create() {
+    const bt = BT(); this.tok = bt.tok(); makeTownTextures(this); this.lv = 0;
+    this.add.rectangle(0, 0, 1920, 1080, 0x1a1238).setOrigin(0).setDepth(-10);
+    for (let i = 0; i < 40; i++) this.add.circle(Phaser.Math.Between(0, 1920), Phaser.Math.Between(0, 1080), Phaser.Math.Between(1, 3), 0xffe7b0, .5).setDepth(-9);
+    this.g = this.add.graphics();
+    this.ps = this.add.image(0, 0, bt.G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .85).setScale(.75).setDepth(10);
+    this.ds = this.add.image(0, 0, 'tDream').setOrigin(.5, .85).setScale(.75).setDepth(10).setFlipX(true);
+    this.es = this.add.image(0, 0, bt.G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .85).setScale(.75).setDepth(9).setAlpha(.45).setTint(0x9fd8ff).setVisible(false);
+    this.hud = this.add.text(960, 30, '', { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '30px', color: '#ffe7b0', align: 'center' }).setOrigin(.5, 0).setDepth(20);
+    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,E,Z,R', false);
+    bt.AU.play('meet', 1); this.start();
+  }
+  async start() {
+    const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;
+    await bt.card('CHAPTER 08', '钟楼镜廊', 'The Mirror Hall', 2.6); if (!bt.alive(tok)) return;
+    await bt.say(['|通往钟楼顶端的长廊两侧全是镜子。', 'yao|1948 年，曼大造出了世界上第一台能存储程序的电子计算机。Turing 后来也在这里写过程序。', 'yao|我们今晚只需要让一口钟重新走起来——应该不难吧？']); if (!bt.alive(tok)) return;
+    this.loadLayer(0);
+  }
+  async loadLayer(i: number) {
+    const bt = BT(), tok = this.tok; this.lv = i; this.L = (LEVELS as any)[i]; this.gl = this.L.L.slice(); this.gr = this.L.R.slice();
+    this.p = this.find(this.gl, 'P'); this.d = this.find(this.gr, 'P'); this.ctrl = 0; this.moves = 0; this.hist = []; this.echo = null; this.rec = { on: false, start: null, moves: [] }; this.latched = false; this.es.setVisible(false);
+    this.busy = true; this.place(true);
+    await bt.card('LAYER ' + (i + 1), this.L.name, '', 1.6); if (!bt.alive(tok)) return;
+    await bt.say(LINES[i]); if (!bt.alive(tok)) return;
+    bt.hint(this.L.tip + '<br><kbd>方向键</kbd> 移动 · <kbd>Z</kbd> 撤销 · <kbd>R</kbd> 重来' + (this.L.rule === 'switch' ? ' · <kbd>空格</kbd> 切换' : '') + (this.L.rule === 'echo' ? ' · <kbd>E</kbd> 录制 / 回溯' : ''), 12);
+    this.busy = false;
+  }
+  find(g: string[], c: string): V { for (let y = 0; y < g.length; y++) { const x = g[y].indexOf(c); if (x >= 0) return [x, y]; } return [0, 0]; }
+  all(g: string[], c: string): V[] { const r: V[] = []; g.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === c) r.push([x, y]); })); return r; }
+  at(v: V, w: V) { return v[0] === w[0] && v[1] === w[1]; }
+  doorOpen(side: 'L' | 'R') {
+    if (this.L.rule === 'echo') return this.latched;
+    if (side === 'L') return this.all(this.gr, 'a').some(q => this.at(q, this.d));
+    return this.all(this.gl, 'b').some(q => this.at(q, this.p));
+  }
+  blocked(side: 'L' | 'R', x: number, y: number) { const g = side === 'L' ? this.gl : this.gr; const c = g[y]?.[x]; if (!c || c === '#') return true; if (c === 'A' && side === 'L') return !this.doorOpen('L'); if (c === 'B' && side === 'R') return !this.doorOpen('R'); if (c === 'D') return !this.doorOpen(side); return false; }
+  step(side: 'L' | 'R', v: V, d: V): V {
+    let [x, y] = v; const g = side === 'L' ? this.gl : this.gr;
+    if (this.L.rule === 'slide') { while (!this.blocked(side, x + d[0], y + d[1])) { x += d[0]; y += d[1]; if (g[y][x] === 'O') { const o = this.all(g, 'O').find(q => q[0] !== x || q[1] !== y); if (o) { [x, y] = o; } break; } } return [x, y]; }
+    return this.blocked(side, x + d[0], y + d[1]) ? [x, y] : [x + d[0], y + d[1]];
+  }
+  act(dir: string) {
+    const bt = BT(); const d = DIR[dir]; this.hist.push({ p: [...this.p], d: [...this.d], ctrl: this.ctrl, echo: this.echo ? { ...this.echo, pos: [...this.echo.pos] } : null, rec: { ...this.rec, moves: [...this.rec.moves] }, latched: this.latched });
+    const r = this.L.rule;
+    if (r === 'switch') { if (this.ctrl === 0) this.p = this.step('L', this.p, d); else this.d = this.step('R', this.d, d); }
+    else { this.p = this.step('L', this.p, d); this.d = this.step('R', this.d, r === 'mirror' ? [-d[0], d[1]] : d); }
+    if (r === 'echo') { if (this.rec.on) this.rec.moves.push(dir); if (this.echo && this.echo.i < this.echo.moves.length) { this.echo.pos = this.step('L', this.echo.pos, DIR[this.echo.moves[this.echo.i]]); this.echo.i++; } this.checkPlates(); }
+    this.moves++; bt.AU.sfx('blip', 700 + (this.moves % 5) * 80); this.place(false); this.check();
+  }
+  checkPlates() {
+    if (this.latched) return; const pl = this.all(this.gl, 'x'), pr = this.all(this.gr, 'x')[0]; const e = this.echo?.pos;
+    const onL = pl.filter(q => this.at(q, this.p) || (e && this.at(q, e))).length; const sameSpot = e && this.at(e, this.p);
+    if (onL === 2 && !sameSpot && this.at(pr, this.d)) { this.latched = true; BT().AU.sfx('gate'); this.cameras.main.flash(300, 255, 230, 160); BT().bark('三块一起——门开了！'); }
+  }
+  async check() {
+    const bt = BT(), tok = this.tok;
+    if (this.at(this.p, this.find(this.gl, 'G')) && this.at(this.d, this.find(this.gr, 'G'))) {
+      this.busy = true; bt.AU.sfx('perfect'); this.cameras.main.flash(400, 255, 240, 200); bt.bond(2);
+      await new Promise(r => this.time.delayedCall(700, r)); if (!bt.alive(tok)) return;
+      const praise = ['可以啊，有点东西。', '完美同步！', '我们配合得越来越好了。', '……这都能想到？', '过去的你，现在的你，还有我。'];
+      await bt.say(['yao|' + praise[this.lv] + '（' + this.moves + ' 步）']); if (!bt.alive(tok)) return;
+      if (this.lv < 4) this.loadLayer(this.lv + 1); else this.finish();
+    }
+  }
+  async finish() {
+    const bt = BT(), tok = this.tok;
+    await bt.say(['|最后一面镜子碎开，Dream 从镜子那一边跌了出来，正好撞在你身上。', 'yao|……哎哟。', 'yao|你刚才，连我那边的路都替我看了。', 'me|你也一直跟着我的节奏走。', 'yao|这就叫——默契？']); if (!bt.alive(tok)) return;
+    bt.afterMirror();
+  }
+  toggleRecord() {
+    const bt = BT(); if (this.L.rule !== 'echo') return;
+    if (!this.rec.on) { this.rec = { on: true, start: { p: [...this.p], d: [...this.d] }, moves: [] }; this.echo = null; this.es.setVisible(false); bt.bark('开始录了——走吧。'); bt.AU.sfx('shield'); }
+    else { const m = this.rec.moves.slice(); this.p = this.rec.start.p; this.d = this.rec.start.d; this.echo = { pos: [...this.rec.start.p] as V, moves: m, i: 0 }; this.rec.on = false; this.es.setVisible(true); this.cameras.main.flash(250, 160, 220, 255); bt.AU.sfx('toll', .6); bt.bark('时间倒回去了。过去的你会把刚才那 ' + m.length + ' 步再走一遍。'); this.place(false); }
+  }
+  undo() { const h = this.hist.pop(); if (!h) return; this.p = h.p; this.d = h.d; this.ctrl = h.ctrl; this.echo = h.echo; this.rec = h.rec; this.latched = h.latched; this.es.setVisible(!!this.echo); this.moves = Math.max(0, this.moves - 1); this.place(false); }
+  edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
+  update(_t: number, dms: number) {
+    const bt = BT(); if (!bt || !bt.alive(this.tok)) return; this.draw();
+    if (bt.paused() || this.busy || bt.UI.active()) return; const k = this.keys, JD = Phaser.Input.Keyboard.JustDown;
+    const map: [string, any[]][] = [['up', [k.UP, k.W]], ['down', [k.DOWN, k.S]], ['left', [k.LEFT, k.A]], ['right', [k.RIGHT, k.D]]];
+    for (const [dir, ks] of map) { const down = ks.some((q: any) => q.isDown) || bt.held(dir); const just = ks.some((q: any) => JD(q)) || this.edge(dir);
+      if (just) { this.act(dir); this.rep = .28; this.heldDir = dir; } else if (down && this.heldDir === dir) { this.rep -= dms / 1000; if (this.rep <= 0) { this.rep = .13; this.act(dir); } } else if (!down && this.heldDir === dir) this.heldDir = ''; }
+    if ((JD(k.SPACE) || this.edge('jump')) && this.L.rule === 'switch') { this.ctrl = 1 - this.ctrl; bt.AU.sfx('blip', 1200); }
+    if (JD(k.E) || this.edge('act')) this.toggleRecord();
+    if (JD(k.Z)) this.undo();
+    if (JD(k.R)) { this.load2(); }
+  }
+  load2() { this.gl = this.L.L.slice(); this.gr = this.L.R.slice(); this.p = this.find(this.gl, 'P'); this.d = this.find(this.gr, 'P'); this.moves = 0; this.hist = []; this.echo = null; this.rec = { on: false, start: null, moves: [] }; this.latched = false; this.es.setVisible(false); this.ctrl = 0; this.place(true); }
+  px(side: number, v: V) { return { x: GX[side] + v[0] * T + T / 2, y: GY + v[1] * T + T / 2 }; }
+  place(snap: boolean) {
+    const a = this.px(0, this.p), b = this.px(1, this.d); const dur = this.L?.rule === 'slide' ? 220 : 90;
+    for (const [spr, q] of [[this.ps, a], [this.ds, b]] as any) { if (snap) spr.setPosition(q.x, q.y + 30); else this.tweens.add({ targets: spr, x: q.x, y: q.y + 30, duration: dur, ease: 'Quad.easeOut' }); }
+    if (this.echo) { const e = this.px(0, this.echo.pos); if (snap) this.es.setPosition(e.x, e.y + 30); else this.tweens.add({ targets: this.es, x: e.x, y: e.y + 30, duration: dur }); }
+  }
+  draw() {
+    const g = this.g; g.clear(); if (!this.L) return; const t = this.time.now / 1000;
+    [this.gl, this.gr].forEach((grid, side) => {
+      const ox = GX[side], warm = side === 0;
+      g.fillStyle(warm ? 0x3a2a5a : 0x2a3a6a, 1).fillRoundedRect(ox - 16, GY - 16, 9 * T + 32, 9 * T + 32, 24);
+      g.lineStyle(6, warm ? 0xffd47a : 0x9fd8ff, .9).strokeRoundedRect(ox - 16, GY - 16, 9 * T + 32, 9 * T + 32, 24);
+      grid.forEach((row, y) => [...row].forEach((c, x) => {
+        const X = ox + x * T, Y = GY + y * T;
+        if (c === '#') { g.fillStyle(warm ? 0x6a4a8a : 0x4a6aa8, 1).fillRoundedRect(X + 3, Y + 3, T - 6, T - 6, 14); g.fillStyle(0xffffff, .18).fillRoundedRect(X + 8, Y + 6, T - 16, 12, 6); return; }
+        g.fillStyle((x + y) % 2 ? (warm ? 0xfff0d8 : 0xe0f0ff) : (warm ? 0xffe6c4 : 0xd0e6ff), 1).fillRect(X, Y, T, T);
+        if (c === 'G') { g.fillStyle(warm ? 0xffd47a : 0x9fd8ff, .55 + .25 * Math.sin(t * 3)).fillCircle(X + T / 2, Y + T / 2, 36); g.lineStyle(4, 0xffffff, 1).strokeCircle(X + T / 2, Y + T / 2, 36); }
+        if (c === 'a' || c === 'b' || c === 'x') { const on = (c === 'b' && this.at([x, y], this.p)) || (c === 'a' && this.at([x, y], this.d)) || (c === 'x' && ((side === 0 && (this.at([x, y], this.p) || (this.echo && this.at([x, y], this.echo.pos)))) || (side === 1 && this.at([x, y], this.d)))); g.fillStyle(on ? 0x5affa0 : 0xff8a5a, 1).fillRoundedRect(X + 18, Y + 18, T - 36, T - 36, 10); g.lineStyle(3, 0x3a2a3a, .5).strokeRoundedRect(X + 18, Y + 18, T - 36, T - 36, 10); }
+        if (c === 'A' || c === 'B' || c === 'D') { const open = this.doorOpen(c === 'B' ? 'R' : c === 'A' ? 'L' : (side ? 'R' : 'L')); if (!open) { g.fillStyle(0x9fe0ff, .9).fillRoundedRect(X + 6, Y + 6, T - 12, T - 12, 8); g.lineStyle(3, 0xffffff, .8); for (let i = 0; i < 3; i++) g.lineBetween(X + 20 + i * 25, Y + 10, X + 10 + i * 25, Y + T - 10); } else { g.lineStyle(3, 0x9fe0ff, .5).strokeRoundedRect(X + 6, Y + 6, T - 12, T - 12, 8); } }
+        if (c === 'O') { for (let i = 0; i < 4; i++) { g.lineStyle(5, 0xc08aff, .9 - i * .2).strokeCircle(X + T / 2, Y + T / 2, 12 + i * 9 + Math.sin(t * 4 + i) * 3); } }
+        if (c === 'P') { }
+      }));
+    });
+    // which one is controlled
+    if (this.L.rule === 'switch') { const q = this.ctrl === 0 ? this.px(0, this.p) : this.px(1, this.d); g.lineStyle(5, 0xffffff, .9).strokeCircle(q.x, q.y + 10, 46 + Math.sin(t * 6) * 4); }
+    if (this.rec.on) { g.fillStyle(0xff3a4a, .6 + .4 * Math.sin(t * 8)).fillCircle(GX[0] + 30, GY - 60, 14); }
+    const ruleName = ({ sync: '同步', mirror: '镜像（左右相反）', switch: '交替（空格切换 · 当前：' + (this.ctrl ? 'Dream' : '你') + '）', slide: '无摩擦滑行', echo: this.rec.on ? '回声 · 录制中 ' + this.rec.moves.length + ' 步（再按 E 倒回）' : this.echo ? '回声 · 过去的你：第 ' + this.echo.i + '/' + this.echo.moves.length + ' 步' : '回声（按 E 开始录制）' } as any)[this.L.rule];
+    this.hud.setText(this.L.name + '   ·   ' + ruleName + '   ·   ' + this.moves + ' 步');
+  }
+}
