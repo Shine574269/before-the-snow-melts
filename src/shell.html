@@ -69,6 +69,7 @@ canvas{width:100%;height:100%;display:block}
 #mpanel .lb{flex:1;display:flex;flex-direction:column;font-size:.72em;line-height:1.35}
 #mpanel .lb span{color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mpanel .row .btn{font-size:.62em;padding:.55em 1em;min-height:32px;white-space:nowrap}
+#cal{z-index:25;inset:0;background:radial-gradient(ellipse at 50% 30%,#1a2a52f2,#050a18f9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7em;padding:4% 8%;text-align:center;color:#dfe8ff}#cal h3{margin:0;font:600 1.4em "Noto Serif SC",serif;color:#ffe7b0}#cal p{margin:0;font-size:.75em;line-height:1.7;color:#b8c6e8;max-width:32em}#cal .dot{width:4.5em;height:4.5em;border-radius:50%;background:radial-gradient(circle,#ffe7b0,#ff9a5a);box-shadow:0 0 30px #ffb07a88;opacity:.25;cursor:pointer;touch-action:none}#cal .res{font-size:.8em;color:#ffe7b0;min-height:1.4em}#cal .row{display:flex;gap:.6em;flex-wrap:wrap;justify-content:center}
 #lbPanel{inset:0;background:radial-gradient(ellipse at 50% 20%,#1a2a52f2,#050a18f9);display:flex;flex-direction:column;align-items:center;gap:.5em;padding:3.5% 5%;overflow-y:auto}
 #lbPanel h3{margin:0;font:700 1.2em "Noto Serif SC",serif}
 #lbPanel .res{display:flex;flex-direction:column;align-items:center;gap:.35em}
@@ -106,6 +107,7 @@ canvas{width:100%;height:100%;display:block}
 #album .taste{display:flex;align-items:center;gap:.5em;font:400 .7em "Ma Shan Zheng","Noto Serif SC",serif;color:#6a4a2a;margin-bottom:.8em}
 #album .tb{flex:1;display:flex;height:1.4em;border-radius:99px;overflow:hidden;box-shadow:0 1px 2px #0003}
 #album .tb i{display:grid;place-items:center;font-style:normal;color:#2a1810;font-weight:700}
+#album .clues{display:flex;flex-wrap:wrap;gap:.3em;margin-bottom:.8em;font:400 .62em "Ma Shan Zheng","Noto Serif SC",serif}#album .clues b{width:100%;color:#5a3a1e;font-size:1.15em;font-weight:400}#album .clues button{font:inherit;padding:.15em .5em;border:1px dashed #b89a6a;border-radius:3px;background:none;color:#a08a6a;cursor:default}#album .clues button.on{background:#e8f0d8;border-style:solid;color:#3a5a2a;cursor:pointer}
 #album .ach{display:flex;flex-wrap:wrap;gap:.3em;margin-bottom:.8em;font:400 .62em "Ma Shan Zheng","Noto Serif SC",serif}#album .ach b{width:100%;color:#5a3a1e;font-size:1.15em;font-weight:400}#album .ach span{padding:.15em .5em;border:1px dashed #b89a6a;border-radius:99px;color:#a08a6a}#album .ach span.on{background:#ffe8b0;border-style:solid;color:#8a4a1e}
 #album .memo{font:400 .85em/1.6 "Ma Shan Zheng","Noto Serif SC",serif;color:#4a3420}
 #album .memo b{display:block;color:#b8452e;font-size:1.15em;margin-bottom:.2em}
@@ -164,12 +166,13 @@ canvas{width:100%;height:100%;display:block}
   <div id="endtx" class="pe" hidden></div>
   <div id="menu" class="pe" hidden>
    <h2>在雪融化之前</h2><div class="en">Before the Snow Melts</div>
-   <nav><button class="main" id="bStart">开始旅程</button><button id="bCont" hidden>继续</button><button id="bBoard" hidden>排行榜</button><button id="bAlbum" hidden>相册</button><button id="bQuiz" hidden>Dream 小测验</button><button id="bMusic" hidden>背景音乐</button><div id="chsel"></div></nav>
+   <nav><button class="main" id="bStart">开始旅程</button><button id="bCont" hidden>继续</button><button id="bBoard" hidden>排行榜</button><button id="bAlbum" hidden>相册</button><button id="bQuiz" hidden>Dream 小测验</button><button id="bMusic" hidden>背景音乐</button><button id="bCal">节拍校准</button><div id="chsel"></div></nav>
    <div id="pick" hidden><div class="q">在出发之前——你是？</div><div class="opts"><button data-g="m"><canvas width="16" height="20"></canvas><span>男生</span></button><button data-g="f"><canvas width="16" height="20"></canvas><span>女生</span></button></div><button class="back" id="pickBack">返回</button></div>
    <div class="tip">献给 UoM MSc Robotics 的同学们 · 建议佩戴耳机 · 约 45 分钟 · 通关后解锁排行榜</div>
   </div>
   <div id="mpanel" class="pe" hidden><h3>背景音乐</h3><p class="note">可以为每一章选择你自己设备里的音乐文件。文件只保存在这台设备的浏览器里，不会上传；别人打开链接时听到的仍是默认配乐。</p><div class="rows"></div><button class="btn" id="mClose">完成</button></div>
-  <div id="lbPanel" class="pe" hidden><h3>排行榜</h3><div class="res"></div><div class="lbList"></div><p class="lbNote"></p><button class="btn" id="lbClose">完成</button></div>
+  <div id="cal" class="pe" hidden><h3>节拍校准</h3><p>蓝牙耳机或部分设备的声音会比画面晚一点，会影响心跳和节奏的判定。<br>点「开始」，跟着鼓点按空格（或点圆点），一共 12 拍。</p><div class="dot"></div><div class="res"></div><div class="row"><button class="btn go">开始</button><button class="btn rs">归零</button><button class="btn cl">完成</button></div></div>
+<div id="lbPanel" class="pe" hidden><h3>排行榜</h3><div class="res"></div><div class="lbList"></div><p class="lbNote"></p><button class="btn" id="lbClose">完成</button></div>
   <div id="pause" class="pe" hidden><h3>暂停</h3><div class="pbtns"><button class="btn main" id="pResume">继续游戏</button><button class="btn" id="pRestart">重新开始本章</button><button class="btn" id="pTitle">回到标题</button></div><p class="keys">←→ 移动 · 空格 跳跃 / 合击 · ↓ 低头 · K 冲刺 / 守护 · J 射击 · E 互动 · Tab 跳过对话 · Esc / P 暂停</p></div>
   <div id="fade"></div>
  </div>

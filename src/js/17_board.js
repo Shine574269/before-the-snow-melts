@@ -4,7 +4,7 @@
 const BOARD={db:null,uid:null,rows:[],live:false,local:[]};
 function runReset(){G.run={play:0,perf:0,joints:0,full:true};save()}
 function runScore(){const r=G.run||{play:0,perf:0,joints:0},mem=G.mem.length,fails=G.fails||0;
- const parts=[['基础分',5000],['纪念品 ×'+mem,mem*500],['完美同步 ×'+r.perf,r.perf*120],['同步合击 ×'+r.joints,r.joints*40],['用时奖励',Math.max(0,Math.round(2400-r.play))],['击败敌人',Math.round(((G.run&&G.run.pts)||0)/2)],['射击摊',Math.round(((G.run&&G.run.shoot)||0)/5)],['了解 Dream '+((G.run&&G.run.quiz)||0)+'/6',((G.run&&G.run.quiz)||0)*150],['失误 ×'+fails,-Math.min(3000,fails*60)]];
+ const parts=[['基础分',5000],['纪念品 ×'+mem,mem*500],['完美同步 ×'+r.perf,r.perf*120],['同步合击 ×'+r.joints,r.joints*40],['线索 ×'+(G.clues||[]).length,(G.clues||[]).length*250],['隐藏成就 ×'+(G.ach||[]).length,(G.ach||[]).length*300],['推理正确 ×'+((G.run&&G.run.deduce)||0),((G.run&&G.run.deduce)||0)*300],['记忆锁',((G.run&&G.run.memg)||0)*100],['用时奖励',Math.round(1000*Math.exp(-(r.play||0)/3600))],['击败敌人',Math.round(((G.run&&G.run.pts)||0)/2)],['射击摊',Math.round(((G.run&&G.run.shoot)||0)/5)],['了解 Dream '+((G.run&&G.run.quiz)||0)+'/6',((G.run&&G.run.quiz)||0)*150],['失误 ×'+fails,-Math.min(3000,fails*60)]];
  return{parts,total:Math.max(0,parts.reduce((a,p)=>a+p[1],0)),mins:Math.round(r.play/60)}}
 function lbLoadLocal(){try{BOARD.local=JSON.parse(localStorage.getItem('btsm-lb')||'[]')}catch(e){BOARD.local=[]}}
 function lbSaveLocal(){try{localStorage.setItem('btsm-lb',JSON.stringify(BOARD.local.slice(0,20)))}catch(e){}}

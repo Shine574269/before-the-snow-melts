@@ -26,6 +26,8 @@ function ChMirror(){
    if(S.d>=LEN){S.done=true;finish()}}};
  async function finish(){const tok=sceneTok;S.ctrl=false;AU.sfx('pickup');await wait(.8);if(!alive(tok))return;
   await say(['|最后一面镜子碎开，Dream 从镜子那一边跌了出来，正好撞在你身上。','yao|……哎哟。','yao|你刚才，连我那边的路都替我看了。','me|你也一直跟着我的节奏跳。','yao|这就叫——默契？','yao|走吧。钟楼顶上，那口钟在等我们。']);
+  await say(['|钟楼顶层的门上没有锁孔，只有一圈发光的相框——是你们今晚的回忆。','yao|记忆锁。按它亮起来的顺序，把回忆重新排一遍。']);if(!alive(tok))return;
+  await memGame();if(!alive(tok))return;await say(['|咔哒。门开了。']);if(!alive(tok))return;await deduce();if(!alive(tok))return;
   await fade(1,.6);if(!alive(tok))return;FROM_MIRROR=true;go(Ch5);S.isCh=true}
  function block(x,lane,k){const top=lane==='b';const y0=top?FLOOR:MID-60;
   if(k==='low'){const y=top?FLOOR-12:MID-60;ctx.fillStyle=lg(x-6,0,x+6,0,['#5a6a9a','#a8c0f0','#5a6a9a']);rr(x-6,y,12,12,2);ctx.fill();ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(x-5,top?y+1:y+10,10,1)}

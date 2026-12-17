@@ -108,7 +108,7 @@ function ChFest(){
   Object.assign(MC,{t:-1.5,notes,hit:0,perfect:0,miss:0,combo:0,best:0,beat:-1,judge:'',jt:0});S.mode='music';AU.play(null,.4);hint('<kbd>←</kbd><kbd>↓</kbd><kbd>↑</kbd><kbd>→</kbd> 在音符落到线上时按下',4)}
  function updMusic(dt){const m=MC;m.t+=dt;m.jt-=dt;const spb=60/BPM,beat=Math.floor(m.t/spb);
   if(beat>m.beat&&m.t>=0){m.beat=beat;if(AU.ok()){const t=AU.c.currentTime+.01;if(beat%2===0)INS.kick(t,.3);INS.hat(t,.03);const ch=[[48,55,64],[45,52,60],[41,48,57],[43,50,59]][(beat/4|0)%4];if(beat%4===0){INS.bass(t,mf(ch[0]),spb*3.5,.08);INS.piano(t,mf(ch[1]+12),.04,1.6);INS.piano(t,mf(ch[2]+12),.035,1.6)}}}
-  for(const key of LANE)if(hit(key)){const l=LANE.indexOf(key);let best=null,bd=9;for(const n of m.notes){if(n.done||n.l!==l)continue;const d=Math.abs(n.b*spb-m.t);if(d<bd){bd=d;best=n}}
+  for(const key of LANE)if(hit(key)){const l=LANE.indexOf(key);let best=null,bd=9;for(const n of m.notes){if(n.done||n.l!==l)continue;const d=Math.abs(n.b*spb-(m.t-(G.lat||0)));if(d<bd){bd=d;best=n}}
    if(best&&bd<.2){best.done=1;m.hit++;m.combo++;m.best=Math.max(m.best,m.combo);const pf=bd<.08;if(pf)m.perfect++;m.judge=pf?'PERFECT':'GOOD';m.jt=.4;burst(70+l*60,150,pf?10:5,LCOL[l],50);if(AU.ok())INS.piano(AU.c.currentTime+.005,mf(MEL[(best.b*3+l)%MEL.length|0]),pf?.12:.08,1.2);if(m.combo%16===0)bark(pick(['对上了！','就是这个节奏！','台下有人在跟着拍手！']))}
    else{m.combo=0;AU.sfx('miss',.3)}}
   for(const n of m.notes)if(!n.done&&m.t-n.b*spb>.2){n.done=2;m.miss++;m.combo=0;m.judge='MISS';m.jt=.4}
@@ -152,7 +152,7 @@ function ChFest(){
   // the clock stops
   AU.cut();AU.wind(0);SNOW.dens=.2;await wait(1.2);if(!alive(tok))return;S.stop=.01;S.stopA=realT*.6;AU.sfx('toll',.8);cam.shake=3;await wait(2);if(!alive(tok))return;
   await say(['|——咚。','|市政厅的钟敲了一下，然后停住了。','|指针停在一个不是任何整点的位置。','|广场上的灯，一串一串地暗了下去。','yao|……钟停了。','yao|你听。连风声都没有了。']);if(!alive(tok))return;
-  AU.sfx('rumble',.8);AU.wind(.6);SNOW.wind=-300;SNOW.dens=1.2;SNOW.fall=1.6;cam.shake=8;S.blizzard=1;await wait(1.6);if(!alive(tok))return;
+  addClue('wish');AU.sfx('rumble',.8);AU.wind(.6);SNOW.wind=-300;SNOW.dens=1.2;SNOW.fall=1.6;cam.shake=8;S.blizzard=1;await wait(1.6);if(!alive(tok))return;
   await say(['|下一秒，暴雪从城市的每一个方向压过来。','|雪里有东西在动。几十双发着冷光的眼睛。','yao|雪魇……它们是冲着钟楼来的。不——是冲着这个广场来的。','yao|刚才那些人、那些灯、那锅汤、那场音乐会……','me|我们去把时间拿回来。','yao|……嗯。Piccadilly 方向还有一列货运列车在等信号。','yao|这次，换我们守护它们了。']);if(!alive(tok))return;
   addMem('firework');await fade(1,.8,'#f4f8ff');if(!alive(tok))return;nextCh(5)}
  function drawFire(){const f=FW;ctx.fillStyle=lg(0,0,0,H,['#050a20','#1a1a40']);ctx.fillRect(0,0,W,H);layer(BG.manc,0,46);

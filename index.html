@@ -70,6 +70,7 @@ canvas{width:100%;height:100%;display:block}
 #mpanel .lb{flex:1;display:flex;flex-direction:column;font-size:.72em;line-height:1.35}
 #mpanel .lb span{color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mpanel .row .btn{font-size:.62em;padding:.55em 1em;min-height:32px;white-space:nowrap}
+#cal{z-index:25;inset:0;background:radial-gradient(ellipse at 50% 30%,#1a2a52f2,#050a18f9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7em;padding:4% 8%;text-align:center;color:#dfe8ff}#cal h3{margin:0;font:600 1.4em "Noto Serif SC",serif;color:#ffe7b0}#cal p{margin:0;font-size:.75em;line-height:1.7;color:#b8c6e8;max-width:32em}#cal .dot{width:4.5em;height:4.5em;border-radius:50%;background:radial-gradient(circle,#ffe7b0,#ff9a5a);box-shadow:0 0 30px #ffb07a88;opacity:.25;cursor:pointer;touch-action:none}#cal .res{font-size:.8em;color:#ffe7b0;min-height:1.4em}#cal .row{display:flex;gap:.6em;flex-wrap:wrap;justify-content:center}
 #lbPanel{inset:0;background:radial-gradient(ellipse at 50% 20%,#1a2a52f2,#050a18f9);display:flex;flex-direction:column;align-items:center;gap:.5em;padding:3.5% 5%;overflow-y:auto}
 #lbPanel h3{margin:0;font:700 1.2em "Noto Serif SC",serif}
 #lbPanel .res{display:flex;flex-direction:column;align-items:center;gap:.35em}
@@ -107,6 +108,7 @@ canvas{width:100%;height:100%;display:block}
 #album .taste{display:flex;align-items:center;gap:.5em;font:400 .7em "Ma Shan Zheng","Noto Serif SC",serif;color:#6a4a2a;margin-bottom:.8em}
 #album .tb{flex:1;display:flex;height:1.4em;border-radius:99px;overflow:hidden;box-shadow:0 1px 2px #0003}
 #album .tb i{display:grid;place-items:center;font-style:normal;color:#2a1810;font-weight:700}
+#album .clues{display:flex;flex-wrap:wrap;gap:.3em;margin-bottom:.8em;font:400 .62em "Ma Shan Zheng","Noto Serif SC",serif}#album .clues b{width:100%;color:#5a3a1e;font-size:1.15em;font-weight:400}#album .clues button{font:inherit;padding:.15em .5em;border:1px dashed #b89a6a;border-radius:3px;background:none;color:#a08a6a;cursor:default}#album .clues button.on{background:#e8f0d8;border-style:solid;color:#3a5a2a;cursor:pointer}
 #album .ach{display:flex;flex-wrap:wrap;gap:.3em;margin-bottom:.8em;font:400 .62em "Ma Shan Zheng","Noto Serif SC",serif}#album .ach b{width:100%;color:#5a3a1e;font-size:1.15em;font-weight:400}#album .ach span{padding:.15em .5em;border:1px dashed #b89a6a;border-radius:99px;color:#a08a6a}#album .ach span.on{background:#ffe8b0;border-style:solid;color:#8a4a1e}
 #album .memo{font:400 .85em/1.6 "Ma Shan Zheng","Noto Serif SC",serif;color:#4a3420}
 #album .memo b{display:block;color:#b8452e;font-size:1.15em;margin-bottom:.2em}
@@ -165,12 +167,13 @@ canvas{width:100%;height:100%;display:block}
   <div id="endtx" class="pe" hidden></div>
   <div id="menu" class="pe" hidden>
    <h2>在雪融化之前</h2><div class="en">Before the Snow Melts</div>
-   <nav><button class="main" id="bStart">开始旅程</button><button id="bCont" hidden>继续</button><button id="bBoard" hidden>排行榜</button><button id="bAlbum" hidden>相册</button><button id="bQuiz" hidden>Dream 小测验</button><button id="bMusic" hidden>背景音乐</button><div id="chsel"></div></nav>
+   <nav><button class="main" id="bStart">开始旅程</button><button id="bCont" hidden>继续</button><button id="bBoard" hidden>排行榜</button><button id="bAlbum" hidden>相册</button><button id="bQuiz" hidden>Dream 小测验</button><button id="bMusic" hidden>背景音乐</button><button id="bCal">节拍校准</button><div id="chsel"></div></nav>
    <div id="pick" hidden><div class="q">在出发之前——你是？</div><div class="opts"><button data-g="m"><canvas width="16" height="20"></canvas><span>男生</span></button><button data-g="f"><canvas width="16" height="20"></canvas><span>女生</span></button></div><button class="back" id="pickBack">返回</button></div>
    <div class="tip">献给 UoM MSc Robotics 的同学们 · 建议佩戴耳机 · 约 45 分钟 · 通关后解锁排行榜</div>
   </div>
   <div id="mpanel" class="pe" hidden><h3>背景音乐</h3><p class="note">可以为每一章选择你自己设备里的音乐文件。文件只保存在这台设备的浏览器里，不会上传；别人打开链接时听到的仍是默认配乐。</p><div class="rows"></div><button class="btn" id="mClose">完成</button></div>
-  <div id="lbPanel" class="pe" hidden><h3>排行榜</h3><div class="res"></div><div class="lbList"></div><p class="lbNote"></p><button class="btn" id="lbClose">完成</button></div>
+  <div id="cal" class="pe" hidden><h3>节拍校准</h3><p>蓝牙耳机或部分设备的声音会比画面晚一点，会影响心跳和节奏的判定。<br>点「开始」，跟着鼓点按空格（或点圆点），一共 12 拍。</p><div class="dot"></div><div class="res"></div><div class="row"><button class="btn go">开始</button><button class="btn rs">归零</button><button class="btn cl">完成</button></div></div>
+<div id="lbPanel" class="pe" hidden><h3>排行榜</h3><div class="res"></div><div class="lbList"></div><p class="lbNote"></p><button class="btn" id="lbClose">完成</button></div>
   <div id="pause" class="pe" hidden><h3>暂停</h3><div class="pbtns"><button class="btn main" id="pResume">继续游戏</button><button class="btn" id="pRestart">重新开始本章</button><button class="btn" id="pTitle">回到标题</button></div><p class="keys">←→ 移动 · 空格 跳跃 / 合击 · ↓ 低头 · K 冲刺 / 守护 · J 射击 · E 互动 · Tab 跳过对话 · Esc / P 暂停</p></div>
   <div id="fade"></div>
  </div>
@@ -359,7 +362,7 @@ AU.note=function(ins,m,v){if(AU.ok())INS[ins](AU.c.currentTime+.01,mf(m),v)};
 const HB={on:false,period:.86,next:0,list:[],vol:1,clk:'p'};
 HB.start=function(period,t0){HB.on=true;HB.period=period;HB.clk=AU.ok()?'a':'p';HB.next=t0!==undefined?t0:AU.now()+.3;HB.list=[]};
 HB.stop=()=>{HB.on=false};
-HB.nearest=function(){const now=AU.now()-(AU.c&&AU.c.outputLatency?AU.c.outputLatency:0);let best=1e9,bt=0;for(const b of HB.list.concat([HB.next])){const d=now-b;if(Math.abs(d)<Math.abs(best)){best=d;bt=b}}return{d:best,t:bt}};
+HB.nearest=function(){const now=AU.now()-(AU.c&&AU.c.outputLatency?AU.c.outputLatency:0)-(G.lat||0);let best=1e9,bt=0;for(const b of HB.list.concat([HB.next])){const d=now-b;if(Math.abs(d)<Math.abs(best)){best=d;bt=b}}return{d:best,t:bt}};
 HB.phase=function(){const now=AU.now();return clamp((HB.next-now)/HB.period,0,1)};
 HB.pollP=function(){if(!HB.on||HB.clk!=='p')return;const now=AU.now();while(HB.next<now+.05){HB.list.push(HB.next);if(HB.list.length>8)HB.list.shift();HB.next+=HB.period}};
 AU.sched=function(){const c=AU.c;if(!c||c.state!=='running')return;const ahead=c.currentTime+.15;
@@ -712,6 +715,61 @@ function drawQTE(){const q=QTE.on;if(!q)return;const cx=W/2+(q.shake?Math.sin(re
  else{const ph=q.t/q.max,r=6+ph*40;ctx.strokeStyle='#ffd47a';ctx.lineWidth=1.2;ctx.globalAlpha=.4+.6*(1-ph);ctx.beginPath();ctx.arc(cx,cy+2,r,0,6.283);ctx.stroke();ctx.globalAlpha=1;ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=.6;ctx.beginPath();ctx.arc(cx,cy+2,6+.32*40,0,6.283);ctx.stroke();key(cx,cy+2,QK[q.key],'now')}
  ctx.fillStyle='rgba(255,255,255,.15)';ctx.fillRect(cx-60,cy+15,120,1.6);ctx.fillStyle=q.t/q.max<.3?'#ff8a6a':'#ffd47a';ctx.fillRect(cx-60,cy+15,120*Math.max(0,q.t/q.max),1.6);ctx.restore()}
 
+// ===== the mystery thread: clues, the memory lock, the deduction, beat calibration =====
+const CLUE={
+ legend:{n:'钟楼的传说',d:'Oxford Road 站的告示栏：冬至最长的夜里，若市政厅钟楼的大钟停止跳动，曼彻斯特将被大雪永远掩埋。'},
+ watch:{n:'停在 04:08 的怀表',d:'Dream 的怀表是外婆送的生日礼物，去年圣诞前后的某个凌晨停在了 04:08，再也没走过。她说「坏了，懒得修」。'},
+ huygens:{n:'惠更斯的两座钟',d:'阁楼里的旧书，1665 年：两座摆钟挂在同一根木梁上，过一夜会自己对上节拍。Dream：耦合振子。一座钟自己走，有一点扰动就会越走越偏，最后停下。'},
+ fire:{n:'Dream 手心的火',d:'炉子点不着时，Dream 拢起双手，手心里亮起一小团火。她说：外婆讲过，心里有火的人不会被冻住。……她自己也不知道为什么。'},
+ wish:{n:'烟花下的愿望',d:'Dream 在烟花下说「要是时间能停在这一刻就好了」。下一秒，市政厅的钟真的停了。'},
+ gear:{n:'刻着蜜蜂的齿轮',d:'列车上的雪魇首领消散后，留下一枚黄铜齿轮，上面刻着曼彻斯特的蜜蜂。它是从钟楼里掉出来的。'},
+ lastyear:{n:'去年的纸条',d:'黑暗里 Dream 留下的纸条：「去年圣诞我也一个人在这儿。凌晨的时候，我对着钟楼说了一句话……那天钟好像也停了一下。」'}};
+const CLUEORDER=['legend','watch','huygens','fire','wish','gear','lastyear'];
+function addClue(k){G.clues=G.clues||[];if(G.clues.includes(k)||!CLUE[k])return;G.clues.push(k);save();UI.toast('获得线索 '+G.clues.length+'/'+CLUEORDER.length,CLUE[k].n);AU.sfx('blip',1500)}
+const hasClue=k=>(G.clues||[]).includes(k);
+
+// ---- memory lock: watch the mementos light up, then repeat with ←↑→↓ ----
+function memGame(){return new Promise(res=>{const tok=sceneTok,keep={u:S.update,d:S.draw},DIRS=['up','left','right','down'],POS={up:[160,46],left:[86,92],right:[234,92],down:[160,138]};
+ const pool=(G.mem.length>=4?G.mem:MEMORDER).slice(-4),snaps={};DIRS.forEach((d,i)=>snaps[d]={k:pool[i%pool.length],c:memSnap(pool[i%pool.length])});
+ const M=window.__mg={round:0,lens:[3,4,5,6],seq:[],show:true,i:0,t:0,lit:null,litT:0,input:0,fail:0,msg:''};
+ const newRound=()=>{M.seq=[];for(let i=0;i<M.lens[M.round];i++)M.seq.push(pick(DIRS));M.show=true;M.i=0;M.t=-.8;M.input=0};newRound();
+ hudHide('mh');const done=()=>{S.update=keep.u;S.draw=keep.d;hudHide('mg');if(G.run)G.run.memg=(G.run.memg||0)+Math.max(0,4-M.fail);res(M.fail)};
+ S.update=function(dt){if(!alive(tok))return;M.t+=dt;M.litT-=dt;if(M.litT<=0)M.lit=null;
+  if(M.show){if(M.t>=0&&M.t>M.i*.62){if(M.i<M.seq.length){M.lit=M.seq[M.i];M.litT=.42;AU.note('bell',[72,76,79,84][DIRS.indexOf(M.seq[M.i])],.07);M.i++}else if(M.t>M.i*.62+.3){M.show=false;M.msg='轮到你了'}}}
+  else for(const d of DIRS)if(hit(d)){M.lit=d;M.litT=.25;if(d===M.seq[M.input]){AU.note('bell',[72,76,79,84][DIRS.indexOf(d)],.06);M.input++;if(M.input>=M.seq.length){AU.sfx('perfect',.6);M.round++;if(M.round>=M.lens.length){done();return}bark(pick(['可以啊，有点东西。','记得真清楚。','下一段更长哦。']));newRound()}}
+   else{AU.sfx('miss');cam.shake=3;M.fail++;bark(pick(['不是吧，这都记不住？','……那天的事你忘啦？','再看一遍。']));newRound();break}}
+  hudLab('mg','记忆锁 · 第 '+(M.round+1)+' / '+M.lens.length+' 段'+(M.show?' · 记住顺序':' · 用方向键重复'),160,6,'#ffe7b0','center')};
+ S.draw=function(){ctx.fillStyle=lg(0,0,0,H,['#140c24','#2a1a3a']);ctx.fillRect(0,0,W,H);glow(160,92,120,'#ffc86a',.12);
+  ctx.strokeStyle='rgba(255,220,160,.25)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(160,92,70,0,6.283);ctx.stroke();for(let i=0;i<12;i++){const a=i/12*6.283;ell(160+Math.cos(a)*70,92+Math.sin(a)*70,1.2,1.2,'#ffd47a')}
+  for(const d of DIRS){const[x,y]=POS[d],on=M.lit===d;ctx.save();ctx.translate(x,y);ctx.fillStyle='#fbf7ee';ctx.fillRect(-30,-24,60,50);ctx.drawImage(snaps[d].c,-27,-21,54,40.5);if(!on){ctx.fillStyle='rgba(20,12,36,.55)';ctx.fillRect(-30,-24,60,50)}ctx.restore();
+   if(on){glow(x,y,46,'#ffd47a',.55);ctx.strokeStyle='#ffd47a';ctx.lineWidth=1.4;ctx.strokeRect(x-30,y-24,60,50)}ctx.fillStyle='#ffe7b0';ctx.font='700 7px "Noto Sans SC",sans-serif';ctx.textAlign='center';ctx.fillText({up:'↑',left:'←',right:'→',down:'↓'}[d],x,y+33);ctx.textAlign='left'}
+  ctx.fillStyle='#ffe7b0';ctx.font='600 7px "Noto Sans SC",sans-serif';ctx.textAlign='center';ctx.fillText(M.show?'……':M.msg,160,95);ctx.textAlign='left'}})}
+
+// ---- deduction: put the clues together before the last climb ----
+async function deduce(){const tok=sceneTok;let right=0;const n=(G.clues||[]).length;
+ await say(['yao|等一下。上去之前，我们把今晚的事理一理。','yao|你一路上收集的线索有 '+n+' 条。翻翻看，回答我三个问题。']);if(!alive(tok))return 0;
+ const Q=[['钟为什么会停？',['一座钟自己走，没有参照，越走越偏，最后停下','雪魇偷走了钟里的齿轮','钟楼的电池没电了'],0,'huygens','惠更斯的书里写过：一座钟单独走，有一点扰动就会越走越偏。'],
+  ['Dream 的怀表为什么停在 04:08？',['那是她生日的数字，也是她去年对着钟楼许愿的时刻','零件冻住了，纯属巧合','她自己调的，为了好看'],0,'lastyear','去年那张纸条——凌晨她对着钟楼说了一句话，钟停了一下。'],
+  ['为什么钟楼需要两个人的心跳才能重新启动？',['两个互相「听」的振子会同步，比一个更稳定','因为钟太重，一个人推不动','这是曼彻斯特市政厅的规定'],0,'huygens','耦合振子：挂在同一根梁上的两座钟，会慢慢对上节拍。']];
+ for(const[q,opts,ans,ck,why]of Q){await say(['yao|'+q]);if(!alive(tok))return 0;const order=[0,1,2].sort(()=>Math.random()-.5);const c=await choose(order.map(i=>opts[i]));if(!alive(tok))return 0;
+  if(order[c]===ans){right++;AU.sfx('perfect',.5);await say(['yao|'+pick(['对。','嗯，我也是这么想的。','可以啊，侦探。']),'yao|'+why])}else{AU.sfx('miss',.5);await say(['yao|'+(hasClue(ck)?'再想想你捡到的那条线索。':'这条线索你好像没捡到……')+'我觉得答案是：'+opts[ans]+'。','yao|'+why])}if(!alive(tok))return 0}
+ if(G.run)G.run.deduce=right;await say(right===3?['yao|全对。','yao|所以，钟停下来，可能和我有关。','me|那就一起把它修好。']:['yao|好吧，真相大概就是这样了。','yao|钟停下来，可能和我有关。','me|那就一起把它修好。']);return right}
+
+// ---- beat calibration: tap along, measure how late this device's audio is ----
+function openCal(){const P=$('#cal'),out=P.querySelector('.res'),dot=P.querySelector('.dot');P.hidden=false;let beats=[],taps=[],run=false,iv=0,raf=0;
+ const show=()=>{out.textContent='当前补偿：'+Math.round((G.lat||0)*1000)+' 毫秒'};show();
+ const stop=()=>{run=false;clearInterval(iv);cancelAnimationFrame(raf)};
+ const tap=()=>{if(!run)return;const t=AU.now();taps.push(t);dot.animate([{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:120})};
+ P.querySelector('.go').onclick=()=>{AU.init();if(!AU.ok())return;stop();beats=[];taps=[];run=true;let i=0;const t0=AU.now()+.6;
+  for(let k=0;k<12;k++){const bt=t0+k*.6;beats.push(bt);INS.kick(bt,.4);INS.hat(bt,.05)}
+  const anim=()=>{const now=AU.now(),ph=((now-t0)%.6+.6)%.6;dot.style.opacity=now>=t0?Math.max(.25,1-ph*3):.25;if(run)raf=requestAnimationFrame(anim)};anim();out.textContent='跟着鼓点，按空格或点击圆点（12 拍）';
+  iv=setTimeout(()=>{stop();const d=[];for(const t of taps){let b=beats.reduce((a,x)=>Math.abs(x-t)<Math.abs(a-t)?x:a,beats[0]);if(Math.abs(t-b)<.28)d.push(t-b)}
+   if(d.length<6){out.textContent='有效点击太少了，再试一次。';return}d.sort((a,b)=>a-b);G.lat=clamp(d[d.length>>1],-.12,.3);save();show()},(t0-AU.now()+12*.6+.4)*1000)};
+ P.querySelector('.rs').onclick=()=>{G.lat=0;save();show()};
+ dot.onpointerdown=e=>{e.preventDefault();tap()};
+ const kd=e=>{if(e.code==='Space'){e.preventDefault();tap()}};addEventListener('keydown',kd);
+ P.querySelector('.cl').onclick=()=>{stop();removeEventListener('keydown',kd);P.hidden=true}}
+
 // ===== platformer engine =====
 const GRAV=980,JUMP=315,JUMP2=285,RUN=118,DASH=270,MAXF=390;
 function mkLevel(w,h){const l={w,h,t:new Array(w*h).fill('.'),crumb:{},dec:[],gateOpen:false,gateY:0,
@@ -959,9 +1017,9 @@ function Ch1(){
   await say(['|你们拐进一条小巷，背贴着砖墙，听着脚步声越跑越远。','yao|……哈哈哈哈！你扔圈的时候手一直在抖。','me|那是谁问老板「曼城还是曼联」的？','yao|学术问题。他回答得很认真。干杯，共犯。','|摊主追丢了你们，却在门口塞给你们两个圣诞拉炮。拉开，掉出两顶纸皇冠和一个冷笑话。','yao|「圣诞老人最怕什么天气？」……「没有烟囱的房子」？这算什么天气啊！','|Dream 的手机亮了一下：「妈妈：到机场了吗？」她看了一眼，把手机扣了过去。','yao|……没什么。走吧。']);
   owner.x=-300;S.control=true}
  async function readBoard(S){board.read=true;S.control=false;
-  await say(['sys|【通知】暴风雪预警，今夜所有列车停运。明日圣诞节，全线无列车服务。','sys|【城市小知识】1830 年，世界上第一条城际客运铁路从曼彻斯特开出，起点就是今天科学与工业博物馆里的 Liverpool Road 站。','sys|【城市传说】冬至最长的夜里，若市政厅钟楼的大钟停止跳动，曼彻斯特将被大雪永远掩埋。'].concat(met?['yao|钟也会"跳动"？那它就是一个靠时钟信号运行的系统嘛。','me|只是传说。','yao|传说一般都是这么开场的。']:['me|……钟会停止跳动？']));S.control=true}
+  await say(['sys|【通知】暴风雪预警，今夜所有列车停运。明日圣诞节，全线无列车服务。','sys|【城市小知识】1830 年，世界上第一条城际客运铁路从曼彻斯特开出，起点就是今天科学与工业博物馆里的 Liverpool Road 站。','sys|【城市传说】冬至最长的夜里，若市政厅钟楼的大钟停止跳动，曼彻斯特将被大雪永远掩埋。'].concat(met?['yao|钟也会"跳动"？那它就是一个靠时钟信号运行的系统嘛。','me|只是传说。','yao|传说一般都是这么开场的。']:['me|……钟会停止跳动？']));addClue('legend');S.control=true}
  async function meet(S){S.control=false;S.p.vx=0;AU.play('meet',2);
-  await say(['yao|你也是来赶末班车的？','me|……我看起来像赶上了吗？','yao|不像。像刚跑完马拉松，发现终点线被人搬走了。','yao|等等——你是 MSc Robotics 的吧？我叫 Dream。别问为什么，反正不是让你来这里睡觉的。','yao|调激光雷达调到十一点半，又顺路买了根香肠——然后车就走了。不放香菜的那家，我专门问过。','yao|明天就是圣诞节，英国的火车圣诞节全停。今晚赶不上，我早上六点回国的飞机就没了。','yao|Piccadilly 还有一班开往机场的凌晨夜车。大路全被雪堵死了，只能穿过整座城。','yao|所以——临时组个队？像小组作业那样，到站就解散。','yao|喏，两张一模一样的作废车票，一人一张。','|她低头看了一眼旧怀表，指针停在 04:08。','yao|奶奶给的。04:08 是我的生日。坏了也舍不得换。']);
+  await say(['yao|你也是来赶末班车的？','me|……我看起来像赶上了吗？','yao|不像。像刚跑完马拉松，发现终点线被人搬走了。','yao|等等——你是 MSc Robotics 的吧？我叫 Dream。别问为什么，反正不是让你来这里睡觉的。','yao|调激光雷达调到十一点半，又顺路买了根香肠——然后车就走了。不放香菜的那家，我专门问过。','yao|明天就是圣诞节，英国的火车圣诞节全停。今晚赶不上，我早上六点回国的飞机就没了。','yao|Piccadilly 还有一班开往机场的凌晨夜车。大路全被雪堵死了，只能穿过整座城。','yao|所以——临时组个队？像小组作业那样，到站就解散。','yao|喏，两张一模一样的作废车票，一人一张。','|她低头看了一眼旧怀表，指针停在 04:08。','yao|奶奶给的。04:08 是我的生日。坏了也舍不得换。']);addClue('watch');
   addMem('ticket');met=true;S.c=newComp(21*TS+8,10*TS-13);S.trail=[{x:S.c.x,y:S.c.y,g:true},{x:S.p.x,y:S.p.y,g:true}];S.c.i=0;S.control=true;hint('站着不动的时候，Dream会自己找点事做',4)}
  async function end(S){S.control=false;S.p.vx=0;AU.wind(.5);SNOW.wind=-60;SNOW.dens=1;
   await say(['yao|……那团白色的东西，是在朝我们过来吗？','me|是暴风雪。','yao|我知道是暴风雪！我是在问它为什么在追我们！','yao|——跑！沿着屋顶，往市政厅钟楼的方向！']);
@@ -1051,7 +1109,7 @@ function Ch2(){
    else{AT.miss++;AU.sfx('miss');bark(pick(['慢一点……一下一下来。','诶，拧过头了。','没事，再来。']))}}}
  async function atticDone(S){const tok=sceneTok;$('#hint').hidden=true;await wait(.4);AU.play('farewell',.5);await wait(1.6);if(!alive(tok))return;
   await say(['yao|……响了。','yao|今天是冬至吧。在我们那儿，冬至要吃饺子——「冬至不端饺子碗，冻掉耳朵没人管」，我妈每年都这么说。','yao|快一年半没回家了。要是赶不上这班飞机，今年又是一个人在宿舍过节。','me|会赶上的。','|你搓了搓冻僵的手。Dream 摘下一只手套塞给你。','yao|借你的，到站要还。走吧，风小一点了。']);
-  addMem('musicbox');await fade(1,.4);if(!alive(tok))return;S.attic=false;SNOW.dens=1;AU.play('run',.3);AU.wind(.35);S.wx=S.p.x-260;compTeleport(S,-14);await fade(0,.4);S.wallStop=false;S.control=true}
+  await say(['|阁楼角落有一本落灰的旧书，书签夹在一页插图上：两座摆钟挂在同一根木梁上。','yao|惠更斯，1665 年。他发现挂在同一根梁上的两座钟，过一夜会自己对上节拍。','yao|耦合振子。控制课讲过——两个系统互相「听」，就会同步。','me|那一座钟自己走呢？','yao|有一点扰动就会越走越偏……最后停下来。','yao|……怎么突然有点冷。']);if(!alive(tok))return;addClue('huygens');addMem('musicbox');await fade(1,.4);if(!alive(tok))return;S.attic=false;SNOW.dens=1;AU.play('run',.3);AU.wind(.35);S.wx=S.p.x-260;compTeleport(S,-14);await fade(0,.4);S.wallStop=false;S.control=true}
  function drawAttic(S){ctx.fillStyle='#1c1218';ctx.fillRect(0,0,W,H);
   const g=ctx.createRadialGradient(160,110,10,160,110,170);g.addColorStop(0,'#5a3a2a');g.addColorStop(1,'#1a0f14');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   ctx.fillStyle='#2a1a16';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(160,-10);ctx.lineTo(0,90);ctx.fill();ctx.beginPath();ctx.moveTo(W,0);ctx.lineTo(160,-10);ctx.lineTo(W,90);ctx.fill();
@@ -1094,6 +1152,7 @@ function Ch3(){
  const S={t:0,d:0,v:150,y:gy(0),vy:0,g:true,duck:false,crash:0,cp:0,ctrl:false,aur:0,fly:null,flash:0,stop:false};
  const SX=96;
  S.start=async function(){SNOW.wind=-160;SNOW.dens=.8;SNOW.fall=1;AU.play('sled',.8);AU.wind(.25);cam.y=S.y-110;await fade(0,.8);await card('CHAPTER 03','失控的雪橇','Faster Than the Wind',2.8);
+  await say(['|路边的热汤摊没人看着，炉子冻得点不着火。','yao|我来。','|Dream 拢起双手凑到炉口。她的手心里亮起一小团橘色的火——炉子「噗」地一声着了。','me|……你刚才是怎么做到的？','yao|我外婆说，心里有火的人不会被冻住。','yao|……别问。我自己也不知道。今晚之前它从来没这样过。']);if(!alive(tok))return;addClue('fire');
   await kitchen();
   await say(['yao|好了，吃饱了。就是它！','me|这东西有刹车吗？','yao|有啊。','yao|……我是说，设计图上应该是有的。','yao|放心，我们俩加起来学过一整学期的控制理论。','me|那门课你考得怎么样？','yao|抓紧了！']);
   S.ctrl=true;S.time=0;hint('<kbd>空格</kbd> 跳跃 · 按住 <kbd>↓</kbd> 低头 · 计时开始！',6)};
@@ -1299,7 +1358,7 @@ function ChFest(){
   Object.assign(MC,{t:-1.5,notes,hit:0,perfect:0,miss:0,combo:0,best:0,beat:-1,judge:'',jt:0});S.mode='music';AU.play(null,.4);hint('<kbd>←</kbd><kbd>↓</kbd><kbd>↑</kbd><kbd>→</kbd> 在音符落到线上时按下',4)}
  function updMusic(dt){const m=MC;m.t+=dt;m.jt-=dt;const spb=60/BPM,beat=Math.floor(m.t/spb);
   if(beat>m.beat&&m.t>=0){m.beat=beat;if(AU.ok()){const t=AU.c.currentTime+.01;if(beat%2===0)INS.kick(t,.3);INS.hat(t,.03);const ch=[[48,55,64],[45,52,60],[41,48,57],[43,50,59]][(beat/4|0)%4];if(beat%4===0){INS.bass(t,mf(ch[0]),spb*3.5,.08);INS.piano(t,mf(ch[1]+12),.04,1.6);INS.piano(t,mf(ch[2]+12),.035,1.6)}}}
-  for(const key of LANE)if(hit(key)){const l=LANE.indexOf(key);let best=null,bd=9;for(const n of m.notes){if(n.done||n.l!==l)continue;const d=Math.abs(n.b*spb-m.t);if(d<bd){bd=d;best=n}}
+  for(const key of LANE)if(hit(key)){const l=LANE.indexOf(key);let best=null,bd=9;for(const n of m.notes){if(n.done||n.l!==l)continue;const d=Math.abs(n.b*spb-(m.t-(G.lat||0)));if(d<bd){bd=d;best=n}}
    if(best&&bd<.2){best.done=1;m.hit++;m.combo++;m.best=Math.max(m.best,m.combo);const pf=bd<.08;if(pf)m.perfect++;m.judge=pf?'PERFECT':'GOOD';m.jt=.4;burst(70+l*60,150,pf?10:5,LCOL[l],50);if(AU.ok())INS.piano(AU.c.currentTime+.005,mf(MEL[(best.b*3+l)%MEL.length|0]),pf?.12:.08,1.2);if(m.combo%16===0)bark(pick(['对上了！','就是这个节奏！','台下有人在跟着拍手！']))}
    else{m.combo=0;AU.sfx('miss',.3)}}
   for(const n of m.notes)if(!n.done&&m.t-n.b*spb>.2){n.done=2;m.miss++;m.combo=0;m.judge='MISS';m.jt=.4}
@@ -1343,7 +1402,7 @@ function ChFest(){
   // the clock stops
   AU.cut();AU.wind(0);SNOW.dens=.2;await wait(1.2);if(!alive(tok))return;S.stop=.01;S.stopA=realT*.6;AU.sfx('toll',.8);cam.shake=3;await wait(2);if(!alive(tok))return;
   await say(['|——咚。','|市政厅的钟敲了一下，然后停住了。','|指针停在一个不是任何整点的位置。','|广场上的灯，一串一串地暗了下去。','yao|……钟停了。','yao|你听。连风声都没有了。']);if(!alive(tok))return;
-  AU.sfx('rumble',.8);AU.wind(.6);SNOW.wind=-300;SNOW.dens=1.2;SNOW.fall=1.6;cam.shake=8;S.blizzard=1;await wait(1.6);if(!alive(tok))return;
+  addClue('wish');AU.sfx('rumble',.8);AU.wind(.6);SNOW.wind=-300;SNOW.dens=1.2;SNOW.fall=1.6;cam.shake=8;S.blizzard=1;await wait(1.6);if(!alive(tok))return;
   await say(['|下一秒，暴雪从城市的每一个方向压过来。','|雪里有东西在动。几十双发着冷光的眼睛。','yao|雪魇……它们是冲着钟楼来的。不——是冲着这个广场来的。','yao|刚才那些人、那些灯、那锅汤、那场音乐会……','me|我们去把时间拿回来。','yao|……嗯。Piccadilly 方向还有一列货运列车在等信号。','yao|这次，换我们守护它们了。']);if(!alive(tok))return;
   addMem('firework');await fade(1,.8,'#f4f8ff');if(!alive(tok))return;nextCh(5)}
  function drawFire(){const f=FW;ctx.fillStyle=lg(0,0,0,H,['#050a20','#1a1a40']);ctx.fillRect(0,0,W,H);layer(BG.manc,0,46);
@@ -1408,6 +1467,7 @@ function ChTrain(){
  };
  function startBoss(){if(S.boss)return;S.boss=true;bark('……那个大家伙是什么？！');AU.sfx('toll');cam.shake=6;S.en.push({x:-30,y:60,boss:true,hp:26,maxHp:26,t:0,cd:2,hurt:0,dead:false,side:-1});hint('打倒雪魇首领！',4)}
  async function bossDown(){S.done=true;S.ctrl=false;const tok=sceneTok;S.en.forEach(e=>e.dead=true);S.eshots.length=0;bark('可以啊，有点东西！礼物保住了！');await wait(2.2);if(!alive(tok))return;
+  await say(['|首领消散的地方，叮当一声掉下一枚黄铜齿轮。上面刻着一只蜜蜂——曼彻斯特的标志。','yao|这是……钟楼里的零件？它们是从钟里出来的。']);if(!alive(tok))return;addClue('gear');
   await say(['yao|呼……你看，礼物一个都没少——好吧，少了几个。','me|够送了。','yao|列车马上就要过运河上的那座桥了，过了桥就是——']);
   AU.play(null,2);AU.sfx('rumble');cam.shake=10;await wait(1.2);if(!alive(tok))return;
   await say(['yao|……那是什么声音？','|山坡上的积雪整片滑了下来，直直冲向桥面。','me|Dream！抓紧——']);
@@ -1459,6 +1519,7 @@ function Ch4(){
   {k:'note',x:108,y:9,t:['|又一张纸条。','|「其实我有点怕黑。……不许笑。」','|「要是现在在宿舍，我应该正窝在被子里看无畏契约的比赛直播。」']},
   {k:'food',x:124,y:9,t:['|树洞里放着半根香肠，用纸巾包得好好的，居然还是温的。','|纸巾上写着：「吃完再走。」','me|……真的还剩一半。'],heal:1},
   {k:'note',x:70,y:8,t:['|路灯杆上贴着一张便签。','|「刚才路过唐人街，牌楼上的灯还亮着。想起去年春节，整条街都是舞龙。」']},
+  {k:'note',x:96,y:9,clue:'lastyear',t:['|一张旧一点的纸条，像是在口袋里放了很久。','|「去年圣诞我也一个人在这儿。宿舍的人都回家了。」','|「凌晨的时候我走到市政厅底下，对着钟楼说了一句话。……那天钟好像也停了一下。还是我记错了？」']},
   {k:'note',x:129,y:9,t:['|最后一张纸条。','|「要是你不来，也没关系的。」','|下面有一行被划掉、又写得更大的字：','|「……骗你的。快点来。」']}];
  items.forEach(it=>l.dec.push(Object.assign({item:1},it)));
  const en=[[15,'w',7],[28,'w',6],[33,'w',5],[50,'w',6],[56,'s',4],[70,'w',6],[75,'s',3],[96,'w',6],[102,'w',5],[108,'s',4],[120,'w',6],[125,'w',5],[128,'s',3],[140,'w',6],[145,'s',4]].map(([x,k,y])=>({x0:x*TS,y0:y*TS,x:x*TS,y:y*TS,k,hp:k==='s'?2:3,t:R()*6,act:false,dead:false,cd:2,hurt:0}));
@@ -1522,7 +1583,7 @@ function Ch4(){
     for(const sx of [-90,90])en.push({x0:p.x+sx,y0:p.y-20,x:p.x+sx,y:p.y-20,k:'w',hp:2,t:0,act:true,dead:false,cd:2,hurt:0,tmp:1})}
    if(st.t<=0){st.st='idle';st.t=rand(6,9)}}}
  async function pullLever(S){lever.on=!lever.on;AU.sfx('gate');l.gateOpen=true;l.gateY=0;S.gateT=3.2;cam.shake=2;if(!S.leverHint){S.leverHint=1;hint('拉杆撑不了几秒——冲过去！',3)}}
- async function pickItem(S,it){it.taken=true;S.control=false;S.p.vx=0;AU.sfx('pickup',.6);await say(it.t);if(it.heal){S.p.hp=S.p.max;S.fuel=100}S.control=true}
+ async function pickItem(S,it){it.taken=true;S.control=false;S.p.vx=0;AU.sfx('pickup',.6);await say(it.t);if(it.clue)addClue(it.clue);if(it.heal){S.p.hp=S.p.max;S.fuel=100}S.control=true}
  async function ambush(S){S.ambush=true;AU.sfx('rumble',.6);cam.shake=6;S.fuel=Math.min(S.fuel,35);bark('……被包围了。','me');const p=S.p;
   for(let i=0;i<7;i++){const a=i/7*6.283;en.push({x0:p.x,y0:p.y,x:p.x+Math.cos(a)*110,y:p.y-10+Math.sin(a)*60,k:i%3?'w':'s',hp:3,t:i,act:true,dead:false,cd:1.5+i*.3,hurt:0,tmp:1})}
   const tok=sceneTok;await wait(6);if(alive(tok)&&!S.saved)rescue(S)}
@@ -1571,6 +1632,8 @@ function ChMirror(){
    if(S.d>=LEN){S.done=true;finish()}}};
  async function finish(){const tok=sceneTok;S.ctrl=false;AU.sfx('pickup');await wait(.8);if(!alive(tok))return;
   await say(['|最后一面镜子碎开，Dream 从镜子那一边跌了出来，正好撞在你身上。','yao|……哎哟。','yao|你刚才，连我那边的路都替我看了。','me|你也一直跟着我的节奏跳。','yao|这就叫——默契？','yao|走吧。钟楼顶上，那口钟在等我们。']);
+  await say(['|钟楼顶层的门上没有锁孔，只有一圈发光的相框——是你们今晚的回忆。','yao|记忆锁。按它亮起来的顺序，把回忆重新排一遍。']);if(!alive(tok))return;
+  await memGame();if(!alive(tok))return;await say(['|咔哒。门开了。']);if(!alive(tok))return;await deduce();if(!alive(tok))return;
   await fade(1,.6);if(!alive(tok))return;FROM_MIRROR=true;go(Ch5);S.isCh=true}
  function block(x,lane,k){const top=lane==='b';const y0=top?FLOOR:MID-60;
   if(k==='low'){const y=top?FLOOR-12:MID-60;ctx.fillStyle=lg(x-6,0,x+6,0,['#5a6a9a','#a8c0f0','#5a6a9a']);rr(x-6,y,12,12,2);ctx.fill();ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(x-5,top?y+1:y+10,10,1)}
@@ -1665,7 +1728,7 @@ function Ch5(){
  async function finale(){S.ctrlB=false;S.phase=4;const tok=sceneTok;S.slow=1;
   beams.push({t:.9,big:1});AU.sfx('joint',1.4);cam.shake=12;await wait(.5);await fade(1,.25,'#ffffff');B.dead=1;bul.length=0;emit.length=0;HB.stop();if(!alive(tok))return;
   await wait(1.4);if(!alive(tok))return;AU.sfx('toll');await wait(.6);AU.play('resolve',3);SNOW.wind=-6;SNOW.fall=.6;SNOW.dens=.6;await fade(0,2.2,'#ffffff');
-  await say(['|钟声重新响了起来。一下，又一下，和心跳一样的节奏。','yao|……我们，还活着？','me|嗯。两个人都在。','yao|你的手在抖。','me|你的也是。','yao|……哈哈。','|钟芯的碎片落在雪地上，还带着一点温度。','|Dream 口袋里那块停在 04:08 的怀表，滴答一声，重新走了起来。','yao|……它动了。']);
+  await say(['|钟声重新响了起来。一下，又一下，和心跳一样的节奏。','yao|……我们，还活着？','me|嗯。两个人都在。','yao|你的手在抖。','me|你的也是。','yao|……哈哈。','|钟芯的碎片落在雪地上，还带着一点温度。','|Dream 口袋里那块停在 04:08 的怀表，滴答一声，重新走了起来。','yao|……它动了。','yao|我想起来了。去年平安夜，凌晨四点零八分，我一个人站在 Albert Square。','yao|我对钟楼说：「要是时间停下来就好了。那样我就不算一个人过节，只是……还没到节日。」','yao|今晚在烟花底下，我又说了一遍。','me|钟听见了。','yao|一座钟自己走，会越走越偏，然后停下。一个人也是。','yao|所以它要两个人的心跳——像惠更斯挂在同一根梁上的那两座钟。','me|那你手里的火呢？','yao|大概是今晚那些事吧。汤、雪球、音乐会、烟花……它们让我的手一直是热的。','yao|谢谢你今晚陪我把时间修好，搭档。']);
   addMem('heart');await wait(1.2);nextCh(8)}
  // ---- update ----
  S.update=function(dt){S.t+=dt;B.t+=dt*S.slow;HB.pollP();
@@ -1817,6 +1880,7 @@ function openAlbum(profile){return new Promise(res=>{const al=$('#album'),grid=a
   if(has)b.onclick=e=>{e.stopPropagation();[...grid.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');memo.innerHTML='';const t=document.createElement('b');t.textContent=MEM[k].n;memo.appendChild(t);memo.appendChild(document.createTextNode(MEM[k].d));AU.sfx('blip',1100)};else b.disabled=true;
   grid.appendChild(b)});
  const cnt={'酸':0,'甜':0,'苦':0,'辣':0};G.mem.forEach(k=>{const f=MEM[k]&&MEM[k].f;if(f)for(const ch of f)if(ch in cnt)cnt[ch]++});const tot=Object.values(cnt).reduce((a,b)=>a+b,0)||1;
+ let cl=al.querySelector('.clues');if(!cl){cl=document.createElement('div');cl.className='clues';al.querySelector('.side').appendChild(cl)}cl.innerHTML='';{const h=document.createElement('b');h.textContent='线索本 '+(G.clues||[]).length+'/'+CLUEORDER.length;cl.appendChild(h);for(const k of CLUEORDER){const has=(G.clues||[]).includes(k),e=document.createElement('button');e.className=has?'on':'';e.textContent=has?CLUE[k].n:'？？？';e.disabled=!has;if(has)e.onclick=ev=>{ev.stopPropagation();memo.innerHTML='';const t=document.createElement('b');t.textContent='线索 · '+CLUE[k].n;memo.appendChild(t);memo.appendChild(document.createTextNode(CLUE[k].d));AU.sfx('blip',1300)};cl.appendChild(e)}}
  let ac=al.querySelector('.ach');if(!ac){ac=document.createElement('div');ac.className='ach';al.querySelector('.side').appendChild(ac)}ac.innerHTML='';{const h=document.createElement('b');h.textContent='隐藏成就 '+(G.ach||[]).length+'/'+Object.keys(ACH).length;ac.appendChild(h);for(const k in ACH){const has=(G.ach||[]).includes(k),e=document.createElement('span');e.className=has?'on':'';e.textContent=has?ACH[k][0]:'？？？';e.title=has?ACH[k][1]:'还没发现';ac.appendChild(e)}}
  let ts=al.querySelector('.taste');if(!ts){ts=document.createElement('div');ts.className='taste';al.querySelector('.side').appendChild(ts)}ts.innerHTML='';const cap=document.createElement('span');cap.textContent='今晚的味道';ts.appendChild(cap);const barE=document.createElement('div');barE.className='tb';
  [['酸','#c8d65a'],['甜','#ff9fbe'],['苦','#8a7a9a'],['辣','#ff6a4a']].forEach(([k,c])=>{if(!cnt[k])return;const seg=document.createElement('i');seg.style.background=c;seg.style.flex=cnt[k];seg.textContent=k;barE.appendChild(seg)});ts.appendChild(barE);
@@ -1907,7 +1971,7 @@ function memSnap(k){const[c,g]=mkC(120,90,3);const old=ctx;ctx=g;const sky=(a,b)
 const BOARD={db:null,uid:null,rows:[],live:false,local:[]};
 function runReset(){G.run={play:0,perf:0,joints:0,full:true};save()}
 function runScore(){const r=G.run||{play:0,perf:0,joints:0},mem=G.mem.length,fails=G.fails||0;
- const parts=[['基础分',5000],['纪念品 ×'+mem,mem*500],['完美同步 ×'+r.perf,r.perf*120],['同步合击 ×'+r.joints,r.joints*40],['用时奖励',Math.max(0,Math.round(2400-r.play))],['击败敌人',Math.round(((G.run&&G.run.pts)||0)/2)],['射击摊',Math.round(((G.run&&G.run.shoot)||0)/5)],['了解 Dream '+((G.run&&G.run.quiz)||0)+'/6',((G.run&&G.run.quiz)||0)*150],['失误 ×'+fails,-Math.min(3000,fails*60)]];
+ const parts=[['基础分',5000],['纪念品 ×'+mem,mem*500],['完美同步 ×'+r.perf,r.perf*120],['同步合击 ×'+r.joints,r.joints*40],['线索 ×'+(G.clues||[]).length,(G.clues||[]).length*250],['隐藏成就 ×'+(G.ach||[]).length,(G.ach||[]).length*300],['推理正确 ×'+((G.run&&G.run.deduce)||0),((G.run&&G.run.deduce)||0)*300],['记忆锁',((G.run&&G.run.memg)||0)*100],['用时奖励',Math.round(1000*Math.exp(-(r.play||0)/3600))],['击败敌人',Math.round(((G.run&&G.run.pts)||0)/2)],['射击摊',Math.round(((G.run&&G.run.shoot)||0)/5)],['了解 Dream '+((G.run&&G.run.quiz)||0)+'/6',((G.run&&G.run.quiz)||0)*150],['失误 ×'+fails,-Math.min(3000,fails*60)]];
  return{parts,total:Math.max(0,parts.reduce((a,p)=>a+p[1],0)),mins:Math.round(r.play/60)}}
 function lbLoadLocal(){try{BOARD.local=JSON.parse(localStorage.getItem('btsm-lb')||'[]')}catch(e){BOARD.local=[]}}
 function lbSaveLocal(){try{localStorage.setItem('btsm-lb',JSON.stringify(BOARD.local.slice(0,20)))}catch(e){}}
@@ -1950,6 +2014,7 @@ function Title(){const S={t:0};
   drawChar('me',262,gy,{face:1,st:'idle',t:S.t,wind:1})};
  return S}
 function toTitle(){$('#pauseBtn').hidden=true;AU.useCustom('title');$('#fade').style.transition='none';$('#fade').style.opacity=1;go(Title)}
+$('#bCal').onclick=()=>openCal();
 function buildMenu(){const cont=$('#bCont'),sel=$('#chsel');sel.innerHTML='';
  cont.hidden=!(G.last>1&&!G.done);cont.textContent='继续 · 第 '+G.last+' 章';cont.onclick=()=>startCh(G.last);
  $('#bStart').textContent=G.unlocked>1?'重新开始':'开始旅程';$('#bStart').onclick=()=>showPick(true);
