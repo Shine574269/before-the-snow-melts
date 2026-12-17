@@ -1,0 +1,134 @@
+<title>在雪融化之前</title>
+<meta name="claude:search" content="A short 2D pixel-art adventure game set on a snowy night: you miss the last train, team up with a stranger named Yao, race across rooftops ahead of a blizzard, ride a runaway sled, search a dark forest alone and fight a bullet-hell boss with one shared heartbeat. Deep blue snow scenes with warm golden lights, Chinese dialogue, keyboard and touch controls. Also known as Before the Snow Melts, a narrative platformer and rhythm boss fight.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070d1c;--ink:#eef2fb;--dim:#93a6c9;--gold:#ffcc6e;--teal:#62d6c6;--red:#f0655b;--panel:#0b1530}
+:root[data-theme=light]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 80% at 50% -10%,#1a3160 0%,#0b1630 45%,#060b17 100%) #060b17;color:var(--ink);font:16px/1.55 "Noto Sans SC",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px));touch-action:manipulation;-webkit-user-select:none;user-select:none}
+header{width:min(100%,calc((100dvh - 96px)*16/9),1280px);display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font:700 clamp(17px,2.2vw,22px)/1.2 "Noto Serif SC",serif;letter-spacing:.04em}
+header h1 small{font:italic 400 .72em/1 Georgia,serif;color:var(--dim);margin-left:.6em;letter-spacing:0}
+header p{margin:0;color:var(--dim);font-size:13px}
+header p b{color:var(--ink);font-weight:500}
+#stage{position:relative;width:min(100%,calc((100dvh - 96px)*16/9),1280px);aspect-ratio:16/9;container-type:inline-size;border-radius:8px;overflow:hidden;background:#050a16;box-shadow:0 0 0 1px #2b3f68,0 24px 70px #000c,0 0 140px #ffcc6e18}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+#ui{position:absolute;inset:0;pointer-events:none;font-size:clamp(12px,2.3cqw,21px)}
+#ui>*{position:absolute}
+.pe{pointer-events:auto}
+#dlg{left:3%;right:3%;top:5%;min-height:22%;padding:1.1em 1.4em 1em;background:linear-gradient(#0c1734f2,#081026f7);border:1px solid #ffffff26;border-radius:10px;box-shadow:0 8px 30px #000a;font:500 1em/1.6 "Noto Serif SC",serif;cursor:pointer}
+#dlg .nm{position:absolute;top:-.85em;left:1em;padding:.1em .8em;border-radius:6px;font:700 .82em/1.5 "Noto Sans SC",sans-serif;background:#2b3a5c;color:#fff}
+#dlg .nm.yao{background:#2a8f84}#dlg .nm.me{background:#b8423a}#dlg .nm.sys{background:#7a6428}
+#dlg .tx{white-space:pre-wrap}
+#dlg .tx.nar{color:#c8d4ec;font-style:italic}
+#dlg .more{position:absolute;right:1em;bottom:.5em;color:var(--gold);animation:bob 1s infinite}
+@keyframes bob{50%{transform:translateY(3px)}}
+#bark{left:8%;right:8%;bottom:6%;text-align:center;font:500 .92em/1.5 "Noto Serif SC",serif;text-shadow:0 1px 3px #000,0 0 10px #000c;transition:opacity .4s}
+#bark b{color:var(--teal);font-weight:700}
+#hint{left:50%;top:11%;transform:translateX(-50%);padding:.35em .9em;border-radius:99px;background:#060c1dd0;border:1px solid #ffffff20;font-size:.72em;white-space:nowrap;transition:opacity .4s}
+#hint kbd{font:700 .95em "Noto Sans SC",sans-serif;color:var(--gold);padding:0 .25em}
+#toast{right:2.5%;top:4%;padding:.6em 1em;border-radius:8px;background:linear-gradient(#2a2412f2,#1b170bf2);border:1px solid #ffcc6e70;font-size:.74em;line-height:1.4;transition:opacity .5s,transform .5s;max-width:46%}
+#toast small{display:block;color:var(--gold);font-size:.85em}
+#card{inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at center,#0a1430cc,#030712f5);transition:opacity 1s}
+#card .no{color:var(--gold);font:600 .8em/1 "Noto Sans SC",sans-serif;letter-spacing:.3em;margin-bottom:1.2em}
+#card .zh{font:900 2.4em/1.15 "Noto Serif SC",serif;letter-spacing:.08em}
+#card .en{margin-top:.6em;color:var(--dim);font:italic 1em/1.3 Georgia,serif}
+#choices{left:50%;top:50%;transform:translate(-50%,-50%);display:grid;gap:.6em;width:min(80%,30em)}
+#choices button{font:500 1em/1.4 "Noto Serif SC",serif;color:var(--ink);background:#0c1734ee;border:1px solid #ffffff30;border-radius:8px;padding:.75em 1em;text-align:left;cursor:pointer;min-height:44px}
+#choices button:hover,#choices button:focus-visible,#choices button.sel{border-color:var(--gold);background:#1b2547f0;outline:none}
+#choices button span{color:var(--gold);margin-right:.6em}
+#fade{inset:0;background:#000;opacity:0;transition:opacity .5s}
+#hud{inset:0;font-size:.62em}
+#hud .lab{position:absolute;color:#dfe8fb;text-shadow:0 1px 2px #000;white-space:nowrap}
+#menu{inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 6% 7%;background:linear-gradient(90deg,#050b1ccc 0%,#050b1c66 45%,transparent 70%)}
+#menu h2{margin:0;font:900 3.1em/1.05 "Noto Serif SC",serif;letter-spacing:.06em;text-shadow:0 0 30px #ffcc6e44}
+#menu .en{font:italic 1.05em Georgia,serif;color:var(--gold);margin:.35em 0 1.3em}
+#menu nav{display:flex;flex-direction:column;gap:.45em;align-items:flex-start}
+#menu button,.btn{font:500 .95em/1 "Noto Sans SC",sans-serif;color:var(--ink);background:#0c1734cc;border:1px solid #ffffff2e;border-radius:99px;padding:.7em 1.4em;cursor:pointer;min-height:40px}
+#menu button:hover,#menu button:focus-visible,.btn:hover,.btn:focus-visible{border-color:var(--gold);color:#fff;outline:none;background:#1a2650}
+#menu button.main{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:700}
+#chsel{display:flex;flex-wrap:wrap;gap:.4em;max-width:32em}
+#chsel button{padding:.5em .9em;font-size:.8em}
+#pick .q{font:600 1.05em/1.4 "Noto Serif SC",serif;margin-bottom:.7em}
+#pick .opts{display:flex;gap:.7em;margin-bottom:.7em}
+#pick .opts button{display:flex;flex-direction:column;align-items:center;gap:.35em;border-radius:14px;padding:.8em 1.5em;min-width:6em}
+#pick .opts button.sel{border-color:var(--gold);background:#1a2650}
+#pick canvas{width:2.6em;height:3.25em;image-rendering:pixelated}
+#pick .back{padding:.5em 1.1em;font-size:.8em}
+#menu .tip{margin-top:1.1em;font-size:.66em;color:var(--dim)}
+#album{inset:0;background:radial-gradient(ellipse at 50% 30%,#16244ae8,#050a18f5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4% 5%;gap:3%}
+#album h3{margin:0;font:700 1.25em "Noto Serif SC",serif}
+#album .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6em;width:min(100%,34em)}
+#album .it{display:flex;flex-direction:column;align-items:center;gap:.2em;padding:.6em .3em;border-radius:8px;background:#0d1838;border:1px solid #ffffff1f;cursor:pointer;font:500 .7em/1.3 "Noto Sans SC",sans-serif;text-align:center;color:var(--ink);min-height:44px}
+#album .it.on,#album .it:hover,#album .it:focus-visible{border-color:var(--gold);outline:none}
+#album .it canvas{width:3.2em;height:3.2em;image-rendering:pixelated}
+#album .it.empty{opacity:.35;cursor:default}
+#album .memo{min-height:4.6em;max-width:34em;text-align:center;font:500 .85em/1.7 "Noto Serif SC",serif;color:#dbe4f7}
+#album .memo b{display:block;color:var(--gold);font-size:1.05em;margin-bottom:.2em}
+#mpanel{inset:0;background:radial-gradient(ellipse at 50% 20%,#16244ae8,#050a18f7);display:flex;flex-direction:column;align-items:center;gap:.6em;padding:4% 5%;overflow-y:auto}
+#mpanel h3{margin:0;font:700 1.2em "Noto Serif SC",serif}
+#mpanel .note{margin:0;max-width:36em;text-align:center;color:var(--dim);font-size:.68em;line-height:1.6}
+#mpanel .rows{display:grid;gap:.35em;width:min(100%,36em)}
+#mpanel .row{display:flex;align-items:center;gap:.5em;padding:.45em .7em;border-radius:8px;background:#0d1838;border:1px solid #ffffff1a}
+#mpanel .lb{flex:1;display:flex;flex-direction:column;font-size:.72em;line-height:1.35}
+#mpanel .lb span{color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mpanel .row .btn{font-size:.62em;padding:.55em 1em;min-height:32px;white-space:nowrap}
+#endtx{inset:0;display:grid;place-content:center;text-align:center;background:#03060ef2;font:500 1.25em/2.1 "Noto Serif SC",serif;padding:6%}
+#endtx p{margin:0;opacity:0;transition:opacity 2s}
+#endtx p.dd{margin-top:1.4em;font:500 .6em/1.6 "Noto Sans SC",sans-serif;color:var(--dim)}
+#endtx p.mc{margin-top:1.2em;color:var(--gold);font:italic 1.2em Georgia,serif}
+#endtx .again{margin-top:2em;opacity:0;transition:opacity 2s;justify-self:center}
+#stay{right:3%;bottom:5%;transition:opacity 1.5s}
+.pop{position:absolute;transform:translate(-50%,-100%);font:700 .8em "Noto Sans SC",sans-serif;text-shadow:0 1px 2px #000,0 0 6px #000;animation:pop .9s ease-out forwards;white-space:nowrap}
+@keyframes pop{0%{opacity:0;margin-top:4px}15%{opacity:1}100%{opacity:0;margin-top:-18px}}
+#touch{display:none}
+@media (pointer:coarse){
+ header p{display:none}
+ #touch{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;width:min(100%,calc((100dvh - 96px)*16/9),1280px);pointer-events:none}
+ #touch .g{display:grid;gap:8px;pointer-events:auto}
+ #touch .pad{grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px)}
+ #touch .acts{grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,52px)}
+ #touch button{border-radius:14px;background:#ffffff14;border:1px solid #ffffff30;color:#fff;font:700 15px "Noto Sans SC",sans-serif;touch-action:none;padding:0}
+ #touch button.on{background:#ffcc6e55}
+ @media (orientation:landscape){
+  body{gap:0}
+  header{display:none}
+  #stage{width:min(100%,calc(100dvh*16/9))}
+  #touch{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));width:auto;opacity:.75}
+ }
+}
+@media (prefers-reduced-motion:reduce){#dlg .more,.pop{animation:none}}
+</style>
+
+<header><h1>在雪融化之前<small>Before the Snow Melts</small></h1><p><b>←→</b> 移动 · <b>空格</b> 跳跃 · <b>K</b> 冲刺/守护 · <b>J</b> 射击 · <b>E</b> 互动/继续</p></header>
+<div id="stage">
+ <canvas id="cv"></canvas>
+ <div id="ui">
+  <div id="hud"></div>
+  <div id="bark" hidden></div>
+  <div id="hint" hidden></div>
+  <div id="toast" hidden></div>
+  <div id="dlg" class="pe" hidden><span class="nm"></span><div class="tx"></div><span class="more">▼</span></div>
+  <div id="choices" class="pe" hidden></div>
+  <div id="album" class="pe" hidden><h3>一起留下的东西</h3><div class="grid"></div><div class="memo"></div><button class="btn" id="albumClose">合上相册</button></div>
+  <button id="stay" class="btn pe" hidden>该出发了</button>
+  <div id="card" hidden><div class="no"></div><div class="zh"></div><div class="en"></div></div>
+  <div id="endtx" class="pe" hidden></div>
+  <div id="menu" class="pe" hidden>
+   <h2>在雪融化之前</h2><div class="en">Before the Snow Melts</div>
+   <nav><button class="main" id="bStart">开始旅程</button><button id="bCont" hidden>继续</button><button id="bMusic">背景音乐</button><div id="chsel"></div></nav>
+   <div id="pick" hidden><div class="q">在出发之前——你是？</div><div class="opts"><button data-g="m"><canvas width="16" height="20"></canvas><span>男生</span></button><button data-g="f"><canvas width="16" height="20"></canvas><span>女生</span></button></div><button class="back" id="pickBack">返回</button></div>
+   <div class="tip">献给 UoM MSc Robotics 的同学们 · 建议佩戴耳机 · 约 20 分钟</div>
+  </div>
+  <div id="mpanel" class="pe" hidden><h3>背景音乐</h3><p class="note">可以为每一章选择你自己设备里的音乐文件。文件只保存在这台设备的浏览器里，不会上传；别人打开链接时听到的仍是默认配乐。</p><div class="rows"></div><button class="btn" id="mClose">完成</button></div>
+  <div id="fade"></div>
+ </div>
+</div>
+<div id="touch">
+ <div class="g pad"><span></span><button data-a="up">▲</button><span></span><button data-a="left">◀</button><button data-a="down">▼</button><button data-a="right">▶</button></div>
+ <div class="g acts"><button data-a="act">E</button><button data-a="shoot">射</button><span></span><button data-a="dash">冲</button><button data-a="jump" style="grid-column:span 2">跳 / 合击</button></div>
+</div>
