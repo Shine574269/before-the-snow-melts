@@ -22,7 +22,7 @@ function buildMenu(){const cont=$('#bCont'),sel=$('#chsel');sel.innerHTML='';
  $('#bBoard').onclick=showBoard;$('#bBoard').hidden=!G.done;$('#lbClose').onclick=()=>{$('#lbPanel').hidden=true;if(S&&S.ended){S.ended=false;toTitle()}};
  $('#menu .en').textContent=G.done?'Some dreams are worth remembering. · 有些梦，值得被记住。':'Before the Snow Melts';
  $('#bMusic').onclick=()=>{buildMusic();$('#mpanel').hidden=false};$('#mClose').onclick=()=>{$('#mpanel').hidden=true};
- document.querySelectorAll('#pick .opts button').forEach(b=>{const g=b.dataset.g,c=b.querySelector('canvas'),cg=c.getContext('2d');c.width=64;c.height=80;cg.setTransform(4,0,0,4,0,0);cg.clearRect(0,0,16,20);const old=ctx;ctx=cg;drawChar('me',8,19,{face:1,st:'idle',g});ctx=old;b.onclick=()=>pickGender(g)});
+ document.querySelectorAll('#pick .opts button').forEach(b=>{const g=b.dataset.g,c=b.querySelector('canvas'),cg=c.getContext('2d');c.width=64;c.height=96;cg.setTransform(4,0,0,4,0,0);cg.clearRect(0,0,16,24);const old=ctx;ctx=cg;drawChar('me',8,23,{face:1,st:'idle',g});ctx=old;b.onclick=()=>pickGender(g)});
  if(G.unlocked>1)for(let i=1;i<=G.unlocked;i++){const b=document.createElement('button');b.textContent=String(i).padStart(2,'0')+' '+CHN[i];b.onclick=()=>{if(G.run)G.run.full=false;startCh(i)};sel.appendChild(b)}}
 function showPick(on){$('#pick').hidden=!on;document.querySelector('#menu nav').hidden=on;$('#menu h2').hidden=false;if(on){PICK.sel=G.gender==='f'?1:0;markPick()}}
 const PICK={sel:0};function markPick(){document.querySelectorAll('#pick .opts button').forEach((b,i)=>b.classList.toggle('sel',i===PICK.sel))}
@@ -37,7 +37,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;realT+=dt;
  const dcx=cam.x-cam.px,dcy=cam.y-cam.py;cam.px=cam.x;cam.py=cam.y;updSnow(dt*(paused?1:Math.max(.3,timeScale)),Math.abs(dcx)>40?0:dcx,Math.abs(dcy)>40?0:dcy);
  updFx(dt*(paused?0:timeScale));if(cam.shake>0)cam.shake=Math.max(0,cam.shake-dt*14);
  ctx.setTransform(SC,0,0,SC,0,0);ctx.save();if(cam.shake>0)ctx.translate(rand(-1,1)*cam.shake*.7,rand(-1,1)*cam.shake*.7);
- if(S)S.draw();drawSnow(false);drawSnow(true);ctx.restore();
+ if(S)S.draw();drawSnow(false);drawSnow(true);ctx.restore();ctx.setTransform(SC,0,0,SC,0,0);postFX(dt);
  }catch(e){console.error(e)}
  IN.hit={};requestAnimationFrame(frame)}
 function boot(d){load(d);buildBG();buildManc();toTitle();boardInit();mdbLoad().then(()=>{if(MUSIC.slot==='title'&&MUSIC.urls.title)AU.useCustom('title')});requestAnimationFrame(t=>{last=t;frame(t)})}
