@@ -21,7 +21,7 @@ export class Dawn extends Phaser.Scene {
   async run() {
     const bt = BT(), tok = this.tok, ok = () => bt.alive(tok);
     await bt.fade(0, 1.6); if (!ok()) return; await bt.card('CHAPTER 09', '在雪融化之前', 'Before the Snow Melts', 3); if (!ok()) return;
-    await bt.cg('dawn', '天亮了。雪变得很轻，像是不舍得落地。'); if (!ok()) return;
+    { const m = (bt.G.cho || {}).meet ?? 0; await bt.cg('dawn', ['天亮了。两个人的步子，不知道什么时候变成了一样的。', '天亮了。谁也没认输，但两个人都知道，今晚是平手。', '天亮了。一整晚，你们都在确认对方有没有站稳。'][m] || '天亮了。'); } if (!ok()) return;
     this.tweens.add({ targets: this.me, x: 980, duration: 4200 }); this.tweens.add({ targets: this.yao, x: 1080, duration: 4400 }); await this.wait(4.6); if (!ok()) return;
     this.me.y = GY - 18; this.yao.y = GY - 18;
     await bt.say(['|Piccadilly 站。危机解除了，雪变得很轻，像是不舍得落地。', 'yao|调度员说，列车二十分钟后重新发车。', 'yao|我们终于有时间坐下来了。', 'me|今晚好长。', 'yao|嗯。跑过了屋顶，坐过了雪橇，还把市政厅的大钟敲醒了。', 'yao|这些写进 CPD 报告里，老师会信吗？', 'yao|要看看吗？我们一路留下的东西。']); if (!ok()) return;
@@ -30,7 +30,10 @@ export class Dawn extends Phaser.Scene {
     if ((bt.G.mem || []).includes('soup')) { await bt.say(['yao|对了，还有这个。', '|她从背包里拿出保温杯，倒了两小杯。还是温的。', 'yao|……咦？怎么只剩甜味了？', 'me|其他味道，路上都尝过了吧。']); if (!ok()) return; }
     await bt.say(['yao|那边有一台老式拍照机！最后拍一张吧。', 'me|现在？', 'yao|就现在。三、二——']); if (!ok()) return;
     for (let i = 0; i < 4; i++) { bt.AU.sfx('photo'); this.flash = 1; await this.wait(.7); } if (!ok()) return; bt.addMem('booth');
-    await bt.say(['yao|……第三张你闭眼了。', 'me|第四张你没看镜头。', 'yao|那张最好。', '|远处传来列车的汽笛声。']); if (!ok()) return; bt.AU.sfx('horn');
+    { const ch = bt.G.cho || {}, m = ch.meet ?? 0;
+      await bt.say([...[['yao|……第四张，我们比了同一个手势。', 'me|没商量过。', 'yao|嗯。所以那张最好。'], ['yao|……第三张你闭眼了。', 'me|第四张你没看镜头。', 'yao|那张最好。'], ['yao|……第四张，你是不是一直在看我有没有站稳？', 'me|习惯了。', 'yao|笨蛋。那张最好。']][m],
+        ...(ch.attic === 0 ? ['yao|对了，阁楼里那段录音发我。……飞机上想听。'] : ch.attic === 1 ? ['yao|那张「两座钟」的照片也发我一份，写进 CPD 报告里。'] : ch.attic === 2 ? ['yao|回头去看看，阁楼那扇天窗还钉着没。'] : []),
+        '|远处传来列车的汽笛声。']); } if (!ok()) return; bt.AU.sfx('horn');
     this.train.tx = 200; await this.wait(3.2); if (!ok()) return;
     await bt.say(['yao|你的车到了。', 'me|你呢？', 'yao|我的在对面。去机场，回家过圣诞。']); if (!ok()) return; bt.AU.play('farewell', 2.5); await this.wait(2); if (!ok()) return;
     await bt.say(['yao|对了——', 'yao|如果没有错过那班车，你会不会觉得今天更好一点？']); if (!ok()) return;
@@ -53,12 +56,14 @@ export class Dawn extends Phaser.Scene {
       else if ((bt.G.bond || 0) < 40) L.push('yao|我们一开始配合得真烂。……不过后来还行。');
       if (L.length) { await bt.say(L); if (!ok()) return; } }
     await bt.say(['yao|天快亮了。', 'yao|等太阳出来，雪就会化。曼彻斯特又会变回平常那个下雨的曼彻斯特。', 'yao|不过——今晚还挺好玩的，对吧？']); if (!ok()) return;
-    if ((bt.G.mem || []).includes('glove')) { await bt.say(['me|到站了。手套，还你。', 'yao|……一只留着吧。', 'yao|下学期在实验室看到它，就会想起今晚。']); if (!ok()) return; }
-    await bt.say(['yao|对了，这个给你。', '|她撕下一张便签，在上面写了几行字。', 'yao|「下次比赛一起看。输了的人请吃超辣拉面——不放香菜。」', 'yao|别弄丢了，这是约定。']); if (!ok()) return; bt.addMem('promise');
+    if ((bt.G.mem || []).includes('glove')) { const gl = (bt.G.cho || {}).glove;
+      await bt.say(gl === 1 ? ['yao|手套我收好了。……另一只，你留着吧。', 'me|你不是说到站再还？', 'yao|你已经当面还过一次了。这次是送的。'] : gl === 0 ? ['me|到站了。手套还你——被我戴了一路，有点旧了。', 'yao|旧了才好。一只留着吧。', 'yao|下学期在实验室看到它，就会想起今晚。'] : ['me|到站了。手套，还你。', 'yao|……一只留着吧。', 'yao|下学期在实验室看到它，就会想起今晚。']); if (!ok()) return; }
+    await bt.say(['yao|对了，这个给你。', '|她撕下一张便签，在上面写了几行字。', ['yao|「下次比赛一起看。输了的人请吃超辣拉面——不放香菜。」', 'yao|「下次比赛一起看。输了的人请客——这次说好了，你请。（不放香菜）」', 'yao|「下次比赛一起看。套圈我教你，拉面你请——不放香菜。」'][(bt.G.cho || {}).meet ?? 0] || 'yao|「下次比赛一起看。输了的人请吃超辣拉面——不放香菜。」', 'yao|别弄丢了，这是约定。']); if (!ok()) return; bt.addMem('promise');
     await bt.say(['yao|那——就到这里吧。', 'yao|梦结束了，也不代表发生过的事情就不存在了。', 'yao|下次有机会，再一起冒险吧。', 'yao|一路顺风，队友。', 'yao|下学期实验室见。别再把小车撞墙了。', 'me|……你也是。']); if (!ok()) return;
     this.me.y = GY; this.tweens.add({ targets: this.me, x: 420, duration: 2600 }); await this.wait(2.8); if (!ok()) return; this.me.setVisible(false);
     bt.AU.sfx('horn'); this.train.out = true; await this.wait(1.5); if (!ok()) return;
     this.yao.y = GY; this.yao.setFlipX(true); bt.bark('拜拜——！', 'yao', 3); await this.wait(2.5); if (!ok()) return;
+    { const m = (bt.G.cho || {}).meet ?? 0; await bt.card('EPILOGUE', '搭档风格 · ' + ['默契', '较劲', '照顾'][m], ['In Sync', 'Friendly Rivals', 'Looking Out for Each Other'][m], 3); } if (!ok()) return;
     await bt.fade(1, 2.5); bt.finishGame();
   }
   update(_t: number, dms: number) {

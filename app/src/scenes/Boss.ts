@@ -12,7 +12,7 @@ interface Shot { x: number; y: number; vx: number; vy: number; r: number; mine?:
 
 export class Boss extends Phaser.Scene {
   constructor() { super('Boss'); }
-  tok = 0; g!: Phaser.GameObjects.Graphics; ui!: Phaser.GameObjects.Graphics; t!: Phaser.GameObjects.Text; big!: Phaser.GameObjects.Text; keys: any; ps!: Phaser.GameObjects.Image; ds!: Phaser.GameObjects.Image; bell!: Phaser.GameObjects.Image; night: any; dGlow: any; pGlow: any;
+  tok = 0; g!: Phaser.GameObjects.Graphics; ui!: Phaser.GameObjects.Graphics; t!: Phaser.GameObjects.Text; big!: Phaser.GameObjects.Text; keys: any; ps!: Phaser.GameObjects.Image; ds!: Phaser.GameObjects.Image; bell!: Phaser.GameObjects.Image; styleB = 'tacit'; syncNeed = 8; tether = 420; night: any; dGlow: any; pGlow: any;
   phase = 0; hp = MAXHP; p = { x: 960, y: 860, fx: 0, fy: -1, hp: 6, inv: 0, dash: 0, dcd: 0, parry: 0, pcd: 0, hold: 0, acd: 0 }; d = { x: 700, y: 900, frozen: false, ice: 0, hp: 6, cd: 0 };
   shared = 0; sharedMax = 12; shots: Shot[] = []; adds: any[] = []; cd = 2; ang = 0; slow = 0; invert = 0; tiles: { x: number; y: number; gone: number }[] = []; hooks = [{ x: 380, y: 620 }, { x: 1540, y: 620 }, { x: 960, y: 560 }]; zip: any = null;
   beatT = 0; period = .86; nextBeat = 0; syncHits = 0; lit = 0; fireG = 0; jointG = 0; busy = true; core = 0; rewound = false; embered = false; glove = 0; flash = 0; prev: Record<string, boolean> = {}; perfect = 0; done = false; tips = new Set<string>();
@@ -25,6 +25,7 @@ export class Boss extends Phaser.Scene {
     this.p = { x: 960, y: 860, fx: 0, fy: -1, hp: 6, inv: 0, dash: 0, dcd: 0, parry: 0, pcd: 0, hold: 0, acd: 0 }; this.d = { x: 700, y: 900, frozen: false, ice: 0, hp: 6, cd: 0 };
     const has = (k: string) => bt.equipped(k), sch = (x: string) => bt.schoolOn(x); this.gear = { sword: (has('sword3') ? 1.6 : has('sword2') ? 1.3 : 1) * (has('emberCharm') ? .85 : 1) * (has('glassHeart') ? 1.35 : 1) * (sch('ice') ? 1.15 : 1), shot: (has('steady') ? 1.3 : 1) * (has('glassHeart') ? 1.35 : 1), bell: (has('bell') ? 1.2 : 1) * (sch('twin') ? 1.3 : 1), thread: has('twinThread'), ember: (has('frostRing') ? .85 : 1) * (sch('fire') ? 1.25 : 1), rewinds: (this.lv('rewind') ? 1 : 0) + (has('keychain') ? 1 : 0), set: bt.setDone('manc'), fire: (has('scarf') ? 1.25 : 1) * (bt.setDone('manc') ? 1.3 : 1) * (has('emberCharm') ? 1.4 : 1) * (sch('fire') ? 1.25 : 1) };
     this.sharedMax = 12 + (bt.G.mem?.includes('soup') ? 2 : 0) + this.lv('hp') + (has('warmer') ? 2 : 0); if (has('warmer')) this.p.hp = 7; if (has('glassHeart')) this.p.hp--; { const df = bt.diff(); this.p.hp = Math.max(3, this.p.hp + df.hp); this.sharedMax = Math.max(6, this.sharedMax + df.hp * 2); } if (this.gear.set) this.glove = 1;
+    { const ch = bt.G.cho || {}; this.styleB = ['tacit', 'rival', 'care'][ch.meet ?? 0] || 'tacit'; if (this.styleB === 'care') this.sharedMax += 2; this.syncNeed = ch.wish === 1 ? 6 : 8; this.tether = ch.attic === 1 ? 540 : 420; }
     this.tiles = []; for (let y = 520; y < 1040; y += 130) for (let x = 200; x < 1720; x += 190) this.tiles.push({ x, y, gone: 0 });
     this.add.rectangle(0, 0, W, H, 0x120a2a).setOrigin(0);
     this.g = this.add.graphics(); this.bell = this.add.image(BX, BY, 'gear').setScale(1.9).setDepth(5);
@@ -92,11 +93,11 @@ export class Boss extends Phaser.Scene {
     if (Math.hypot(BX - p.x, BY + 160 - p.y) < reach + 200) { const dm = (heavy ? 30 : 12) * (this.core > 0 ? 2.5 : 1) * this.gear.sword; this.dmg(dm); if (this.core > 0) this.pop('核心！', '#ffd47a'); }
   }
   dmg(n: number) { if (this.phase === 5) return; n /= BT().diff().foe; if (this.gear.thread) n *= Math.hypot(this.p.x - this.d.x, this.p.y - this.d.y) < 300 ? 1.3 : .8; this.hp -= n; if (this.phase === 3) this.hp = Math.max(this.hp, MAXHP * .36); this.flash = .08; if (this.bell) impact(this, this.bell.x + (Math.random() - .5) * 120, this.bell.y + (Math.random() - .5) * 120, n >= 40 ? 0xffd47a : 0xbfe8ff, n >= 40, 9000); BT().AU.sfx('hit', .3); this.jointG = Math.min(1, this.jointG + n / 600); }
-  phoenix() { const bt = BT(); this.fireG = 0; const dm = (this.lv('phoenix') ? 120 : 60) * this.bondMul() * (this.gear.ember || 1); this.dmg(dm); this.shots = this.shots.filter(s => s.mine || Math.hypot(s.x - this.d.x, s.y - this.d.y) > 380); this.adds.forEach(a => { if (Math.hypot(a.x - this.d.x, a.y - this.d.y) < 500) a.dead = true; }); bt.AU.sfx('boom', .9); this.cameras.main.shake(300, .012); punch(this, .05, 160); edgeFlash(this, 0xff8a3a); this.pop(this.lv('phoenix') ? '凤凰突袭！' : 'Dream 的火！', '#ffb060'); bt.bark(this.lv('phoenix') ? '凤凰突袭——！' : '烧！'); }
+  phoenix() { const bt = BT(); this.fireG = 0; const dm = (this.lv('phoenix') ? 120 : 60) * this.bondMul() * (this.gear.ember || 1) * (this.styleB === 'rival' ? 1.25 : 1); this.dmg(dm); this.shots = this.shots.filter(s => s.mine || Math.hypot(s.x - this.d.x, s.y - this.d.y) > 380); this.adds.forEach(a => { if (Math.hypot(a.x - this.d.x, a.y - this.d.y) < 500) a.dead = true; }); bt.AU.sfx('boom', .9); this.cameras.main.shake(300, .012); punch(this, .05, 160); edgeFlash(this, 0xff8a3a); this.pop(this.lv('phoenix') ? '凤凰突袭！' : 'Dream 的火！', '#ffb060'); bt.bark(this.lv('phoenix') ? '凤凰突袭——！' : '烧！'); }
   bondMul() { return 1 + (BT().G.bond || 0) / 200; }
   joint() {
     const bt = BT(), p = this.p, d = this.d; if (Math.hypot(p.x - d.x, p.y - d.y) > 260) { this.pop('离 Dream 太远了！', '#ff8a8a'); return; }
-    const err = Math.abs(this.beatErr()); const perfect = err < .09; if (err > .2) { this.pop('没对上心跳……', '#c8d0e8'); return; } if (!this.claimBeat('joint')) { this.pop('这一拍已经合击过了', '#c8d0e8'); return; }
+    const err = Math.abs(this.beatErr()), wide = this.styleB === 'tacit' ? 1.2 : 1; const perfect = err < .09 * wide; if (err > .2 * wide) { this.pop('没对上心跳……', '#c8d0e8'); return; } if (!this.claimBeat('joint')) { this.pop('这一拍已经合击过了', '#c8d0e8'); return; }
     const dm = (perfect ? 70 : 45) * this.bondMul() * this.gear.bell; this.dmg(dm); if (perfect) this.perfect++; bt.AU.sfx(perfect ? 'perfect' : 'joint'); this.cameras.main.shake(200, .01); punch(this, perfect ? .07 : .04, 150); if (perfect) edgeFlash(this, 0xffd47a, 300);
     const beam = this.add.rectangle((p.x + BX) / 2, (p.y + BY) / 2, 30, Math.hypot(p.x - BX, p.y - BY), perfect ? 0xffd47a : 0xbfe8ff, .8).setRotation(Math.atan2(BY - p.y, BX - p.x) + Math.PI / 2).setBlendMode(Phaser.BlendModes.ADD).setDepth(30); this.tweens.add({ targets: beam, alpha: 0, scaleX: 3, duration: 300, onComplete: () => beam.destroy() });
     this.pop(perfect ? '完美合击 -' + Math.round(dm) : '合击 -' + Math.round(dm), perfect ? '#ffd47a' : '#bfe8ff');
@@ -112,12 +113,12 @@ export class Boss extends Phaser.Scene {
   heartbeat(dt: number) {
     const bt = BT(); const prevPh = this.beatT % this.period; this.beatT += dt; if (this.beatT % this.period < prevPh) { const AU = bt.AU; if (AU.ok && AU.ok()) { bt.INS.kick(AU.c.currentTime + .005, .5); bt.INS.kick(AU.c.currentTime + .16, .3); } }
     // in the shared phase you must stay close: distance drains the shared life
-    if (this.phase === 4) { const far = Math.hypot(this.p.x - this.d.x, this.p.y - this.d.y) > 420; if (far) { (this as any).drain = ((this as any).drain || 0) + dt; if ((this as any).drain > 1.6) { (this as any).drain = 0; this.loseShared(); this.pop('连接流失', '#ff8a8a'); } } else (this as any).drain = 0; }
+    if (this.phase === 4) { const far = Math.hypot(this.p.x - this.d.x, this.p.y - this.d.y) > this.tether; if (far) { (this as any).drain = ((this as any).drain || 0) + dt; if ((this as any).drain > 1.6) { (this as any).drain = 0; this.loseShared(); this.pop('连接流失', '#ff8a8a'); } } else (this as any).drain = 0; }
   }
   syncTap() {
     const bt = BT(); const err = Math.abs(this.beatErr()); const ok = err < .12;
     if (ok && !this.claimBeat('sync')) { this.pop('这一拍已经同步过了——等下一下心跳', '#c8d0e8'); return; }
-    if (ok) { this.syncHits++; this.lit = Math.min(1, this.syncHits / 8); bt.AU.sfx('perfect', .6); this.pop('同步 ' + this.syncHits + ' / 8 · 城市的一角亮了', '#ffd47a'); this.cameras.main.flash(120, 255, 230, 160); if (this.syncHits >= 8) this.finale(); }
+    if (ok) { this.syncHits++; this.lit = Math.min(1, this.syncHits / this.syncNeed); bt.AU.sfx('perfect', .6); this.pop('同步 ' + this.syncHits + ' / ' + this.syncNeed + ' · 城市的一角亮了', '#ffd47a'); this.cameras.main.flash(120, 255, 230, 160); if (this.syncHits >= this.syncNeed) this.finale(); }
     else { bt.AU.sfx('miss', .4); this.pop('没对上……听心跳', '#c8d0e8'); }
   }
   bossAI(dt: number) {
@@ -164,7 +165,7 @@ export class Boss extends Phaser.Scene {
     const bt = BT(), tok = this.tok, f = this.hp / MAXHP;
     if (this.phase === 1 && f < .75) { this.phase = 2; this.busy = true; this.shots = []; await bt.say(['|钟楼开始崩塌，地板一块一块地往下掉。', 'yao|地板要塌了！看到那些铁钩了吗——按 K 用钩索荡过去！', 'yao|小心，空间会翻转，方向会反过来！']); if (!bt.alive(tok)) return; this.banner('第二阶段 · 破碎的钟楼'); this.busy = false; }
     else if (this.phase === 2 && f < .55) { this.phase = 3; this.busy = true; this.shots = []; this.tiles.forEach(t => t.gone = 0); this.d.frozen = true; this.d.ice = 8; this.d.x = 1500; this.d.y = 900; await bt.say(['|冰墙碎了——可一道冰晶把 Dream 整个冻在了里面。', 'yao|……动、动不了……', 'yao|别管我——不，管我！它的小怪冲着我来了！', 'me|先救你，还是先打它？', 'yao|你自己判断！']); if (!bt.alive(tok)) return; this.banner('第三阶段 · 保护 Dream'); this.busy = false; bt.hint('靠近 Dream 用冰霜剑敲碎冰晶 · 拦住冲向她的小怪 · 钟芯露出时也别放过', 8); }
-    else if (this.phase === 4 && f < .1) { this.phase = 5; this.busy = true; this.shots = []; this.adds = []; await bt.say(['|大钟发出最后一声刺耳的轰鸣，弹幕像雪崩一样涌来。', 'yao|它在乱跳……像一颗失控的心脏。', 'yao|跟着我们的心跳——每一次对上，就有一盏灯重新亮起来。', 'me|八次。', 'yao|八次。']); if (!bt.alive(tok)) return; this.banner('最后一次同步'); this.busy = false; bt.hint('躲开弹幕 · 在心跳声上按 <kbd>空格</kbd>，八次', 10); }
+    else if (this.phase === 4 && f < .1) { this.phase = 5; this.busy = true; this.shots = []; this.adds = []; await bt.say(['|大钟发出最后一声刺耳的轰鸣，弹幕像雪崩一样涌来。', 'yao|它在乱跳……像一颗失控的心脏。', 'yao|跟着我们的心跳——每一次对上，就有一盏灯重新亮起来。', ...(this.syncNeed === 6 ? ['yao|……放烟花的时候，你说「我也是」。', 'yao|那个愿望有一半是你的。我们一起把它收回来——应该会快一点。', 'me|六次。', 'yao|六次。'] : ['me|八次。', 'yao|八次。'])]); if (!bt.alive(tok)) return; this.banner('最后一次同步'); this.busy = false; bt.hint('躲开弹幕 · 在心跳声上按 <kbd>空格</kbd>，' + (this.syncNeed === 6 ? '六' : '八') + '次', 10); }
   }
   async freeDream() {
     const bt = BT(), tok = this.tok; this.d.frozen = false; this.busy = true; bt.AU.sfx('break'); bt.bond(3); this.shared = this.sharedMax; this.beatT = 0; this.usedBeat = {};

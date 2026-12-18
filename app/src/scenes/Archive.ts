@@ -64,7 +64,8 @@ export class Archive extends Phaser.Scene {
     c.add(this.add.text(W / 2, 860, '低  ·  ·  ·  高      （手机：直接点四个音块）', F(28, '#ffe7b0')).setOrigin(.5).setWordWrapWidth(1200));
     let wrong = 0; for (let attempt = 0; attempt < 3; attempt++) {
       for (const n of NOTES) { play(n); g.clear(); for (let i = 0; i < 4; i++) lane(i, i === PITCH[n]); await new Promise(r => this.time.delayedCall(420, r)); g.clear(); for (let i = 0; i < 4; i++) lane(i, false); await new Promise(r => this.time.delayedCall(80, r)); }
-      let idx = 0, fail = false; await this.wait(() => { const a = this.pressAny(); if (a && KEYS.includes(a)) { const want = PITCH[NOTES[idx]]; const got = KEYS.indexOf(a); play([72, 76, 79, 84][got]); g.clear(); for (let i = 0; i < 4; i++) lane(i, i === got); if (got === want) idx++; else fail = true; } return idx >= NOTES.length || fail; });
+      const rec = (BT().G.cho || {}).attic === 0; if (rec && attempt === 0) bt.bark('你在阁楼录过它——我放给你听，跟着亮的那格弹。'); let idx = 0, fail = false; if (rec) { g.clear(); for (let i = 0; i < 4; i++) lane(i, false); g.lineStyle(8, 0x9fd8ff, 1).strokeRoundedRect(560 + PITCH[NOTES[0]] * 220, 600, 180, 180, 24); }
+      await this.wait(() => { const a = this.pressAny(); if (a && KEYS.includes(a)) { const want = PITCH[NOTES[idx]]; const got = KEYS.indexOf(a); play([72, 76, 79, 84][got]); g.clear(); for (let i = 0; i < 4; i++) lane(i, i === got); if (got === want) idx++; else fail = true; if (rec && idx < NOTES.length && !fail) g.lineStyle(8, 0x9fd8ff, 1).strokeRoundedRect(560 + PITCH[NOTES[idx]] * 220, 600, 180, 180, 24); } return idx >= NOTES.length || fail; });
       if (!fail) { bt.bark('就是它——《平安夜》。'); bt.AU.sfx('perfect', .6); return wrong; } wrong++; bt.bark('不太对……再听一遍。');
     }
     return wrong;
@@ -89,16 +90,18 @@ export class Archive extends Phaser.Scene {
   // the evidence board: connect pairs that explain each other, then rebuild the night
   async board() {
     const bt = BT(), tok = this.tok; const have = Object.keys(EV).filter(k => (bt.G.clues || []).includes(k) || (bt.G.testimony || []).includes(k) || (k === 'notebook' && bt.hasItem('notebook')));
-    const ids = have.slice(); const added: string[] = [];
+    const ids = have.slice(); const added: string[] = []; const ch = bt.G.cho || {}; const pre: [string, string][] = [];
+    if (ch.attic === 1) pre.push(['huygens', 'blueprint']); if (ch.wish === 0) pre.push(['legend', 'wish']);
+    for (const pr of pre) for (const k of pr) if (!ids.includes(k)) ids.push(k);
     // P0: the board must always be solvable — if the cards you collected can't form 4 true links, Dream fills in what you missed
     const avail = () => LINKS.filter(([x, y]) => ids.includes(x) && ids.includes(y)).length;
     while (avail() < 4) { const half = LINKS.find(([x, y]) => ids.includes(x) !== ids.includes(y)); const pair = half || LINKS.find(([x, y]) => !ids.includes(x) && !ids.includes(y)); if (!pair) break; for (const k of [pair[0], pair[1]]) if (!ids.includes(k)) { ids.push(k); added.push(k); } } const c = this.frame('证据板 · 选两张互相能解释的卡片连起来（方向键移动 · J 选中）· 连出 4 条线索链就能推出真相 · 手机直接点两张卡');
     c.add(this.add.rectangle(W / 2, 580, 1800, 860, 0xb88a5a).setStrokeStyle(10, 0x6a4a2a)); const g = this.add.graphics(); c.add(g);
     const pos: Record<string, { x: number; y: number }> = {}; ids.forEach((k, i) => { pos[k] = { x: 260 + (i % 5) * 350, y: 300 + Math.floor(i / 5) * 270 }; });
     const cards = ids.map(k => { const p = pos[k]; const b = this.add.rectangle(p.x, p.y, 300, 200, ['guard', 'gran', 'busk'].includes(k) ? 0xe8f0ff : 0xfff6dc).setStrokeStyle(6, 0xffd47a, 0).setAngle(Phaser.Math.Between(-3, 3)); c.add(b); c.add(this.add.circle(p.x, p.y - 92, 10, 0xd8303a)); c.add(this.add.text(p.x, p.y - 50, EV[k].n, F(28, '#3a2a1a')).setOrigin(.5)); c.add(this.add.text(p.x, p.y + 20, EV[k].d, F(22, '#6a4a2a')).setOrigin(.5)); if (added.includes(k)) c.add(this.add.text(p.x + 100, p.y + 78, 'Dream 补充', F(18, '#c0503a')).setOrigin(.5)); return { b, k }; });
-    let sel = 0, first: string | null = null; const made: [string, string][] = []; let wrong = 0;
+    let sel = 0, first: string | null = null; const made: [string, string][] = pre.map(pr => [pr[0], pr[1]] as [string, string]); let wrong = 0;
     const paint = () => { cards.forEach((o, i) => o.b.setStrokeStyle(8, o.k === first ? 0x3a8aff : 0xffd47a, i === sel || o.k === first ? 1 : 0)); g.clear(); for (const [a, b] of made) g.lineStyle(6, 0xd8303a, 1).lineBetween(pos[a].x, pos[a].y - 92, pos[b].x, pos[b].y - 92); }; paint();
-    const note = this.add.text(W / 2, 1010, added.length ? 'Dream：你漏了几条，我记下来了——标着「Dream 补充」的那几张。' : '', F(28, '#ffe7b0')).setOrigin(.5).setWordWrapWidth(1700); c.add(note);
+    const preNote = [ch.attic === 1 ? '你在阁楼拍下的「两座钟」直接对上了设计图' : '', ch.wish === 0 ? '你说过「别乱许愿」——愿望和传说的关系，你一眼就看穿了' : ''].filter(Boolean).join('；'); const note = this.add.text(W / 2, 1010, (preNote ? '【你的选择】' + preNote + '。' : '') + (added.length ? 'Dream：你漏了几条，我记下来了——标着「Dream 补充」的那几张。' : ''), F(28, '#ffe7b0')).setOrigin(.5).setWordWrapWidth(1700); c.add(note);
     cards.forEach((o, i) => this.tap(o.b, () => { sel = i; this.q = 'ok'; }));
     await this.wait(() => { const a = this.pressAny(); const n = cards.length;
       if (a === 'left') sel = (sel + n - 1) % n; if (a === 'right') sel = (sel + 1) % n; if (a === 'up') sel = (sel + n - 5) % n; if (a === 'down') sel = (sel + 5) % n;
