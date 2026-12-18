@@ -43,6 +43,12 @@ export class Dawn extends Phaser.Scene {
       if (q('gran') === 'done') L.push('yao|不知道奶奶的猫现在暖和了没有。', 'me|她说 Biscuit 一直在窗台上等我们。');
       if (q('busk') === 'done') L.push('yao|那个弹吉他的，后来真的来给我们伴奏了。');
       if (q('chef') === 'done') L.push('yao|老板说面给我们热着。……下次一定去吃。');
+      const ch = bt.G.cho || {};
+      if (ch.meet === 1) L.push('yao|你第一句话说「你请客的话」。结果今晚一直是你在付钱。', 'me|……被你发现了。');
+      if (ch.meet === 2) L.push('yao|说自己套圈很菜的人，最后套中了最多。骗子。');
+      if (ch.wish === 1) L.push('yao|放烟花的时候，你说「我也是」。', 'yao|……所以钟停下来，也有你一半的责任。', 'me|那我们扯平了。');
+      if (ch.wish === 2) L.push('yao|你问我时间停了飞机怎么办。……现在我知道答案了：它会等。');
+      if (ch.glove === 1) L.push('yao|手套我收好了。下次冷的时候，换我借你。');
       if ((bt.G.bond || 0) >= 100) L.push('yao|说真的，今晚之前，我没想过会跟谁这么合拍。');
       else if ((bt.G.bond || 0) < 40) L.push('yao|我们一开始配合得真烂。……不过后来还行。');
       if (L.length) { await bt.say(L); if (!ok()) return; } }
