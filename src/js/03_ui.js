@@ -8,10 +8,10 @@ UI.adv=function(force){
  if(!UI.lines)return;
  if(!force&&UI.shown<UI.full.length){UI.shown=UI.full.length;return}
  UI.i++;
- if(UI.i>=UI.lines.length){UI.lines=null;$('#dlg').hidden=true;const d=UI.done;UI.done=null;IN.hit={};d&&d();return}
+ if(UI.i>=UI.lines.length){UI.lines=null;$('#dlg').hidden=true;showPortrait('',''); const d=UI.done;UI.done=null;IN.hit={};d&&d();return}
  const L=UI.lines[UI.i],nmEl=$('#dlg .nm'),tx=$('#dlg .tx');
  $('#dlg').hidden=false;nmEl.hidden=!L.w;nmEl.textContent=NAMES[L.w]||L.w;nmEl.className='nm '+L.w;
- tx.className='tx'+(L.w?'':' nar');UI.full=L.t;UI.shown=0;tx.textContent='';
+ showPortrait(L.w,L.t);tx.className='tx'+(L.w?'':' nar');UI.full=L.t;UI.shown=0;tx.textContent='';
 };
 $('#dlg').addEventListener('pointerdown',e=>{e.stopPropagation();AU.init();UI.adv()});
 UI.skipAll=function(){if(!UI.lines)return;UI.i=UI.lines.length-1;UI.shown=0;UI.full='';UI.adv(true)};

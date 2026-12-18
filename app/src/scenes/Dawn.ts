@@ -38,6 +38,13 @@ export class Dawn extends Phaser.Scene {
     else if (c === 1) await bt.say(['yao|只是「不错」？……好吧，我接受。', 'yao|你也是。不错的那种。']);
     else { await bt.say(['yao|……好啊。', 'yao|反正列车也会等一会儿的。']); if (!ok()) return; this.stay = true; this.lineT = 10; bt.hint('<kbd>E</kbd> 翻看相册 · 想走的时候，点「该出发了」', 8); await bt.waitStay(); if (!ok()) return; this.stay = false; }
     if (!ok()) return;
+    { const q = (k: string) => bt.quest(k), L: string[] = [];
+      if (q('gran') === 'done') L.push('yao|不知道奶奶的猫现在暖和了没有。', 'me|她说 Biscuit 一直在窗台上等我们。');
+      if (q('busk') === 'done') L.push('yao|那个弹吉他的，后来真的来给我们伴奏了。');
+      if (q('chef') === 'done') L.push('yao|老板说面给我们热着。……下次一定去吃。');
+      if ((bt.G.bond || 0) >= 100) L.push('yao|说真的，今晚之前，我没想过会跟谁这么合拍。');
+      else if ((bt.G.bond || 0) < 40) L.push('yao|我们一开始配合得真烂。……不过后来还行。');
+      if (L.length) { await bt.say(L); if (!ok()) return; } }
     await bt.say(['yao|天快亮了。', 'yao|等太阳出来，雪就会化。曼彻斯特又会变回平常那个下雨的曼彻斯特。', 'yao|不过——今晚还挺好玩的，对吧？']); if (!ok()) return;
     if ((bt.G.mem || []).includes('glove')) { await bt.say(['me|到站了。手套，还你。', 'yao|……一只留着吧。', 'yao|下学期在实验室看到它，就会想起今晚。']); if (!ok()) return; }
     await bt.say(['yao|对了，这个给你。', '|她撕下一张便签，在上面写了几行字。', 'yao|「下次比赛一起看。输了的人请吃超辣拉面——不放香菜。」', 'yao|别弄丢了，这是约定。']); if (!ok()) return; bt.addMem('promise');

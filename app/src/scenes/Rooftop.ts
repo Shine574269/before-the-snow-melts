@@ -2,6 +2,7 @@
 // Wall jumps, slides, hook swings, air dash, landing boosts and momentum; Dream melts frozen ledges.
 import Phaser from 'phaser';
 import { makeTownTextures } from '../townArt';
+import { Night } from '../night';
 
 const BT = () => (window as any).BT;
 const H = 1080, LEN = 15000, G = 2300;
@@ -29,6 +30,7 @@ export class Rooftop extends Phaser.Scene {
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,K,L,E,J,SHIFT', false);
     const sty = (s: number, c = '#ffffff') => ({ fontFamily: '"Noto Sans SC",sans-serif', fontSize: s + 'px', color: c, stroke: '#1a1030', strokeThickness: 6 });
     this.hud.t = this.add.text(40, 40, '', sty(28)).setScrollFactor(0).setDepth(100); this.hud.pop = this.add.text(960, 260, '', { ...sty(56, '#ffe7b0'), fontStyle: '700' }).setOrigin(.5).setScrollFactor(0).setDepth(100).setAlpha(0); this.hud.g = this.add.graphics().setScrollFactor(0).setDepth(99);
+    { const n = new Night(this, 'snow'); n.rt.fillColor = 0x8a8ad0; for (const q of this.plats) for (let x = q.x + 60; x < q.x + q.w - 40; x += 240) n.add(x, q.y + 110, 120, 0xffc070, .3); for (const h of this.hooks) n.add(h.x, h.y, 140, 0xffd47a, .6); }
     bt.AU.play('run', 1); bt.AU.wind(.35); this.intro();
   }
   build() {
