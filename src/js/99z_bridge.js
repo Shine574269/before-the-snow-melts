@@ -16,6 +16,7 @@ window.BT.afterMirror=afterMirror;
 window.BT.memSnap=k=>memSnap(k);window.BT.choose=o=>choose(o);
 window.BT.toBoss=async()=>{const tok=sceneTok;await fade(1,.6);if(!alive(tok))return;$('#ph').hidden=true;window.PH&&window.PH.stop();FROM_MIRROR=true;go(Ch5);S.isCh=true};
 window.BT.openAlbum=()=>openAlbum();
+window.BT.cg=(k,c,h)=>cg(k,c,h);
 window.BT.showStay=()=>{if($('#stay').hidden){$('#stay').hidden=false;$('#stay').style.opacity=1}};
 window.BT.waitStay=()=>new Promise(r=>{$('#stay').onclick=e=>{e.stopPropagation();$('#stay').hidden=true;$('#hint').hidden=true;r()}});
 window.BT.finishGame=()=>{G.unlocked=9;G.done=true;save();$('#ph').hidden=true;window.PH&&window.PH.stop();showEnd()};

@@ -1,6 +1,6 @@
 // CHAPTER 04 — 圣诞庆典 · Albert Square at its brightest, right before the clock stops.
 import Phaser from 'phaser';
-import { makeTownTextures, building } from '../townArt';
+import { makeTownTextures, building , autoWalk } from '../townArt';
 import { Snowball, Kitchen, Concert, Game } from './festGames';
 import { Night } from '../night';
 
@@ -37,7 +37,7 @@ export class Festival extends Phaser.Scene {
     const sty = { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '30px', color: '#2a2a5a', backgroundColor: '#ffffffd8', padding: { x: 16, y: 10 } };
     this.obj = this.add.text(40, 40, '', sty).setScrollFactor(0).setDepth(9000); this.prompt = this.add.text(960, 980, '', { ...sty, color: '#ffffff', backgroundColor: '#2a2a5ad8' }).setOrigin(.5).setScrollFactor(0).setDepth(9000).setVisible(false);
     this.input.keyboard!.on('keydown', (e: KeyboardEvent) => { if (!this.lockOn) return; if (/^(Digit|Numpad)\d$/.test(e.code)) { this.code += e.code.slice(-1); BT().AU.sfx('blip', 700 + this.code.length * 100); if (this.code.length === 4) this.tryCode(); this.prompt.setText('🔒  ' + (this.code + '····').slice(0, 4).split('').join(' ') + '   （数字键输入 · E 放弃）'); } });
-    { const n = new Night(this, 'snow'); for (const [x, y] of [[700, 820], [1300, 860], [2500, 820]]) n.add(x, y, 380, 0xffb868, .4); n.add(1900, 800, 560, 0xffc870, .3); n.add(1840, 640, 180, 0xff5a7a, 1); n.add(1960, 760, 180, 0x5ac8ff, 1);
+    { const n = (this as any).night = new Night(this, 'snow'); for (const [x, y] of [[700, 820], [1300, 860], [2500, 820]]) n.add(x, y, 380, 0xffb868, .4); n.add(1900, 800, 560, 0xffc870, .3); n.add(1840, 640, 180, 0xff5a7a, 1); n.add(1960, 760, 180, 0x5ac8ff, 1);
       for (let x = 860; x < 2380; x += 110) for (const y of [330, 450]) if ((x + y) % 3) n.add(x, y, 70, 0xffc070, .3); n.add(1600, 40, 220, 0xfff0c0, 0); n.add(1600, 1580, 300, 0xffb060, .5);
       this.bulbs.forEach((b, i) => { if (i % 6 === 0) n.add(b.x, b.y, 120, [0xff4a5a, 0xffd23a, 0x3ac8ff, 0x9aff7a][i % 4], .8); }); }
     bt.AU.play('meet', 1.2); this.intro();
@@ -58,6 +58,7 @@ export class Festival extends Phaser.Scene {
     const busy = this.busy || bt.UI.active(); if (!busy) this.move(dt);
     const tx = this.p.x - this.p.fx * 90 - 40, ty = this.p.y - this.p.fy * 60 + 10; this.d.x += (tx - this.d.x) * Math.min(1, dt * 3); this.d.y += (ty - this.d.y) * Math.min(1, dt * 3);
     this.p.spr.setPosition(this.p.x, this.p.y).setDepth(this.p.y).setFlipX(this.p.fx < 0); this.d.spr.setPosition(this.d.x, this.d.y).setDepth(this.d.y);
+    { const t = this.time.now / 1000; autoWalk(this.p, this.p.spr, BT().G.gender === 'f' ? 'tMeF' : 'tMe', t); autoWalk(this.d, this.d.spr, 'tDream', t); }
     if (!busy && !this.lockOn) this.interact();
     if (this.lockOn && (Phaser.Input.Keyboard.JustDown(this.keys.E) || this.edge('act'))) { this.lockOn = false; this.prompt.setVisible(false); bt.bark('想不出来就算啦。'); }
   }
@@ -124,10 +125,13 @@ export class Festival extends Phaser.Scene {
       for (const p of sparks) { p.x += p.vx * .016; p.y += p.vy * .016; p.vy += 60 * .016; p.vx *= .99; p.life -= .016; gg.fillStyle(p.c, Math.max(0, p.life)).fillCircle(p.x, p.y, 4); }
       if (t > (2 + 12) * spb + 3) { ev.remove(); res(); } } }); });
     c.destroy(); if (!bt.alive(tok)) return; bt.addMem('firework'); bt.bond(good + sync >= 4 ? 4 : 2);
+    await bt.cg('fireworks', '最后一发，是一颗金色的心。'); if (!bt.alive(tok)) return;
     await bt.say(['|最后一发是大叔自己放的。一颗巨大的金色心形，在钟楼上方慢慢散开。', 'yao|……今天是我来曼城以后，最开心的一天。', 'me|才过了半个晚上。', 'yao|那也算。', 'yao|要是时间能停在这一刻就好了。', 'me|别乱许愿。圣诞节许的愿会成真的。']); if (!bt.alive(tok)) return;
     this.stopped = true; bt.AU.cut(); bt.AU.sfx('toll', .8); this.cameras.main.shake(400, .006);
     this.bulbs.forEach((l, i) => this.time.delayedCall(i * 25, () => l.setAlpha(.05)));
     await bt.say(['|——咚。', '|市政厅的钟敲了一下，然后停住了。指针停在一个不是任何整点的位置。', '|广场上的灯，一串一串地暗了下去。', 'yao|……钟停了。你听，连风声都没有了。']); if (!bt.alive(tok)) return;
+    await bt.cg('clockstop', '时间停住了。雪从四面八方压过来，雪里有几十双冷光的眼睛。', 5); if (!bt.alive(tok)) return;
+    { const n = (this as any).night; if (n) { n.lights.forEach((l: any) => n.off(l)); n.setWeather('blizzard'); } }
     bt.addClue('wish'); bt.AU.sfx('rumble', .8); bt.AU.wind(.6); this.cameras.main.shake(1200, .015); this.cameras.main.flash(600, 230, 240, 255);
     await bt.say(['|下一秒，暴雪从城市的每一个方向压过来。雪里有几十双发着冷光的眼睛。', 'yao|雪魇……刚才那些人、那些灯、那锅汤、那场音乐会……', 'me|我们去把时间拿回来。', 'yao|……嗯。Piccadilly 方向还有一列货运列车在等信号。这次，换我们守护它们了。']); if (!bt.alive(tok)) return;
     await bt.fade(1, .8, '#f4f8ff'); bt.nextCh(5);

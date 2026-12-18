@@ -20,6 +20,7 @@ canvas{width:100%;height:100%;display:block}
 #ui{position:absolute;inset:0;pointer-events:none;font-size:clamp(12px,2.3cqw,21px)}
 #ui>*{position:absolute}
 .pe{pointer-events:auto}
+#cg{position:fixed;inset:0;z-index:60;background:#000;overflow:hidden;cursor:pointer;opacity:1;transition:opacity .7s}#cg.out{opacity:0}#cg canvas{width:100%;height:100%;object-fit:cover;transform-origin:50% 60%}#cg.kb canvas{animation:kb 9s ease-out forwards}@keyframes kb{from{transform:scale(1.12) translate(1.5%,1%)}to{transform:scale(1) translate(0,0)}}#cg::before,#cg::after{content:"";position:absolute;left:0;right:0;height:9%;background:#000;z-index:2}#cg::before{top:0}#cg::after{bottom:0}#cg p{position:absolute;left:0;right:0;bottom:1.2%;z-index:3;margin:0;text-align:center;color:#fff4dc;font:500 clamp(16px,2.6vw,30px)/1.5 "Noto Serif SC",serif;text-shadow:0 2px 12px #000,0 0 30px #ffb46a66;padding:0 8%;animation:cgcap 1.6s .5s both}@keyframes cgcap{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){#cg.kb canvas,#cg p{animation:none}}
 #dlg{left:3%;right:3%;top:5%;min-height:22%;padding:1.1em 1.4em 1em;background:linear-gradient(#0c1734f2,#081026f7);border:1px solid #ffffff26;border-radius:10px;box-shadow:0 8px 30px #000a;font:500 1em/1.6 "Noto Serif SC",serif;cursor:pointer}
 #dlg .nm{position:absolute;top:-.85em;left:1em;padding:.1em .8em;border-radius:6px;font:700 .82em/1.5 "Noto Sans SC",sans-serif;background:#2b3a5c;color:#fff}
 #dlg .nm.yao{background:#c8553a}#dlg .nm.me{background:#2f6fa8}#dlg .nm.sys{background:#7a6428}
@@ -160,6 +161,7 @@ canvas{width:100%;height:100%;display:block}
   <div id="bark" hidden></div>
   <div id="hint" hidden></div>
   <div id="toast" hidden></div>
+  <div id="cg" class="pe" hidden><canvas width="1920" height="1080"></canvas><p></p></div>
   <div id="dlg" class="pe" hidden><canvas id="por" width="360" height="420" hidden></canvas><span class="nm"></span><div class="tx"></div><span class="more">▼</span><span class="skip" title="跳过这段对话（Tab）">跳过 ⏭</span></div>
   <div id="combo" hidden><b>0</b>连击</div>
   <button id="pauseBtn" class="pe" hidden aria-label="暂停">❚❚</button>
