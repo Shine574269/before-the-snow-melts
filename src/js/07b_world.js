@@ -1,34 +1,38 @@
 // ===== the threads between chapters: coins, items with effects, sets, food buffs, side quests =====
 const ITEMS={
- warmer:{n:'暖手宝',kind:'饰品',d:'最大生命 +1（地牢、最终战）',set:'manc',from:'套圈摊'},
- bell:{n:'小铃铛',kind:'饰品',d:'合击伤害 +20%',set:'manc',from:'套圈摊 / 屋顶'},
- beehat:{n:'蜜蜂毛线帽',kind:'头部',d:'暴雪中体温下降 -30%',set:'manc',from:'套圈摊 / 礼品摊'},
- keychain:{n:'0408 钥匙扣',kind:'饰品',d:'最终战多一次时间倒回',from:'套圈摊'},
- steady:{n:'稳定准星',kind:'技巧',d:'所有射击伤害 +30%',from:'射击摊高分'},
- scarf:{n:'奶奶织的围巾',kind:'颈部',d:'体温下降 -20%，Dream 的火蓄得更快',from:'帮奶奶找到猫'},
+ warmer:{n:'暖手宝',kind:'饰品',d:'最大生命 +1（地牢、最终战）',set:'manc',from:'套圈摊',slot:'acc',sch:'twin'},
+ bell:{n:'小铃铛',kind:'饰品',d:'合击伤害 +20%',set:'manc',from:'套圈摊 / 屋顶',slot:'acc',sch:'twin'},
+ beehat:{n:'蜜蜂毛线帽',kind:'头部',d:'暴雪中体温下降 -30%',set:'manc',from:'套圈摊 / 礼品摊',slot:'head',sch:''},
+ keychain:{n:'0408 钥匙扣',kind:'饰品',d:'最终战多一次时间倒回',from:'套圈摊',slot:'acc',sch:'twin'},
+ steady:{n:'稳定准星',kind:'技巧',d:'所有射击伤害 +30%',from:'射击摊高分',slot:'acc',sch:''},
+ scarf:{n:'奶奶织的围巾',kind:'颈部',d:'体温下降 -20%，Dream 的火蓄得更快',from:'帮奶奶找到猫',slot:'neck',sch:'fire'},
  coupon:{n:'中餐馆饭票',kind:'凭证',d:'暴雪里老板会给你留灯和灯油',from:'帮老板带话'},
  cocoa:{n:'热可可券',kind:'消耗',d:'地牢开局 Dream 的火满格',from:'套圈摊 / 热饮摊'},
  candy:{n:'糖果',kind:'消耗',d:'地牢里自动回复 1 点生命',from:'套圈摊'},
- badge:{n:'蜜蜂徽章',kind:'饰品',d:'金币收入 +25%',from:'找齐八只蜜蜂'},
+ badge:{n:'蜜蜂徽章',kind:'饰品',d:'金币收入 +25%',from:'找齐八只蜜蜂',slot:'acc',sch:''},
  notebook:{n:'守夜人的笔记本',kind:'证物',d:'证据板上多一条决定性证词',from:'帮守夜人找回'},
- sword2:{n:'冰霜剑 · 淬火',kind:'武器',d:'冰霜剑伤害 +30%',from:'老陈杂货铺'},
- sword3:{n:'冰霜剑 · 寒铁',kind:'武器',d:'冰霜剑伤害 +60%，重击必定冻结',from:'老陈杂货铺'},
- lantern2:{n:'提灯 · 黄铜罩',kind:'工具',d:'灯油消耗 -40%，光照范围更大',from:'老陈杂货铺'},
+ sword2:{n:'冰霜剑 · 淬火',kind:'武器',d:'冰霜剑伤害 +30%',from:'老陈杂货铺',slot:'weapon',sch:'ice'},
+ sword3:{n:'冰霜剑 · 寒铁',kind:'武器',d:'冰霜剑伤害 +60%，重击必定冻结',from:'老陈杂货铺',slot:'weapon',sch:'ice'},
+ lantern2:{n:'提灯 · 黄铜罩',kind:'工具',d:'灯油消耗 -40%，光照范围更大',from:'老陈杂货铺',slot:'lamp',sch:'fire'},
+ frostRing:{n:'霜之指环',kind:'饰品',d:'敌人更容易被冻住 · 代价：Dream 的火伤害 -15%',from:'老陈杂货铺',slot:'acc',sch:'ice'},
+ emberCharm:{n:'余烬护符',kind:'饰品',d:'Dream 的火蓄能 +40% · 代价：冰霜剑伤害 -15%',from:'老陈杂货铺',slot:'acc',sch:'fire'},
+ twinThread:{n:'一根红线',kind:'饰品',d:'离 Dream 很近时伤害 +30% · 代价：离远了伤害 -20%',from:'礼品摊',slot:'acc',sch:'twin'},
+ glassHeart:{n:'玻璃心',kind:'饰品',d:'所有伤害 +35% · 代价：最大生命 -1',from:'老陈杂货铺',slot:'acc',sch:''},
  juice:{n:'热苹果汁',kind:'任务',d:'街头艺人想要的',from:'热饮摊'},
 };
 const SETS={manc:{n:'曼城圣诞套装',need:['warmer','bell','beehat'],d:'Dream 的火蓄能 +30%，战斗开局多一层护盾'}};
 const FOOD={'饺子':'最大生命 +1','热可可':'开局 Dream 的火满格','酸甜苦辣汤':'Dream 火力 +35%','番茄鸡蛋面':'冲刺冷却 -25%','约克郡布丁':'每个房间第一次受伤减免','变态辣拉面':'所有伤害 +25%'};
 function hasItem(k){return (G.items||[]).includes(k)}
-function giveItem(k,quiet){G.items=G.items||[];if(G.items.includes(k))return;G.items.push(k);save();if(!quiet&&ITEMS[k])UI.toast('获得物品',ITEMS[k].n+' · '+ITEMS[k].d)}
-function takeItem(k){G.items=(G.items||[]).filter(x=>x!==k);save()}
-function setDone(id){const s=SETS[id];return s&&s.need.every(hasItem)}
-function coins(n){G.coins=G.coins||0;if(n>0&&hasItem('badge'))n=Math.round(n*1.25);G.coins=Math.max(0,G.coins+n);save();if(n)UI.toast(n>0?'金币 +'+n:'花费 '+(-n),'现在有 '+G.coins+' 枚');return G.coins}
+function giveItem(k,quiet){G.items=G.items||[];if(G.items.includes(k))return;G.items.push(k);eqInit();const on=autoEquip(k);save();if(!quiet&&ITEMS[k])UI.toast('获得物品',ITEMS[k].n+' · '+ITEMS[k].d+(ITEMS[k].slot&&!on?'（槽位已满：暂停菜单里可以换上）':''))}
+function takeItem(k){G.items=(G.items||[]).filter(x=>x!==k);if(G.eq)for(const s in G.eq)if(G.eq[s]===k)G.eq[s]=null;save()}
+function setDone(id){const s=SETS[id];return s&&s.need.every(equipped)}
+function coins(n){G.coins=G.coins||0;if(n>0&&equipped('badge'))n=Math.round(n*1.25);G.coins=Math.max(0,G.coins+n);save();if(n)UI.toast(n>0?'金币 +'+n:'花费 '+(-n),'现在有 '+G.coins+' 枚');return G.coins}
 function quest(k,v){G.q=G.q||{};if(v!==undefined){G.q[k]=v;save()}return G.q[k]}
 function addFood(n){G.food=G.food||{};G.food[n]=(G.food[n]||0)+1;save()}
 // album page: what you carry and why
 function bagHTML(){const box=document.createElement('div');box.className='bag';const h=document.createElement('b');h.textContent='背包 · 金币 '+(G.coins||0);box.appendChild(h);
  for(const k of (G.items||[])){const it=ITEMS[k];if(!it)continue;const e=document.createElement('span');e.textContent=it.n;e.title=it.kind+' · '+it.d+'（来自：'+it.from+'）';box.appendChild(e)}
- for(const id in SETS){const s=SETS[id],n=s.need.filter(hasItem).length;const e=document.createElement('span');e.className=n===s.need.length?'on':'';e.textContent=s.n+' '+n+'/'+s.need.length;e.title=s.d;box.appendChild(e)}
+ for(const id in SETS){const s=SETS[id],n=s.need.filter(equipped).length;const e=document.createElement('span');e.className=n===s.need.length?'on':'';e.textContent=s.n+' '+n+'/'+s.need.length;e.title=s.d;box.appendChild(e)}
  const fd=Object.keys(G.food||{});if(fd.length){const e=document.createElement('span');e.textContent='做过的菜：'+fd.join('、');e.title=fd.map(f=>f+'：'+FOOD[f]).join('\n');box.appendChild(e)}
  return box}
 // ===== quest journal: main goal per chapter, side quests with their later payoffs, hidden challenges =====
@@ -36,7 +40,7 @@ const SIDEQ={
  gran:{n:'运河边的猫',who:'运河边的奶奶',st:{asked:'奶奶的猫跑丢了，最后一次看到是在城南的小巷',cat:'找到猫了——抱回运河边给奶奶',done:'奶奶把织好的围巾送给了你（暴雪里会更暖）'},pay:'暴雪里，奶奶家的窗还亮着'},
  busk:{n:'跑调的 Last Christmas',who:'街头艺人',st:{asked:'他弹了一晚上，手都冻僵了：去热饮摊买一杯热苹果汁给他',done:'他说今晚的音乐会，会给你们加一段和声'},pay:'音乐会上多一层伴奏'},
  chef:{n:'一盏留着的灯',who:'中餐馆老板',st:{asked:'先帮街头艺人，老板想当面谢谢你们',done:'老板给了你一张饭票：「出什么事，来我店里」'},pay:'暴雪里，中餐馆会给你留灯和灯油'},
- guard:{n:'值夜记录本',who:'钟楼守夜人',st:{asked:'守夜人的记录本掉在城北了',found:'找到记录本了——还给守夜人',done:'本子里记着去年 12 月 25 日 04:08，钟停了一秒'},pay:'证据板上多一条决定性证词'},
+ guard:{n:'值夜记录本',who:'钟楼守夜人',st:{asked:'守夜人的记录本掉在城北了',found:'找到记录本了——还给守夜人',done:'本子里记着 9 月 20 日 04:08，钟停了一秒'},pay:'证据板上多一条决定性证词'},
 };
 const CHGOAL={
  1:['在 Piccadilly 遇见 Dream，去圣诞市集套圈',['bees','shopper','kind']],
@@ -49,7 +53,7 @@ const CHGOAL={
  8:['在钟楼镜廊拼出真相，让大钟重新走起来',['detective','bond100']],
  9:['在雪融化之前',[]],
 };
-const ACHHINT={bees:'城里藏着八只蜜蜂',shopper:'唐人街后面好像有条小巷',kind:'路人们好像都有心事',aries:'抬头看看极光',nocrash:'一次都别撞',snowking:'打赢 Dream',spicy:'厨房里有一份隐藏菜单',maestro:'音乐会同步率 90%',p0408:'礼物盒的密码……她的生日？',setmanc:'暖手宝、小铃铛、蜜蜂帽',ss:'地牢评价拿到 SS',detective:'把去年的平安夜拼完整',bond100:'默契满格'};
+const ACHHINT={bees:'城里藏着八只蜜蜂',shopper:'唐人街后面好像有条小巷',kind:'路人们好像都有心事',aries:'抬头看看极光',nocrash:'一次都别撞',snowking:'打赢 Dream',spicy:'厨房里有一份隐藏菜单',maestro:'音乐会同步率 90%',p0408:'礼物盒的密码……她的生日？',setmanc:'暖手宝、小铃铛、蜜蜂帽',ss:'地牢评价拿到 SS',detective:'把九月的那一夜拼完整',bond100:'默契满格'};
 function journalHTML(){const box=document.createElement('div');box.className='jr';const ch=G.last||1;
  const sec=(t)=>{const h=document.createElement('h4');h.textContent=t;box.appendChild(h)};const row=(t,s,cls)=>{const e=document.createElement('div');e.className='jrow '+(cls||'');const a=document.createElement('b');a.textContent=t;e.appendChild(a);if(s){const p=document.createElement('span');p.textContent=s;e.appendChild(p)}box.appendChild(e)};
  const g=CHGOAL[ch]||CHGOAL[1];sec('主线 · 第 '+ch+' 章');row(g[0],'',G.done?'ok':'');
@@ -62,4 +66,23 @@ function journalHTML(){const box=document.createElement('div');box.className='jr
 const DIFF={story:{n:'故事',d:'生命 +2 · 敌人更脆 · 暴雪不那么冷',hp:2,foe:.7,temp:.6},normal:{n:'标准',d:'推荐',hp:0,foe:1,temp:1},hard:{n:'挑战',d:'生命 -1 · 敌人更硬 · 暴雪更冷',hp:-1,foe:1.35,temp:1.3}};
 function diff(){return DIFF[G.diff]||DIFF.normal}
 function diffHTML(){const box=document.createElement('div');box.className='dif';const l=document.createElement('span');l.textContent='难度';box.appendChild(l);
- for(const k in DIFF){const b=document.createElement('button');b.className='btn'+((G.diff||'normal')===k?' main':'');b.textContent=DIFF[k].n;b.title=DIFF[k].d;b.onclick=e=>{e.stopPropagation();G.diff=k;save();box.replaceWith(diffHTML());UI.toast('难度：'+DIFF[k].n,DIFF[k].d+'（下一场战斗起生效）')};box.appendChild(b)}return box}
+ for(const k in DIFF){const b=document.createElement('button');b.className='btn'+((G.diff||'normal')===k?' main':'');b.textContent=DIFF[k].n;b.title=DIFF[k].d;b.onclick=e=>{e.stopPropagation();G.diff=k;save();noteDiff();box.replaceWith(diffHTML());UI.toast('难度：'+DIFF[k].n,DIFF[k].d+'（下一场战斗起生效 · 本局按玩过的最低难度计入排行榜）')};box.appendChild(b)}return box}
+// ===== equipment: six slots, trade-offs, and three schools (冰 / 火 / 双生) — the build is the player's choice =====
+const SLOTS=[['weapon','武器'],['head','头部'],['neck','颈部'],['lamp','提灯'],['acc1','饰品 1'],['acc2','饰品 2']];
+const SCHOOL={ice:{n:'凛冬 · 冰流',c:'#9fd8ff',d:'冰冻持续 +50%，打冻住的敌人伤害 +20%'},fire:{n:'余烬 · 火流',c:'#ffa060',d:'Dream 的火伤害 +25%，火焰蓄能 +25%'},twin:{n:'双生 · 合击流',c:'#ffd47a',d:'合击 / 联合终结伤害 +30%，联合槽蓄能 +25%'}};
+function slotOf(k){const s=ITEMS[k]&&ITEMS[k].slot;return s}
+function eqInit(){if(G.eq)return;G.eq={};for(const k of (G.items||[]))autoEquip(k)}
+function autoEquip(k){const sl=slotOf(k);if(!sl)return false;G.eq=G.eq||{};
+ if(sl==='acc'){if(G.eq.acc1===k||G.eq.acc2===k)return true;if(!G.eq.acc1){G.eq.acc1=k;return true}if(!G.eq.acc2){G.eq.acc2=k;return true}return false}
+ if(sl==='weapon'&&G.eq.weapon==='sword3')return false;G.eq[sl]=k;return true}
+function equipped(k){eqInit();for(const s in G.eq)if(G.eq[s]===k)return true;return false}
+function school(){eqInit();const n={ice:0,fire:0,twin:0};for(const s in G.eq){const it=ITEMS[G.eq[s]];if(it&&it.sch)n[it.sch]++}return n}
+function schoolOn(x){return school()[x]>=2}
+function eqCycle(slot){eqInit();const want=slot.startsWith('acc')?'acc':slot;const other=slot==='acc1'?G.eq.acc2:slot==='acc2'?G.eq.acc1:null;
+ const opts=[null].concat((G.items||[]).filter(k=>slotOf(k)===want&&k!==other));const i=opts.indexOf(G.eq[slot]||null);G.eq[slot]=opts[(i+1)%opts.length];save()}
+function eqHTML(){eqInit();const box=document.createElement('div');box.className='eq';const h=document.createElement('h4');h.textContent='装备 · 点槽位更换';box.appendChild(h);
+ const grid=document.createElement('div');grid.className='eqg';for(const [sl,nm] of SLOTS){const b=document.createElement('button');b.className='eqs';const it=ITEMS[G.eq[sl]];
+  const a=document.createElement('small');a.textContent=nm;const t=document.createElement('b');t.textContent=it?it.n:'— 空 —';if(it&&it.sch)t.style.color=SCHOOL[it.sch].c;const d=document.createElement('span');d.textContent=it?it.d:'';b.append(a,t,d);
+  const want=sl.startsWith('acc')?'acc':sl;if(!(G.items||[]).some(k=>slotOf(k)===want))b.disabled=true;b.onclick=e=>{e.stopPropagation();eqCycle(sl);box.replaceWith(eqHTML())};grid.appendChild(b)}box.appendChild(grid);
+ const n=school(),on=Object.keys(SCHOOL).filter(x=>n[x]>=2);const st=document.createElement('p');st.className='eqst';
+ st.textContent=(on.length?'流派生效：'+on.map(x=>SCHOOL[x].n+'（'+SCHOOL[x].d+'）').join('；'):'流派：同一流派的装备凑齐 2 件即可激活（冰 '+n.ice+' · 火 '+n.fire+' · 双生 '+n.twin+'）')+(setDone('manc')?' · 曼城圣诞套装生效':'');box.appendChild(st);return box}

@@ -23,8 +23,8 @@ export class Boss extends Phaser.Scene {
     const bt = BT(); this.tok = bt.tok(); makeTextures(this); makeTownTextures(this);
     Object.assign(this, { rewindsUsed: 0, phase: 0, hp: MAXHP, shots: [], adds: [], cd: 2, busy: true, syncHits: 0, lit: 0, rewound: false, embered: false, done: false, perfect: 0 }); this.tips.clear();
     this.p = { x: 960, y: 860, fx: 0, fy: -1, hp: 6, inv: 0, dash: 0, dcd: 0, parry: 0, pcd: 0, hold: 0, acd: 0 }; this.d = { x: 700, y: 900, frozen: false, ice: 0, hp: 6, cd: 0 };
-    const has = (k: string) => bt.hasItem(k); this.gear = { sword: has('sword3') ? 1.6 : has('sword2') ? 1.3 : 1, shot: has('steady') ? 1.3 : 1, bell: has('bell') ? 1.2 : 1, rewinds: (this.lv('rewind') ? 1 : 0) + (has('keychain') ? 1 : 0), set: bt.setDone('manc'), fire: (has('scarf') ? 1.25 : 1) * (bt.setDone('manc') ? 1.3 : 1) };
-    this.sharedMax = 12 + (bt.G.mem?.includes('soup') ? 2 : 0) + this.lv('hp') + (has('warmer') ? 2 : 0); if (has('warmer')) this.p.hp = 7; { const df = bt.diff(); this.p.hp = Math.max(3, this.p.hp + df.hp); this.sharedMax = Math.max(6, this.sharedMax + df.hp * 2); } if (this.gear.set) this.glove = 1;
+    const has = (k: string) => bt.equipped(k), sch = (x: string) => bt.schoolOn(x); this.gear = { sword: (has('sword3') ? 1.6 : has('sword2') ? 1.3 : 1) * (has('emberCharm') ? .85 : 1) * (has('glassHeart') ? 1.35 : 1) * (sch('ice') ? 1.15 : 1), shot: (has('steady') ? 1.3 : 1) * (has('glassHeart') ? 1.35 : 1), bell: (has('bell') ? 1.2 : 1) * (sch('twin') ? 1.3 : 1), thread: has('twinThread'), ember: (has('frostRing') ? .85 : 1) * (sch('fire') ? 1.25 : 1), rewinds: (this.lv('rewind') ? 1 : 0) + (has('keychain') ? 1 : 0), set: bt.setDone('manc'), fire: (has('scarf') ? 1.25 : 1) * (bt.setDone('manc') ? 1.3 : 1) * (has('emberCharm') ? 1.4 : 1) * (sch('fire') ? 1.25 : 1) };
+    this.sharedMax = 12 + (bt.G.mem?.includes('soup') ? 2 : 0) + this.lv('hp') + (has('warmer') ? 2 : 0); if (has('warmer')) this.p.hp = 7; if (has('glassHeart')) this.p.hp--; { const df = bt.diff(); this.p.hp = Math.max(3, this.p.hp + df.hp); this.sharedMax = Math.max(6, this.sharedMax + df.hp * 2); } if (this.gear.set) this.glove = 1;
     this.tiles = []; for (let y = 520; y < 1040; y += 130) for (let x = 200; x < 1720; x += 190) this.tiles.push({ x, y, gone: 0 });
     this.add.rectangle(0, 0, W, H, 0x120a2a).setOrigin(0);
     this.g = this.add.graphics(); this.bell = this.add.image(BX, BY, 'gear').setScale(1.9).setDepth(5);
@@ -91,17 +91,24 @@ export class Boss extends Phaser.Scene {
     if (this.phase === 3 && this.d.frozen && Math.hypot(this.d.x - p.x, this.d.y - p.y) < reach + 40) { this.d.ice -= heavy ? 3 : 1; this.pop('冰裂了 ' + Math.max(0, this.d.ice), '#bfe8ff'); if (this.d.ice <= 0) this.freeDream(); }
     if (Math.hypot(BX - p.x, BY + 160 - p.y) < reach + 200) { const dm = (heavy ? 30 : 12) * (this.core > 0 ? 2.5 : 1) * this.gear.sword; this.dmg(dm); if (this.core > 0) this.pop('核心！', '#ffd47a'); }
   }
-  dmg(n: number) { if (this.phase === 5) return; n /= BT().diff().foe; this.hp -= n; if (this.phase === 3) this.hp = Math.max(this.hp, MAXHP * .36); this.flash = .08; if (this.bell) impact(this, this.bell.x + (Math.random() - .5) * 120, this.bell.y + (Math.random() - .5) * 120, n >= 40 ? 0xffd47a : 0xbfe8ff, n >= 40, 9000); BT().AU.sfx('hit', .3); this.jointG = Math.min(1, this.jointG + n / 600); }
-  phoenix() { const bt = BT(); this.fireG = 0; const dm = (this.lv('phoenix') ? 120 : 60) * this.bondMul(); this.dmg(dm); this.shots = this.shots.filter(s => s.mine || Math.hypot(s.x - this.d.x, s.y - this.d.y) > 380); this.adds.forEach(a => { if (Math.hypot(a.x - this.d.x, a.y - this.d.y) < 500) a.dead = true; }); bt.AU.sfx('boom', .9); this.cameras.main.shake(300, .012); punch(this, .05, 160); edgeFlash(this, 0xff8a3a); this.pop(this.lv('phoenix') ? '凤凰突袭！' : 'Dream 的火！', '#ffb060'); bt.bark(this.lv('phoenix') ? '凤凰突袭——！' : '烧！'); }
+  dmg(n: number) { if (this.phase === 5) return; n /= BT().diff().foe; if (this.gear.thread) n *= Math.hypot(this.p.x - this.d.x, this.p.y - this.d.y) < 300 ? 1.3 : .8; this.hp -= n; if (this.phase === 3) this.hp = Math.max(this.hp, MAXHP * .36); this.flash = .08; if (this.bell) impact(this, this.bell.x + (Math.random() - .5) * 120, this.bell.y + (Math.random() - .5) * 120, n >= 40 ? 0xffd47a : 0xbfe8ff, n >= 40, 9000); BT().AU.sfx('hit', .3); this.jointG = Math.min(1, this.jointG + n / 600); }
+  phoenix() { const bt = BT(); this.fireG = 0; const dm = (this.lv('phoenix') ? 120 : 60) * this.bondMul() * (this.gear.ember || 1); this.dmg(dm); this.shots = this.shots.filter(s => s.mine || Math.hypot(s.x - this.d.x, s.y - this.d.y) > 380); this.adds.forEach(a => { if (Math.hypot(a.x - this.d.x, a.y - this.d.y) < 500) a.dead = true; }); bt.AU.sfx('boom', .9); this.cameras.main.shake(300, .012); punch(this, .05, 160); edgeFlash(this, 0xff8a3a); this.pop(this.lv('phoenix') ? '凤凰突袭！' : 'Dream 的火！', '#ffb060'); bt.bark(this.lv('phoenix') ? '凤凰突袭——！' : '烧！'); }
   bondMul() { return 1 + (BT().G.bond || 0) / 200; }
   joint() {
     const bt = BT(), p = this.p, d = this.d; if (Math.hypot(p.x - d.x, p.y - d.y) > 260) { this.pop('离 Dream 太远了！', '#ff8a8a'); return; }
-    const err = Math.abs(this.beatErr()); const perfect = err < .09; if (err > .2) { this.pop('没对上心跳……', '#c8d0e8'); return; }
+    const err = Math.abs(this.beatErr()); const perfect = err < .09; if (err > .2) { this.pop('没对上心跳……', '#c8d0e8'); return; } if (!this.claimBeat('joint')) { this.pop('这一拍已经合击过了', '#c8d0e8'); return; }
     const dm = (perfect ? 70 : 45) * this.bondMul() * this.gear.bell; this.dmg(dm); if (perfect) this.perfect++; bt.AU.sfx(perfect ? 'perfect' : 'joint'); this.cameras.main.shake(200, .01); punch(this, perfect ? .07 : .04, 150); if (perfect) edgeFlash(this, 0xffd47a, 300);
     const beam = this.add.rectangle((p.x + BX) / 2, (p.y + BY) / 2, 30, Math.hypot(p.x - BX, p.y - BY), perfect ? 0xffd47a : 0xbfe8ff, .8).setRotation(Math.atan2(BY - p.y, BX - p.x) + Math.PI / 2).setBlendMode(Phaser.BlendModes.ADD).setDepth(30); this.tweens.add({ targets: beam, alpha: 0, scaleX: 3, duration: 300, onComplete: () => beam.destroy() });
     this.pop(perfect ? '完美合击 -' + Math.round(dm) : '合击 -' + Math.round(dm), perfect ? '#ffd47a' : '#bfe8ff');
   }
-  beatErr() { const now = this.beatT; const ph = now % this.period; return ph < this.period / 2 ? ph : ph - this.period; }
+  // what the player hears lags the clock by the audio output latency plus their own calibrated offset (标题页「节拍校准」)
+  lag() { const bt = BT(), c = bt.AU && bt.AU.c; return Phaser.Math.Clamp((c && c.outputLatency ? c.outputLatency : 0) + (bt.G.lat || 0), -.15, .35); }
+  beatNow() { return Math.max(0, this.beatT - this.lag()); }
+  beatErr() { const ph = this.beatNow() % this.period; return ph < this.period / 2 ? ph : ph - this.period; }
+  beatIdx() { return Math.round(this.beatNow() / this.period); }
+  usedBeat: Record<string, number> = {};
+  // one scoring action per heartbeat window: mashing can't double-count the same beat
+  claimBeat(kind: string) { const i = this.beatIdx(); if (this.usedBeat[kind] === i) return false; this.usedBeat[kind] = i; return true; }
   heartbeat(dt: number) {
     const bt = BT(); const prevPh = this.beatT % this.period; this.beatT += dt; if (this.beatT % this.period < prevPh) { const AU = bt.AU; if (AU.ok && AU.ok()) { bt.INS.kick(AU.c.currentTime + .005, .5); bt.INS.kick(AU.c.currentTime + .16, .3); } }
     // in the shared phase you must stay close: distance drains the shared life
@@ -109,6 +116,7 @@ export class Boss extends Phaser.Scene {
   }
   syncTap() {
     const bt = BT(); const err = Math.abs(this.beatErr()); const ok = err < .12;
+    if (ok && !this.claimBeat('sync')) { this.pop('这一拍已经同步过了——等下一下心跳', '#c8d0e8'); return; }
     if (ok) { this.syncHits++; this.lit = Math.min(1, this.syncHits / 8); bt.AU.sfx('perfect', .6); this.pop('同步 ' + this.syncHits + ' / 8 · 城市的一角亮了', '#ffd47a'); this.cameras.main.flash(120, 255, 230, 160); if (this.syncHits >= 8) this.finale(); }
     else { bt.AU.sfx('miss', .4); this.pop('没对上……听心跳', '#c8d0e8'); }
   }
@@ -159,7 +167,7 @@ export class Boss extends Phaser.Scene {
     else if (this.phase === 4 && f < .1) { this.phase = 5; this.busy = true; this.shots = []; this.adds = []; await bt.say(['|大钟发出最后一声刺耳的轰鸣，弹幕像雪崩一样涌来。', 'yao|它在乱跳……像一颗失控的心脏。', 'yao|跟着我们的心跳——每一次对上，就有一盏灯重新亮起来。', 'me|八次。', 'yao|八次。']); if (!bt.alive(tok)) return; this.banner('最后一次同步'); this.busy = false; bt.hint('躲开弹幕 · 在心跳声上按 <kbd>空格</kbd>，八次', 10); }
   }
   async freeDream() {
-    const bt = BT(), tok = this.tok; this.d.frozen = false; this.busy = true; bt.AU.sfx('break'); bt.bond(3); this.shared = this.sharedMax; this.beatT = 0;
+    const bt = BT(), tok = this.tok; this.d.frozen = false; this.busy = true; bt.AU.sfx('break'); bt.bond(3); this.shared = this.sharedMax; this.beatT = 0; this.usedBeat = {};
     await bt.say(['|冰晶碎开。Dream 跌进你怀里，手冰得像雪。', 'yao|……你来了。', 'yao|它的节拍乱了。一座钟自己走，只会越来越乱。', 'me|那就给它两个节拍。', 'yao|从现在起，我们只有一条命了——别离我太远。', 'yao|心跳对上的时候按 Q，我们一起打！']); if (!bt.alive(tok)) return;
     this.phase = 4; this.banner('第四阶段 · 共享心跳'); this.busy = false; bt.hint('两人共享一条生命 · 离太远会流失 · 靠近 Dream、在心跳上按 <kbd>Q</kbd> 合击 · <kbd>E</kbd> ' + (this.lv('phoenix') ? '凤凰突袭' : 'Dream 的火'), 10);
   }

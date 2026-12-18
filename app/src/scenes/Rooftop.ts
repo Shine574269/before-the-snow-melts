@@ -139,7 +139,7 @@ export class Rooftop extends Phaser.Scene {
       if (JD(k.SPACE) || JD(k.J) || this.edge('jump')) { const i = beats.findIndex((b, j) => !done[j] && Math.abs(b - t) < .15); if (i >= 0) { done[i] = true; hits++; const AU = bt.AU; if (AU.ok && AU.ok()) bt.INS.box(AU.c.currentTime + .01, bt.mf([79, 76, 72, 76, 79, 84, 79, 76][i]), .14); } }
       if (t > 6.6) { ev.remove(); res(); } } }); });
     c.destroy(); if (!bt.alive(tok)) return;
-    await bt.say([hits >= 6 ? 'yao|……响了。是《平安夜》。' : 'yao|有点走调……不过它还是响了。', 'yao|今天是冬至吧。在我们那儿要吃饺子——「冬至不端饺子碗，冻掉耳朵没人管」。', 'yao|快一年半没回家了。', '|阁楼角落有一本旧书，书签夹在一页插图上：两座摆钟挂在同一根木梁上。', 'yao|惠更斯，1665 年。挂在同一根梁上的两座钟，过一夜会自己对上节拍。耦合振子。', 'me|那一座钟自己走呢？', 'yao|有一点扰动就会越走越偏……最后停下来。', '|她把一只红手套塞给你。「借你的。到站再还。」']); if (!bt.alive(tok)) return;
+    await bt.say([hits >= 6 ? 'yao|……响了。是《平安夜》。' : 'yao|有点走调……不过它还是响了。', 'yao|今天是冬至吧。在我们那儿要吃饺子——「冬至不端饺子碗，冻掉耳朵没人管」。', 'yao|九月来了以后就没回过家。', '|阁楼角落有一本旧书，书签夹在一页插图上：两座摆钟挂在同一根木梁上。', 'yao|惠更斯，1665 年。挂在同一根梁上的两座钟，过一夜会自己对上节拍。耦合振子。', 'me|那一座钟自己走呢？', 'yao|有一点扰动就会越走越偏……最后停下来。', '|她把一只红手套塞给你。「借你的。到站再还。」']); if (!bt.alive(tok)) return;
     bt.addClue('huygens'); bt.addMem('musicbox'); this.bw = this.p.x - 1300; this.attic = false; bt.bark('它又追上来了——走！');
   }
   async finish() {

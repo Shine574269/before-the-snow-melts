@@ -65,8 +65,8 @@ export class Town extends Phaser.Scene {
       this.add.rectangle(300, 1040, 120, 60, 0x1a1020).setDepth(1040); this.add.ellipse(300, 1000, 24, 30, 0xff4a2a).setDepth(1041); this.lightQ.push([300, 1000, 110, 0xff5a3a, 1]); this.props.push({ x: 300, y: 1060, r: 90, k: 'secret' }); }
     // NPCs (each has a testimony about the clock)
     const N = (key: string, x: number, y: number, name: string, lines: string[][], testimony?: string) => { const spr = this.add.image(x, y, key).setOrigin(.5, .92).setDepth(y).setScale(1.25); this.tweens.add({ targets: spr, scaleY: 1.29, duration: 900 + Math.random() * 400, yoyo: true, repeat: -1 }); this.npcs.push({ key, x, y, spr, name, lines, i: 0, testimony }); this.solid.push({ x: x - 26, y: y - 20, w: 52, h: 24 }); };
-    N('nGuard', 1650, 220, '市政厅守夜人', [['|守夜人：我在市政厅看了四十年的钟。', '|守夜人：每年平安夜，它都会慢上那么一点点。今年……慢得特别多。', 'yao|……钟会慢？'], ['|守夜人：去年平安夜凌晨，钟停过一下。四点零八分。我记在本子上了。']], 'guard');
-    N('nGran', 1300, 1110, '运河边的奶奶', [['|奶奶：小姑娘，你这顶帽子真好看。', '|奶奶：我年轻时候，平安夜大家都在运河边唱歌，等钟楼敲十二下。', '|奶奶：去年钟没敲。我站到天亮，它一下都没敲。'], ['|奶奶：快去吧，年轻人。别像我一样，等一个不响的钟。']], 'gran');
+    N('nGuard', 1650, 220, '市政厅守夜人', [['|守夜人：我在市政厅看了四十年的钟。', '|守夜人：每年平安夜，它都会慢上那么一点点。今年……慢得特别多。', 'yao|……钟会慢？'], ['|守夜人：九月有个凌晨，钟停过一下。四点零八分。我记在本子上了。']], 'guard');
+    N('nGran', 1300, 1110, '运河边的奶奶', [['|奶奶：小姑娘，你这顶帽子真好看。', '|奶奶：我年轻时候，平安夜大家都在运河边唱歌，等钟楼敲十二下。', '|奶奶：今年秋天开始，这钟就老是慢。九月有一天凌晨，我听见它停了一下。'], ['|奶奶：快去吧，年轻人。别像我一样，等一个不响的钟。']], 'gran');
     N('nBusk', 2600, 1060, '街头艺人', [['|街头艺人正在弹一首跑调的 Last Christmas。', '|艺人：我每晚都在这儿弹。昨晚弹到一半，所有人突然都不动了——就一秒钟。', '|艺人：像唱片卡住了。你们感觉到了吗？'], ['|艺人：这首歌送给你们俩，祝你们赶上车。']], 'busk');
     N('nOwner', 2420, 600, '套圈摊老板', [['|老板：套圈！一镑三个！奖品全是好东西！', '|老板：最远那排的竹圈？那可是镇摊之宝，没人套中过。']]);
     N('nKid', 2700, 840, '小朋友', [['|小朋友：姐姐，你知道曼彻斯特为什么到处都是蜜蜂吗？', '|小朋友：因为以前这里的工厂工人像蜜蜂一样勤快！城里藏着好多蜜蜂，我找到三只了！']]);
@@ -137,8 +137,8 @@ export class Town extends Phaser.Scene {
     if (t.lines) { const n = t as Npc; if (!(await this.questTalk(n))) { await bt.say(n.lines[Math.min(n.i, n.lines.length - 1)]); n.i++; } if (n.testimony) { bt.G.testimony = Array.from(new Set([...(bt.G.testimony || []), n.testimony])); bt.save(); if (n.i === 1) bt.UI.toast('记下了证词', n.name); } }
     else if (t.k === 'board') { await bt.say(['sys|【城市小知识】1830 年，世界上第一条城际客运铁路从曼彻斯特开出，起点就是 Liverpool Road 站。', 'sys|【城市传说】冬至最长的夜里，若市政厅钟楼的大钟停止跳动，曼彻斯特将被大雪永远掩埋。', 'yao|钟也会「跳动」？那它就是一个靠时钟信号运行的系统嘛。']); bt.addClue('legend'); t.done = true; }
     else if (t.k === 'food') { if (quest('busk') === 'asked' && !bt.hasItem('juice')) { await bt.say(['|热饮摊。', 'me|再要一杯热苹果汁，带走。（5 金币）']); if ((bt.G.coins || 0) >= 5) { bt.coins(-5); bt.giveItem('juice'); } else await bt.say(['|……钱不够。去套圈或者找找蜜蜂吧。']); } else { await bt.say(['|热饮摊（无酒精版）。', 'yao|两杯热苹果汁，谢谢。……我请。', 'me|下次我请。', 'yao|那说好了。']); if (!bt.hasItem('cocoa')) bt.giveItem('cocoa'); } }
-    else if (t.k === 'gift') { if (!this.giftTalked) { this.giftTalked = true; await bt.say(['|礼品摊上摆满了蜜蜂图案的毛线帽。', 'yao|曼城的蜜蜂到处都是。你要是能找齐藏在城里的八只，我就……请你吃超辣拉面。', 'me|那是奖励还是惩罚？']); } if (!bt.alive(tok)) return; this.busy = false; this.openShop('圣诞礼品摊', '「看看吧，都是保暖的好东西。」', [{ k: 'beehat', price: 60 }, { k: 'warmer', price: 50 }, { k: 'candy', price: 10 }, { k: 'cocoa', price: 15 }]); return; }
-    else if (t.k === 'secret') { if (!quest('secret')) { quest('secret', 1); bt.addAch('shopper'); await bt.say(['|小巷尽头有一扇挂着红灯笼的小门。', '|老陈：……能找到这儿的，都不是普通客人。', '|老陈：钟停之前，我得把这些东西卖给用得上的人。', 'yao|……这家店我在唐人街住了一年都不知道。']); } if (!bt.alive(tok)) return; this.busy = false; this.openShop('老陈的杂货铺', '「冰、火、灯、时间——这里都有一点。」', [{ k: 'sword2', price: 80 }, { k: 'sword3', price: 160, need: 'sword2' }, { k: 'lantern2', price: 70 }, { k: 'keychain', price: 90 }, { k: 'bell', price: 70 }]); return; }
+    else if (t.k === 'gift') { if (!this.giftTalked) { this.giftTalked = true; await bt.say(['|礼品摊上摆满了蜜蜂图案的毛线帽。', 'yao|曼城的蜜蜂到处都是。你要是能找齐藏在城里的八只，我就……请你吃超辣拉面。', 'me|那是奖励还是惩罚？']); } if (!bt.alive(tok)) return; this.busy = false; this.openShop('圣诞礼品摊', '「看看吧，都是保暖的好东西。」', [{ k: 'beehat', price: 60 }, { k: 'warmer', price: 50 }, { k: 'candy', price: 10 }, { k: 'cocoa', price: 15 }, { k: 'twinThread', price: 75 }]); return; }
+    else if (t.k === 'secret') { if (!quest('secret')) { quest('secret', 1); bt.addAch('shopper'); await bt.say(['|小巷尽头有一扇挂着红灯笼的小门。', '|老陈：……能找到这儿的，都不是普通客人。', '|老陈：钟停之前，我得把这些东西卖给用得上的人。', 'yao|……我开学就住在唐人街旁边，三个月了都不知道有这家店。']); } if (!bt.alive(tok)) return; this.busy = false; this.openShop('老陈的杂货铺', '「冰、火、灯、时间——这里都有一点。」', [{ k: 'sword2', price: 80 }, { k: 'sword3', price: 160, need: 'sword2' }, { k: 'lantern2', price: 70 }, { k: 'keychain', price: 90 }, { k: 'bell', price: 70 }, { k: 'frostRing', price: 90 }, { k: 'emberCharm', price: 90 }, { k: 'glassHeart', price: 120 }]); return; }
     else if (t.k === 'cat') { t.done = true; t.spr.setVisible(false); quest('gran', 'cat'); await bt.say(['|一只橘猫缩在雪堆里，项圈上写着 Biscuit。', 'yao|找到了！快抱回去给奶奶。']); }
     else if (t.k === 'notebook') { t.done = true; t.spr.setVisible(false); quest('guard', 'found'); await bt.say(['|一本被雪埋了一半的皮面笔记本。封面写着：钟楼值夜记录。']); }
     else if (t.k === 'shoot') { if (!bt.alive(tok)) return; this.busy = false; this.startMini(new Gallery(this)); return; }
@@ -160,15 +160,15 @@ export class Town extends Phaser.Scene {
       if (s === 'asked' && q('busk') === 'done') { await bt.say(['|老板：听说你们给他买了热饮？好孩子。', '|老板：这张饭票拿着。今晚要是出什么事，来我店里——我会给你们留一盏灯。']); q('chef', 'done'); bt.giveItem('coupon'); bt.coins(20); this.kindCheck(); return true; } }
     if (n.key === 'nGuard') { const s = q('guard');
       if (!s && n.i >= 1) { await bt.say(['|守夜人：我的值夜记录本掉在北边了……里面记着这几年钟楼每一次的异常。', '|守夜人：老了，眼睛不好使。']); q('guard', 'asked'); return true; }
-      if (s === 'found') { await bt.say(['|守夜人翻开本子，指着去年那一页：「12 月 25 日 04:08，钟停一秒。旁边有个戴白帽子的女孩。」', 'yao|……', '|守夜人：这本子你们拿着吧。我总觉得，你们比我更需要它。']); q('guard', 'done'); bt.giveItem('notebook'); bt.coins(20); return true; } }
+      if (s === 'found') { await bt.say(['|守夜人翻开本子，指着九月的一页：「9 月 20 日 04:08，钟停一秒。旁边有个拖着行李箱的女孩，看着像刚下飞机的新生。」', 'yao|……', '|守夜人：这本子你们拿着吧。我总觉得，你们比我更需要它。']); q('guard', 'done'); bt.giveItem('notebook'); bt.coins(20); return true; } }
     return false;
   }
   kindCheck() { const q = quest; if (q('gran') === 'done' && q('busk') === 'done' && q('chef') === 'done') BT().addAch('kind'); }
   getBee(q: any) { const bt = BT(); q.done = true; this.tweens.add({ targets: q.spr, y: q.y - 120, alpha: 0, duration: 500 }); this.bees++; bt.AU.sfx('pickup', .7); bt.UI.toast('曼彻斯特蜜蜂', this.bees + ' / 8'); bt.coins(15); if (this.bees === 8) { bt.addAch && bt.addAch('bees'); bt.giveItem('badge'); bt.bark('八只全找到了？！……超辣拉面，我请。'); } }
   async meet() {
     const bt = BT(), tok = this.tok; this.state = 'met'; this.busy = true; this.prompt.setVisible(false);
-    await bt.cg('station', '23:48 · Piccadilly。末班车刚刚开走，站台上只剩下两个人。'); if (!bt.alive(tok)) return;
-    await bt.say(['yao|你也是来赶末班车的？', 'me|……我看起来像赶上了吗？', 'yao|不像。像刚跑完马拉松，发现终点线被人搬走了。', 'yao|等等——你是 MSc Robotics 的吧？控制课坐第三排那个。', 'yao|我叫 Dream。别问为什么，我爸妈取的。', 'yao|我明早六点的飞机回家。今晚没车了……打车软件说要排一百四十个人。', '|她从口袋里摸出一块怀表看了一眼。表针停在 04:08。', 'yao|……别看，坏了，懒得修。', 'yao|反正也走不了，陪我逛逛圣诞市集？就在东北边。我请你套圈。']);
+    await bt.cg('station', '23:48 · Oxford Road 站。末班车刚刚开走，站台上只剩下两个人。'); if (!bt.alive(tok)) return;
+    await bt.say(['yao|你也是来赶末班车的？', 'me|……我看起来像赶上了吗？', 'yao|不像。像刚跑完马拉松，发现终点线被人搬走了。', 'yao|等等——你是 MSc Robotics 的吧？控制课坐第三排那个。', 'me|……你也是第一年？', 'yao|嗯，九月才到。第一个学期、第一个圣诞、第一次错过末班车——今晚全是第一次。', 'yao|我叫 Dream。别问为什么，我爸妈取的。', 'yao|我明早六点的飞机回家。今晚没车了……打车软件说要排一百四十个人。', '|她从口袋里摸出一块怀表看了一眼。表针停在 04:08。', 'yao|……别看，坏了，懒得修。', 'yao|反正也走不了，陪我逛逛圣诞市集？就在东北边。我请你套圈。']);
     if (!bt.alive(tok)) return;
     { const c = await bt.choose(['好啊，反正也走不了。', '……你请客的话。', '先说好，我套圈很菜。']); if (!bt.alive(tok)) return; bt.G.cho = bt.G.cho || {}; bt.G.cho.meet = c; bt.save();
       await bt.say([['yao|爽快。走！', 'yao|……你这人，第一句话就谈钱。行，我请。', 'yao|没事，我也很菜。菜鸡互啄，公平。'][c]]); if (!bt.alive(tok)) return; } bt.addClue('watch'); bt.addMem('ticket'); this.d.follow = true; this.busy = false; this.setObj('去东北边的圣诞市集，找套圈摊（路上可以和路人聊聊、找找蜜蜂）');

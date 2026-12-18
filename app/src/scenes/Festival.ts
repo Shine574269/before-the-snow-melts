@@ -45,7 +45,7 @@ export class Festival extends Phaser.Scene {
   async intro() {
     const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('CHAPTER 04', '圣诞庆典', 'Christmas at Albert Square', 2.6); if (!bt.alive(tok)) return;
-    await bt.say(['|Albert Square。市政厅的钟楼下，圣诞市集正热闹。', 'yao|……哇。我来曼城一年多了，第一次觉得这个广场这么好看。', 'yao|下一班车要等午夜之后。在那之前——比赛、做饭、听音乐会，最后一起放烟花！', 'yao|今天谁也别提 deadline。']);
+    await bt.say(['|Albert Square。市政厅的钟楼下，圣诞市集正热闹。', 'yao|……哇。来曼城三个月了，天天赶 due 路过这里，第一次觉得这个广场这么好看。', 'yao|下一班车要等午夜之后。在那之前——比赛、做饭、听音乐会，最后一起放烟花！', 'yao|今天谁也别提 deadline。']);
     if (!bt.alive(tok)) return; this.busy = false; this.setObj();
   }
   setObj() { const n = ['snow', 'cook', 'music'].filter(k => this.done[k]).length; this.obj.setText(n < 3 ? `◆ 庆典项目 ${n}/3：雪球对决 · 合作厨房 · 广场音乐会` : '◆ 去广场南边的烟花台'); const lit = .2 + n * .27; this.bulbs.forEach(l => l.setAlpha(lit)); this.crowd.forEach((c, i) => c.setAlpha(i < n * 9 ? 1 : 0)); }
