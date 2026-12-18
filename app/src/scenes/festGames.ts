@@ -165,7 +165,7 @@ export class Kitchen implements Game {
       if (h && h.plate && !h.dish && (pot.done || pot.burnt)) { h.dish = pot.burnt ? '焦掉的东西' : this.match(pot.items); pot.items = []; pot.done = false; pot.burnt = false; pot.cook = 0; return; }
       if (!h && pot.burnt) { pot.items = []; pot.burnt = false; pot.cook = 0; bt.bark('倒掉了。'); return; } }
     if (this.near(this.ST.plates) && !h && this.plates.clean > 0) { this.plates.clean--; me.hold = { plate: true, dish: null }; return; }
-    if (this.near(this.ST.pass, 140) && h && h.plate && h.dish) { const i = this.orders.findIndex(o => o.r.n === h.dish); if (i >= 0) { const o = this.orders.splice(i, 1)[0]; this.served++; bt.addKill(160, 40, o.r === SPICY ? 500 : 150); bt.AU.sfx('perfect', .6); if (o.r === SPICY) { bt.addAch('spicy'); bt.bark('这才叫拉面！……水，给我水。'); } else bt.bark(Phaser.Utils.Array.GetRandom(['出餐！好评！', '又一份！', '你上辈子是不是开饭馆的？'])); } else { this.failed++; bt.AU.sfx('miss'); bt.bark(h.dish === '焦掉的东西' ? '……这个不能端出去吧。' : '没人点这个！'); } this.plates.dirty++; me.hold = null; return; }
+    if (this.near(this.ST.pass, 140) && h && h.plate && h.dish) { const i = this.orders.findIndex(o => o.r.n === h.dish); if (i >= 0) { const o = this.orders.splice(i, 1)[0]; this.served++; bt.addFood(o.r.n); bt.addKill(160, 40, o.r === SPICY ? 500 : 150); bt.AU.sfx('perfect', .6); if (o.r === SPICY) { bt.addAch('spicy'); bt.bark('这才叫拉面！……水，给我水。'); } else bt.bark(Phaser.Utils.Array.GetRandom(['出餐！好评！', '又一份！', '你上辈子是不是开饭馆的？'])); } else { this.failed++; bt.AU.sfx('miss'); bt.bark(h.dish === '焦掉的东西' ? '……这个不能端出去吧。' : '没人点这个！'); } this.plates.dirty++; me.hold = null; return; }
     if (h && !h.plate && this.near(this.ST.crates, 200)) { this.stock[h.ing]++; me.hold = null; }
   }
   holdWork(dt: number) {
@@ -243,11 +243,11 @@ export class Concert implements Game {
   }
   update(dt: number) {
     const k = (this.s as any).keys, bt = BT(), JD = Phaser.Input.Keyboard.JustDown;
-    if (this.pick < 0) { if (JD(k.UP) || JD(k.W)) { this.sel = (this.sel + 2) % 3; this.drawMenu(); } if (JD(k.DOWN) || JD(k.S)) { this.sel = (this.sel + 1) % 3; this.drawMenu(); } if (JD(k.ENTER) || JD(k.J) || JD(k.SPACE)) { this.pick = this.sel; this.menu.setVisible(false); this.build(SONGS[this.pick]); bt.AU.play(null, .4); bt.bark('你弹旋律，我来和声。打得越准，我加的声部越多。'); } return; }
+    if (this.pick < 0) { if (JD(k.UP) || JD(k.W)) { this.sel = (this.sel + 2) % 3; this.drawMenu(); } if (JD(k.DOWN) || JD(k.S)) { this.sel = (this.sel + 1) % 3; this.drawMenu(); } if (JD(k.ENTER) || JD(k.J) || JD(k.SPACE)) { this.pick = this.sel; this.menu.setVisible(false); this.build(SONGS[this.pick]); bt.AU.play(null, .4); bt.bark(bt.quest('busk') === 'done' ? '看——那个弹吉他的也来了！他说要给我们伴奏。' : '你弹旋律，我来和声。打得越准，我加的声部越多。'); } return; }
     if (this.finished) return; this.tt += dt; this.jt -= dt; const lat = bt.G.lat || 0, now = this.tt - lat;
     const AU = bt.AU, INS = bt.INS, mf = bt.mf; const ok = AU.ok && AU.ok();
     // backing track; layers grow with combo
-    const bi = this.beatT.findIndex(x => x > this.tt) - 1; if (bi > this.lastBeat && bi >= 0) { this.lastBeat = bi; this.layer = this.combo > 40 ? 3 : this.combo > 20 ? 2 : this.combo > 8 ? 1 : 0;
+    const bi = this.beatT.findIndex(x => x > this.tt) - 1; if (bi > this.lastBeat && bi >= 0) { this.lastBeat = bi; this.layer = Math.min(3, (this.combo > 40 ? 3 : this.combo > 20 ? 2 : this.combo > 8 ? 1 : 0) + (bt.quest('busk') === 'done' ? 1 : 0));
       if (ok) { const t0 = AU.c.currentTime + .01, ch = [[48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59]][(bi >> 2) % 4]; INS.kick(t0, bi % 2 ? .18 : .3); INS.hat(t0, .03); if (bi % 4 === 0) INS.bass(t0, mf(ch[0]), .9, .08); if (this.layer >= 1 && bi % 2 === 0) INS.piano(t0, mf(ch[1] + 12), .04, 1.2); if (this.layer >= 2) INS.piano(t0, mf(ch[2] + 12), .03, 1); if (this.layer >= 3 && bi % 4 === 0) INS.pad(t0, ch.map((m: number) => mf(m + 12)), 1.6, .02); } }
     const MEL = [72, 74, 76, 79, 81, 84];
     for (let l = 0; l < 4; l++) { const key = this.LANE[l]; const ks = [[k.LEFT, k.A], [k.DOWN, k.S], [k.UP, k.W], [k.RIGHT, k.D]][l]; const down = ks.some((q: any) => q.isDown) || bt.held(key); const just = ks.some((q: any) => JD(q)) || (down && !this.prev[key]); this.prev[key] = down;

@@ -26,12 +26,13 @@ export class Sled extends Phaser.Scene {
 
   create() {
     const bt = BT(); this.tok = bt.tok(); makeSledTextures(this); makeTownTextures(this);
-    Object.assign(this, { pos: 0, speed: 0, px: 0, yaw: 0, eInt: 0, integ: 1, drift: 0, boost: 0, air: 0, raceT: 0, stage: 0, meltG: 1, busy: true, cp: 0, rescue: null, nearN: 0, landN: 0 });
+    Object.assign(this, { crashes: 0, pos: 0, speed: 0, px: 0, yaw: 0, eInt: 0, integ: 1, drift: 0, boost: 0, air: 0, raceT: 0, stage: 0, meltG: 1, busy: true, cp: 0, rescue: null, nearN: 0, landN: 0 });
     this.said.clear(); this.pool = [];
     if (bt.G.pid) Object.assign(this.pid, bt.G.pid);
     this.sky = this.add.image(0, 0, 'sSky').setOrigin(0).setDepth(-30);
     this.mtn = this.add.tileSprite(0, 420, W, 520, 'sMtn').setOrigin(0).setDepth(-20);
     this.g = this.add.graphics().setDepth(-10);
+    this.add.rectangle(0, 0, W, H, 0x8a96d8).setOrigin(0).setDepth(8500).setBlendMode(Phaser.BlendModes.MULTIPLY);
     this.sled = this.add.image(W / 2, H - 40, 'sSled').setOrigin(.5, 1).setDepth(9000).setScale(1.05);
     this.build();
     const kb = this.input.keyboard!; this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,K,SHIFT,E,SPACE,ENTER,J,ONE,TWO,THREE', false);
@@ -178,7 +179,8 @@ export class Sled extends Phaser.Scene {
       else if (d < half * .6 + .32 && sp > .5 && !s.near) { s.near = true; this.boostT = Math.max(this.boostT, .7); this.nearN++; this.addPop('擦边！', '#ffe7b0'); bt.AU.sfx('blip', 1500); }
     }
   }
-  crash(dmg: number) { const bt = BT(); this.crashT = 1; this.speed *= .35; this.integ = Math.max(.15, this.integ - dmg); this.shake = 1; this.flash = .6; bt.AU.sfx('crash'); this.drift = 0; if (Math.random() < .5) bt.bark(Phaser.Utils.Array.GetRandom(['不是吧，这都能撞上？', '雪橇在响……你听到了吗？', '慢点慢点！'])); if (this.integ < .45 && !this.said.has('dmg')) { this.said.add('dmg'); bt.bark('转向有点歪了——雪橇坏了，下一个检查点我来修。'); } }
+  crashes = 0;
+  crash(dmg: number) { const bt = BT(); this.crashes++; this.crashT = 1; this.speed *= .35; this.integ = Math.max(.15, this.integ - dmg); this.shake = 1; this.flash = .6; bt.AU.sfx('crash'); this.drift = 0; if (Math.random() < .5) bt.bark(Phaser.Utils.Array.GetRandom(['不是吧，这都能撞上？', '雪橇在响……你听到了吗？', '慢点慢点！'])); if (this.integ < .45 && !this.said.has('dmg')) { this.said.add('dmg'); bt.bark('转向有点歪了——雪橇坏了，下一个检查点我来修。'); } }
   launch() { const sp = this.speed / MAXV; this.air = .8 + sp * 1.4; this.airMax = this.air; this.pitch = (Math.random() - .5) * .8; BT().AU.sfx('jump'); this.addPop('起飞！↑↓ 调整姿态，落地时保持水平', '#bfe8ff'); }
   land() { const bt = BT(); if (Math.abs(this.pitch) < .28) { this.boostT = 1.4; this.landN++; this.addPop('完美落地！', '#9affb0'); bt.AU.sfx('perfect', .6); } else { this.crash(.12); this.addPop('落地不稳', '#ffb0a0'); } this.pitch = 0; }
   async fall() { const bt = BT(); if (this.crashT > 0) return; this.crashT = 2; bt.AU.sfx('crash'); this.flash = 1; this.addPop('掉进峡谷了……', '#ffb0a0'); bt.bark('速度不够！冲坡要快！'); this.pos = Math.max(0, Math.floor((this.pos + PLAYER_Z) / SEG) - 60) * SEG - PLAYER_Z; this.speed = MAXV * .75; this.px = 0; this.raceT += 3; }
@@ -214,7 +216,7 @@ export class Sled extends Phaser.Scene {
       else { this.raceT += 6; bt.say(['yao|……我自己爬上来了。', 'yao|绳子刚才忽紧忽松的，勒得我手疼。', 'me|对不起。', 'yao|没事。下次稳一点。']); } }
   }
   async finish() {
-    const bt = BT(), tok = this.tok; this.busy = true; const t = this.raceT; const best = bt.G.sledBest || 0; if (!best || t < best) bt.G.sledBest = t; bt.save();
+    const bt = BT(), tok = this.tok; this.busy = true; const t = this.raceT; if (this.crashes === 0) bt.addAch('nocrash'); bt.coins(40 + this.landN * 5); const best = bt.G.sledBest || 0; if (!best || t < best) bt.G.sledBest = t; bt.save();
     if (bt.G.run) bt.G.run.pts = (bt.G.run.pts || 0) + this.nearN * 40 + this.landN * 120 + Math.max(0, Math.round(3000 - t * 10));
     await bt.say(['|雪橇冲出峡谷，在雪地上滑出很长很长一段，终于停了。', 'yao|呼……我们刚才……飞起来了吧？', 'yao|用时 ' + t.toFixed(1) + ' 秒。擦边 ' + this.nearN + ' 次，完美落地 ' + this.landN + ' 次。', 'yao|PID 调得不错嘛。期末考要是这么调就好了。', 'yao|走吧，前面是 Castlefield 的运河。']);
     if (!bt.alive(tok)) return;

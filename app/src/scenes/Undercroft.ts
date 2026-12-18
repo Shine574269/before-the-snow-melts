@@ -25,6 +25,7 @@ export class Undercroft extends Phaser.Scene {
   hp = 5; maxHp = 5; inv = 0; shield = 0; shieldCd = 0; emberUsed = false; rewindUsed = false; rescueUsed = false; hist: any[] = [];
   fireG = 0; jointG = 0; style = 0; best = 0; combo = 0; comboT = 0; slow = 0; resoT = 0; stormT = 0; freeze = 0; busy = true; picking = false; doorsOpen = false; spawnLeft = 0; spawnT = 0; wave = 0;
   atk = { cd: 0, chain: 0, chainT: 0, hold: 0, rec: 0 }; dash = { t: 0, cd: 0, dx: 1, dy: 0, perfectChk: 0 }; parry = { t: 0, cd: 0 }; throwCd = 0; dreamCd = 0; fdashCd = 4; frostZones: any[] = [];
+  buff: any = { dmg: 1, dashCd: 1, pudding: false, fireRate: 1, set: false }; candy = 0; puddingUsed = false;
   keys: any; tactic = 0; healCd = 0; interceptCd = 0; pending = 0; prevHeld: Record<string, boolean> = {}; dark!: Phaser.GameObjects.RenderTexture; lightImg!: Phaser.GameObjects.Image; hud: any = {}; layer!: Phaser.GameObjects.Container; torches: { x: number; y: number }[] = []; tok = 0; kills = 0; bossFoe: Foe | null = null; deaths = 0;
 
   create() {
@@ -33,6 +34,12 @@ export class Undercroft extends Phaser.Scene {
     Object.assign(this, { hp: 5, maxHp: 5, emberUsed: false, fireG: 0, jointG: 0, style: 0, combo: 0, busy: true, picking: false, kills: 0, deaths: 0, bossFoe: null });
     const lv = bt.G.skillLv || {}; (bt.G.skills || []).forEach((k: string) => this.skills.set(k, lv[k] || 1)); // skills learned earlier carry over, with their levels
     this.maxHp = 5 + (this.skills.get('hp') || 0) + ((bt.G.items || []).includes('warmer') ? 1 : 0); this.hp = this.maxHp; this.tactic = 0; this.healCd = 0; this.interceptCd = 0; this.pending = 0; this.prevHeld = {};
+    { // what you made at the market and won at the stalls follows you down here
+      const F = bt.G.food || {}, has = (k: string) => (bt.G.items || []).includes(k); const notes: string[] = [];
+      this.buff = { dmg: 1 + (F['变态辣拉面'] ? .25 : 0) + (has('sword3') ? .6 : has('sword2') ? .3 : 0), dashCd: F['番茄鸡蛋面'] ? .75 : 1, pudding: !!F['约克郡布丁'], fireRate: has('scarf') ? 1.25 : 1, set: bt.setDone('manc') };
+      if (F['饺子']) { this.maxHp++; notes.push('饺子：生命 +1'); } if (F['热可可'] || has('cocoa')) { this.fireG = 1; notes.push('热可可：Dream 的火满格'); } if (F['酸甜苦辣汤']) { this.skills.set('frate', (this.skills.get('frate') || 0) + 1); notes.push('酸甜苦辣汤：Dream 火力 +35%'); }
+      if (F['变态辣拉面']) notes.push('变态辣拉面：伤害 +25%'); if (has('sword2') || has('sword3')) notes.push((has('sword3') ? '寒铁' : '淬火') + '冰霜剑'); if (this.buff.set) { this.shield = 1; notes.push('曼城圣诞套装：护盾 +1、火焰蓄能 +30%'); }
+      if (has('candy')) this.candy = 1; this.hp = this.maxHp; if (notes.length) this.time.delayedCall(4000, () => bt.UI.toast('今晚带来的东西', notes.join(' · '))); }
     this.genFloor();
     this.add.tileSprite(0, 0, W, H, 'floor').setOrigin(0).setDepth(-10);
     this.layer = this.add.container(0, 0).setDepth(0);
@@ -80,7 +87,7 @@ export class Undercroft extends Phaser.Scene {
 
   // ---------- rooms ----------
   enterRoom(r: Room, from: Dir | null) {
-    this.cur = r; this.pending = 0; this.time.removeAllEvents(); this.layer.removeAll(true); this.foes.forEach(f => f.spr.destroy()); this.foes = []; this.shots.forEach(s => s.spr.destroy()); this.shots = []; this.obst = []; this.torches = []; this.frostZones.forEach(z => z.g.destroy()); this.frostZones = []; this.rewindUsed = false; this.rescueUsed = false; this.hist = []; this.bossFoe = null;
+    this.cur = r; this.puddingUsed = false; this.pending = 0; this.time.removeAllEvents(); this.layer.removeAll(true); this.foes.forEach(f => f.spr.destroy()); this.foes = []; this.shots.forEach(s => s.spr.destroy()); this.shots = []; this.obst = []; this.torches = []; this.frostZones.forEach(z => z.g.destroy()); this.frostZones = []; this.rewindUsed = false; this.rescueUsed = false; this.hist = []; this.bossFoe = null;
     const L = this.layer;
     // walls with door gaps
     const wall = (x: number, y: number, w: number, h: number) => L.add(this.add.tileSprite(x, y, w, h, 'brick').setOrigin(0));
@@ -236,7 +243,7 @@ export class Undercroft extends Phaser.Scene {
     // dash (also cancels attack recovery)
     if ((JD(k.K) || JD(k.SHIFT)) && this.dash.cd <= 0) {
       if (this.atk.rec > 0) { this.addStyle(8, '取消'); this.atk.rec = 0; }
-      this.dash.t = .2; this.dash.cd = .55; this.dash.dx = ax || ay ? ax / len : p.fx; this.dash.dy = ax || ay ? ay / len : p.fy; this.dash.perfectChk = .16; this.inv = Math.max(this.inv, .24); BT().AU.sfx('dash', .6);
+      this.dash.t = .2; this.dash.cd = .55 * this.buff.dashCd; this.dash.dx = ax || ay ? ax / len : p.fx; this.dash.dy = ax || ay ? ay / len : p.fy; this.dash.perfectChk = .16; this.inv = Math.max(this.inv, .24); BT().AU.sfx('dash', .6);
       if (this.skills.has('hook')) { const f = this.nearest(p.x, p.y, 520); if (f && !f.boss) { this.tweens.add({ targets: f, x: p.x + this.dash.dx * 90, y: p.y + this.dash.dy * 90, duration: 160 }); f.stun = 1.2; this.addFrost(f, 2); this.line(p.x, p.y - 40, f.x, f.y - 30, 0xd8c08a); } }
       if (this.skills.has('frost')) this.time.delayedCall(200, () => this.addZone(p.x, p.y));
     }
@@ -266,7 +273,7 @@ export class Undercroft extends Phaser.Scene {
   aimAt(range: number) { const p = this.p, f = this.nearest(p.x, p.y, range); if (f) { const a = Math.atan2(f.y - 20 - (p.y - 30), f.x - p.x); return [Math.cos(a), Math.sin(a)]; } return [p.fx, p.fy]; }
   swing(heavy: boolean) {
     const p = this.p, bt = BT(); const [dx, dy] = this.aimAt(heavy ? 260 : 200); p.fx = dx; p.fy = dy;
-    const chain = heavy ? 0 : this.atk.chain; const reach = heavy ? 230 : 170 + chain * 15, arc = heavy ? 1.6 : 1.15, dmg = heavy ? 4 : chain === 2 ? 2.2 : 1.2, poise = heavy ? 7 : 1.5 + chain;
+    const chain = heavy ? 0 : this.atk.chain; const reach = heavy ? 230 : 170 + chain * 15, arc = heavy ? 1.6 : 1.15, dmg = (heavy ? 4 : chain === 2 ? 2.2 : 1.2) * this.buff.dmg, poise = heavy ? 7 : 1.5 + chain;
     this.atk.cd = heavy ? .5 : chain === 2 ? .38 : .17; this.atk.rec = heavy ? .3 : .14; this.atk.chain = heavy ? 0 : (chain + 1) % 3; this.atk.chainT = .6;
     // slash arc visual
     const g = this.add.graphics().setDepth(4000).setBlendMode(Phaser.BlendModes.ADD); const a0 = Math.atan2(dy, dx); g.lineStyle(heavy ? 22 : 12, heavy ? 0xbfe8ff : 0xe8f6ff, .85); g.beginPath(); g.arc(p.x, p.y - 30, reach * .8, a0 - arc / 2, a0 + arc / 2); g.strokePath();
@@ -333,7 +340,7 @@ export class Undercroft extends Phaser.Scene {
     if (f.poise <= 0 && f.broken <= 0) { f.broken = f.boss ? 3.5 : 2.5; f.stun = f.broken; f.lunge = 0; f.wind = 0; this.pop(f.x, f.y - f.r - 60, '破防！', '#ffd47a', 40); this.addStyle(14, ''); bt.AU.sfx('break', .6); this.jointG = Math.min(1, this.jointG + .1); }
     this.pop(f.x + Phaser.Math.Between(-20, 20), f.y - f.r - 20, String(Math.round(dmg * 10) / 10), el === 'fire' ? '#ffb070' : '#dff2ff', 26);
     this.combo++; this.comboT = 2.2; this.addStyle(2 + Math.min(this.combo, 30) * .15, '');
-    this.fireG = Math.min(1, this.fireG + .02);
+    this.fireG = Math.min(1, this.fireG + .02 * (this.buff.set ? 1.3 : 1) * this.buff.fireRate);
     bt.AU.sfx('hit', .35);
     if (f.hp <= 0) this.kill(f);
   }
@@ -346,6 +353,8 @@ export class Undercroft extends Phaser.Scene {
   }
   hurtPlayer(n: number, fromX: number, fromY: number) {
     const bt = BT(); if (this.inv > 0 || this.busy) return;
+    if (this.buff.pudding && !this.puddingUsed) { this.puddingUsed = true; this.inv = .6; this.pop(this.p.x, this.p.y - 120, '约克郡布丁挡了一下', '#ffe7b0', 28); return; }
+    if (this.hp - n <= 1 && this.candy > 0) { this.candy = 0; this.hp = Math.min(this.maxHp, this.hp + 1); this.pop(this.p.x, this.p.y - 120, '+1 糖果', '#ff9ab0', 30); }
     if (this.shield > 0) { this.shield = 0; this.shieldCd = 9; this.inv = .6; this.burst(this.p.x, this.p.y - 40, 0xffb060, 20); bt.AU.sfx('shield'); return; }
     this.hp -= n; this.inv = 1; this.style *= .5; this.combo = 0; bt.AU.sfx('hurt'); this.cameras.main.shake(160, .01); this.cameras.main.flash(100, 255, 80, 80);
     const a = Math.atan2(this.p.y - fromY, this.p.x - fromX); this.move(this.p, Math.cos(a) * 60, Math.sin(a) * 60, 30);
@@ -492,7 +501,7 @@ export class Undercroft extends Phaser.Scene {
     if (!bt.alive(tok)) return; bt.addClue('blueprint'); this.hp = this.maxHp; this.fireG = 1; this.busy = false; this.bond(2);
   }
   async bossDown() {
-    const bt = BT(), tok = this.tok; this.busy = true; this.shots.forEach(s => s.life = 0); bt.AU.sfx('boom', 1); this.cameras.main.shake(800, .02); this.cameras.main.flash(500, 255, 240, 200);
+    const bt = BT(), tok = this.tok; if (this.best >= 5) bt.addAch('ss'); bt.coins(60 + this.kills * 2); this.busy = true; this.shots.forEach(s => s.life = 0); bt.AU.sfx('boom', 1); this.cameras.main.shake(800, .02); this.cameras.main.flash(500, 255, 240, 200);
     this.bond(5); bt.G.bestRank = Math.max(bt.G.bestRank || 0, this.best); bt.save();
     await new Promise(r => this.time.delayedCall(1400, r)); if (!bt.alive(tok)) return;
     await bt.say(['|齿轮守卫碎成了一地黄铜和冰。机房深处，一道螺旋楼梯通向钟楼顶端。', 'yao|呼……刚才那一下融化，你看到了吗？', 'me|看到了。冰火两重天。', 'yao|我们配合得越来越好了。', 'yao|上面就是钟楼了。走吧——还有一面镜子长廊。', '|你的技能：' + ([...this.skills.keys()].length) + ' 项 · 本章最高评价：' + RANKS[this.best]]);

@@ -25,6 +25,10 @@ export class Survival extends Phaser.Scene {
     // shelters with fire barrels (safe & warm), shops to search, lamps Dream lit along her way
     const S = [[560, 4100], [1450, 3260], [2420, 2480], [1420, 1640], [2480, 980], [3300, 2460]];
     for (const [x, y] of S) { const g = this.add.graphics().setDepth(y); g.fillStyle(0x3a4a7a, 1).fillRoundedRect(x - 110, y - 120, 220, 30, 10).fillStyle(0x6a8ad8, .35).fillRect(x - 100, y - 90, 200, 90); g.fillStyle(0x4a3a2a, 1).fillRect(x - 20, y - 30, 40, 40); this.add.image(x, y - 40, 'fireball').setDepth(y + 1).setScale(1.4).setBlendMode(Phaser.BlendModes.ADD); this.shelters.push({ x, y }); }
+    // people you helped earlier keep a fire going for you
+    const q = (k: string) => bt.quest(k);
+    if (q('gran') === 'done') { this.shelters.push({ x: 1450, y: 3260, who: 'gran' }); this.add.image(1520, 3240, 'nGran').setOrigin(.5, .92).setDepth(3240); }
+    if (bt.hasItem('coupon')) { this.shelters.push({ x: 2420, y: 2480, who: 'chef' }); this.add.image(2490, 2460, 'nChef').setOrigin(.5, .92).setDepth(2460); }
     const shopSpots: [number, number, string][] = [[800, 3600, 'fuel'], [1300, 2850, 'note1'], [2050, 3300, 'med'], [1800, 2300, 'glove'], [2900, 2900, 'fuel'], [2300, 1700, 'note2'], [1000, 1900, 'warm'], [3100, 1500, 'fuel'], [1900, 1250, 'med']];
     for (const [x, y, item] of shopSpots) { const g = this.add.graphics().setDepth(y); g.fillStyle(0x7a5a8a, 1).fillRoundedRect(x - 70, y - 100, 140, 100, 10).fillStyle(0xffe8a0, .25).fillRect(x - 50, y - 80, 100, 50); this.add.text(x, y - 120, '废弃小店', { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '22px', color: '#ffe7b0', backgroundColor: '#2a2040aa', padding: { x: 6, y: 2 } }).setOrigin(.5).setDepth(y + 1); this.shops.push({ x, y, item, done: false }); }
     const L = [[620, 3900], [640, 3400], [1000, 3200], [1450, 3000], [1700, 2700], [2100, 2550], [2250, 2100], [1900, 1850], [1700, 1500], [2000, 1300], [2300, 1100], [2400, 800]];
@@ -73,9 +77,11 @@ export class Survival extends Phaser.Scene {
     if (JD(k.F) || this.edge('throw')) { this.lamp = !this.lamp && this.fuel > 0; bt.AU.sfx('blip', this.lamp ? 1200 : 600); if (this.lamp) this.tip('moth', '……那些发着白光的东西在往灯这边飞？'); else this.tip('dark', '关了灯，那些黑影就会靠近。'); }
     if (JD(k.C) || this.edge('tactic')) this.skillPanel();
     // resources
-    const shelter = this.shelters.find(s => Math.hypot(s.x - p.x, s.y - p.y) < 150); const nearLamp = this.lamps.some(q => q.on && Math.hypot(q.x - p.x, q.y + 170 - p.y) < 160);
-    if (this.lamp) { this.fuel = Math.max(0, this.fuel - dt * 2.2); if (this.fuel <= 0) { this.lamp = false; bt.bark('灯……灭了。', 'me'); } }
-    this.temp = Phaser.Math.Clamp(this.temp + (shelter ? 18 : nearLamp ? 2 : -(1.5 + this.wind * 1.6) + (this.lamp ? .6 : 0)) * dt, 0, 100);
+    const shelter = this.shelters.find(s => Math.hypot(s.x - p.x, s.y - p.y) < 150);
+    if (shelter && shelter.who && !shelter.met) { shelter.met = true; this.helper(shelter.who); } const nearLamp = this.lamps.some(q => q.on && Math.hypot(q.x - p.x, q.y + 170 - p.y) < 160);
+    const gear = { hat: bt.hasItem('beehat'), scarf: bt.hasItem('scarf'), lan: bt.hasItem('lantern2') };
+    if (this.lamp) { this.fuel = Math.max(0, this.fuel - dt * 2.2 * (gear.lan ? .6 : 1)); if (this.fuel <= 0) { this.lamp = false; bt.bark('灯……灭了。', 'me'); } }
+    this.temp = Phaser.Math.Clamp(this.temp + (shelter ? 18 : nearLamp ? 2 : -(1.5 + this.wind * 1.6) * (gear.hat ? .7 : 1) * (gear.scarf ? .8 : 1) + (this.lamp ? .6 : 0)) * dt, 0, 100);
     if (shelter && !this.tips.has('sh')) { this.tips.add('sh'); bt.bark('火……好暖。在这里怪物进不来。', 'me'); }
     if (this.temp <= 0) { this.inv -= dt; if (this.inv <= 0) { this.inv = 2; this.hurt(); } } if (this.temp < 30) this.tip('cold', '手指冻得没知觉了……得找火。');
     // search shops
@@ -97,6 +103,12 @@ export class Survival extends Phaser.Scene {
       note2: async () => { this.busy = true; await bt.say(['|一张旧一点的纸条，像是在口袋里放了很久。', '|「去年圣诞我也一个人在这儿。宿舍的人都回家了。」', '|「凌晨的时候我走到市政厅底下，对着钟楼说了一句话……那天钟好像也停了一下。还是我记错了？」', '|下面一行新写的字：「……骗你的，不怕黑。快点来。」']); bt.addClue('lastyear'); this.busy = false; },
     };
     await L[s.item](); if (!bt.alive(tok)) return;
+  }
+  async helper(who: string) {
+    const bt = BT(), tok = this.tok; this.busy = true;
+    if (who === 'gran') await bt.say(['|运河边，一扇窗户里亮着炉火。是那位奶奶。', '|奶奶：是你呀！Biscuit 一直蹲在窗台上等你。', '|奶奶：进来烤烤火。这罐灯油和药你拿着——我一个老太太用不上。', 'me|谢谢您……']);
+    else await bt.say(['|中餐馆的灯还亮着。老板站在门口，手里拎着一罐灯油。', '|老板：说了给你们留灯的。', '|老板：那个姑娘刚才跑过去了，往钟楼那边。快去吧，面我给你们热着。']);
+    if (!bt.alive(tok)) return; this.fuel = 100; this.hp = Math.min(5, this.hp + 2); this.temp = 100; bt.UI.toast('好心有好报', '灯油满 · 生命 +2 · 体温回满'); this.busy = false;
   }
   hurt() { const bt = BT(); this.hp--; bt.AU.sfx('hurt'); this.cameras.main.shake(200, .01); this.cameras.main.flash(120, 255, 80, 80); if (this.hp === 2) bt.bark('……要是她在就好了。她一定会说「你行不行啊」。', 'me'); if (this.hp <= 0) this.down(); }
   async down() {
@@ -137,7 +149,7 @@ export class Survival extends Phaser.Scene {
     const p = this.p, cam = this.cameras.main; p.spr.setPosition(p.x, p.y).setDepth(p.y).setFlipX(p.fx < 0).setAlpha(this.inv > .8 ? .6 : 1); p.lan.setPosition(p.x + 34 * (p.fx < 0 ? -1 : 1), p.y - 70).setDepth(p.y + 1).setVisible(true).setTint(this.lamp ? 0xffffff : 0x5a5a6a);
     const rt = this.dark, L = this.light; rt.clear(); rt.fill(0x05070f, .78 + this.wind * .1);
     const stamp = (x: number, y: number, s: number) => { L.setScale(s); rt.erase(L, x - cam.scrollX, y - cam.scrollY); };
-    stamp(p.x, p.y - 60, this.lamp ? 3.4 * (.6 + .4 * this.fuel / 100) : 1.1);
+    stamp(p.x, p.y - 60, this.lamp ? 3.4 * (BT().hasItem('lantern2') ? 1.3 : 1) * (.6 + .4 * this.fuel / 100) : 1.1);
     for (const q of this.lamps) if (q.on) stamp(q.x, q.y, 2.2 + Math.sin(this.time.now / 200 + q.i) * .1);
     for (const s of this.shelters) stamp(s.x, s.y - 40, 2.6);
     const g = this.hud.g; g.clear(); const bar = (y: number, v: number, c: number) => { g.fillStyle(0x10141f, .8).fillRect(40, y, 360, 18); g.fillStyle(c, 1).fillRect(40, y, 360 * v, 18); };

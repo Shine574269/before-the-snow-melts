@@ -2,21 +2,25 @@
 // Free roaming, NPC testimonies, hidden bees, and two physical mini-games at the market.
 import Phaser from 'phaser';
 import { makeTownTextures, building } from '../townArt';
+import { Night } from '../night';
+import { Shop } from '../shop';
 
 const BT = () => (window as any).BT;
 const WW = 4000, WH = 2800;
 type Box = { x: number; y: number; w: number; h: number };
 interface Npc { key: string; x: number; y: number; spr: Phaser.GameObjects.Image; name: string; lines: string[][]; i: number; testimony?: string; }
 
+const quest = (k: string, v?: any) => BT().quest(k, v);
 export class Town extends Phaser.Scene {
   constructor() { super('Town'); }
   tok = 0; p: any; d: any; keys: any; solid: Box[] = []; npcs: Npc[] = []; props: { x: number; y: number; r: number; k: string; spr?: any; done?: boolean }[] = [];
+  night!: Night; tramLight: any; lightQ: [number, number, number, number, number][] = [];
   state = 'arrive'; busy = true; obj!: Phaser.GameObjects.Text; prompt!: Phaser.GameObjects.Text; tram: any; bees = 0; mini: any = null; prevHeld: Record<string, boolean> = {};
 
   create() {
     const bt = BT(); this.tok = bt.tok(); makeTownTextures(this);
     Object.assign(this, { state: 'arrive', busy: true, bees: 0, mini: null, solid: [], npcs: [], props: [] });
-    this.cameras.main.setBounds(0, 0, WW, WH).setBackgroundColor('#f4f8ff');
+    this.lightQ = []; this.cameras.main.setBounds(0, 0, WW, WH).setBackgroundColor('#0b1440');
     this.add.tileSprite(0, 0, WW, WH, 'tSnow').setOrigin(0).setDepth(-100);
     // streets
     const road = (x: number, y: number, w: number, h: number) => { this.add.tileSprite(x - 40, y - 40, w + 80, h + 80, 'tPave').setOrigin(0).setDepth(-90); this.add.tileSprite(x, y, w, h, 'tRoad').setOrigin(0).setDepth(-80).setAngle(0); };
@@ -28,7 +32,7 @@ export class Town extends Phaser.Scene {
     this.add.rectangle(0, 1424, WW, 6, 0x5a5a7a).setOrigin(0).setDepth(-79); this.add.rectangle(0, 1446, WW, 6, 0x5a5a7a).setOrigin(0).setDepth(-79);
     this.tram = { spr: this.add.image(-600, 1440, 'tTram').setOrigin(.5, .85).setDepth(1440), x: -600, v: 520 };
     // buildings
-    const B = (key: string, x: number, y: number, w: number, h: number, style: string, label?: string) => { building(this, key, w, h, style, label); this.add.image(x, y, key).setOrigin(0).setDepth(y + h); this.solid.push({ x: x + 6, y: y + h * .35, w: w - 12, h: h * .65 - 6 }); };
+    const B = (key: string, x: number, y: number, w: number, h: number, style: string, label?: string) => { building(this, key, w, h, style, label); this.add.image(x, y, key).setOrigin(0).setDepth(y + h); { const face = Math.min(h * .55, 260), roofH = h - face, cols = Math.max(2, Math.floor(w / 70)), rows = Math.max(1, Math.floor((face - 60) / 70)); for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if ((r * 7 + c * 3 + x) % 5) this.lightQ.push([x + (c + .5) * w / cols, y + roofH + 48 + r * 70, 70, 0xffc070, .3]); this.lightQ.push([x + w / 2, y + h - 20, 150, 0xffb060, .2]); } this.solid.push({ x: x + 6, y: y + h * .35, w: w - 12, h: h * .65 - 6 }); };
     B('bStation', 240, 2160, 1100, 420, 'station', 'Oxford Road 站');
     B('bMain', 1950, 1640, 820, 560, 'stone', '曼大主楼');
     B('bEng', 2900, 1700, 760, 500, 'glass', 'MECD 工程楼 · Robotics');
@@ -39,22 +43,26 @@ export class Town extends Phaser.Scene {
     // a Chinatown arch over the street
     this.add.rectangle(980, 700, 18, 260, 0xd8202a).setOrigin(.5, 1).setDepth(700); this.add.rectangle(1260, 700, 18, 260, 0xd8202a).setOrigin(.5, 1).setDepth(700);
     this.add.rectangle(1120, 460, 360, 44, 0xffc828).setDepth(701); this.add.rectangle(1120, 440, 400, 20, 0xd8202a).setDepth(702);
-    for (let i = 0; i < 5; i++) { const l = this.add.ellipse(1000 + i * 60, 520, 34, 42, 0xff3a2a).setDepth(703); this.tweens.add({ targets: l, angle: 6, duration: 900 + i * 90, yoyo: true, repeat: -1 }); }
+    for (let i = 0; i < 5; i++) { this.lightQ.push([1000 + i * 60, 520, 120, 0xff5a3a, .6]); const l = this.add.ellipse(1000 + i * 60, 520, 34, 42, 0xff3a2a).setDepth(703); this.tweens.add({ targets: l, angle: 6, duration: 900 + i * 90, yoyo: true, repeat: -1 }); }
     this.add.text(1120, 460, '唐 人 街', { fontFamily: '"Noto Serif SC",serif', fontSize: '28px', color: '#8a1010' }).setOrigin(.5).setDepth(704);
     // Christmas market
-    this.add.image(2840, 760, 'tXmas').setOrigin(.5, 1).setDepth(760); this.solid.push({ x: 2730, y: 660, w: 220, h: 100 });
+    this.add.image(2840, 760, 'tXmas').setOrigin(.5, 1).setDepth(760); this.lightQ.push([2840, 560, 520, 0xffc870, .3], [2780, 480, 160, 0xff5a7a, 1], [2900, 600, 160, 0x5ac8ff, 1], [2840, 300, 180, 0xffe08a, .5]); this.solid.push({ x: 2730, y: 660, w: 220, h: 100 });
     const stalls: [string, number, number, string][] = [['stRing', 2300, 520, 'ring'], ['stShoot', 2300, 980, 'shoot'], ['stFood', 3380, 520, 'food'], ['stGift', 3380, 980, 'gift']];
-    for (const [k, x, y, id] of stalls) { this.add.image(x, y, k).setOrigin(.5, 1).setDepth(y); this.solid.push({ x: x - 120, y: y - 110, w: 240, h: 100 }); this.props.push({ x, y: y + 40, r: 120, k: id }); }
+    for (const [k, x, y, id] of stalls) { this.add.image(x, y, k).setOrigin(.5, 1).setDepth(y); this.lightQ.push([x, y - 140, 360, 0xffb868, .4]); this.solid.push({ x: x - 120, y: y - 110, w: 240, h: 100 }); this.props.push({ x, y: y + 40, r: 120, k: id }); }
     this.add.text(2840, 220, '圣诞市集 · Christmas Markets', { fontFamily: '"Noto Serif SC",serif', fontSize: '44px', color: '#d8202a', stroke: '#ffffff', strokeThickness: 10 }).setOrigin(.5).setDepth(5);
     // street furniture
     const R = new Phaser.Math.RandomDataGenerator(['manc']);
     for (let i = 0; i < 46; i++) { const x = R.between(60, WW - 60), y = R.between(60, WH - 60); if (this.blocked(x, y, 120) || (x > 1440 && x < 1860) || (y > 1240 && y < 1620)) continue; this.add.image(x, y, 'tTree').setOrigin(.5, .95).setDepth(y).setScale(R.realInRange(.8, 1.2)); this.solid.push({ x: x - 30, y: y - 40, w: 60, h: 40 }); }
-    for (let y = 120; y < WH; y += 360) for (const x of [1460, 1840]) { this.add.image(x, y, 'tLamp').setOrigin(.5, 1).setDepth(y); this.add.image(x, y - 170, 'tGlow').setDepth(5000).setBlendMode(Phaser.BlendModes.ADD).setAlpha(.55).setScale(1.4); }
+    for (let y = 120; y < WH; y += 360) for (const x of [1460, 1840]) { this.add.image(x, y, 'tLamp').setOrigin(.5, 1).setDepth(y); this.lightQ.push([x, y - 170, 330, 0xffc070, .5]); }
     this.add.image(1360, 2120, 'tBoard').setOrigin(.5, 1).setDepth(2120); this.props.push({ x: 1360, y: 2150, r: 110, k: 'board' });
     this.add.text(1650, 40, '↑ Albert Square · 市政厅', { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '30px', color: '#3a3a6a', backgroundColor: '#ffffffcc', padding: { x: 12, y: 6 } }).setOrigin(.5, 0).setDepth(9);
     // hidden Manchester bees
     const beeSpots = [[160, 1080], [1100, 2050], [3900, 1250], [2050, 1580], [700, 300], [3600, 120], [3150, 2650], [180, 2700]];
     beeSpots.forEach(([x, y]) => { const s = this.add.image(x, y, 'tBee').setDepth(y).setScale(.9); this.tweens.add({ targets: s, y: y - 10, duration: 700 + Math.random() * 300, yoyo: true, repeat: -1 }); this.props.push({ x, y, r: 70, k: 'bee', spr: s }); });
+    // side-quest props and the hidden alley behind Chinatown
+    { const cat = this.add.ellipse(3620, 2480, 60, 36, 0xd8904a).setDepth(2480); this.add.circle(3646, 2466, 16, 0xd8904a).setDepth(2481); this.add.triangle(3640, 2448, 0, 12, 6, 0, 12, 12, 0xd8904a).setDepth(2482); this.tweens.add({ targets: cat, scaleX: 1.05, duration: 600, yoyo: true, repeat: -1 }); this.props.push({ x: 3620, y: 2480, r: 90, k: 'cat', spr: cat });
+      const nb = this.add.rectangle(3300, 160, 34, 44, 0x6a3a2a).setDepth(160).setStrokeStyle(3, 0xffd47a); this.props.push({ x: 3300, y: 160, r: 80, k: 'notebook', spr: nb });
+      this.add.rectangle(300, 1040, 120, 60, 0x1a1020).setDepth(1040); this.add.ellipse(300, 1000, 24, 30, 0xff4a2a).setDepth(1041); this.lightQ.push([300, 1000, 110, 0xff5a3a, 1]); this.props.push({ x: 300, y: 1060, r: 90, k: 'secret' }); }
     // NPCs (each has a testimony about the clock)
     const N = (key: string, x: number, y: number, name: string, lines: string[][], testimony?: string) => { const spr = this.add.image(x, y, key).setOrigin(.5, .92).setDepth(y).setScale(1.25); this.tweens.add({ targets: spr, scaleY: 1.29, duration: 900 + Math.random() * 400, yoyo: true, repeat: -1 }); this.npcs.push({ key, x, y, spr, name, lines, i: 0, testimony }); this.solid.push({ x: x - 26, y: y - 20, w: 52, h: 24 }); };
     N('nGuard', 1650, 220, '市政厅守夜人', [['|守夜人：我在市政厅看了四十年的钟。', '|守夜人：每年平安夜，它都会慢上那么一点点。今年……慢得特别多。', 'yao|……钟会慢？'], ['|守夜人：去年平安夜凌晨，钟停过一下。四点零八分。我记在本子上了。']], 'guard');
@@ -74,6 +82,7 @@ export class Town extends Phaser.Scene {
     const st = { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '30px', color: '#2a2a5a', backgroundColor: '#ffffffd8', padding: { x: 16, y: 10 } };
     this.obj = this.add.text(40, 40, '', st).setScrollFactor(0).setDepth(9000);
     this.prompt = this.add.text(960, 980, '', { ...st, color: '#ffffff', backgroundColor: '#2a2a5ad8' }).setOrigin(.5).setScrollFactor(0).setDepth(9000).setVisible(false);
+    this.night = new Night(this, 'snow'); for (const [x, y, r, c, f] of this.lightQ) this.night.add(x, y, r, c, f); this.tramLight = this.night.add(-600, 1400, 300, 0xfff0c0, 0);
     bt.AU.play('meet', 1.2); bt.AU.wind(.06);
     this.intro();
   }
@@ -96,6 +105,8 @@ export class Town extends Phaser.Scene {
     if (!busy) this.move(dt);
     this.followDream(dt);
     this.p.spr.setPosition(this.p.x, this.p.y).setDepth(this.p.y).setFlipX(this.p.fx < 0);
+    if (this.tramLight) { this.tramLight.x = this.tram.x + 280; this.tramLight.glow.setPosition(this.tramLight.x, 1400); }
+    this.night?.update([{ x: this.p.x, y: this.p.y - 70, r: 200 }, { x: this.d.x, y: this.d.y - 70, r: 150 }]);
     this.d.spr.setPosition(this.d.x, this.d.y).setDepth(this.d.y).setFlipX(this.p.x < this.d.x);
     if (!busy) this.interact();
   }
@@ -115,21 +126,44 @@ export class Town extends Phaser.Scene {
     const bt = BT(), p = this.p; let near: any = null, label = '';
     if (this.state === 'arrive' && Math.hypot(p.x - this.d.x, p.y - this.d.y) < 220) { this.meet(); return; }
     for (const n of this.npcs) if (Math.hypot(n.x - p.x, n.y - p.y) < 130) { near = n; label = '和' + n.name + '说话'; }
-    for (const q of this.props) { if (q.done) continue; if (Math.hypot(q.x - p.x, q.y - p.y) < q.r) { if (q.k === 'bee') { this.getBee(q); return; } near = q; label = ({ board: '看告示栏', ring: '套圈摊', shoot: '射击摊', food: '热红酒摊', gift: '礼品摊' } as any)[q.k]; } }
+    for (const q of this.props) { if (q.done) continue; if ((q.k === 'cat' && quest('gran') !== 'asked') || (q.k === 'notebook' && quest('guard') !== 'asked')) continue; if (Math.hypot(q.x - p.x, q.y - p.y) < q.r) { if (q.k === 'bee') { this.getBee(q); return; } near = q; label = ({ board: '看告示栏', ring: '套圈摊', shoot: '射击摊', food: '热饮摊', gift: '礼品摊 · 商店', cat: '抱起那只猫', notebook: '捡起笔记本', secret: '……这条小巷里有光？' } as any)[q.k]; } }
     this.prompt.setVisible(!!near).setText(label + '  ·  E');
     if (near && (Phaser.Input.Keyboard.JustDown(this.keys.E) || this.edge('act'))) this.use(near);
   }
+  shop: Shop | null = null;
   async use(t: any) {
     const bt = BT(), tok = this.tok; this.busy = true; this.prompt.setVisible(false);
-    if (t.lines) { const n = t as Npc; await bt.say(n.lines[Math.min(n.i, n.lines.length - 1)]); n.i++; if (n.testimony) { bt.G.testimony = Array.from(new Set([...(bt.G.testimony || []), n.testimony])); bt.save(); if (n.i === 1) bt.UI.toast('记下了证词', n.name); } }
+    if (t.lines) { const n = t as Npc; if (!(await this.questTalk(n))) { await bt.say(n.lines[Math.min(n.i, n.lines.length - 1)]); n.i++; } if (n.testimony) { bt.G.testimony = Array.from(new Set([...(bt.G.testimony || []), n.testimony])); bt.save(); if (n.i === 1) bt.UI.toast('记下了证词', n.name); } }
     else if (t.k === 'board') { await bt.say(['sys|【城市小知识】1830 年，世界上第一条城际客运铁路从曼彻斯特开出，起点就是 Liverpool Road 站。', 'sys|【城市传说】冬至最长的夜里，若市政厅钟楼的大钟停止跳动，曼彻斯特将被大雪永远掩埋。', 'yao|钟也会「跳动」？那它就是一个靠时钟信号运行的系统嘛。']); bt.addClue('legend'); t.done = true; }
-    else if (t.k === 'food') { await bt.say(['|热红酒摊（无酒精版）。', 'yao|两杯热苹果汁，谢谢。……我请。', 'me|下次我请。', 'yao|那说好了。']); }
-    else if (t.k === 'gift') { await bt.say(['|礼品摊上摆满了蜜蜂图案的毛线帽。', 'yao|曼城的蜜蜂到处都是。你要是能找齐藏在城里的八只，我就……请你吃超辣拉面。', 'me|那是奖励还是惩罚？']); }
+    else if (t.k === 'food') { if (quest('busk') === 'asked' && !bt.hasItem('juice')) { await bt.say(['|热饮摊。', 'me|再要一杯热苹果汁，带走。（5 金币）']); if ((bt.G.coins || 0) >= 5) { bt.coins(-5); bt.giveItem('juice'); } else await bt.say(['|……钱不够。去套圈或者找找蜜蜂吧。']); } else { await bt.say(['|热饮摊（无酒精版）。', 'yao|两杯热苹果汁，谢谢。……我请。', 'me|下次我请。', 'yao|那说好了。']); if (!bt.hasItem('cocoa')) bt.giveItem('cocoa'); } }
+    else if (t.k === 'gift') { if (!this.giftTalked) { this.giftTalked = true; await bt.say(['|礼品摊上摆满了蜜蜂图案的毛线帽。', 'yao|曼城的蜜蜂到处都是。你要是能找齐藏在城里的八只，我就……请你吃超辣拉面。', 'me|那是奖励还是惩罚？']); } if (!bt.alive(tok)) return; this.busy = false; this.openShop('圣诞礼品摊', '「看看吧，都是保暖的好东西。」', [{ k: 'beehat', price: 60 }, { k: 'warmer', price: 50 }, { k: 'candy', price: 10 }, { k: 'cocoa', price: 15 }]); return; }
+    else if (t.k === 'secret') { if (!quest('secret')) { quest('secret', 1); bt.addAch('shopper'); await bt.say(['|小巷尽头有一扇挂着红灯笼的小门。', '|老陈：……能找到这儿的，都不是普通客人。', '|老陈：钟停之前，我得把这些东西卖给用得上的人。', 'yao|……这家店我在唐人街住了一年都不知道。']); } if (!bt.alive(tok)) return; this.busy = false; this.openShop('老陈的杂货铺', '「冰、火、灯、时间——这里都有一点。」', [{ k: 'sword2', price: 80 }, { k: 'sword3', price: 160, need: 'sword2' }, { k: 'lantern2', price: 70 }, { k: 'keychain', price: 90 }, { k: 'bell', price: 70 }]); return; }
+    else if (t.k === 'cat') { t.done = true; t.spr.setVisible(false); quest('gran', 'cat'); await bt.say(['|一只橘猫缩在雪堆里，项圈上写着 Biscuit。', 'yao|找到了！快抱回去给奶奶。']); }
+    else if (t.k === 'notebook') { t.done = true; t.spr.setVisible(false); quest('guard', 'found'); await bt.say(['|一本被雪埋了一半的皮面笔记本。封面写着：钟楼值夜记录。']); }
     else if (t.k === 'shoot') { if (!bt.alive(tok)) return; this.busy = false; this.startMini(new Gallery(this)); return; }
     else if (t.k === 'ring') { if (this.state === 'arrive') await bt.say(['|摊位上的老板在打瞌睡。']); else { if (!bt.alive(tok)) return; this.busy = false; this.startMini(new RingToss(this)); return; } }
     if (!bt.alive(tok)) return; this.busy = false;
   }
-  getBee(q: any) { const bt = BT(); q.done = true; this.tweens.add({ targets: q.spr, y: q.y - 120, alpha: 0, duration: 500 }); this.bees++; bt.AU.sfx('pickup', .7); bt.UI.toast('曼彻斯特蜜蜂', this.bees + ' / 8'); if (this.bees === 8) { bt.addAch && bt.addAch('bees'); bt.bark('八只全找到了？！……超辣拉面，我请。'); } }
+  giftTalked = false;
+  openShop(title: string, greet: string, goods: any[]) { this.shop = new Shop(this, title, greet, goods, () => { this.shop = null; this.mini = null; this.obj.setVisible(true); }); this.mini = this.shop; this.obj.setVisible(false); }
+  async questTalk(n: Npc): Promise<boolean> {
+    const bt = BT(), q = quest;
+    if (n.key === 'nGran') { const s = q('gran');
+      if (!s && n.i >= 1) { await bt.say(['|奶奶：……小姑娘，你们有没有看到一只橘猫？叫 Biscuit。', '|奶奶：雪一下大，它就跑不见了。它最怕冷了。', 'yao|我们帮您找！']); q('gran', 'asked'); return true; }
+      if (s === 'cat') { await bt.say(['|奶奶把猫抱在怀里，眼眶一下子红了。', '|奶奶：谢谢你们……这条围巾是我给自己织的，你拿着吧，今晚会很冷。', '|奶奶：要是雪下大了，来运河边找我。我那儿有火。']); q('gran', 'done'); bt.giveItem('scarf'); bt.coins(30); this.kindCheck(); return true; } }
+    if (n.key === 'nBusk') { const s = q('busk');
+      if (!s && n.i >= 1) { await bt.say(['|艺人：……手冻僵了，弹不动了。', '|艺人：要是有杯热苹果汁就好了。热饮摊就在边上，可我走不开——一走开，地方就被占了。']); q('busk', 'asked'); return true; }
+      if (s === 'asked' && bt.hasItem('juice')) { bt.takeItem('juice'); await bt.say(['|艺人捧着杯子，长长地呼出一口白气。', '|艺人：……活过来了。', '|艺人：广场那边今晚有音乐会。我会去的——给你们伴奏。']); q('busk', 'done'); bt.coins(20); this.kindCheck(); return true; } }
+    if (n.key === 'nChef') { const s = q('chef');
+      if (!s && n.i >= 1) { await bt.say(['|老板：那个弹吉他的小伙子，每晚都在市集弹到半夜，从来不吃饭。', '|老板：你们要是帮他一把，跟他说我这儿给他留了碗面。']); q('chef', 'asked'); return true; }
+      if (s === 'asked' && q('busk') === 'done') { await bt.say(['|老板：听说你们给他买了热饮？好孩子。', '|老板：这张饭票拿着。今晚要是出什么事，来我店里——我会给你们留一盏灯。']); q('chef', 'done'); bt.giveItem('coupon'); bt.coins(20); this.kindCheck(); return true; } }
+    if (n.key === 'nGuard') { const s = q('guard');
+      if (!s && n.i >= 1) { await bt.say(['|守夜人：我的值夜记录本掉在北边了……里面记着这几年钟楼每一次的异常。', '|守夜人：老了，眼睛不好使。']); q('guard', 'asked'); return true; }
+      if (s === 'found') { await bt.say(['|守夜人翻开本子，指着去年那一页：「12 月 25 日 04:08，钟停一秒。旁边有个戴白帽子的女孩。」', 'yao|……', '|守夜人：这本子你们拿着吧。我总觉得，你们比我更需要它。']); q('guard', 'done'); bt.giveItem('notebook'); bt.coins(20); return true; } }
+    return false;
+  }
+  kindCheck() { const q = quest; if (q('gran') === 'done' && q('busk') === 'done' && q('chef') === 'done') BT().addAch('kind'); }
+  getBee(q: any) { const bt = BT(); q.done = true; this.tweens.add({ targets: q.spr, y: q.y - 120, alpha: 0, duration: 500 }); this.bees++; bt.AU.sfx('pickup', .7); bt.UI.toast('曼彻斯特蜜蜂', this.bees + ' / 8'); bt.coins(15); if (this.bees === 8) { bt.addAch && bt.addAch('bees'); bt.giveItem('badge'); bt.bark('八只全找到了？！……超辣拉面，我请。'); } }
   async meet() {
     const bt = BT(), tok = this.tok; this.state = 'met'; this.busy = true; this.prompt.setVisible(false);
     await bt.say(['yao|你也是来赶末班车的？', 'me|……我看起来像赶上了吗？', 'yao|不像。像刚跑完马拉松，发现终点线被人搬走了。', 'yao|等等——你是 MSc Robotics 的吧？控制课坐第三排那个。', 'yao|我叫 Dream。别问为什么，我爸妈取的。', 'yao|我明早六点的飞机回家。今晚没车了……打车软件说要排一百四十个人。', '|她从口袋里摸出一块怀表看了一眼。表针停在 04:08。', 'yao|……别看，坏了，懒得修。', 'yao|反正也走不了，陪我逛逛圣诞市集？就在东北边。我请你套圈。']);
@@ -207,7 +241,7 @@ class RingToss {
   }
   finish() {
     if (this.done) return; this.done = true; const bt = BT(); const items = this.won.filter(x => x !== 'ringmem');
-    bt.G.items = Array.from(new Set([...(bt.G.items || []), ...items])); bt.save();
+    items.forEach(k => bt.giveItem(k, true)); bt.coins(Math.round(this.score / 20)); if (bt.setDone('manc')) bt.addAch('setmanc');
     this.s.time.delayedCall(800, () => { this.c.destroy(); this.s.endMini(); this.s.afterRing(this.won); });
   }
   draw() {
@@ -287,7 +321,7 @@ class Gallery {
   finish() {
     this.done = true; const bt = BT(); const acc = this.shots ? this.hits / this.shots : 0;
     bt.G.shootBest = Math.max(bt.G.shootBest || 0, this.score); if (bt.G.run) bt.G.run.shoot = Math.max(bt.G.run.shoot || 0, this.score);
-    const steady = this.score >= 2500 || acc >= .7; if (steady) { bt.G.items = Array.from(new Set([...(bt.G.items || []), 'steady'])); }
+    const steady = this.score >= 2500 || acc >= .7; if (steady) bt.giveItem('steady'); bt.coins(Math.max(0, Math.round(this.score / 40)));
     bt.save();
     bt.say(['|得分 ' + this.score + '，命中率 ' + Math.round(acc * 100) + '%。', steady ? 'yao|这枪法……列车上要是有怪物，就靠你了。（获得「稳定准星」：之后的射击伤害提高）' : 'yao|还行吧。下次瞄准一点再开枪。']).then(() => { this.c.destroy(); this.s.input.off('pointermove'); this.s.input.off('pointerdown'); this.s.endMini(); });
   }

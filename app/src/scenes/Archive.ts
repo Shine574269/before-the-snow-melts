@@ -12,12 +12,12 @@ const EV: Record<string, { n: string; d: string }> = {
   legend: { n: '钟楼传说', d: '若钟停止跳动，城市将被大雪掩埋' }, watch: { n: '停在 04:08 的怀表', d: '去年圣诞前后停住的' }, huygens: { n: '惠更斯的两座钟', d: '同一根梁上的钟会自己同步' },
   fire: { n: 'Dream 手心的火', d: '今晚之前从没这样过' }, wish: { n: '烟花下的愿望', d: '「要是时间能停在这一刻」' }, gear: { n: '刻蜜蜂的齿轮', d: '从钟楼里掉出来的' },
   lastyear: { n: '去年的纸条', d: '「凌晨对着钟楼说了一句话」' }, blueprint: { n: '钟楼设计图', d: 'Two beats keep time.' },
-  guard: { n: '守夜人的证词', d: '去年平安夜凌晨 4:08，钟停过一下' }, gran: { n: '奶奶的证词', d: '去年钟一下都没敲' }, busk: { n: '街头艺人的证词', d: '昨晚所有人突然不动了一秒' },
+  guard: { n: '守夜人的证词', d: '去年平安夜凌晨 4:08，钟停过一下' }, notebook: { n: '值夜记录本', d: '「04:08 钟停一秒，旁边有个戴白帽子的女孩」' }, gran: { n: '奶奶的证词', d: '去年钟一下都没敲' }, busk: { n: '街头艺人的证词', d: '昨晚所有人突然不动了一秒' },
 };
 const LINKS: [string, string, string][] = [
   ['watch', 'guard', '怀表停住的时刻，就是去年钟楼停下的时刻：凌晨 4:08。'], ['lastyear', 'guard', '她说「那天钟好像停了一下，还是我记错了」——守夜人的本子证明她没记错。'],
   ['wish', 'lastyear', '今晚的愿望和去年那句话是同一句：让时间停下。'], ['huygens', 'blueprint', '一座钟单独走会停下；设计上它本来就需要两个节拍。'],
-  ['legend', 'wish', '传说说的「钟停」，其实是被一个愿望按住了。'], ['fire', 'wish', '她的火是从今晚开始出现的——和愿望同一个晚上。'],
+  ['legend', 'wish', '传说说的「钟停」，其实是被一个愿望按住了。'], ['notebook', 'lastyear', '记录本里那个戴白帽子的女孩，就是写纸条的人。'], ['notebook', 'watch', '本子上的时间和怀表停下的时间一模一样。'], ['fire', 'wish', '她的火是从今晚开始出现的——和愿望同一个晚上。'],
 ];
 
 export class Archive extends Phaser.Scene {
@@ -82,7 +82,7 @@ export class Archive extends Phaser.Scene {
   }
   // the evidence board: connect pairs that explain each other, then rebuild the night
   async board() {
-    const bt = BT(), tok = this.tok; const have = Object.keys(EV).filter(k => (bt.G.clues || []).includes(k) || (bt.G.testimony || []).includes(k));
+    const bt = BT(), tok = this.tok; const have = Object.keys(EV).filter(k => (bt.G.clues || []).includes(k) || (bt.G.testimony || []).includes(k) || (k === 'notebook' && bt.hasItem('notebook')));
     const ids = have.length >= 6 ? have : Object.keys(EV); const c = this.frame('证据板 · 选两张互相能解释的卡片连起来（方向键移动 · J 选中）· 连出 4 条线索链就能推出真相');
     c.add(this.add.rectangle(W / 2, 580, 1800, 860, 0xb88a5a).setStrokeStyle(10, 0x6a4a2a)); const g = this.add.graphics(); c.add(g);
     const pos: Record<string, { x: number; y: number }> = {}; ids.forEach((k, i) => { pos[k] = { x: 260 + (i % 5) * 350, y: 300 + Math.floor(i / 5) * 270 }; });
