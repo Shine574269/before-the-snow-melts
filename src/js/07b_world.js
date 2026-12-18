@@ -86,3 +86,15 @@ function eqHTML(){eqInit();const box=document.createElement('div');box.className
   const want=sl.startsWith('acc')?'acc':sl;if(!(G.items||[]).some(k=>slotOf(k)===want))b.disabled=true;b.onclick=e=>{e.stopPropagation();eqCycle(sl);box.replaceWith(eqHTML())};grid.appendChild(b)}box.appendChild(grid);
  const n=school(),on=Object.keys(SCHOOL).filter(x=>n[x]>=2);const st=document.createElement('p');st.className='eqst';
  st.textContent=(on.length?'流派生效：'+on.map(x=>SCHOOL[x].n+'（'+SCHOOL[x].d+'）').join('；'):'流派：同一流派的装备凑齐 2 件即可激活（冰 '+n.ice+' · 火 '+n.fire+' · 双生 '+n.twin+'）')+(setDone('manc')?' · 曼城圣诞套装生效':'');box.appendChild(st);return box}
+// ===== what your choices changed — shown in the journal once you've made them (no spoilers for the rest) =====
+const CHOICES={
+ meet:{n:'初遇时的回答',o:['「好啊，反正也走不了」','「……你请客的话」','「先说好，我套圈很菜」'],fx:['搭档风格「默契」：地牢里 Dream 主动进攻、联合槽蓄能 +15%、联合反击范围更大；最终战心跳判定更宽','搭档风格「较劲」：Dream 火力 +20%，最终战凤凰突袭 +25%；但她不会主动给你糖','搭档风格「照顾」：Dream 默认救援，每个房间第一次濒危时拉你一把；最终战共享生命 +2']},
+ attic:{n:'阁楼里最后做的事',o:['录下八音盒的旋律','拍下书上的「两座钟」','钉牢天窗'],fx:['钟楼记忆锁的旋律题会提示下一个音','证据板上「惠更斯 ↔ 设计图」自动连好；最终战共享心跳可以离得更远','屋顶上的风雪追得更慢']},
+ wish:{n:'烟花下的回应',o:['「别乱许愿」','「……我也是」','「你的飞机怎么办？」'],fx:['证据板上「传说 ↔ 愿望」自动连好','最终同步只需 6 次','列车保卫战：礼物受到的伤害 -30%、弹药上限 40']},
+ glove:{n:'暴雪里的手套',o:['戴上','揣着，当面还给她'],fx:['剩下的暴雪里更耐寒；地牢开局护盾 +1','重逢多一段对白；地牢开局 Dream 的火满格、射速 +20%']},
+};
+function choicesHTML(){const ch=G.cho||{},box=document.createElement('div');box.className='jr';const keys=Object.keys(CHOICES).filter(k=>ch[k]!==undefined);
+ const h=document.createElement('h4');h.textContent='你的选择 · 后面会用上';box.appendChild(h);
+ if(!keys.length){const e=document.createElement('div');e.className='jrow';const b=document.createElement('b');b.textContent='还没有做过选择';const p=document.createElement('span');p.textContent='今晚的回答会改变后面的关卡解法、战斗方式和结局细节';e.append(b,p);box.appendChild(e);return box}
+ for(const k of keys){const c=CHOICES[k],i=ch[k];const e=document.createElement('div');e.className='jrow';const b=document.createElement('b');b.textContent=c.n+'：'+(c.o[i]||'');const p=document.createElement('span');p.textContent=c.fx[i]||'';e.append(b,p);box.appendChild(e)}
+ return box}

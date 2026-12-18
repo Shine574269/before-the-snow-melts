@@ -27,6 +27,7 @@ export class Undercroft extends Phaser.Scene {
   fireG = 0; jointG = 0; style = 0; best = 0; combo = 0; comboT = 0; slow = 0; resoT = 0; stormT = 0; freeze = 0; busy = true; picking = false; doorsOpen = false; spawnLeft = 0; spawnT = 0; wave = 0;
   atk = { cd: 0, chain: 0, chainT: 0, hold: 0, rec: 0 }; dash = { t: 0, cd: 0, dx: 1, dy: 0, perfectChk: 0 }; parry = { t: 0, cd: 0 }; throwCd = 0; dreamCd = 0; fdashCd = 4; frostZones: any[] = [];
   buff: any = { dmg: 1, dashCd: 1, pudding: false, fireRate: 1, set: false }; candy = 0; puddingUsed = false;
+  style2 = 'tacit'; careUsed = false;
   keys: any; ctrlD = false; swapCd = 0; ctlMark: any; posCd = 0; chainN = 0; chainT = 0; grabCd = 22; caughtTx: any; tactic = 0; healCd = 0; interceptCd = 0; pending = 0; prevHeld: Record<string, boolean> = {}; dark!: Phaser.GameObjects.RenderTexture; lightImg!: Phaser.GameObjects.Image; hud: any = {}; layer!: Phaser.GameObjects.Container; torches: { x: number; y: number }[] = []; tok = 0; kills = 0; bossFoe: Foe | null = null; deaths = 0;
 
   create() {
@@ -44,6 +45,12 @@ export class Undercroft extends Phaser.Scene {
       for (const x of ['ice', 'fire', 'twin']) if (sch(x)) notes.push('流派「' + bt.SCHOOL[x].n + '」：' + bt.SCHOOL[x].d);
       if (F['饺子']) { this.maxHp++; notes.push('饺子：生命 +1'); } if (F['热可可'] || has('cocoa')) { this.fireG = 1; notes.push('热可可：Dream 的火满格'); } if (F['酸甜苦辣汤']) { this.skills.set('frate', (this.skills.get('frate') || 0) + 1); notes.push('酸甜苦辣汤：Dream 火力 +35%'); }
       if (F['变态辣拉面']) notes.push('变态辣拉面：伤害 +25%'); if (eq('sword2') || eq('sword3')) notes.push((eq('sword3') ? '寒铁' : '淬火') + '冰霜剑'); if (this.buff.set) { this.shield = 1; notes.push('曼城圣诞套装：护盾 +1、火焰蓄能 +30%'); }
+      { const ch = bt.G.cho || {}; this.style2 = ['tacit', 'rival', 'care'][ch.meet ?? 0] || 'tacit'; this.careUsed = false;
+        if (this.style2 === 'tacit') { this.tactic = 0; this.buff.jointGain *= 1.15; notes.push('搭档风格「默契」：Dream 主动进攻，联合槽蓄能 +15%'); }
+        if (this.style2 === 'rival') { this.tactic = 0; this.buff.fdmg *= 1.2; notes.push('搭档风格「较劲」：Dream 火力 +20%，但她不会主动给你糖'); }
+        if (this.style2 === 'care') { this.tactic = 3; notes.push('搭档风格「照顾」：Dream 默认救援，每个房间第一次濒危时她会拉你一把'); }
+        if (ch.glove === 0) { this.shield = Math.max(this.shield, 1); notes.push('戴着她的手套：开局护盾 +1'); }
+        if (ch.glove === 1) { this.fireG = 1; this.buff.fireRate *= 1.2; notes.push('手套当面还给了她：Dream 的火满格、射速 +20%'); } }
       if (has('candy')) this.candy = 1; this.maxHp = Math.max(2, this.maxHp + bt.diff().hp); this.hp = this.maxHp; if (notes.length) this.time.delayedCall(4000, () => bt.UI.toast('今晚带来的东西', notes.join(' · '))); }
     this.genFloor();
     this.add.tileSprite(0, 0, W, H, 'floor').setOrigin(0).setDepth(-10);
@@ -92,7 +99,7 @@ export class Undercroft extends Phaser.Scene {
 
   // ---------- rooms ----------
   enterRoom(r: Room, from: Dir | null) {
-    this.cur = r; this.puddingUsed = false; this.pending = 0; this.time.removeAllEvents(); this.layer.removeAll(true); this.foes.forEach(f => f.spr.destroy()); this.foes = []; this.shots.forEach(s => s.spr.destroy()); this.shots = []; this.obst = []; this.torches = []; this.frostZones.forEach(z => z.g.destroy()); this.frostZones = []; this.rewindUsed = false; this.rescueUsed = false; this.hist = []; this.bossFoe = null;
+    this.cur = r; this.puddingUsed = false; this.careUsed = false; this.pending = 0; this.time.removeAllEvents(); this.layer.removeAll(true); this.foes.forEach(f => f.spr.destroy()); this.foes = []; this.shots.forEach(s => s.spr.destroy()); this.shots = []; this.obst = []; this.torches = []; this.frostZones.forEach(z => z.g.destroy()); this.frostZones = []; this.rewindUsed = false; this.rescueUsed = false; this.hist = []; this.bossFoe = null;
     const L = this.layer;
     // walls with door gaps
     const wall = (x: number, y: number, w: number, h: number) => L.add(this.add.tileSprite(x, y, w, h, 'brick').setOrigin(0));
@@ -326,7 +333,7 @@ export class Undercroft extends Phaser.Scene {
     // defend: burn enemy bullets that come close
     if (T === 1 && this.interceptCd <= 0) { for (const s of this.shots) if (s.kind === 'enemy' && (Phaser.Math.Distance.Between(s.x, s.y, d.x, d.y - 40) < 170 || Phaser.Math.Distance.Between(s.x, s.y, p.x, p.y - 30) < 120)) { s.life = 0; this.burst(s.x, s.y, 0xff8a3a, 6); this.interceptCd = .18; break; } }
     // rescue: throws candy when you are hurt
-    if (T === 3 && this.hp < this.maxHp && this.healCd <= 0) { this.healCd = this.hp <= 1 ? 4 : 9; this.hp++; this.pop(p.x, p.y - 120, '+1 糖果', '#ff9ab0', 34); BT().AU.sfx('pickup', .6); }
+    if (T === 3 && this.style2 !== 'rival' && this.hp < this.maxHp && this.healCd <= 0) { this.healCd = this.hp <= 1 ? 4 : 9; this.hp++; this.pop(p.x, p.y - 120, '+1 糖果', '#ff9ab0', 34); BT().AU.sfx('pickup', .6); }
     if (this.skills.has('fdash') && this.fdashCd <= 0 && f && !d.dashing) {
       this.fdashCd = 5.5; d.dashing = true; const ex = f.x + (f.x - d.x) * .4, ey = f.y + (f.y - d.y) * .4; const sx = d.x, sy = d.y; BT().AU.sfx('dash', .5);
       this.tweens.add({ targets: d, x: Phaser.Math.Clamp(ex, RX0 + 40, RX1 - 40), y: Phaser.Math.Clamp(ey, RY0 + 40, RY1 - 40), duration: 260, onUpdate: () => { for (const q of this.foes) if (!q.dead && Phaser.Math.Distance.Between(d.x, d.y, q.x, q.y) < q.r + 50 && !(q as any)._fd) { (q as any)._fd = 1; this.hit(q, 2.5, 3, 'fire', .6); } }, onComplete: () => { d.dashing = false; this.foes.forEach(q => (q as any)._fd = 0); this.line(sx, sy - 30, d.x, d.y - 30, 0xff8a3a); } });
@@ -408,6 +415,7 @@ export class Undercroft extends Phaser.Scene {
   hurtPlayer(n: number, fromX: number, fromY: number) {
     const bt = BT(); if (this.inv > 0 || this.busy) return;
     if (this.buff.pudding && !this.puddingUsed) { this.puddingUsed = true; this.inv = .6; this.pop(this.p.x, this.p.y - 120, '约克郡布丁挡了一下', '#ffe7b0', 28); return; }
+    if (this.style2 === 'care' && !this.careUsed && this.hp - n <= 1 && this.hp - n > 0) { this.careUsed = true; this.time.delayedCall(300, () => { if (this.hp < this.maxHp) { this.hp++; this.pop(this.p.x, this.p.y - 120, 'Dream：抓住我！ +1', '#ff9ab0', 30); BT().AU.sfx('pickup', .6); } }); }
     if (this.hp - n <= 1 && this.candy > 0) { this.candy = 0; this.hp = Math.min(this.maxHp, this.hp + 1); this.pop(this.p.x, this.p.y - 120, '+1 糖果', '#ff9ab0', 30); }
     if (this.shield > 0) { this.shield = 0; this.shieldCd = 9; this.inv = .6; this.burst(this.p.x, this.p.y - 40, 0xffb060, 20); bt.AU.sfx('shield'); return; }
     this.hp -= n; this.inv = 1; this.style *= .5; this.combo = 0; bt.AU.sfx('hurt'); this.cameras.main.shake(160, .01); this.cameras.main.flash(100, 255, 80, 80); edgeFlash(this, 0xff3a3a, 300);
@@ -486,7 +494,7 @@ export class Undercroft extends Phaser.Scene {
     this.pop(f.x, f.y - f.r - 70, '弹反！', '#bfe8ff', 48); this.addStyle(24, ''); this.jointG = Math.min(1, this.jointG + .18); this.freeze = .12; punch(this, .06, 130); impact(this, f.x, f.y - 30, 0xbfe8ff, true, 9000); edgeFlash(this, 0x9fd8ff, 200); bt.AU.sfx('perfect', .7); this.cameras.main.shake(120, .008); this.addFrost(f, 2);
     if (!(this as any)._parryTip) { (this as any)._parryTip = 1; bt.bark('漂亮！它破防了——现在打它伤害更高！'); }
     // 联合反击: if Dream is close and free, she answers your parry with fire
-    const d = this.d; if (!d.caught && Phaser.Math.Distance.Between(d.x, d.y, this.p.x, this.p.y) < 340) this.time.delayedCall(140, () => { if (f.dead) return; this.line(d.x, d.y - 40, f.x, f.y - 30, 0xff8a3a); impact(this, f.x, f.y - 30, 0xff9a4a, true, 9000); this.hit(f, 3 * (this.buff.jointDmg || 1), 4, 'fire'); this.pop(f.x, f.y - f.r - 120, '联合反击', '#ffb060', 40); this.addStyle(16, ''); bt.AU.sfx('boom', .4); if (!(this as any)._ctTip) { (this as any)._ctTip = 1; bt.bark('你挡，我烧！——站近一点弹反，我就能跟上。'); } });
+    const d = this.d; if (!d.caught && Phaser.Math.Distance.Between(d.x, d.y, this.p.x, this.p.y) < (this.style2 === 'tacit' ? 460 : 340)) this.time.delayedCall(140, () => { if (f.dead) return; this.line(d.x, d.y - 40, f.x, f.y - 30, 0xff8a3a); impact(this, f.x, f.y - 30, 0xff9a4a, true, 9000); this.hit(f, 3 * (this.buff.jointDmg || 1), 4, 'fire'); this.pop(f.x, f.y - f.r - 120, '联合反击', '#ffb060', 40); this.addStyle(16, ''); bt.AU.sfx('boom', .4); if (!(this as any)._ctTip) { (this as any)._ctTip = 1; bt.bark('你挡，我烧！——站近一点弹反，我就能跟上。'); } });
   }
   // 交换位置: you and Dream trade places in a flash; whatever was aimed at you hits empty air
   swapPos() {
