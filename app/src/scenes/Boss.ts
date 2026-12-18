@@ -21,11 +21,9 @@ export class Boss extends Phaser.Scene {
 
   create() {
     const bt = BT(); this.tok = bt.tok(); makeTextures(this); makeTownTextures(this);
-    Object.assign(this, { rewindsUsed: 0, phase: 0, hp: MAXHP, shots: [], adds: [], cd: 2, busy: true, syncHits: 0, lit: 0, rewound: false, embered: false, done: false, perfect: 0 }); this.tips.clear();
+    Object.assign(this, { rewindsUsed: 0, phase: 0, hp: MAXHP, shots: [], adds: [], cd: 2, busy: true, syncHits: 0, lit: 0, rewound: false, embered: false, done: false, perfect: 0, usedBeat: {}, shared: 0, glove: 0, core: 0, flash: 0, fireG: 0, jointG: 0, beatT: 0, ang: 0, prev: {}, slamAt: null, drain: 0, pMax: 6, eqv: '' }); this.tips.clear();
     this.p = { x: 960, y: 860, fx: 0, fy: -1, hp: 6, inv: 0, dash: 0, dcd: 0, parry: 0, pcd: 0, hold: 0, acd: 0 }; this.d = { x: 700, y: 900, frozen: false, ice: 0, hp: 6, cd: 0 };
-    const has = (k: string) => bt.equipped(k), sch = (x: string) => bt.schoolOn(x); this.gear = { sword: (has('sword3') ? 1.6 : has('sword2') ? 1.3 : 1) * (has('emberCharm') ? .85 : 1) * (has('glassHeart') ? 1.35 : 1) * (sch('ice') ? 1.15 : 1), shot: (has('steady') ? 1.3 : 1) * (has('glassHeart') ? 1.35 : 1), bell: (has('bell') ? 1.2 : 1) * (sch('twin') ? 1.3 : 1), thread: has('twinThread'), ember: (has('frostRing') ? .85 : 1) * (sch('fire') ? 1.25 : 1), rewinds: (this.lv('rewind') ? 1 : 0) + (has('keychain') ? 1 : 0), set: bt.setDone('manc'), fire: (has('scarf') ? 1.25 : 1) * (bt.setDone('manc') ? 1.3 : 1) * (has('emberCharm') ? 1.4 : 1) * (sch('fire') ? 1.25 : 1) };
-    this.sharedMax = 12 + (bt.G.mem?.includes('soup') ? 2 : 0) + this.lv('hp') + (has('warmer') ? 2 : 0); if (has('warmer')) this.p.hp = 7; if (has('glassHeart')) this.p.hp--; { const df = bt.diff(); this.p.hp = Math.max(3, this.p.hp + df.hp); this.sharedMax = Math.max(6, this.sharedMax + df.hp * 2); } if (this.gear.set) this.glove = 1;
-    { const ch = bt.G.cho || {}; this.styleB = ['tacit', 'rival', 'care'][ch.meet ?? 0] || 'tacit'; if (this.styleB === 'care') this.sharedMax += 2; this.syncNeed = ch.wish === 1 ? 6 : 8; this.tether = ch.attic === 1 ? 540 : 420; }
+    this.computeGear(true);
     this.tiles = []; for (let y = 520; y < 1040; y += 130) for (let x = 200; x < 1720; x += 190) this.tiles.push({ x, y, gone: 0 });
     this.add.rectangle(0, 0, W, H, 0x120a2a).setOrigin(0);
     this.g = this.add.graphics(); this.bell = this.add.image(BX, BY, 'gear').setScale(1.9).setDepth(5);
@@ -35,6 +33,19 @@ export class Boss extends Phaser.Scene {
     this.big = this.add.text(960, 470, '', { fontFamily: '"Noto Serif SC",serif', fontSize: '64px', color: '#ffe7b0', stroke: '#0a0618', strokeThickness: 8 }).setOrigin(.5).setDepth(52).setAlpha(0);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,J,K,L,E,Q,SPACE', false);
     bt.AU.play(null); this.intro();
+  }
+  // gear is read here at the start AND again whenever you leave the pause menu after changing equipment or difficulty
+  pMax = 6; eqv = '';
+  computeGear(first = false) {
+    const bt = BT(), has = (k: string) => bt.equipped(k), sch = (x: string) => bt.schoolOn(x), df = bt.diff(), ch = bt.G.cho || {};
+    this.gear = { sword: (has('sword3') ? 1.6 : has('sword2') ? 1.3 : 1) * (has('emberCharm') ? .85 : 1) * (has('glassHeart') ? 1.25 : 1) * (sch('ice') ? 1.15 : 1), shot: (has('steady') ? 1.3 : 1) * (has('glassHeart') ? 1.25 : 1), bell: (has('bell') ? 1.2 : 1) * (sch('twin') ? 1.4 : 1), thread: has('twinThread'), ember: (has('frostRing') ? .85 : 1) * (sch('fire') ? 1.25 : 1), rewinds: (this.lv('rewind') ? 1 : 0) + (has('keychain') ? 1 : 0), set: bt.setDone('manc'), fire: (has('scarf') ? 1.25 : 1) * (bt.setDone('manc') ? 1.3 : 1) * (has('emberCharm') ? 1.4 : 1) * (sch('fire') ? 1.25 : 1) };
+    this.gear.sword = Math.min(this.gear.sword, 2.0); this.gear.shot = Math.min(this.gear.shot, 2.0); // keep the strongest stacks inside a sane band
+    this.styleB = ['tacit', 'rival', 'care'][ch.meet ?? 0] || 'tacit'; this.syncNeed = ch.wish === 1 ? 6 : 8; this.tether = ch.attic === 1 ? 540 : 420;
+    const pMax = Math.max(3, 6 + (has('warmer') ? 1 : 0) - (has('glassHeart') ? 1 : 0) + df.hp);
+    const sMax = Math.max(6, 12 + (bt.G.mem?.includes('soup') ? 2 : 0) + this.lv('hp') + (has('warmer') ? 2 : 0) + (this.styleB === 'care' ? 2 : 0) + df.hp * 2);
+    if (first) { this.p.hp = pMax; this.sharedMax = sMax; if (this.gear.set) this.glove = 1; }
+    else { if (pMax > this.pMax) this.p.hp += pMax - this.pMax; this.p.hp = Math.max(1, Math.min(this.p.hp, pMax)); if (sMax > this.sharedMax) this.shared = (this.shared || 0) + sMax - this.sharedMax; this.sharedMax = sMax; this.shared = Math.min(this.shared || 0, sMax); bt.UI.toast('装备已生效', '新的装备和难度从现在开始计算'); }
+    this.pMax = pMax; this.eqv = bt.eqv();
   }
   banner(s: string) { this.big.setText(s).setAlpha(1).setScale(1.2); this.tweens.add({ targets: this.big, alpha: 0, scale: 1, delay: 1400, duration: 700 }); }
   async intro() {
@@ -47,6 +58,7 @@ export class Boss extends Phaser.Scene {
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prev[a]; this.prev[a] = v; return v && !w; }
   update(_t: number, dms: number) {
     const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .04);
+    if (!bt.paused() && bt.eqv() !== this.eqv) this.computeGear(false);
     if (this.night) { this.dGlow.glow.setPosition(this.ds.x, this.ds.y - 70); this.pGlow.glow.setPosition(this.ps.x, this.ps.y - 70); this.night.update(); }
     if (!bt.paused() && !this.busy && !bt.UI.active()) this.step(dt);
     this.render(dt);
@@ -92,7 +104,7 @@ export class Boss extends Phaser.Scene {
     if (this.phase === 3 && this.d.frozen && Math.hypot(this.d.x - p.x, this.d.y - p.y) < reach + 40) { this.d.ice -= heavy ? 3 : 1; this.pop('冰裂了 ' + Math.max(0, this.d.ice), '#bfe8ff'); if (this.d.ice <= 0) this.freeDream(); }
     if (Math.hypot(BX - p.x, BY + 160 - p.y) < reach + 200) { const dm = (heavy ? 30 : 12) * (this.core > 0 ? 2.5 : 1) * this.gear.sword; this.dmg(dm); if (this.core > 0) this.pop('核心！', '#ffd47a'); }
   }
-  dmg(n: number) { if (this.phase === 5) return; n /= BT().diff().foe; if (this.gear.thread) n *= Math.hypot(this.p.x - this.d.x, this.p.y - this.d.y) < 300 ? 1.3 : .8; this.hp -= n; if (this.phase === 3) this.hp = Math.max(this.hp, MAXHP * .36); this.flash = .08; if (this.bell) impact(this, this.bell.x + (Math.random() - .5) * 120, this.bell.y + (Math.random() - .5) * 120, n >= 40 ? 0xffd47a : 0xbfe8ff, n >= 40, 9000); BT().AU.sfx('hit', .3); this.jointG = Math.min(1, this.jointG + n / 600); }
+  dmg(n: number) { if (this.phase === 5) return; n /= BT().diff().foe; if (this.gear.thread) n *= Math.hypot(this.p.x - this.d.x, this.p.y - this.d.y) < 300 ? 1.2 : .85; this.hp -= n; if (this.phase === 3) this.hp = Math.max(this.hp, MAXHP * .36); this.flash = .08; if (this.bell) impact(this, this.bell.x + (Math.random() - .5) * 120, this.bell.y + (Math.random() - .5) * 120, n >= 40 ? 0xffd47a : 0xbfe8ff, n >= 40, 9000); BT().AU.sfx('hit', .3); this.jointG = Math.min(1, this.jointG + n / 600); }
   phoenix() { const bt = BT(); this.fireG = 0; const dm = (this.lv('phoenix') ? 120 : 60) * this.bondMul() * (this.gear.ember || 1) * (this.styleB === 'rival' ? 1.25 : 1); this.dmg(dm); this.shots = this.shots.filter(s => s.mine || Math.hypot(s.x - this.d.x, s.y - this.d.y) > 380); this.adds.forEach(a => { if (Math.hypot(a.x - this.d.x, a.y - this.d.y) < 500) a.dead = true; }); bt.AU.sfx('boom', .9); this.cameras.main.shake(300, .012); punch(this, .05, 160); edgeFlash(this, 0xff8a3a); this.pop(this.lv('phoenix') ? '凤凰突袭！' : 'Dream 的火！', '#ffb060'); bt.bark(this.lv('phoenix') ? '凤凰突袭——！' : '烧！'); }
   bondMul() { return 1 + (BT().G.bond || 0) / 200; }
   joint() {
@@ -154,7 +166,7 @@ export class Boss extends Phaser.Scene {
     if (this.phase >= 4) { this.loseShared(); return; }
     if (this.glove >= 1) { this.glove = 0; p.inv = .6; this.pop('余温手套挡下了', '#ffb060'); return; }
     p.hp -= n; p.inv = 1; bt.AU.sfx('hurt'); this.cameras.main.shake(150, .01); edgeFlash(this, 0xff3a3a, 300);
-    if (p.hp <= 0) { if (this.rewindsUsed < this.gear.rewinds) { this.rewindsUsed++; p.hp = 4; this.shots = []; this.cameras.main.flash(300, 255, 230, 160); bt.bark('……怀表倒着走了三秒。再来！'); return; } p.hp = 6; this.hp = Math.min(MAXHP, this.hp + 80); this.cameras.main.flash(300, 255, 80, 80); bt.bark(bt.failLine()); }
+    if (p.hp <= 0) { if (this.rewindsUsed < this.gear.rewinds) { this.rewindsUsed++; p.hp = 4; this.shots = []; this.cameras.main.flash(300, 255, 230, 160); bt.bark('……怀表倒着走了三秒。再来！'); return; } p.hp = this.pMax; this.hp = Math.min(MAXHP, this.hp + 80); this.cameras.main.flash(300, 255, 80, 80); bt.bark(bt.failLine()); }
   }
   loseShared() {
     const bt = BT(); if (this.p.inv > 0) return; if (this.glove >= 1) { this.glove = 0; this.pop('余温手套挡下了', '#ffb060'); return; }
@@ -204,7 +216,7 @@ export class Boss extends Phaser.Scene {
     // HUD
     const u = this.ui; u.clear(); u.fillStyle(0x1a1020, 1).fillRect(460, 30, 1000, 22); u.fillStyle(0xff7a6a, 1).fillRect(460, 30, 1000 * Math.max(0, this.hp / MAXHP), 22);
     if (this.phase >= 4) { for (let i = 0; i < this.sharedMax; i++) u.fillStyle(i < this.shared ? 0xff6a7a : 0x3a2a3a, 1).fillCircle(60 + i * 34, 120, 13); const pul = 1 - Math.min(1, Math.abs(this.beatErr()) / .2); u.fillStyle(0xff6a7a, .3 + pul * .7).fillCircle(960, 1000, 26 + pul * 14); }
-    else for (let i = 0; i < 6; i++) u.fillStyle(i < p.hp ? 0x7fc8ff : 0x2a2a3a, 1).fillCircle(60 + i * 34, 120, 13);
+    else for (let i = 0; i < this.pMax; i++) u.fillStyle(i < p.hp ? 0x7fc8ff : 0x2a2a3a, 1).fillCircle(60 + i * 34, 120, 13);
     u.fillStyle(0x2a1810, 1).fillRect(40, 160, 300, 12); u.fillStyle(this.fireG >= 1 ? 0xffd47a : 0xff8a3a, 1).fillRect(40, 160, 300 * this.fireG, 12);
     if (this.lv('shield')) { u.fillStyle(0x2a1810, 1).fillRect(40, 180, 300, 8); u.fillStyle(0xffb060, 1).fillRect(40, 180, 300 * this.glove, 8); }
     this.t.setText(['', '第一阶段 · 独立作战', '第二阶段 · 破碎的钟楼', '第三阶段 · 保护 Dream', '第四阶段 · 共享心跳（共享生命 ' + this.shared + '）', '最后一次同步 ' + this.syncHits + ' / 8'][this.phase] + (this.invert > 0 ? '   ⚠ 方向反转' : ''));
