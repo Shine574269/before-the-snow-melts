@@ -81,7 +81,7 @@ export class Survival extends Phaser.Scene {
     if (shelter && shelter.who && !shelter.met) { shelter.met = true; this.helper(shelter.who); } const nearLamp = this.lamps.some(q => q.on && Math.hypot(q.x - p.x, q.y + 170 - p.y) < 160);
     const gear = { hat: bt.hasItem('beehat'), scarf: bt.hasItem('scarf'), lan: bt.hasItem('lantern2') };
     if (this.lamp) { this.fuel = Math.max(0, this.fuel - dt * 2.2 * (gear.lan ? .6 : 1)); if (this.fuel <= 0) { this.lamp = false; bt.bark('灯……灭了。', 'me'); } }
-    this.temp = Phaser.Math.Clamp(this.temp + (shelter ? 18 : nearLamp ? 2 : -(1.5 + this.wind * 1.6) * (gear.hat ? .7 : 1) * (gear.scarf ? .8 : 1) + (this.lamp ? .6 : 0)) * dt, 0, 100);
+    this.temp = Phaser.Math.Clamp(this.temp + (shelter ? 18 : nearLamp ? 2 : -(1.5 + this.wind * 1.6) * BT().diff().temp * (gear.hat ? .7 : 1) * (gear.scarf ? .8 : 1) + (this.lamp ? .6 : 0)) * dt, 0, 100);
     if (shelter && !this.tips.has('sh')) { this.tips.add('sh'); bt.bark('火……好暖。在这里怪物进不来。', 'me'); }
     if (this.temp <= 0) { this.inv -= dt; if (this.inv <= 0) { this.inv = 2; this.hurt(); } } if (this.temp < 30) this.tip('cold', '手指冻得没知觉了……得找火。');
     // search shops
