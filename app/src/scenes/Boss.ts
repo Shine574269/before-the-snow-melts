@@ -24,7 +24,7 @@ export class Boss extends Phaser.Scene {
     Object.assign(this, { rewindsUsed: 0, phase: 0, hp: MAXHP, shots: [], adds: [], cd: 2, busy: true, syncHits: 0, lit: 0, rewound: false, embered: false, done: false, perfect: 0 }); this.tips.clear();
     this.p = { x: 960, y: 860, fx: 0, fy: -1, hp: 6, inv: 0, dash: 0, dcd: 0, parry: 0, pcd: 0, hold: 0, acd: 0 }; this.d = { x: 700, y: 900, frozen: false, ice: 0, hp: 6, cd: 0 };
     const has = (k: string) => bt.hasItem(k); this.gear = { sword: has('sword3') ? 1.6 : has('sword2') ? 1.3 : 1, shot: has('steady') ? 1.3 : 1, bell: has('bell') ? 1.2 : 1, rewinds: (this.lv('rewind') ? 1 : 0) + (has('keychain') ? 1 : 0), set: bt.setDone('manc'), fire: (has('scarf') ? 1.25 : 1) * (bt.setDone('manc') ? 1.3 : 1) };
-    this.sharedMax = 12 + (bt.G.mem?.includes('soup') ? 2 : 0) + this.lv('hp') + (has('warmer') ? 2 : 0); if (has('warmer')) this.p.hp = 7; if (this.gear.set) this.glove = 1;
+    this.sharedMax = 12 + (bt.G.mem?.includes('soup') ? 2 : 0) + this.lv('hp') + (has('warmer') ? 2 : 0); if (has('warmer')) this.p.hp = 7; { const df = bt.diff(); this.p.hp = Math.max(3, this.p.hp + df.hp); this.sharedMax = Math.max(6, this.sharedMax + df.hp * 2); } if (this.gear.set) this.glove = 1;
     this.tiles = []; for (let y = 520; y < 1040; y += 130) for (let x = 200; x < 1720; x += 190) this.tiles.push({ x, y, gone: 0 });
     this.add.rectangle(0, 0, W, H, 0x120a2a).setOrigin(0);
     this.g = this.add.graphics(); this.bell = this.add.image(BX, BY, 'gear').setScale(1.9).setDepth(5);
@@ -91,7 +91,7 @@ export class Boss extends Phaser.Scene {
     if (this.phase === 3 && this.d.frozen && Math.hypot(this.d.x - p.x, this.d.y - p.y) < reach + 40) { this.d.ice -= heavy ? 3 : 1; this.pop('冰裂了 ' + Math.max(0, this.d.ice), '#bfe8ff'); if (this.d.ice <= 0) this.freeDream(); }
     if (Math.hypot(BX - p.x, BY + 160 - p.y) < reach + 200) { const dm = (heavy ? 30 : 12) * (this.core > 0 ? 2.5 : 1) * this.gear.sword; this.dmg(dm); if (this.core > 0) this.pop('核心！', '#ffd47a'); }
   }
-  dmg(n: number) { if (this.phase === 5) return; this.hp -= n; if (this.phase === 3) this.hp = Math.max(this.hp, MAXHP * .36); this.flash = .08; if (this.bell) impact(this, this.bell.x + (Math.random() - .5) * 120, this.bell.y + (Math.random() - .5) * 120, n >= 40 ? 0xffd47a : 0xbfe8ff, n >= 40, 9000); BT().AU.sfx('hit', .3); this.jointG = Math.min(1, this.jointG + n / 600); }
+  dmg(n: number) { if (this.phase === 5) return; n /= BT().diff().foe; this.hp -= n; if (this.phase === 3) this.hp = Math.max(this.hp, MAXHP * .36); this.flash = .08; if (this.bell) impact(this, this.bell.x + (Math.random() - .5) * 120, this.bell.y + (Math.random() - .5) * 120, n >= 40 ? 0xffd47a : 0xbfe8ff, n >= 40, 9000); BT().AU.sfx('hit', .3); this.jointG = Math.min(1, this.jointG + n / 600); }
   phoenix() { const bt = BT(); this.fireG = 0; const dm = (this.lv('phoenix') ? 120 : 60) * this.bondMul(); this.dmg(dm); this.shots = this.shots.filter(s => s.mine || Math.hypot(s.x - this.d.x, s.y - this.d.y) > 380); this.adds.forEach(a => { if (Math.hypot(a.x - this.d.x, a.y - this.d.y) < 500) a.dead = true; }); bt.AU.sfx('boom', .9); this.cameras.main.shake(300, .012); punch(this, .05, 160); edgeFlash(this, 0xff8a3a); this.pop(this.lv('phoenix') ? '凤凰突袭！' : 'Dream 的火！', '#ffb060'); bt.bark(this.lv('phoenix') ? '凤凰突袭——！' : '烧！'); }
   bondMul() { return 1 + (BT().G.bond || 0) / 200; }
   joint() {

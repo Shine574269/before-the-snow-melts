@@ -58,3 +58,8 @@ function journalHTML(){const box=document.createElement('div');box.className='jr
  if(!any)row('还没有人拜托你','在第一章的城里，和路人多聊几句');
  sec('隐藏成就 '+ach.length+' / '+Object.keys(ACH).length);const e=document.createElement('div');e.className='jach';for(const id in ACH){const s=document.createElement('span');const got=ach.includes(id);s.textContent=got?ACH[id][0]:'？';s.title=got?ACH[id][1]:(ACHHINT[id]||'');if(got)s.className='ok';e.appendChild(s)}box.appendChild(e);
  return box}
+// ===== one difficulty setting for every chapter =====
+const DIFF={story:{n:'故事',d:'生命 +2 · 敌人更脆 · 暴雪不那么冷',hp:2,foe:.7,temp:.6},normal:{n:'标准',d:'推荐',hp:0,foe:1,temp:1},hard:{n:'挑战',d:'生命 -1 · 敌人更硬 · 暴雪更冷',hp:-1,foe:1.35,temp:1.3}};
+function diff(){return DIFF[G.diff]||DIFF.normal}
+function diffHTML(){const box=document.createElement('div');box.className='dif';const l=document.createElement('span');l.textContent='难度';box.appendChild(l);
+ for(const k in DIFF){const b=document.createElement('button');b.className='btn'+((G.diff||'normal')===k?' main':'');b.textContent=DIFF[k].n;b.title=DIFF[k].d;b.onclick=e=>{e.stopPropagation();G.diff=k;save();box.replaceWith(diffHTML());UI.toast('难度：'+DIFF[k].n,DIFF[k].d+'（下一场战斗起生效）')};box.appendChild(b)}return box}

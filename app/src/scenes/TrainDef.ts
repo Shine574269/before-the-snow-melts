@@ -134,7 +134,7 @@ export class TrainDef extends Phaser.Scene {
     const bt = BT(); if (f.dead) return;
     if (f.armor > 0 && !fire) { const front = fromX !== undefined && Math.sign(fromX - f.x) === f.face; if (front || f.kind === 'boss') { bt.AU.sfx('block', .4); if (!this.tips.has('armor')) { this.tips.add('armor'); this.pop(f.x, f.y - 100, '正面打不穿——绕到背后！', '#bfe8ff'); } if (f.kind === 'boss') { f.charge = Math.max(0, f.charge - .05); f.armor = Math.max(0, f.armor - .08); } return; } }
     if (f.kind === 'mage' && f.charge > 0) { f.charge = 0; this.pop(f.x, f.y - 110, '打断！', '#d8b8ff'); bt.AU.sfx('perfect', .4); }
-    f.hp -= dmg; bt.AU.sfx('hit', .3);
+    f.hp -= dmg / bt.diff().foe; bt.AU.sfx('hit', .3);
     if (f.hp <= 0) { f.dead = true; f.spr.destroy(); bt.addKill(160, 40, f.kind === 'boss' ? 2000 : 100); this.fireG = Math.min(1, this.fireG + .08); if (Math.random() < .45 || f.kind === 'armor' || f.kind === 'mage') { this.parts++; this.pop(f.x, f.y - 60, '+1 零件', '#ffd47a'); }
       if (f === this.dreamGrab) { this.dreamGrab = null; this.d.grabbed = false; this.d.x = Phaser.Math.Clamp(f.x, this.cars[0].x + 40, this.cars[3].x + CAR - 40); this.d.y = ROOF; bt.bark('……抓住你了。谢谢。'); bt.bond(3); }
       if (f.kind === 'boss') this.win(); }
