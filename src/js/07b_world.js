@@ -13,11 +13,11 @@ const ITEMS={
  notebook:{n:'守夜人的笔记本',kind:'证物',d:'证据板上多一条决定性证词',from:'帮守夜人找回'},
  sword2:{n:'冰霜剑 · 淬火',kind:'武器',d:'冰霜剑伤害 +30%',from:'老陈杂货铺',slot:'weapon',sch:'ice'},
  sword3:{n:'冰霜剑 · 寒铁',kind:'武器',d:'冰霜剑伤害 +60%，重击必定冻结',from:'老陈杂货铺',slot:'weapon',sch:'ice'},
- lantern2:{n:'提灯 · 黄铜罩',kind:'工具',d:'灯油消耗 -40%，光照范围更大',from:'老陈杂货铺',slot:'lamp',sch:'fire'},
+ lantern2:{n:'提灯 · 黄铜罩',kind:'工具',d:'灯油消耗 -40%，光照范围更大',from:'老陈杂货铺',slot:'lamp',sch:''},
  frostRing:{n:'霜之指环',kind:'饰品',d:'敌人更容易被冻住 · 代价：Dream 的火伤害 -15%',from:'老陈杂货铺',slot:'acc',sch:'ice'},
  emberCharm:{n:'余烬护符',kind:'饰品',d:'Dream 的火蓄能 +40% · 代价：冰霜剑伤害 -15%',from:'老陈杂货铺',slot:'acc',sch:'fire'},
- twinThread:{n:'一根红线',kind:'饰品',d:'离 Dream 很近时伤害 +30% · 代价：离远了伤害 -20%',from:'礼品摊',slot:'acc',sch:'twin'},
- glassHeart:{n:'玻璃心',kind:'饰品',d:'所有伤害 +35% · 代价：最大生命 -1',from:'老陈杂货铺',slot:'acc',sch:''},
+ twinThread:{n:'一根红线',kind:'饰品',d:'离 Dream 很近时伤害 +20% · 代价：离远了伤害 -15%',from:'礼品摊',slot:'acc',sch:'twin'},
+ glassHeart:{n:'玻璃心',kind:'饰品',d:'所有伤害 +25% · 代价：最大生命 -1',from:'老陈杂货铺',slot:'acc',sch:''},
  juice:{n:'热苹果汁',kind:'任务',d:'街头艺人想要的',from:'热饮摊'},
 };
 const SETS={manc:{n:'曼城圣诞套装',need:['warmer','bell','beehat'],d:'Dream 的火蓄能 +30%，战斗开局多一层护盾'}};
@@ -66,10 +66,10 @@ function journalHTML(){const box=document.createElement('div');box.className='jr
 const DIFF={story:{n:'故事',d:'生命 +2 · 敌人更脆 · 暴雪不那么冷',hp:2,foe:.7,temp:.6},normal:{n:'标准',d:'推荐',hp:0,foe:1,temp:1},hard:{n:'挑战',d:'生命 -1 · 敌人更硬 · 暴雪更冷',hp:-1,foe:1.35,temp:1.3}};
 function diff(){return DIFF[G.diff]||DIFF.normal}
 function diffHTML(){const box=document.createElement('div');box.className='dif';const l=document.createElement('span');l.textContent='难度';box.appendChild(l);
- for(const k in DIFF){const b=document.createElement('button');b.className='btn'+((G.diff||'normal')===k?' main':'');b.textContent=DIFF[k].n;b.title=DIFF[k].d;b.onclick=e=>{e.stopPropagation();G.diff=k;save();noteDiff();box.replaceWith(diffHTML());UI.toast('难度：'+DIFF[k].n,DIFF[k].d+'（下一场战斗起生效 · 本局按玩过的最低难度计入排行榜）')};box.appendChild(b)}return box}
+ for(const k in DIFF){const b=document.createElement('button');b.className='btn'+((G.diff||'normal')===k?' main':'');b.textContent=DIFF[k].n;b.title=DIFF[k].d;b.onclick=e=>{e.stopPropagation();G.diff=k;save();noteDiff();box.replaceWith(diffHTML());UI.toast('难度：'+DIFF[k].n,DIFF[k].d+'（继续游戏后立即生效，敌人血量从下一波起 · 本局按玩过的最低难度计入排行榜）')};box.appendChild(b)}return box}
 // ===== equipment: six slots, trade-offs, and three schools (冰 / 火 / 双生) — the build is the player's choice =====
 const SLOTS=[['weapon','武器'],['head','头部'],['neck','颈部'],['lamp','提灯'],['acc1','饰品 1'],['acc2','饰品 2']];
-const SCHOOL={ice:{n:'凛冬 · 冰流',c:'#9fd8ff',d:'冰冻持续 +50%，打冻住的敌人伤害 +20%'},fire:{n:'余烬 · 火流',c:'#ffa060',d:'Dream 的火伤害 +25%，火焰蓄能 +25%'},twin:{n:'双生 · 合击流',c:'#ffd47a',d:'合击 / 联合终结伤害 +30%，联合槽蓄能 +25%'}};
+const SCHOOL={ice:{n:'凛冬 · 冰流',c:'#9fd8ff',d:'冰冻持续 +50%，打冻住的敌人伤害 +20%'},fire:{n:'余烬 · 火流',c:'#ffa060',d:'Dream 的火伤害 +25%，火焰蓄能 +25%'},twin:{n:'双生 · 合击流',c:'#ffd47a',d:'合击 / 联合终结伤害 +40%，联合槽蓄能 +25%'}};
 function slotOf(k){const s=ITEMS[k]&&ITEMS[k].slot;return s}
 function eqInit(){if(G.eq)return;G.eq={};for(const k of (G.items||[]))autoEquip(k)}
 function autoEquip(k){const sl=slotOf(k);if(!sl)return false;G.eq=G.eq||{};
@@ -79,8 +79,8 @@ function equipped(k){eqInit();for(const s in G.eq)if(G.eq[s]===k)return true;ret
 function school(){eqInit();const n={ice:0,fire:0,twin:0};for(const s in G.eq){const it=ITEMS[G.eq[s]];if(it&&it.sch)n[it.sch]++}return n}
 function schoolOn(x){return school()[x]>=2}
 function eqCycle(slot){eqInit();const want=slot.startsWith('acc')?'acc':slot;const other=slot==='acc1'?G.eq.acc2:slot==='acc2'?G.eq.acc1:null;
- const opts=[null].concat((G.items||[]).filter(k=>slotOf(k)===want&&k!==other));const i=opts.indexOf(G.eq[slot]||null);G.eq[slot]=opts[(i+1)%opts.length];save()}
-function eqHTML(){eqInit();const box=document.createElement('div');box.className='eq';const h=document.createElement('h4');h.textContent='装备 · 点槽位更换';box.appendChild(h);
+ const opts=[null].concat((G.items||[]).filter(k=>slotOf(k)===want&&k!==other));const i=opts.indexOf(G.eq[slot]||null);G.eq[slot]=opts[(i+1)%opts.length];G.eqv=(G.eqv||0)+1;save()}
+function eqHTML(){eqInit();const box=document.createElement('div');box.className='eq';const h=document.createElement('h4');h.textContent='装备 · 点槽位更换（关掉暂停菜单就立即生效，战斗中也一样）';box.appendChild(h);
  const grid=document.createElement('div');grid.className='eqg';for(const [sl,nm] of SLOTS){const b=document.createElement('button');b.className='eqs';const it=ITEMS[G.eq[sl]];
   const a=document.createElement('small');a.textContent=nm;const t=document.createElement('b');t.textContent=it?it.n:'— 空 —';if(it&&it.sch)t.style.color=SCHOOL[it.sch].c;const d=document.createElement('span');d.textContent=it?it.d:'';b.append(a,t,d);
   const want=sl.startsWith('acc')?'acc':sl;if(!(G.items||[]).some(k=>slotOf(k)===want))b.disabled=true;b.onclick=e=>{e.stopPropagation();eqCycle(sl);box.replaceWith(eqHTML())};grid.appendChild(b)}box.appendChild(grid);

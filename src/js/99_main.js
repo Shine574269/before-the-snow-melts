@@ -2,7 +2,12 @@
 const CHS={1:Ch1,2:Ch2,3:Ch3,4:ChFest,5:ChTrain,6:Ch4,7:ChMirror,8:Ch6};// 7 is replaced by the Phaser chapter in 99z_bridge.js
 const CHN=['','末班车','屋顶狂奔','失控的雪橇','圣诞庆典','列车保卫战','失散','共享心跳','在雪融化之前'];
 async function nextCh(n){G.unlocked=Math.max(G.unlocked,n);G.last=n;save();const tok=sceneTok;await fade(1,.8);if(!alive(tok))return;startCh(n)}
-function startCh(n){AU.init();AU.useCustom('c'+n);$('#fade').style.transition='none';$('#fade').style.opacity=1;$('#menu').hidden=true;G.last=n;save();go(CHS[n]);S.isCh=true;$('#pauseBtn').hidden=false}
+// chapter checkpoint: what you had when the chapter began. Restarting or continuing a chapter puts it back,
+// so coins, items and choices from an abandoned attempt don't pile up (achievements and best times are kept).
+const SNAPK=['coins','items','eq','food','q','cho','mem','clues','testimony','skills','skillLv','bond'];
+function chapterCheckpoint(n){const c=G.chSnap;if(c&&c.n===n){for(const k of SNAPK){if(c.d[k]===undefined)delete G[k];else G[k]=JSON.parse(JSON.stringify(c.d[k]))}G.eqv=(G.eqv||0)+1}
+ else{const d={};for(const k of SNAPK)if(G[k]!==undefined)d[k]=JSON.parse(JSON.stringify(G[k]));G.chSnap={n,d}}save()}
+function startCh(n){chapterCheckpoint(n);AU.init();AU.useCustom('c'+n);$('#fade').style.transition='none';$('#fade').style.opacity=1;$('#menu').hidden=true;G.last=n;save();go(CHS[n]);S.isCh=true;$('#pauseBtn').hidden=false}
 window.__go=startCh;window.__dbg={get S(){return S},HB,AU,G,UI};
 function Title(){const S={t:0};
  S.start=async function(){SNOW.wind=-14;SNOW.dens=.7;SNOW.fall=1;AU.play('title',2);AU.wind(.08);buildMenu();$('#menu').hidden=false;await fade(0,1.2)};
@@ -35,7 +40,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;realT+=dt;
  if(PAUSED){ctx.setTransform(SC,0,0,SC,0,0);IN.hit={};requestAnimationFrame(frame);return}
  UI.update(dt);tickCombo(dt);updQTE(dt);
  const paused=UI.active()||HITSTOP>0;if(HITSTOP>0)HITSTOP-=dt;
- if(S&&!paused){S.update(dt*timeScale);if(S.isCh&&G.run){G.run.play+=dt;if((realT|0)%10===0&&((realT-dt)|0)%10!==0)save()}}
+ if(S&&!paused){S.update(dt*timeScale);if(S.isCh&&G.run){G.run.play+=dt;G.run.ch=G.run.ch||{};G.run.ch[G.last]=(G.run.ch[G.last]||0)+dt;if((realT|0)%10===0&&((realT-dt)|0)%10!==0)save()}}
  tickTimers(dt);
  const dcx=cam.x-cam.px,dcy=cam.y-cam.py;cam.px=cam.x;cam.py=cam.y;updSnow(dt*(paused?1:Math.max(.3,timeScale)),Math.abs(dcx)>40?0:dcx,Math.abs(dcy)>40?0:dcy);
  updFx(dt*(paused?0:timeScale));if(cam.shake>0)cam.shake=Math.max(0,cam.shake-dt*14);
@@ -43,7 +48,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;realT+=dt;
  if(S)S.draw();drawSnow(false);drawSnow(true);ctx.restore();ctx.setTransform(SC,0,0,SC,0,0);postFX(dt);drawQTE();
  }catch(e){console.error(e)}
  IN.hit={};requestAnimationFrame(frame)}
-function setPause(on){PAUSED=on;$('#pause').hidden=!on;if(on){const j=$('#pJournal');j.textContent='';j.appendChild(diffHTML());j.appendChild(eqHTML());j.appendChild(choicesHTML());j.appendChild(journalHTML())}try{if(AU.c){on?AU.c.suspend():AU.c.resume()}}catch(e){}if(on)AU.ext.pause()}
+function setPause(on){PAUSED=on;$('#pause').hidden=!on;{const t=$('#touch');if(t)t.style.visibility=on?'hidden':''}if(on){const j=$('#pJournal');j.textContent='';j.appendChild(diffHTML());j.appendChild(eqHTML());j.appendChild(choicesHTML());j.appendChild(journalHTML())}try{if(AU.c){on?AU.c.suspend():AU.c.resume()}}catch(e){}if(on)AU.ext.pause()}
 $('#pResume').onclick=()=>setPause(false);$('#pRestart').onclick=()=>{setPause(false);startCh(G.last)};$('#pTitle').onclick=()=>{setPause(false);toTitle()};$('#pauseBtn').onclick=e=>{e.stopPropagation();if(S&&S.isCh)setPause(!PAUSED)};
 function boot(d){load(d);buildBG();buildManc();toTitle();boardInit();mdbLoad().then(()=>{if(MUSIC.slot==='title'&&MUSIC.urls.title)AU.useCustom('title')});requestAnimationFrame(t=>{last=t;frame(t)})}
 window.claude?.hot?.snapshot?.(()=>({G:JSON.parse(JSON.stringify(G))}));

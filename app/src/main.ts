@@ -30,6 +30,19 @@ class Boot extends Phaser.Scene {
   }
 }
 
+// Every chapter scene starts clean: before each (re)start, every field the class declares is put back to
+// the value a brand-new instance would have, so nothing from an earlier attempt (timers, flags, half-finished
+// fights) leaks into a restart, a retry from the pause menu or a continue from the title screen.
+function freshOnStart(C: any) {
+  const orig = C.prototype.init;
+  C.prototype.init = function (data: any) {
+    const tmp = new C();
+    for (const k of Object.keys(tmp)) { if (k === 'sys') continue; const v = tmp[k]; (this as any)[k] = v; }
+    if (orig) orig.call(this, data);
+  };
+}
+[Undercroft, Sled, Town, Mirror, TrainDef, Festival, Survival, Rooftop, Archive, Boss, Dawn].forEach(freshOnStart);
+
 function ensureGame() {
   if (game) return game;
   game = new Phaser.Game({

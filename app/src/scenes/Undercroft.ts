@@ -35,23 +35,18 @@ export class Undercroft extends Phaser.Scene {
     this.rooms.clear(); this.skills.clear(); this.foes = []; this.shots = []; this.obst = []; this.frostZones = [];
     Object.assign(this, { hp: 5, maxHp: 5, emberUsed: false, fireG: 0, jointG: 0, style: 0, combo: 0, busy: true, picking: false, kills: 0, deaths: 0, bossFoe: null, _fg: undefined, _jg: undefined });
     const lv = bt.G.skillLv || {}; (bt.G.skills || []).forEach((k: string) => this.skills.set(k, lv[k] || 1)); // skills learned earlier carry over, with their levels
-    this.maxHp = 5 + (this.skills.get('hp') || 0) + (bt.equipped('warmer') ? 1 : 0); this.hp = this.maxHp; this.tactic = 0; this.healCd = 0; this.interceptCd = 0; this.pending = 0; this.prevHeld = {};
+    this.tactic = 0; this.healCd = 0; this.interceptCd = 0; this.pending = 0; this.prevHeld = {};
     { // what you made at the market and won at the stalls follows you down here
-      const F = bt.G.food || {}, has = (k: string) => (bt.G.items || []).includes(k), eq = (k: string) => bt.equipped(k), sch = (x: string) => bt.schoolOn(x); const notes: string[] = [];
-      this.buff = { dmg: (1 + (F['变态辣拉面'] ? .25 : 0) + (eq('sword3') ? .6 : eq('sword2') ? .3 : 0)) * (eq('emberCharm') ? .85 : 1), dashCd: F['番茄鸡蛋面'] ? .75 : 1, pudding: !!F['约克郡布丁'], fireRate: eq('scarf') ? 1.25 : 1, set: bt.setDone('manc'),
-        all: eq('glassHeart') ? 1.35 : 1, fdmg: (eq('frostRing') ? .85 : 1) * (sch('fire') ? 1.25 : 1), thread: eq('twinThread'), frostNeed: eq('frostRing') ? 1 : 0, ice: sch('ice'), fire: sch('fire'), twin: sch('twin'),
-        fireGain: (eq('emberCharm') ? 1.4 : 1) * (sch('fire') ? 1.25 : 1), jointGain: sch('twin') ? 1.25 : 1, jointDmg: sch('twin') ? 1.3 : 1 };
-      if (eq('glassHeart')) { this.maxHp--; notes.push('玻璃心：伤害 +35%、生命 -1'); }
-      for (const x of ['ice', 'fire', 'twin']) if (sch(x)) notes.push('流派「' + bt.SCHOOL[x].n + '」：' + bt.SCHOOL[x].d);
-      if (F['饺子']) { this.maxHp++; notes.push('饺子：生命 +1'); } if (F['热可可'] || has('cocoa')) { this.fireG = 1; notes.push('热可可：Dream 的火满格'); } if (F['酸甜苦辣汤']) { this.skills.set('frate', (this.skills.get('frate') || 0) + 1); notes.push('酸甜苦辣汤：Dream 火力 +35%'); }
-      if (F['变态辣拉面']) notes.push('变态辣拉面：伤害 +25%'); if (eq('sword2') || eq('sword3')) notes.push((eq('sword3') ? '寒铁' : '淬火') + '冰霜剑'); if (this.buff.set) { this.shield = 1; notes.push('曼城圣诞套装：护盾 +1、火焰蓄能 +30%'); }
-      { const ch = bt.G.cho || {}; this.style2 = ['tacit', 'rival', 'care'][ch.meet ?? 0] || 'tacit'; this.careUsed = false;
-        if (this.style2 === 'tacit') { this.tactic = 0; this.buff.jointGain *= 1.15; notes.push('搭档风格「默契」：Dream 主动进攻，联合槽蓄能 +15%'); }
-        if (this.style2 === 'rival') { this.tactic = 0; this.buff.fdmg *= 1.2; notes.push('搭档风格「较劲」：Dream 火力 +20%，但她不会主动给你糖'); }
-        if (this.style2 === 'care') { this.tactic = 3; notes.push('搭档风格「照顾」：Dream 默认救援，每个房间第一次濒危时她会拉你一把'); }
-        if (ch.glove === 0) { this.shield = Math.max(this.shield, 1); notes.push('戴着她的手套：开局护盾 +1'); }
-        if (ch.glove === 1) { this.fireG = 1; this.buff.fireRate *= 1.2; notes.push('手套当面还给了她：Dream 的火满格、射速 +20%'); } }
-      if (has('candy')) this.candy = 1; this.maxHp = Math.max(2, this.maxHp + bt.diff().hp); this.hp = this.maxHp; if (notes.length) this.time.delayedCall(4000, () => bt.UI.toast('今晚带来的东西', notes.join(' · '))); }
+      const F = bt.G.food || {}, has = (k: string) => (bt.G.items || []).includes(k), ch = bt.G.cho || {}; const notes: string[] = [];
+      if (F['酸甜苦辣汤']) { this.skills.set('frate', (this.skills.get('frate') || 0) + 1); notes.push('酸甜苦辣汤：Dream 火力 +35%'); }
+      const gq = this.calcGear(); this.buff = gq.buff; this.maxHp = gq.maxHp; this.hp = this.maxHp; notes.push(...gq.notes); this.eqv = bt.eqv();
+      // one-off things that happen as you walk in (they don't change if you re-equip later)
+      if (F['热可可'] || has('cocoa')) { this.fireG = 1; notes.push('热可可：Dream 的火满格'); }
+      if (this.buff.set) { this.shield = 1; notes.push('曼城圣诞套装：开局护盾 +1'); }
+      this.style2 = ['tacit', 'rival', 'care'][ch.meet ?? 0] || 'tacit'; this.careUsed = false; this.tactic = this.style2 === 'care' ? 3 : 0;
+      if (ch.glove === 0) { this.shield = Math.max(this.shield, 1); notes.push('戴着她的手套：开局护盾 +1'); }
+      if (ch.glove === 1) { this.fireG = 1; notes.push('手套当面还给了她：Dream 的火满格'); }
+      if (has('candy')) this.candy = 1; if (notes.length) this.time.delayedCall(4000, () => bt.UI.toast('今晚带来的东西', notes.join(' · '))); }
     this.genFloor();
     this.add.tileSprite(0, 0, W, H, 'floor').setOrigin(0).setDepth(-10);
     this.layer = this.add.container(0, 0).setDepth(0);
@@ -223,6 +218,7 @@ export class Undercroft extends Phaser.Scene {
   update(_t: number, dms: number) {
     const bt = BT(); if (!bt || !bt.alive(this.tok)) return;
     if (bt.paused() || this.picking) { this.renderDark(); return; }
+    if (bt.eqv() !== this.eqv) this.regear();
     let dt = Math.min(dms / 1000, .05);
     if (this.freeze > 0) { this.freeze -= dt; this.renderDark(); return; }
     const busy = this.busy || bt.UI.active();
@@ -342,6 +338,25 @@ export class Undercroft extends Phaser.Scene {
     if (this.hp === 1 && this.skills.has('rescue') && !this.rescueUsed) { this.rescueUsed = true; this.hp = this.maxHp; BT().bark('有我在，你倒不下。'); this.burst(p.x, p.y - 40, 0xff9ab0, 24); BT().AU.sfx('pickup'); this.bond(2); }
   }
 
+  // Equipment, school, food and difficulty → combat numbers. Read on entry and again every time you close the pause menu after changing gear or difficulty.
+  eqv = '';
+  calcGear() {
+    const bt = BT(), F = bt.G.food || {}, eq = (k: string) => bt.equipped(k), sch = (x: string) => bt.schoolOn(x), ch = bt.G.cho || {}; const notes: string[] = [];
+    const style = ['tacit', 'rival', 'care'][ch.meet ?? 0] || 'tacit';
+    const buff: any = { dmg: Math.min(2.2, (1 + (F['变态辣拉面'] ? .25 : 0) + (eq('sword3') ? .6 : eq('sword2') ? .3 : 0)) * (eq('emberCharm') ? .85 : 1)), dashCd: F['番茄鸡蛋面'] ? .75 : 1, pudding: !!F['约克郡布丁'], fireRate: (eq('scarf') ? 1.25 : 1) * (ch.glove === 1 ? 1.2 : 1), set: bt.setDone('manc'),
+      all: eq('glassHeart') ? 1.25 : 1, fdmg: (eq('frostRing') ? .85 : 1) * (sch('fire') ? 1.25 : 1) * (style === 'rival' ? 1.2 : 1), thread: eq('twinThread'), frostNeed: eq('frostRing') ? 1 : 0, ice: sch('ice'), fire: sch('fire'), twin: sch('twin'),
+      fireGain: (eq('emberCharm') ? 1.4 : 1) * (sch('fire') ? 1.25 : 1), jointGain: (sch('twin') ? 1.25 : 1) * (style === 'tacit' ? 1.15 : 1), jointDmg: sch('twin') ? 1.4 : 1 };
+    const maxHp = Math.max(2, 5 + (this.skills.get('hp') || 0) + (eq('warmer') ? 1 : 0) + (F['饺子'] ? 1 : 0) - (eq('glassHeart') ? 1 : 0) + bt.diff().hp);
+    if (eq('glassHeart')) notes.push('玻璃心：伤害 +25%、生命 -1'); if (F['饺子']) notes.push('饺子：生命 +1'); if (F['变态辣拉面']) notes.push('变态辣拉面：伤害 +25%');
+    if (eq('sword2') || eq('sword3')) notes.push((eq('sword3') ? '寒铁' : '淬火') + '冰霜剑'); for (const x of ['ice', 'fire', 'twin']) if (sch(x)) notes.push('流派「' + bt.SCHOOL[x].n + '」：' + bt.SCHOOL[x].d);
+    notes.push(['搭档风格「默契」：Dream 主动进攻，联合槽蓄能 +15%', '搭档风格「较劲」：Dream 火力 +20%，但她不会主动给你糖', '搭档风格「照顾」：Dream 默认救援，每个房间第一次濒危时拉你一把'][ch.meet ?? 0] || '');
+    return { buff, maxHp, notes: notes.filter(Boolean) };
+  }
+  regear() {
+    const bt = BT(), g = this.calcGear(); const d = g.maxHp - this.maxHp; this.buff = g.buff; this.maxHp = g.maxHp; if (d > 0) this.hp += d; this.hp = Math.max(1, Math.min(this.hp, this.maxHp)); this.eqv = bt.eqv();
+    bt.UI.toast('装备已生效', '新的装备和难度从现在开始计算（敌人血量从下一波起）');
+  }
+
   // ---------- character switch: you can take Dream's hands for a while; the hand-off itself is an attack ----------
   swap(force = false) {
     const bt = BT(), p = this.p, d = this.d; if (force) { this.ctrlD = false; return; } if (this.d.caught) { this.pop(p.x, p.y - 140, 'Dream 被缠住了——先救她！', '#ff9ab0', 28); return; } if (this.swapCd > 0) { this.pop(p.x, p.y - 140, '接力冷却中', '#8a9ac8', 26); return; } this.swapCd = 2.5; this.ctrlD = !this.ctrlD;
@@ -381,7 +396,9 @@ export class Undercroft extends Phaser.Scene {
     if (f.dead) return; const bt = BT();
     if (f.kind === 'shell' && el === 'ice' && f.broken <= 0 && f.frozen <= 0) dmg *= .35;
     if (f.broken > 0) dmg *= 1.5;
-    { const b = this.buff; dmg *= b.all || 1; if (el === 'fire') dmg *= b.fdmg || 1; if (b.ice && f.frozen > 0) dmg *= 1.2; if (b.thread) dmg *= Phaser.Math.Distance.Between(this.p.x, this.p.y, this.d.x, this.d.y) < 280 ? 1.3 : .8; }
+    { // equipment multipliers, capped so no stack runs away (the sword's own bonus counts toward the cap)
+      const b = this.buff; let m = b.all || 1; if (b.thread) m *= Phaser.Math.Distance.Between(this.p.x, this.p.y, this.d.x, this.d.y) < 280 ? 1.2 : .85;
+      if (el === 'fire') m = Math.min(2, m * (b.fdmg || 1)); else { if (b.ice && f.frozen > 0) m *= 1.2; m = Math.min(m, 2 / Math.max(1, b.dmg || 1)); } dmg *= m; }
     if (el === 'fire') {
       if (f.frozen > 0) { dmg *= 2.5; f.frozen = 0; f.frost = 0; this.react(f, '融化', 0xffb060, 16); }
       f.burn = 3;
