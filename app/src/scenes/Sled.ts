@@ -2,6 +2,7 @@
 // Steering runs through a PID controller the player tunes before the start.
 import Phaser from 'phaser';
 import { makeSledTextures } from '../textures';
+import { DuoHud, ruleCard } from '../core';
 import { makeTownTextures } from '../townArt';
 import { Kitchen } from './festGames';
 
@@ -9,7 +10,7 @@ const BT = () => (window as any).BT;
 const W = 1920, H = 1080, SEG = 200, ROAD = 2200, DRAW = 220, CAM_H = 1100, FOV = 100, DEPTH = 1 / Math.tan((FOV / 2) * Math.PI / 180);
 const MAXV = SEG * 60, PLAYER_Z = CAM_H * DEPTH;
 interface Spr { k: string; off: number; w: number; hit?: boolean; near?: boolean; done?: boolean; }
-interface Seg { i: number; y1: number; y2: number; curve: number; stage: number; spr: Spr[]; gap?: boolean; ev?: string; ice?: boolean; }
+interface Seg { i: number; y1: number; y2: number; curve: number; stage: number; spr: Spr[]; gap?: boolean; ev?: string; ice?: boolean; slush?: number; frozen?: boolean; }
 interface P { x: number; y: number; z: number; sx: number; sy: number; sw: number; sc: number; }
 const STAGES = [
   { name: '森林竞速', en: 'Forest Run', snow: [0xe8eefb, 0xd8e2f4], road: [0xc8d4ec, 0xbcc8e2], rumble: [0x8a6a4a, 0xeef4ff], fog: 0x6a7ab0, grip: 1 },
@@ -22,7 +23,7 @@ const STAGES = [
 export class Sled extends Phaser.Scene {
   constructor() { super('Sled'); }
   segs: Seg[] = []; trackLen = 0; pos = 0; speed = 0; px = 0; tok = 0; g!: Phaser.GameObjects.Graphics; pool: Phaser.GameObjects.Image[] = []; keys: any; hud: any = {};
-  pid = { kp: 2.4, ki: .4, kd: .9 }; yaw = 0; eInt = 0; ePrev = 0; integ = 1; drift = 0; driftOn = false; boost = 0; boostT = 0; air = 0; airMax = 0; pitch = 0; raceT = 0; stage = 0; avaZ = 0; meltG = 1; busy = true; tuning = false; cp = 0; rescue: any = null; shake = 0; nearN = 0; landN = 0; crashT = 0; sled!: Phaser.GameObjects.Image; sky!: Phaser.GameObjects.Image; mtn!: Phaser.GameObjects.TileSprite; flash = 0; said = new Set<string>(); stageStart: number[] = [];
+  slushN = 0; frozeIds = new Set<number>(); duo: any; pid = { kp: 2.4, ki: .4, kd: .9 }; yaw = 0; eInt = 0; ePrev = 0; integ = 1; drift = 0; driftOn = false; boost = 0; boostT = 0; air = 0; airMax = 0; pitch = 0; raceT = 0; stage = 0; avaZ = 0; meltG = 1; busy = true; tuning = false; cp = 0; rescue: any = null; shake = 0; nearN = 0; landN = 0; crashT = 0; sled!: Phaser.GameObjects.Image; sky!: Phaser.GameObjects.Image; mtn!: Phaser.GameObjects.TileSprite; flash = 0; said = new Set<string>(); stageStart: number[] = [];
 
   create() {
     const bt = BT(); this.tok = bt.tok(); makeSledTextures(this); makeTownTextures(this);
@@ -36,7 +37,7 @@ export class Sled extends Phaser.Scene {
     this.sled = this.add.image(W / 2, H - 40, 'sSled').setOrigin(.5, 1).setDepth(9000).setScale(1.05);
     this.build();
     const kb = this.input.keyboard!; this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,K,SHIFT,E,SPACE,ENTER,J,ONE,TWO,THREE', false);
-    this.makeHud(); bt.AU.play('meet', 1); bt.AU.wind(.15);
+    this.makeHud(); this.duo = new DuoHud(this, '冰路', '融冰墙', 4, 6, 1640, 900); this.duo.setVisible(false); bt.AU.play('meet', 1); bt.AU.wind(.15);
     this.cook();
   }
 
@@ -52,6 +53,7 @@ export class Sled extends Phaser.Scene {
     add(120, 0, 0, 0, s => trees(s, .6)); add(300, 2.2, 1500, 0, s => { trees(s, .6); obst(s, .3); }); add(250, -3, -3000, 0, s => { trees(s, .6); obst(s, .35); });
     add(60, 0, 0, 0, (s, k) => { trees(s, .5); if (k === 5) { s.spr.push({ k: 'sSign', off: -1.25, w: 700 }); s.ev = 'forkSign'; } if (k === 50) s.ev = 'fork'; if (k > 10 && k < 48 && k % 6 === 0) s.spr.push({ k: 'sRock', off: -.7, w: 480, hit: true }); });
     add(320, -2.6, 2000, 0, s => { trees(s, .6); obst(s, .4); }); add(260, 3.2, -2400, 0, s => { trees(s, .6); obst(s, .45); });
+    { let id = 0; for (let i = 140; i < segs.length; i += 230) { id++; for (let j = 0; j < 36; j++) if (segs[i + j]) segs[i + j].slush = id; } this.slushN = id; }
     // 1 frozen lake: wide sweeping drifts, low grip, Dream falls through
     this.stageStart.push(segs.length);
     add(500, 3.8, 0, 1, (s, k) => { s.ice = true; if (s.i % 14 === 0 && R.frac() < .5) s.spr.push({ k: 'sIce', off: R.realInRange(-.8, .8), w: 700, hit: true }); if (k === 300) s.ev = 'rescue'; if (k === 80) s.ev = 'aries'; });
@@ -59,9 +61,9 @@ export class Sled extends Phaser.Scene {
     // 2 ice cave: narrow, ice walls only Dream can melt
     this.stageStart.push(segs.length);
     add(900, 0, 0, 2, (s, k) => { s.curve = Math.sin(k / 70) * 3.5; if (k % 150 === 100) { s.spr.push({ k: 'sIce', off: 0, w: 2400, hit: true }); s.ev = 'wall'; } if (s.i % 7 === 0) s.spr.push({ k: 'sIce', off: R.pick([-1.35, 1.35]) * R.realInRange(1, 1.5), w: 900 }); obst(s, .25, ['sRock']); });
-    // 3 avalanche: straight-ish downhill, the snow wall chases you
+    // 3 avalanche: straight-ish downhill, the snow wall chases you — wet snow patches you can freeze into a fast lane
     this.stageStart.push(segs.length);
-    add(900, 0, -9000, 3, (s, k) => { s.curve = Math.sin(k / 90) * 2.2; trees(s, .45); obst(s, .5); });
+    add(900, 0, -9000, 3, (s, k) => { s.curve = Math.sin(k / 90) * 2.2; trees(s, .45); obst(s, .5); if (k % 180 > 120 && k % 180 < 160) s.slush = 100 + Math.floor(k / 180); });
     // 4 canyon: ramps and gaps; land level to keep speed
     this.stageStart.push(segs.length);
     for (let j = 0; j < 4; j++) {
@@ -122,7 +124,8 @@ export class Sled extends Phaser.Scene {
   async go() {
     const bt = BT(), tok = this.tok;
     await bt.card('STAGE 1', STAGES[0].name, STAGES[0].en, 2); if (!bt.alive(tok)) return;
-    bt.hint('<kbd>←→</kbd> 转向 · <kbd>↑</kbd> 蹬地加速 · <kbd>↓</kbd> 刹车 · 转弯时按住 <kbd>K</kbd> 漂移攒加速 · 擦过障碍也能加速 · <kbd>E</kbd> Dream 融冰', 9);
+    await ruleCard('sled', ['雪橇上，你负责路面，Dream 负责障碍。', '灰色的泥雪会把雪橇拖慢。按 J，把前方的泥雪冻成冰路：更快，但转弯更滑。', '冰洞里的冰墙撞上会翻车。按 E，Dream 会提前把它烧开。', '冻哪一段、什么时候让 Dream 出手，就是这条赛道的路线策略。']); if (!bt.alive(tok)) return; this.duo.setVisible(true);
+    bt.hint('<kbd>←→</kbd> 转向 · <kbd>↑</kbd> 蹬地加速 · <kbd>↓</kbd> 刹车 · 转弯时按住 <kbd>K</kbd> 漂移攒加速 · 擦过障碍也能加速 · <kbd>J</kbd> 冻住泥雪变冰路 · <kbd>E</kbd> Dream 融冰墙', 9);
     this.busy = false;
   }
 
@@ -137,12 +140,14 @@ export class Sled extends Phaser.Scene {
     const bt = BT(), k = this.keys, st = STAGES[this.stage]; const seg = this.segAt(this.pos + PLAYER_Z);
     this.raceT += busy ? 0 : dt; this.crashT -= dt; this.boostT -= dt; this.flash = Math.max(0, this.flash - dt * 2); this.shake = Math.max(0, this.shake - dt * 3);
     const L = k.LEFT.isDown || k.A.isDown || bt.held('left'), Rr = k.RIGHT.isDown || k.D.isDown || bt.held('right'), U = k.UP.isDown || k.W.isDown || bt.held('up'), D = k.DOWN.isDown || k.S.isDown || bt.held('down'), Dr = k.K.isDown || k.SHIFT.isDown || bt.held('dash');
-    const sp = this.speed / MAXV; const grip = (seg.ice ? .45 : st.grip) * (this.integ < .5 ? .75 : 1);
+    const sp = this.speed / MAXV; const grip = (seg.ice || seg.frozen ? .45 : st.grip) * (this.integ < .5 ? .75 : 1);
     if (!busy) {
       // speed: gravity always pulls the sled; up pushes; down brakes
       const slope = (seg.y1 - seg.y2) / SEG; let acc = MAXV * (.16 + slope * .6) + (U ? MAXV * .22 : 0) - (D ? MAXV * .9 : 0);
       if (Math.abs(this.px) > 1.05 && this.air <= 0) acc -= MAXV * .9 * (sp > .3 ? 1 : 0);
       if (this.boostT > 0) acc += MAXV * .6;
+      if (seg.slush && !seg.frozen && this.air <= 0) { this.speed -= this.speed * .9 * dt; this.tip2('slush', '泥雪好重——按 J，冻住前面的路！'); }
+      if (seg.frozen && this.air <= 0) this.boostT = Math.max(this.boostT, .25);
       this.speed = Phaser.Math.Clamp(this.speed + acc * dt - this.speed * .08 * dt, 0, MAXV * (this.boostT > 0 ? 1.25 : 1) * (.7 + .3 * this.integ));
       // PID steering: target yaw rate from input, controller drives actual yaw
       const target = ((Rr ? 1 : 0) - (L ? 1 : 0)) * (Dr ? 1.5 : 1);
@@ -162,7 +167,9 @@ export class Sled extends Phaser.Scene {
       this.px = Phaser.Math.Clamp(this.px, -2.6, 2.6);
       this.pos = (this.pos + this.speed * dt);
       this.meltG = Math.min(1, this.meltG + dt / 6);
-      if (Phaser.Input.Keyboard.JustDown(k.E)) this.melt();
+      if (Phaser.Input.Keyboard.JustDown(k.E) || this.edge('act')) this.melt();
+      if (Phaser.Input.Keyboard.JustDown(k.J) || this.edge('throw')) this.freezeRoad();
+      this.duo && this.duo.update(dt); if (this.duo) this.duo.fire.cd = (1 - this.meltG) * this.duo.fire.max;
       this.collide(seg, sp);
       this.trackEvents(seg);
       if (this.stage === 3) { this.avaZ += MAXV * (.78 + .0035 * (this.raceT - (this as any).avaStart)) * dt; if (this.pos - this.avaZ < SEG * 6) this.caught(); }
@@ -185,6 +192,15 @@ export class Sled extends Phaser.Scene {
   land() { const bt = BT(); if (Math.abs(this.pitch) < .28) { this.boostT = 1.4; this.landN++; this.addPop('完美落地！', '#9affb0'); bt.AU.sfx('perfect', .6); } else { this.crash(.12); this.addPop('落地不稳', '#ffb0a0'); } this.pitch = 0; }
   async fall() { const bt = BT(); if (this.crashT > 0) return; this.crashT = 2; bt.AU.sfx('crash'); this.flash = 1; this.addPop('掉进峡谷了……', '#ffb0a0'); bt.bark('速度不够！冲坡要快！'); this.pos = Math.max(0, Math.floor((this.pos + PLAYER_Z) / SEG) - 60) * SEG - PLAYER_Z; this.speed = MAXV * .75; this.px = 0; this.raceT += 3; }
   async caught() { const bt = BT(); this.flash = 1; this.shake = 1; bt.AU.sfx('rumble'); bt.bark('被雪崩追上了——再来！别松油门！'); this.pos = this.stageStart[3] * SEG; this.avaZ = this.pos - SEG * 120; this.speed = MAXV * .6; (this as any).avaStart = this.raceT; }
+  // 冰: harden the next stretch of wet snow into a fast ice lane (less grip — the price of speed)
+  prevE: Record<string, boolean> = {};
+  edge(a: string) { const v = !!BT().held(a); const w = !!this.prevE[a]; this.prevE[a] = v; return v && !w; }
+  freezeRoad() { const bt = BT(), duo = this.duo; if (!duo || !duo.ready(duo.ice)) { this.addPop('冰还没凝好……', '#8aa0c8'); return; } duo.use(duo.ice);
+    const base = Math.floor((this.pos + PLAYER_Z) / SEG); let n = 0; for (let i = 0; i < 90; i++) { const s = this.segs[(base + i) % this.segs.length]; if (s.slush && !s.frozen) { s.frozen = true; n++; this.frozeIds.add(s.slush); } }
+    bt.AU.sfx('block', .5); this.flash = .25; this.addPop(n ? '冰路！' : '前面没有泥雪', n ? '#bfe8ff' : '#8aa0c8'); if (n) bt.bark(this.tipsSaid('icelane') ? '' : '冻住了！冰面快，可是转弯会滑——小心！');
+    if (this.frozeIds.size >= this.slushN + 5) bt.addAch('sledice'); }
+  tipsSaid(k: string) { const a = this as any; a._ts = a._ts || {}; if (a._ts[k]) return true; a._ts[k] = 1; return false; }
+  tip2(k: string, s: string) { if (!this.tipsSaid(k)) BT().bark(s); }
   melt() { const bt = BT(); if (this.meltG < 1) { bt.bark('等一下，手还没热起来……'); return; } this.meltG = 0; bt.AU.sfx('boom', .4); let any = false; const base = Math.floor((this.pos + PLAYER_Z) / SEG); for (let n = 0; n < 70; n++) { const s = this.segs[(base + n) % this.segs.length]; for (const q of s.spr) if (q.k === 'sIce' && q.hit && !q.done) { q.done = true; q.hit = false; (q as any).melted = 1; any = true; } } this.flash = .3; this.addPop(any ? 'Dream：融掉了！' : 'Dream：……前面没冰啊？', '#ffb060'); }
   trackEvents(seg: Seg) {
     const bt = BT(); if (seg.stage !== this.stage && !this.busy) { this.nextStage(seg.stage); return; }
@@ -246,7 +262,7 @@ export class Sled extends Phaser.Scene {
       if (!s.gap) {
         const r1 = p1.sw / 8, r2 = p2.sw / 8;
         this.quad(g, p1.sx + shx, p1.sy, p1.sw + r1, p2.sx + shx, p2.sy, p2.sw + r2, mix(STc.rumble[alt]));
-        this.quad(g, p1.sx + shx, p1.sy, p1.sw, p2.sx + shx, p2.sy, p2.sw, mix(STc.road[alt]));
+        this.quad(g, p1.sx + shx, p1.sy, p1.sw, p2.sx + shx, p2.sy, p2.sw, mix(s.frozen ? (alt ? 0xbfe8ff : 0xa8dcff) : s.slush ? (alt ? 0x8a8478 : 0x7a7468) : STc.road[alt]));
         if (alt) { const l1 = p1.sw / 40, l2 = p2.sw / 40; for (const o of [-.35, .35]) this.quad(g, p1.sx + shx + o * p1.sw, p1.sy, l1, p2.sx + shx + o * p2.sw, p2.sy, l2, mix(s.ice ? 0xe8f8ff : 0xaab8d6)); }
       } else { g.fillStyle(0x0a0818, 1).fillRect(0, p2.sy, W, Math.max(1, p1.sy - p2.sy)); }
       maxy = p1.sy;

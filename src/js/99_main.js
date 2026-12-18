@@ -4,7 +4,7 @@ const CHN=['','末班车','屋顶狂奔','失控的雪橇','圣诞庆典','列�
 async function nextCh(n){G.unlocked=Math.max(G.unlocked,n);G.last=n;save();const tok=sceneTok;await fade(1,.8);if(!alive(tok))return;startCh(n)}
 // chapter checkpoint: what you had when the chapter began. Restarting or continuing a chapter puts it back,
 // so coins, items and choices from an abandoned attempt don't pile up (achievements and best times are kept).
-const SNAPK=['coins','items','eq','food','q','cho','mem','clues','testimony','skills','skillLv','bond'];
+const SNAPK=['coins','items','eq','food','q','cho','mem','clues','testimony','skills','skillLv','bond','harmony','duets'];
 function chapterCheckpoint(n){const c=G.chSnap;if(c&&c.n===n){for(const k of SNAPK){if(c.d[k]===undefined)delete G[k];else G[k]=JSON.parse(JSON.stringify(c.d[k]))}G.eqv=(G.eqv||0)+1}
  else{const d={};for(const k of SNAPK)if(G[k]!==undefined)d[k]=JSON.parse(JSON.stringify(G[k]));G.chSnap={n,d}}save()}
 function startCh(n){chapterCheckpoint(n);AU.init();AU.useCustom('c'+n);$('#fade').style.transition='none';$('#fade').style.opacity=1;$('#menu').hidden=true;G.last=n;save();go(CHS[n]);S.isCh=true;$('#pauseBtn').hidden=false}

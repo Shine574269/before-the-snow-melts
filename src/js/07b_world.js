@@ -44,16 +44,16 @@ const SIDEQ={
 };
 const CHGOAL={
  1:['在 Piccadilly 遇见 Dream，去圣诞市集套圈',['bees','shopper','kind']],
- 2:['跟上 Dream，穿过 Northern Quarter 的屋顶',['aries']],
- 3:['调好 PID，雪橇冲下 Deansgate',['nocrash','aries']],
+ 2:['跟上 Dream，穿过 Northern Quarter 的屋顶',['roofshard']],
+ 3:['调好 PID，雪橇冲下 Deansgate',['nocrash','sledice','aries']],
  4:['逛完 Albert Square 的圣诞市集，一起看烟花',['snowking','spicy','maestro','p0408']],
- 5:['守住 Piccadilly 的货运列车',[]],
+ 5:['守住 Piccadilly 的货运列车',['steamturret']],
  6:['在暴雪里找到 Dream',['setmanc']],
  7:['穿过钟楼地下的检修隧道',['ss']],
  8:['在钟楼镜廊拼出真相，让大钟重新走起来',['detective','bond100']],
  9:['在雪融化之前',[]],
 };
-const ACHHINT={bees:'城里藏着八只蜜蜂',shopper:'唐人街后面好像有条小巷',kind:'路人们好像都有心事',aries:'抬头看看极光',nocrash:'一次都别撞',snowking:'打赢 Dream',spicy:'厨房里有一份隐藏菜单',maestro:'音乐会同步率 90%',p0408:'礼物盒的密码……她的生日？',setmanc:'暖手宝、小铃铛、蜜蜂帽',ss:'地牢评价拿到 SS',detective:'把九月的那一夜拼完整',bond100:'默契满格'};
+const ACHHINT={bees:'城里藏着八只蜜蜂',shopper:'唐人街后面好像有条小巷',kind:'路人们好像都有心事',aries:'抬头看看极光',nocrash:'一次都别撞',snowking:'打赢 Dream',spicy:'厨房里有一份隐藏菜单',maestro:'音乐会同步率 90%',p0408:'礼物盒的密码……她的生日？',setmanc:'暖手宝、小铃铛、蜜蜂帽',ss:'地牢评价拿到 SS',detective:'把九月的那一夜拼完整',bond100:'默契满格',roofshard:'有的碎片只有冰和火一起用才够得着',sledice:'赛道上的泥雪，冻住了会更快',steamturret:'冰炮台和火炮台放在相邻车厢'};
 function journalHTML(){const box=document.createElement('div');box.className='jr';const ch=G.last||1;
  const sec=(t)=>{const h=document.createElement('h4');h.textContent=t;box.appendChild(h)};const row=(t,s,cls)=>{const e=document.createElement('div');e.className='jrow '+(cls||'');const a=document.createElement('b');a.textContent=t;e.appendChild(a);if(s){const p=document.createElement('span');p.textContent=s;e.appendChild(p)}box.appendChild(e)};
  const g=CHGOAL[ch]||CHGOAL[1];sec('主线 · 第 '+ch+' 章');row(g[0],'',G.done?'ok':'');

@@ -109,7 +109,7 @@ export class Boss extends Phaser.Scene {
   bondMul() { return 1 + (BT().G.bond || 0) / 200; }
   joint() {
     const bt = BT(), p = this.p, d = this.d; if (Math.hypot(p.x - d.x, p.y - d.y) > 260) { this.pop('离 Dream 太远了！', '#ff8a8a'); return; }
-    const err = Math.abs(this.beatErr()), wide = this.styleB === 'tacit' ? 1.2 : 1; const perfect = err < .09 * wide; if (err > .2 * wide) { this.pop('没对上心跳……', '#c8d0e8'); return; } if (!this.claimBeat('joint')) { this.pop('这一拍已经合击过了', '#c8d0e8'); return; }
+    const err = Math.abs(this.beatErr()), wide = (this.styleB === 'tacit' ? 1.2 : 1) * (1 + .15 * (BT().G.harmony || 0)); const perfect = err < .09 * wide; if (err > .2 * wide) { this.pop('没对上心跳……', '#c8d0e8'); return; } if (!this.claimBeat('joint')) { this.pop('这一拍已经合击过了', '#c8d0e8'); return; }
     const dm = (perfect ? 70 : 45) * this.bondMul() * this.gear.bell; this.dmg(dm); if (perfect) this.perfect++; bt.AU.sfx(perfect ? 'perfect' : 'joint'); this.cameras.main.shake(200, .01); punch(this, perfect ? .07 : .04, 150); if (perfect) edgeFlash(this, 0xffd47a, 300);
     const beam = this.add.rectangle((p.x + BX) / 2, (p.y + BY) / 2, 30, Math.hypot(p.x - BX, p.y - BY), perfect ? 0xffd47a : 0xbfe8ff, .8).setRotation(Math.atan2(BY - p.y, BX - p.x) + Math.PI / 2).setBlendMode(Phaser.BlendModes.ADD).setDepth(30); this.tweens.add({ targets: beam, alpha: 0, scaleX: 3, duration: 300, onComplete: () => beam.destroy() });
     this.pop(perfect ? '完美合击 -' + Math.round(dm) : '合击 -' + Math.round(dm), perfect ? '#ffd47a' : '#bfe8ff');
@@ -128,7 +128,7 @@ export class Boss extends Phaser.Scene {
     if (this.phase === 4) { const far = Math.hypot(this.p.x - this.d.x, this.p.y - this.d.y) > this.tether; if (far) { (this as any).drain = ((this as any).drain || 0) + dt; if ((this as any).drain > 1.6) { (this as any).drain = 0; this.loseShared(); this.pop('连接流失', '#ff8a8a'); } } else (this as any).drain = 0; }
   }
   syncTap() {
-    const bt = BT(); const err = Math.abs(this.beatErr()); const ok = err < .12;
+    const bt = BT(); const err = Math.abs(this.beatErr()); const ok = err < .12 * (1 + .15 * (bt.G.harmony || 0));
     if (ok && !this.claimBeat('sync')) { this.pop('这一拍已经同步过了——等下一下心跳', '#c8d0e8'); return; }
     if (ok) { this.syncHits++; this.lit = Math.min(1, this.syncHits / this.syncNeed); bt.AU.sfx('perfect', .6); this.pop('同步 ' + this.syncHits + ' / ' + this.syncNeed + ' · 城市的一角亮了', '#ffd47a'); this.cameras.main.flash(120, 255, 230, 160); if (this.syncHits >= this.syncNeed) this.finale(); }
     else { bt.AU.sfx('miss', .4); this.pop('没对上……听心跳', '#c8d0e8'); }
