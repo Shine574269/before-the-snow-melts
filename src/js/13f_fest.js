@@ -1,7 +1,7 @@
 // ===== Chapter 4: The Christmas Festival at Albert Square =====
 // the brightest night of the story: snowball duel, co-op kitchen, concert, fireworks
 // — then the clock tower stops and the second half begins
-const ACH={aries:['白羊座星图','在极光里找到了 Dream 的星座'],p0408:['0408','猜中了礼物盒的密码'],spicy:['变态辣挑战','做出了隐藏菜单「变态辣拉面」'],snowking:['雪球之王','在雪球对决里赢了 Dream'],maestro:['完美同步','音乐会同步率达到 90%'],bees:['城市的蜜蜂','找齐了藏在曼彻斯特的八只蜜蜂'],detective:['真相','在证据板上拼出了去年的平安夜'],shopper:['老陈的秘密','找到了唐人街后巷的杂货铺'],kind:['好人有好报','完成了三位路人的委托'],setmanc:['曼城圣诞套装','集齐了暖手宝、小铃铛和蜜蜂毛线帽'],ss:['SS','在钟楼地下打出 SS 评价'],nocrash:['零失误','雪橇竞速一次都没撞'],bond100:['共享心跳','默契达到 100']};
+const ACH={aries:['白羊座星图','在极光里找到了 Dream 的星座'],p0408:['0408','猜中了礼物盒的密码'],spicy:['变态辣挑战','做出了隐藏菜单「变态辣拉面」'],snowking:['雪球之王','在雪球对决里赢了 Dream'],maestro:['完美同步','音乐会同步率达到 90%'],bees:['城市的蜜蜂','找齐了藏在曼彻斯特的八只蜜蜂'],detective:['真相','在证据板上拼出了九月的那一夜'],shopper:['老陈的秘密','找到了唐人街后巷的杂货铺'],kind:['好人有好报','完成了三位路人的委托'],setmanc:['曼城圣诞套装','集齐了暖手宝、小铃铛和蜜蜂毛线帽'],ss:['SS','在钟楼地下打出 SS 评价'],nocrash:['零失误','雪橇竞速一次都没撞'],bond100:['共享心跳','默契达到 100']};
 function addAch(id){G.ach=G.ach||[];if(G.ach.includes(id)||!ACH[id])return;G.ach.push(id);save();UI.toast('隐藏成就',ACH[id][0]);AU.sfx('perfect',.7)}
 function ChFest(){
  const GY=150,WW=600,SPOT={snow:{x:96,n:'雪球对决'},cook:{x:214,n:'限时合作厨房'},music:{x:338,n:'广场音乐会'},lock:{x:452,n:'树下的密码礼物盒'},fire:{x:548,n:'烟花'}};
@@ -11,7 +11,7 @@ function ChFest(){
  // ---------- hub ----------
  S.start=async function(){const tok=sceneTok;SNOW.wind=-20;SNOW.dens=.45;SNOW.fall=.7;AU.wind(.08);AU.play('meet',1);await fade(0,.8);
   await card('CHAPTER 04','圣诞庆典','Christmas at Albert Square',2.8);if(!alive(tok))return;
-  await say(['|Albert Square。市政厅的钟楼下，圣诞市集还没散。','|热红酒的香味、德国香肠的烟、远处有人在唱 Last Christmas 的跑调版本。','yao|……哇。','yao|我来曼城一年多了，第一次觉得这个广场这么好看。','me|列车呢？','yao|下一班要等午夜之后。在那之前——','yao|先玩个够再说！比赛、做饭、听音乐会，最后一起看烟花！','yao|今天谁也别提 deadline。']);
+  await say(['|Albert Square。市政厅的钟楼下，圣诞市集还没散。','|热红酒的香味、德国香肠的烟、远处有人在唱 Last Christmas 的跑调版本。','yao|……哇。','yao|来曼城三个月了，天天赶 due 路过这里，第一次觉得这个广场这么好看。','me|列车呢？','yao|下一班要等午夜之后。在那之前——','yao|先玩个够再说！比赛、做饭、听音乐会，最后一起看烟花！','yao|今天谁也别提 deadline。']);
   if(!alive(tok))return;S.ctrl=true;hint('<kbd>←</kbd><kbd>→</kbd> 逛市集 · 走到摊位前按 <kbd>E</kbd> 参加',6)};
  function near(){for(const k in SPOT){if(Math.abs(S.p.x-SPOT[k].x)<16)return k}return null}
  function updHub(dt){const p=S.p;p.mv=0;if(S.ctrl){if(held('left')){p.x-=72*dt;p.face=-1;p.mv=1}if(held('right')){p.x+=72*dt;p.face=1;p.mv=1}}p.x=clamp(p.x,8,WW-8);p.t+=dt;

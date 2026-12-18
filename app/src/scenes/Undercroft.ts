@@ -27,19 +27,23 @@ export class Undercroft extends Phaser.Scene {
   fireG = 0; jointG = 0; style = 0; best = 0; combo = 0; comboT = 0; slow = 0; resoT = 0; stormT = 0; freeze = 0; busy = true; picking = false; doorsOpen = false; spawnLeft = 0; spawnT = 0; wave = 0;
   atk = { cd: 0, chain: 0, chainT: 0, hold: 0, rec: 0 }; dash = { t: 0, cd: 0, dx: 1, dy: 0, perfectChk: 0 }; parry = { t: 0, cd: 0 }; throwCd = 0; dreamCd = 0; fdashCd = 4; frostZones: any[] = [];
   buff: any = { dmg: 1, dashCd: 1, pudding: false, fireRate: 1, set: false }; candy = 0; puddingUsed = false;
-  keys: any; ctrlD = false; swapCd = 0; ctlMark: any; tactic = 0; healCd = 0; interceptCd = 0; pending = 0; prevHeld: Record<string, boolean> = {}; dark!: Phaser.GameObjects.RenderTexture; lightImg!: Phaser.GameObjects.Image; hud: any = {}; layer!: Phaser.GameObjects.Container; torches: { x: number; y: number }[] = []; tok = 0; kills = 0; bossFoe: Foe | null = null; deaths = 0;
+  keys: any; ctrlD = false; swapCd = 0; ctlMark: any; posCd = 0; chainN = 0; chainT = 0; grabCd = 22; caughtTx: any; tactic = 0; healCd = 0; interceptCd = 0; pending = 0; prevHeld: Record<string, boolean> = {}; dark!: Phaser.GameObjects.RenderTexture; lightImg!: Phaser.GameObjects.Image; hud: any = {}; layer!: Phaser.GameObjects.Container; torches: { x: number; y: number }[] = []; tok = 0; kills = 0; bossFoe: Foe | null = null; deaths = 0;
 
   create() {
     const bt = BT(); this.tok = bt.tok();
     this.rooms.clear(); this.skills.clear(); this.foes = []; this.shots = []; this.obst = []; this.frostZones = [];
-    Object.assign(this, { hp: 5, maxHp: 5, emberUsed: false, fireG: 0, jointG: 0, style: 0, combo: 0, busy: true, picking: false, kills: 0, deaths: 0, bossFoe: null });
+    Object.assign(this, { hp: 5, maxHp: 5, emberUsed: false, fireG: 0, jointG: 0, style: 0, combo: 0, busy: true, picking: false, kills: 0, deaths: 0, bossFoe: null, _fg: undefined, _jg: undefined });
     const lv = bt.G.skillLv || {}; (bt.G.skills || []).forEach((k: string) => this.skills.set(k, lv[k] || 1)); // skills learned earlier carry over, with their levels
-    this.maxHp = 5 + (this.skills.get('hp') || 0) + ((bt.G.items || []).includes('warmer') ? 1 : 0); this.hp = this.maxHp; this.tactic = 0; this.healCd = 0; this.interceptCd = 0; this.pending = 0; this.prevHeld = {};
+    this.maxHp = 5 + (this.skills.get('hp') || 0) + (bt.equipped('warmer') ? 1 : 0); this.hp = this.maxHp; this.tactic = 0; this.healCd = 0; this.interceptCd = 0; this.pending = 0; this.prevHeld = {};
     { // what you made at the market and won at the stalls follows you down here
-      const F = bt.G.food || {}, has = (k: string) => (bt.G.items || []).includes(k); const notes: string[] = [];
-      this.buff = { dmg: 1 + (F['变态辣拉面'] ? .25 : 0) + (has('sword3') ? .6 : has('sword2') ? .3 : 0), dashCd: F['番茄鸡蛋面'] ? .75 : 1, pudding: !!F['约克郡布丁'], fireRate: has('scarf') ? 1.25 : 1, set: bt.setDone('manc') };
+      const F = bt.G.food || {}, has = (k: string) => (bt.G.items || []).includes(k), eq = (k: string) => bt.equipped(k), sch = (x: string) => bt.schoolOn(x); const notes: string[] = [];
+      this.buff = { dmg: (1 + (F['变态辣拉面'] ? .25 : 0) + (eq('sword3') ? .6 : eq('sword2') ? .3 : 0)) * (eq('emberCharm') ? .85 : 1), dashCd: F['番茄鸡蛋面'] ? .75 : 1, pudding: !!F['约克郡布丁'], fireRate: eq('scarf') ? 1.25 : 1, set: bt.setDone('manc'),
+        all: eq('glassHeart') ? 1.35 : 1, fdmg: (eq('frostRing') ? .85 : 1) * (sch('fire') ? 1.25 : 1), thread: eq('twinThread'), frostNeed: eq('frostRing') ? 1 : 0, ice: sch('ice'), fire: sch('fire'), twin: sch('twin'),
+        fireGain: (eq('emberCharm') ? 1.4 : 1) * (sch('fire') ? 1.25 : 1), jointGain: sch('twin') ? 1.25 : 1, jointDmg: sch('twin') ? 1.3 : 1 };
+      if (eq('glassHeart')) { this.maxHp--; notes.push('玻璃心：伤害 +35%、生命 -1'); }
+      for (const x of ['ice', 'fire', 'twin']) if (sch(x)) notes.push('流派「' + bt.SCHOOL[x].n + '」：' + bt.SCHOOL[x].d);
       if (F['饺子']) { this.maxHp++; notes.push('饺子：生命 +1'); } if (F['热可可'] || has('cocoa')) { this.fireG = 1; notes.push('热可可：Dream 的火满格'); } if (F['酸甜苦辣汤']) { this.skills.set('frate', (this.skills.get('frate') || 0) + 1); notes.push('酸甜苦辣汤：Dream 火力 +35%'); }
-      if (F['变态辣拉面']) notes.push('变态辣拉面：伤害 +25%'); if (has('sword2') || has('sword3')) notes.push((has('sword3') ? '寒铁' : '淬火') + '冰霜剑'); if (this.buff.set) { this.shield = 1; notes.push('曼城圣诞套装：护盾 +1、火焰蓄能 +30%'); }
+      if (F['变态辣拉面']) notes.push('变态辣拉面：伤害 +25%'); if (eq('sword2') || eq('sword3')) notes.push((eq('sword3') ? '寒铁' : '淬火') + '冰霜剑'); if (this.buff.set) { this.shield = 1; notes.push('曼城圣诞套装：护盾 +1、火焰蓄能 +30%'); }
       if (has('candy')) this.candy = 1; this.maxHp = Math.max(2, this.maxHp + bt.diff().hp); this.hp = this.maxHp; if (notes.length) this.time.delayedCall(4000, () => bt.UI.toast('今晚带来的东西', notes.join(' · '))); }
     this.genFloor();
     this.add.tileSprite(0, 0, W, H, 'floor').setOrigin(0).setDepth(-10);
@@ -52,7 +56,7 @@ export class Undercroft extends Phaser.Scene {
     this.lightImg = this.make.image({ key: 'light', add: false }).setOrigin(.5);
     this.makeHud();
     const kb = this.input.keyboard!;
-    this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,J,K,L,E,Q,C,SPACE,SHIFT,ONE,TWO,THREE,FOUR,ENTER', false); this.ctrlD = false; this.swapCd = 0; this.ctlMark = this.add.text(0, 0, '▼', { fontSize: '34px', color: '#ffd47a', stroke: '#1a0a20', strokeThickness: 6 }).setOrigin(.5).setDepth(8900);
+    this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,J,K,L,E,Q,C,V,SPACE,SHIFT,ONE,TWO,THREE,FOUR,ENTER', false); this.ctrlD = false; this.swapCd = 0; this.posCd = 0; this.chainN = 0; this.chainT = 0; this.grabCd = 22; this.d.caught = null; this.caughtTx = this.add.text(0, 0, '', { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '30px', color: '#ffe7b0', stroke: '#0a0618', strokeThickness: 6, align: 'center' }).setOrigin(.5).setDepth(8950); this.ctlMark = this.add.text(0, 0, '▼', { fontSize: '34px', color: '#ffd47a', stroke: '#1a0a20', strokeThickness: 6 }).setOrigin(.5).setDepth(8900);
     kb.removeAllListeners(); // keep legacy keys working too
     bt.AU.play('run', 1.2); bt.AU.wind(.15);
     this.enterRoom(this.rooms.get('0,0')!, null);
@@ -65,7 +69,7 @@ export class Undercroft extends Phaser.Scene {
     await bt.card('CHAPTER 07', '钟楼地下', 'The Frozen Undercroft', 2.8); if (!bt.alive(tok)) return;
     await bt.say(['|市政厅地下的检修隧道。砖墙上结满了霜，空气里有齿轮转动的回声。', 'yao|这里以前是维多利亚时代的锅炉房……现在全冻住了。', 'yao|我提灯，你开路。别离我太远——灯照不到的地方，什么都可能有。', 'me|你手心那团火，还在吗？', 'yao|在。好像……比刚才更热了。']);
     if (!bt.alive(tok)) return;
-    bt.hint('<kbd>WASD</kbd> 移动 · <kbd>J</kbd> 冰霜剑（按住蓄力重击）· <kbd>L</kbd> 雪球 · <kbd>K</kbd> 冲刺 · <kbd>空格</kbd> 弹反 · <kbd>E</kbd> Dream 的火 · <kbd>Q</kbd> 联合终结技 · <kbd>C</kbd> 换人操作 Dream · <kbd>1</kbd>-<kbd>4</kbd> Dream 战术（进攻/防守/配合/救援）', 12);
+    bt.hint('<kbd>WASD</kbd> 移动 · <kbd>J</kbd> 冰霜剑（按住蓄力重击）· <kbd>L</kbd> 雪球 · <kbd>K</kbd> 冲刺 · <kbd>空格</kbd> 弹反 · <kbd>E</kbd> Dream 的火 · <kbd>Q</kbd> 联合终结技 · <kbd>C</kbd> 换人操作 Dream · <kbd>V</kbd> 和 Dream 换位 · <kbd>1</kbd>-<kbd>4</kbd> Dream 战术（进攻/防守/配合/救援）', 12);
     this.busy = false;
   }
 
@@ -217,7 +221,9 @@ export class Undercroft extends Phaser.Scene {
     const busy = this.busy || bt.UI.active();
     const pdt = dt, edt = dt * (this.slow > 0 ? .3 : 1) * (this.resoT > 0 ? .4 : 1);
     this.slow = Math.max(0, this.slow - dt); this.resoT = Math.max(0, this.resoT - dt);
-    this.swapCd -= dt;
+    this.swapCd -= dt; this.posCd -= dt; this.chainT -= dt; if (this.chainT <= 0) this.chainN = 0;
+    if (!busy && (Phaser.Input.Keyboard.JustDown(this.keys.V) || this.edge('swappos'))) this.swapPos();
+    if (!busy) this.updGrab(dt);
     if (!busy && (Phaser.Input.Keyboard.JustDown(this.keys.C) || this.edge('swap'))) this.swap();
     if (!busy) { if (this.ctrlD) { this.updDreamCtl(pdt); this.updKnightAI(pdt); } else { this.updPlayer(pdt); this.updDream(pdt); } }
     this.updFoes(busy ? 0 : edt); this.updShots(busy ? 0 : edt, pdt);
@@ -228,6 +234,7 @@ export class Undercroft extends Phaser.Scene {
     if (!busy && !this.cur.cleared && this.pending <= 0 && this.foes.length && this.foes.every(f => f.dead)) { this.foes.forEach(f => f.spr.destroy()); this.foes = []; if (!this.nextWave()) this.roomCleared(); }
     if (!busy && this.doorsOpen) this.checkExit();
     const chest = (this.cur as any).chest; if (chest && !chest.open && Phaser.Math.Distance.Between(this.p.x, this.p.y, chest.x, chest.y) < 130) this.openChest(chest);
+    { const b = this.buff, a = this as any; if (a._fg !== undefined && this.fireG > a._fg) this.fireG = Math.min(1, a._fg + (this.fireG - a._fg) * (b.fireGain || 1)); if (a._jg !== undefined && this.jointG > a._jg) this.jointG = Math.min(1, a._jg + (this.jointG - a._jg) * (b.jointGain || 1)); a._fg = this.fireG; a._jg = this.jointG; }
     this.place(); this.renderDark(); this.refreshHud();
   }
 
@@ -263,7 +270,8 @@ export class Undercroft extends Phaser.Scene {
     // Dream's tactic
     const TK = [k.ONE, k.TWO, k.THREE, k.FOUR]; TK.forEach((q: any, i: number) => { if (q && JD0(q)) this.setTactic(i); }); if (this.edge('tactic')) this.setTactic((this.tactic + 1) % 4);
     // Dream skill & joint finisher
-    if (JD(k.E) && this.fireG >= 1) this.dreamBurst();
+    if (this.d.caught) { if (JD(k.E) && Phaser.Math.Distance.Between(p.x, p.y, this.d.x, this.d.y) < 170) this.rescueTap(); }
+    else if (JD(k.E) && this.fireG >= 1) this.dreamBurst();
     if (JD(k.Q) && this.jointG >= 1) this.finisher();
     // shield regen
     if (this.skills.has('shield') && this.shield <= 0) { this.shieldCd -= dt; if (this.shieldCd <= 0) { this.shield = 1; } }
@@ -295,6 +303,7 @@ export class Undercroft extends Phaser.Scene {
 
   setTactic(i: number) { if (i === this.tactic) return; this.tactic = i; const bt = BT(); bt.AU.sfx('blip', 900 + i * 150); bt.bark(['进攻！危险的那几个交给我。', '防守！我帮你挡子弹。', '配合！你先冻住它们，我来融化。', '救援！我盯着你的血量。'][i]); }
   updDream(dt: number) {
+    if (this.d.caught) return;
     const d = this.d, p = this.p, T = this.tactic; this.healCd -= dt; this.interceptCd -= dt;
     // positioning: attack roams ahead, defend stands between you and danger, support/rescue stays close
     const threat = this.nearest(p.x, p.y, 700); let tx = p.x - p.fx * 90 - 40, ty = p.y - p.fy * 90 + 30;
@@ -327,8 +336,8 @@ export class Undercroft extends Phaser.Scene {
   }
 
   // ---------- character switch: you can take Dream's hands for a while; the hand-off itself is an attack ----------
-  swap() {
-    const bt = BT(), p = this.p, d = this.d; if (this.swapCd > 0) { this.pop(p.x, p.y - 140, '接力冷却中', '#8a9ac8', 26); return; } this.swapCd = 2.5; this.ctrlD = !this.ctrlD;
+  swap(force = false) {
+    const bt = BT(), p = this.p, d = this.d; if (force) { this.ctrlD = false; return; } if (this.d.caught) { this.pop(p.x, p.y - 140, 'Dream 被缠住了——先救她！', '#ff9ab0', 28); return; } if (this.swapCd > 0) { this.pop(p.x, p.y - 140, '接力冷却中', '#8a9ac8', 26); return; } this.swapCd = 2.5; this.ctrlD = !this.ctrlD;
     const o = this.ctrlD ? d : p, col = this.ctrlD ? 0xff8a3a : 0x9fd8ff, el = this.ctrlD ? 'fire' : 'ice';
     const c = this.add.circle(o.x, o.y - 30, 30, col, .45).setDepth(4500).setBlendMode(Phaser.BlendModes.ADD); this.tweens.add({ targets: c, radius: 280, alpha: 0, duration: 380, onComplete: () => c.destroy() });
     let n = 0; for (const f of this.foes) if (!f.dead && Phaser.Math.Distance.Between(o.x, o.y, f.x, f.y) < 280 + f.r) { n++; if (el === 'ice') { this.addFrost(f, 3); this.hit(f, 1.5, 4, 'ice'); } else this.hit(f, 2.5, 4, 'fire'); }
@@ -337,6 +346,7 @@ export class Undercroft extends Phaser.Scene {
     if (!(this as any)._swapTip) { (this as any)._swapTip = 1; bt.hint('现在你在操作 Dream：<kbd>WASD</kbd> 移动 · 按住 <kbd>J</kbd> 连射火球 · <kbd>K</kbd> 火焰冲刺 · <kbd>C</kbd> 换回来（换人瞬间会放一次接力技）', 7); bt.bark('喂——你拿我的手干嘛！……行吧，借你一会儿。'); }
   }
   updDreamCtl(dt: number) {
+    if (this.d.caught) { this.swap(true); return; }
     const d = this.d, k = this.keys, bt = BT(); this.inv -= dt; this.atk.cd -= dt; this.dash.cd -= dt; this.parry.cd -= dt; this.parry.t -= dt; this.throwCd -= dt; this.dreamCd -= dt; this.fdashCd -= dt; this.healCd -= dt;
     const [ax, ay] = this.axis(); const len = Math.hypot(ax, ay) || 1; if (ax || ay) { d.fx = ax / len; d.fy = ay / len; }
     if (!d.dashing) this.move(d, ax / len * 400 * dt * (ax || ay ? 1 : 0), ay / len * 400 * dt * (ax || ay ? 1 : 0), 26);
@@ -364,6 +374,7 @@ export class Undercroft extends Phaser.Scene {
     if (f.dead) return; const bt = BT();
     if (f.kind === 'shell' && el === 'ice' && f.broken <= 0 && f.frozen <= 0) dmg *= .35;
     if (f.broken > 0) dmg *= 1.5;
+    { const b = this.buff; dmg *= b.all || 1; if (el === 'fire') dmg *= b.fdmg || 1; if (b.ice && f.frozen > 0) dmg *= 1.2; if (b.thread) dmg *= Phaser.Math.Distance.Between(this.p.x, this.p.y, this.d.x, this.d.y) < 280 ? 1.3 : .8; }
     if (el === 'fire') {
       if (f.frozen > 0) { dmg *= 2.5; f.frozen = 0; f.frost = 0; this.react(f, '融化', 0xffb060, 16); }
       f.burn = 3;
@@ -380,8 +391,15 @@ export class Undercroft extends Phaser.Scene {
     bt.AU.sfx('hit', .35);
     if (f.hp <= 0) this.kill(f);
   }
-  addFrost(f: Foe, n: number) { if (f.frozen > 0) return; f.frost += n; if (f.frost >= (f.boss ? 10 : 3)) { f.frost = 0; f.frozen = f.boss ? 2.2 : 2.6; f.stun = Math.max(f.stun, f.frozen); this.pop(f.x, f.y - f.r - 50, '冻结', '#bfe8ff', 34); BT().AU.sfx('block', .5); } }
-  react(f: Foe, name: string, col: number, style: number) { this.pop(f.x, f.y - f.r - 80, name + '！', '#' + col.toString(16).padStart(6, '0'), 46); this.addStyle(style, ''); this.jointG = Math.min(1, this.jointG + .14); this.fireG = Math.min(1, this.fireG + .06); this.burst(f.x, f.y - 30, col, 26); this.cameras.main.shake(90, .004); if (!(this as any)._reactTip) { (this as any)._reactTip = 1; BT().bark('看到了吗？你冻住，我来烧——融化的伤害高得多！'); } }
+  addFrost(f: Foe, n: number) { if (f.frozen > 0) return; f.frost += n; if (f.frost >= (f.boss ? 10 : 3) - (this.buff.frostNeed || 0)) { f.frost = 0; f.frozen = (f.boss ? 2.2 : 2.6) * (this.buff.ice ? 1.5 : 1); f.stun = Math.max(f.stun, f.frozen); this.pop(f.x, f.y - f.r - 50, '冻结', '#bfe8ff', 34); BT().AU.sfx('block', .5); } }
+  react(f: Foe, name: string, col: number, style: number) {
+    // 元素连锁: reactions landed within 2.5 s of each other stack — each link hurts more, the third sets off 冰火交融
+    this.chainN++; this.chainT = 2.5; const n = this.chainN;
+    if (n >= 2) { const extra = .6 * (n - 1) * (this.buff.all || 1); f.hp -= extra; this.pop(f.x, f.y - f.r - 130, '元素连锁 ×' + n, '#ffd47a', 34 + Math.min(n, 6) * 3); this.addStyle(6 * n, ''); }
+    if (n >= 3 && n % 3 === 0) { const R = 300; const c = this.add.circle(f.x, f.y - 30, 30, 0xffe0b0, .5).setDepth(4500).setBlendMode(Phaser.BlendModes.ADD); this.tweens.add({ targets: c, radius: R, alpha: 0, duration: 420, onComplete: () => c.destroy() });
+      for (const q of this.foes) if (!q.dead && q !== f && Phaser.Math.Distance.Between(q.x, q.y, f.x, f.y) < R + q.r) { q.hp -= 2 * (this.buff.all || 1); q.stun = Math.max(q.stun, 1); q.burn = 2; this.addFrost(q, 1); }
+      this.pop(f.x, f.y - f.r - 180, '冰火交融', '#ffe0b0', 56); punch(this, .05, 160); edgeFlash(this, 0xffe0b0, 260); BT().AU.sfx('joint', .7); if (!(this as any)._chainTip) { (this as any)._chainTip = 1; BT().bark('冻住、烧化、再冻——一口气连起来，伤害会越滚越大！'); } }
+    this.pop(f.x, f.y - f.r - 80, name + '！', '#' + col.toString(16).padStart(6, '0'), 46); this.addStyle(style, ''); this.jointG = Math.min(1, this.jointG + .14); this.fireG = Math.min(1, this.fireG + .06); this.burst(f.x, f.y - 30, col, 26); this.cameras.main.shake(90, .004); if (!(this as any)._reactTip) { (this as any)._reactTip = 1; BT().bark('看到了吗？你冻住，我来烧——融化的伤害高得多！'); } }
   kill(f: Foe) {
     const bt = BT(); f.dead = true; this.kills++; bt.addKill(160, 40, f.boss ? 3000 : f.kind === 'knight' ? 600 : 100);
     this.burst(f.x, f.y - 30, f.frozen > 0 ? 0xbfe8ff : 0xffffff, f.boss ? 80 : 20); this.tweens.add({ targets: f.spr, alpha: 0, scale: f.spr.scale * 1.3, duration: 260 }); this.fireG = Math.min(1, this.fireG + .07);
@@ -421,8 +439,9 @@ export class Undercroft extends Phaser.Scene {
     await new Promise(r => this.time.delayedCall(450, r)); if (!bt.alive(tok)) return;
     bt.AU.sfx('boom', 1); this.cameras.main.shake(400, .02); this.cameras.main.flash(200, 255, 170, 90); punch(this, .09, 220); edgeFlash(this, 0xffd47a, 420); slowmo(this, .4, 420);
     live.forEach(f => impact(this, f.x, f.y - 30, 0xffb060, true, 9000));
-    live.forEach(f => { if (!f.dead) this.hit(f, f.boss ? 30 : 12, 20, 'fire'); });
-    this.pop(W / 2, H / 2 - 200, '冰火终结', '#ffd47a', 90); this.addStyle(40, ''); this.bond(3);
+    const fuse = !this.d.caught && Phaser.Math.Distance.Between(this.p.x, this.p.y, this.d.x, this.d.y) < 320;
+    live.forEach(f => { if (!f.dead) this.hit(f, (f.boss ? 30 : 12) * (this.buff.jointDmg || 1) * (fuse ? 1.5 : 1), 20, 'fire'); });
+    this.pop(W / 2, H / 2 - 200, fuse ? '冰火融合 · 终结' : '冰火终结', '#ffd47a', 90); if (fuse) { this.pop(W / 2, H / 2 - 110, '并肩 ×1.5', '#ffe0b0', 44); } else if (!(this as any)._fuseTip) { (this as any)._fuseTip = 1; bt.bark('下次站在我旁边放——两个人贴着打，伤害高一半。'); } this.addStyle(40, ''); this.bond(3);
     if (this.skills.has('storm')) { this.stormT = 6; for (let i = 0; i < 8; i++) this.addShot(this.p.x, this.p.y, 0, 0, 'orb', 6, 2, 22, i % 2 ? 'fire' : 'ice', i / 8 * 6.283); }
     if (this.skills.has('reso')) { this.resoT = 5; bt.bark('……对上节拍了。它们慢下来了。'); }
   }
@@ -466,6 +485,34 @@ export class Undercroft extends Phaser.Scene {
     const bt = BT(); this.parry.t = 0; f.lunge = 0; f.wind = 0; f.poise = -1; f.broken = 2.5; f.stun = 2.5; const a = Math.atan2(f.y - this.p.y, f.x - this.p.x); f.vx = Math.cos(a) * 400; f.vy = Math.sin(a) * 400;
     this.pop(f.x, f.y - f.r - 70, '弹反！', '#bfe8ff', 48); this.addStyle(24, ''); this.jointG = Math.min(1, this.jointG + .18); this.freeze = .12; punch(this, .06, 130); impact(this, f.x, f.y - 30, 0xbfe8ff, true, 9000); edgeFlash(this, 0x9fd8ff, 200); bt.AU.sfx('perfect', .7); this.cameras.main.shake(120, .008); this.addFrost(f, 2);
     if (!(this as any)._parryTip) { (this as any)._parryTip = 1; bt.bark('漂亮！它破防了——现在打它伤害更高！'); }
+    // 联合反击: if Dream is close and free, she answers your parry with fire
+    const d = this.d; if (!d.caught && Phaser.Math.Distance.Between(d.x, d.y, this.p.x, this.p.y) < 340) this.time.delayedCall(140, () => { if (f.dead) return; this.line(d.x, d.y - 40, f.x, f.y - 30, 0xff8a3a); impact(this, f.x, f.y - 30, 0xff9a4a, true, 9000); this.hit(f, 3 * (this.buff.jointDmg || 1), 4, 'fire'); this.pop(f.x, f.y - f.r - 120, '联合反击', '#ffb060', 40); this.addStyle(16, ''); bt.AU.sfx('boom', .4); if (!(this as any)._ctTip) { (this as any)._ctTip = 1; bt.bark('你挡，我烧！——站近一点弹反，我就能跟上。'); } });
+  }
+  // 交换位置: you and Dream trade places in a flash; whatever was aimed at you hits empty air
+  swapPos() {
+    const bt = BT(), p = this.p, d = this.d; if (d.caught) return; if (this.posCd > 0) { this.pop(p.x, p.y - 140, '换位冷却中', '#8a9ac8', 26); return; } this.posCd = 4;
+    const px = p.x, py = p.y; this.line(p.x, p.y - 40, d.x, d.y - 40, 0xffd47a); p.x = d.x; p.y = d.y; d.x = px; d.y = py; this.inv = Math.max(this.inv, .5); bt.AU.sfx('dash', .7);
+    let n = 0; for (const s of this.shots) if (s.kind === 'enemy' && Phaser.Math.Distance.Between(s.x, s.y, px, py - 30) < 200) { s.life = 0; n++; }
+    for (const f of this.foes) if (!f.dead && Phaser.Math.Distance.Between(f.x, f.y, px, py) < 220) { this.hit(f, 1.5, 3, 'fire'); this.addFrost(f, 1); }
+    this.pop(p.x, p.y - 150, n ? '换位 · 躲开 ' + n + ' 发' : '换位', '#ffd47a', 34); this.addStyle(10 + n * 4, ''); this.jointG = Math.min(1, this.jointG + .06);
+    if (!(this as any)._posTip) { (this as any)._posTip = 1; bt.hint('<kbd>V</kbd> 和 Dream 交换位置：瞬间躲开瞄准你的攻击，原地留下冰火爆炸（4 秒冷却）', 6); }
+  }
+  // 伙伴救援: now and then a foe pins Dream down — her fire stops until you reach her and pull her free (E ×3), or break the one holding her
+  updGrab(dt: number) {
+    const d = this.d, bt = BT(); const live = this.foes.filter(f => !f.dead && !f.boss);
+    if (!d.caught) { if (this.cur.cleared || live.length < 2) return; this.grabCd -= dt; if (this.grabCd > 0) return; this.grabCd = 28 + Math.random() * 14;
+      const f = live.sort((a, b) => Phaser.Math.Distance.Between(a.x, a.y, d.x, d.y) - Phaser.Math.Distance.Between(b.x, b.y, d.x, d.y))[0];
+      d.caught = { f, t: 7, n: 0 }; f.x = d.x + 70; f.y = d.y; f.stun = 0; bt.AU.sfx('crash', .5); bt.bark('呀——它抓住我了！过来拉我一把！'); this.cameras.main.shake(160, .006); if (this.ctrlD) this.swap(true); return; }
+    const c = d.caught; c.t -= dt; c.f.x = d.x + 70; c.f.y = d.y;
+    this.caughtTx.setText('Dream 被缠住了 · 靠近按 E ' + (3 - c.n) + ' 次\n或打破抓住她的敌人').setPosition(d.x, d.y - 230).setVisible(true);
+    if (c.f.dead || c.f.broken > 0 || c.f.frozen > 0) { this.freeDream(true); return; }
+    if (c.t <= 0) { d.caught = null; this.caughtTx.setVisible(false); this.fireG = 0; this.jointG = Math.max(0, this.jointG - .3); bt.bark('……我自己挣开了。火全散了。'); bt.AU.sfx('miss', .5); }
+  }
+  rescueTap() { const c = this.d.caught; if (!c) return; c.n++; BT().AU.sfx('blip', 700 + c.n * 150); this.burst(this.d.x, this.d.y - 40, 0xffd47a, 8); if (c.n >= 3) this.freeDream(false); }
+  freeDream(byHit: boolean) {
+    const d = this.d, bt = BT(), c = d.caught; if (!c) return; d.caught = null; this.caughtTx.setVisible(false); if (!c.f.dead) { c.f.stun = 2; c.f.vx = 500; this.addFrost(c.f, 2); }
+    this.jointG = Math.min(1, this.jointG + .2); this.fireG = Math.min(1, this.fireG + .3); this.bond(1); this.addStyle(20, ''); impact(this, d.x, d.y - 40, 0xffd47a, true, 9000);
+    this.pop(d.x, d.y - 170, byHit ? '打断 · 救下 Dream' : '伙伴救援', '#ffd47a', 42); bt.bark(byHit ? '漂亮！它松手了！' : '……谢了。手都被它冻麻了。'); bt.AU.sfx('pickup', .7);
   }
   bossAI(f: Foe, dt: number) {
     const bt = BT(); const p = this.p; f.ang! += dt * (f.frozen > 0 ? .1 : f.phase === 2 ? 1.6 : 1); f.spr.setRotation(f.ang!);

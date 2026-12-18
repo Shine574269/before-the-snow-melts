@@ -78,8 +78,8 @@ export class Survival extends Phaser.Scene {
     if (JD(k.C) || this.edge('tactic')) this.skillPanel();
     // resources
     const shelter = this.shelters.find(s => Math.hypot(s.x - p.x, s.y - p.y) < 150);
-    if (shelter && shelter.who && !shelter.met) { shelter.met = true; this.helper(shelter.who); } const nearLamp = this.lamps.some(q => q.on && Math.hypot(q.x - p.x, q.y + 170 - p.y) < 160);
-    const gear = { hat: bt.hasItem('beehat'), scarf: bt.hasItem('scarf'), lan: bt.hasItem('lantern2') };
+    { const hs = this.shelters.find(s => s.who && !s.met && Math.hypot(s.x - p.x, s.y - p.y) < 170); if (hs && !this.busy) { hs.met = true; this.helper(hs.who); } } /* helpers are checked on their own, so an ordinary fire barrel nearby can't swallow them */ const nearLamp = this.lamps.some(q => q.on && Math.hypot(q.x - p.x, q.y + 170 - p.y) < 160);
+    const gear = { hat: bt.equipped('beehat'), scarf: bt.equipped('scarf'), lan: bt.equipped('lantern2') };
     if (this.lamp) { this.fuel = Math.max(0, this.fuel - dt * 2.2 * (gear.lan ? .6 : 1)); if (this.fuel <= 0) { this.lamp = false; bt.bark('灯……灭了。', 'me'); } }
     this.temp = Phaser.Math.Clamp(this.temp + (shelter ? 18 : nearLamp ? 2 : -(1.5 + this.wind * 1.6) * BT().diff().temp * (gear.hat ? .7 : 1) * (gear.scarf ? .8 : 1) + (this.lamp ? .6 : 0)) * dt, 0, 100);
     if (shelter && !this.tips.has('sh')) { this.tips.add('sh'); bt.bark('火……好暖。在这里怪物进不来。', 'me'); }
@@ -100,7 +100,7 @@ export class Survival extends Phaser.Scene {
       warm: async () => { this.temp = Math.min(100, this.temp + 40); bt.UI.toast('找到了', '暖宝宝 · 体温 +40'); },
       glove: async () => { this.busy = true; await bt.say(['|柜台上放着一只红色的手套。', '|是 Dream 借你的那只……不，这是另一只。她把自己剩下的那只也留在这儿了。', '|手套里塞着一张纸条：「戴上。别冻着。」']); bt.addMem('glove'); const c = await bt.choose(['戴上。（体温回满）', '揣进口袋，留着当面还给她。']); bt.G.cho = bt.G.cho || {}; bt.G.cho.glove = c; bt.save(); if (c === 0) this.temp = 100; else { bt.bond(3); bt.bark('……手冻得发疼。但还是想亲手还给她。'); } this.busy = false; },
       note1: async () => { this.busy = true; await bt.say(['|门上贴着一张纸条，字迹被冻得有点抖。', '|「这边好黑。我把灯一盏一盏点着，你应该看得到吧。顺着灯走。」', '|「其实我有点怕黑。……不许笑。」']); this.busy = false; },
-      note2: async () => { this.busy = true; await bt.say(['|一张旧一点的纸条，像是在口袋里放了很久。', '|「去年圣诞我也一个人在这儿。宿舍的人都回家了。」', '|「凌晨的时候我走到市政厅底下，对着钟楼说了一句话……那天钟好像也停了一下。还是我记错了？」', '|下面一行新写的字：「……骗你的，不怕黑。快点来。」']); bt.addClue('lastyear'); this.busy = false; },
+      note2: async () => { this.busy = true; await bt.say(['|一张旧一点的纸条，像是在口袋里放了很久。', '|「九月刚到曼城那晚，时差倒不过来，宿舍里一个人都不认识。」', '|「凌晨的时候我走到市政厅底下，对着钟楼说了一句话……那天钟好像也停了一下。还是我记错了？」', '|下面一行新写的字：「……骗你的，不怕黑。快点来。」']); bt.addClue('lastyear'); this.busy = false; },
     };
     await L[s.item](); if (!bt.alive(tok)) return;
   }
@@ -151,7 +151,7 @@ export class Survival extends Phaser.Scene {
     autoWalk(p, p.spr, BT().G.gender === 'f' ? 'tMeF' : 'tMe', this.time.now / 1000); p.lan.setPosition(p.x + 34 * (p.fx < 0 ? -1 : 1), p.y - 70).setDepth(p.y + 1).setVisible(true).setTint(this.lamp ? 0xffffff : 0x5a5a6a);
     const rt = this.dark, L = this.light; rt.clear(); rt.fill(0x05070f, .78 + this.wind * .1);
     const stamp = (x: number, y: number, s: number) => { L.setScale(s); rt.erase(L, x - cam.scrollX, y - cam.scrollY); };
-    stamp(p.x, p.y - 60, this.lamp ? 3.4 * (BT().hasItem('lantern2') ? 1.3 : 1) * (.6 + .4 * this.fuel / 100) : 1.1);
+    stamp(p.x, p.y - 60, this.lamp ? 3.4 * (BT().equipped('lantern2') ? 1.3 : 1) * (.6 + .4 * this.fuel / 100) : 1.1);
     for (const q of this.lamps) if (q.on) stamp(q.x, q.y, 2.2 + Math.sin(this.time.now / 200 + q.i) * .1);
     for (const s of this.shelters) stamp(s.x, s.y - 40, 2.6);
     const g = this.hud.g; g.clear(); const bar = (y: number, v: number, c: number) => { g.fillStyle(0x10141f, .8).fillRect(40, y, 360, 18); g.fillStyle(c, 1).fillRect(40, y, 360 * v, 18); };
