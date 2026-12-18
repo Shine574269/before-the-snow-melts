@@ -35,7 +35,7 @@ export class Boss extends Phaser.Scene {
     bt.AU.play(null); this.intro();
   }
   // gear is read here at the start AND again whenever you leave the pause menu after changing equipment or difficulty
-  pMax = 6; eqv = '';
+  pMax = 6; eqv = ''; elapsed = 0;
   computeGear(first = false) {
     const bt = BT(), has = (k: string) => bt.equipped(k), sch = (x: string) => bt.schoolOn(x), df = bt.diff(), ch = bt.G.cho || {};
     this.gear = { sword: (has('sword3') ? 1.6 : has('sword2') ? 1.3 : 1) * (has('emberCharm') ? .85 : 1) * (has('glassHeart') ? 1.25 : 1) * (sch('ice') ? 1.15 : 1), shot: (has('steady') ? 1.3 : 1) * (has('glassHeart') ? 1.25 : 1), bell: (has('bell') ? 1.2 : 1) * (sch('twin') ? 1.4 : 1), thread: has('twinThread'), ember: (has('frostRing') ? .85 : 1) * (sch('fire') ? 1.25 : 1), rewinds: (this.lv('rewind') ? 1 : 0) + (has('keychain') ? 1 : 0), set: bt.setDone('manc'), fire: (has('scarf') ? 1.25 : 1) * (bt.setDone('manc') ? 1.3 : 1) * (has('emberCharm') ? 1.4 : 1) * (sch('fire') ? 1.25 : 1) };
@@ -59,6 +59,7 @@ export class Boss extends Phaser.Scene {
   update(_t: number, dms: number) {
     const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .04);
     if (!bt.paused() && bt.eqv() !== this.eqv) this.computeGear(false);
+    if (!bt.paused() && !this.done) this.elapsed += dt;
     if (this.night) { this.dGlow.glow.setPosition(this.ds.x, this.ds.y - 70); this.pGlow.glow.setPosition(this.ps.x, this.ps.y - 70); this.night.update(); }
     if (!bt.paused() && !this.busy && !bt.UI.active()) this.step(dt);
     this.render(dt);
@@ -191,6 +192,7 @@ export class Boss extends Phaser.Scene {
     this.night?.setWeather('dawn');
     if (bt.G.run) { bt.G.run.perf = (bt.G.run.perf || 0) + this.perfect + this.syncHits; }
     await bt.say(['|钟声重新响了起来。一下，又一下，和心跳一样的节奏。', '|窗外，整座曼彻斯特的灯，一片一片地亮了回来。', 'yao|……我们，还活着？', 'me|嗯。两个人都在。', '|Dream 口袋里那块停在 04:08 的怀表，滴答一声，重新走了起来。', 'yao|……它动了。', 'yao|谢谢你今晚陪我把时间修好，搭档。']); if (!bt.alive(tok)) return;
+    if (bt.mode() === 'boss') { await bt.fade(1, 1.2); bt.modeDone('boss', { t: this.elapsed }); return; }
     bt.addMem('heart'); bt.bond(10); await bt.fade(1, 1.2); bt.nextCh(9);
   }
   pop(s: string, c: string) { const tx = this.add.text(this.p.x, this.p.y - 160, s, { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '36px', fontStyle: '700', color: c, stroke: '#0a0618', strokeThickness: 6 }).setOrigin(.5).setDepth(60); this.tweens.add({ targets: tx, y: tx.y - 70, alpha: 0, duration: 900, onComplete: () => tx.destroy() }); }
