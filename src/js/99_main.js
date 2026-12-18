@@ -23,7 +23,7 @@ function buildMenu(){const cont=$('#bCont'),sel=$('#chsel');sel.innerHTML='';
  cont.hidden=!(G.last>1&&!G.done);cont.textContent='继续 · 第 '+G.last+' 章';cont.onclick=()=>startCh(G.last);
  $('#bStart').textContent=G.unlocked>1?'重新开始':'开始旅程';$('#bStart').onclick=()=>showPick(true);
  $('#pickBack').onclick=()=>showPick(false);
- $('#bQuiz').hidden=!G.done;$('#bQuiz').onclick=async()=>{AU.init();$('#menu').hidden=true;await runQuiz(false);$('#menu').hidden=false};
+ $('#bModes').hidden=!G.done;$('#bModes').onclick=()=>{AU.init();openModes()};$('#modesClose').onclick=()=>{$('#modes').hidden=true};$('#bQuiz').hidden=!G.done;$('#bQuiz').onclick=async()=>{AU.init();$('#menu').hidden=true;await runQuiz(false);$('#menu').hidden=false};
  $('#bAlbum').hidden=!G.done;$('#bAlbum').onclick=()=>{AU.init();openAlbum(true)};
  $('#bBoard').onclick=showBoard;$('#bBoard').hidden=!G.done;$('#lbClose').onclick=()=>{$('#lbPanel').hidden=true;if(S&&S.ended){S.ended=false;toTitle()}};
  $('#menu .en').textContent=G.done?'Some dreams are worth remembering. · 有些梦，值得被记住。':'Before the Snow Melts';

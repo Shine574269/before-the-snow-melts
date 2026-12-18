@@ -41,22 +41,26 @@ export class Survival extends Phaser.Scene {
     for (const [x, y] of [[900, 3700], [1600, 3400], [1100, 3000], [2000, 2900], [1500, 2600], [2600, 2200], [1600, 2000], [2100, 1500], [1300, 1400]]) mk('shade', x, y);
     for (const [x, y] of [[1700, 2900], [2300, 2700], [1900, 2100], [2500, 1800], [1500, 1700], [2600, 1300]]) mk('moth', x, y);
     mk('tall', 1500, 2300, [[1200, 2350], [2300, 2350], [2300, 1800], [1200, 1800]]); mk('tall', 2400, 1350, [[1500, 1250], [2900, 1250]]);
-    const g = bt.G.gender === 'f' ? 'tMeF' : 'tMe';
+    const side = bt.mode() === 'dreamside'; this.side = side; const g = side ? 'tDream' : bt.G.gender === 'f' ? 'tMeF' : 'tMe';
+    if (side) { this.time.delayedCall(50, () => { this.duo.t1.setText('J  （冰是他的）'); this.duo.t2.setText('K  火焰驱散（耗灯油）'); }); this.lamps.forEach(q => { q.on = false; q.glow.setVisible(false); }); this.shops = []; this.shelters.forEach(s => { s.who = null; }); }
     this.p = { x: 560, y: 4200, fx: 0, fy: -1, spr: this.add.image(0, 0, g).setOrigin(.5, .92).setScale(1.2), lan: this.add.image(0, 0, 'lantern').setScale(1.6), pt: 0 };
     this.cameras.main.startFollow(this.p.spr, true, .1, .1);
     this.snow = this.add.graphics().setScrollFactor(0).setDepth(6000); for (let i = 0; i < 260; i++) this.flakes.push({ x: Math.random() * 1920, y: Math.random() * 1080, z: Math.random() });
     this.dark = this.add.renderTexture(0, 0, 1920, 1080).setOrigin(0).setScrollFactor(0).setDepth(5000); this.light = this.make.image({ key: 'light', add: false }).setOrigin(.5);
-    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,F,L,C,J,K,SHIFT', false); this.duo = new DuoHud(this, '冰封（耗体温）', '烧灯取暖（耗灯油）', 5, 4); this.duo.t2.setText('K  烧灯取暖（耗灯油）'); this.duo.t1.setX(1500); this.duo.t2.setX(1720);
+    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,F,L,C,J,K,V,ONE,TWO,THREE,SHIFT', false); this.duo = new DuoHud(this, '冰封（耗体温）', '烧灯取暖（耗灯油）', 5, 4); this.duo.t2.setText('K  烧灯取暖（耗灯油）'); this.duo.t1.setX(1500); this.duo.t2.setX(1720);
     const st = (s: number, c = '#ffffff') => ({ fontFamily: '"Noto Sans SC",sans-serif', fontSize: s + 'px', color: c, stroke: '#0a0c18', strokeThickness: 6 });
     this.hud.g = this.add.graphics().setScrollFactor(0).setDepth(7000); this.hud.t = this.add.text(40, 40, '', st(26)).setScrollFactor(0).setDepth(7001).setLineSpacing(14); this.hud.p = this.add.text(960, 940, '', st(30, '#ffe7b0')).setOrigin(.5).setScrollFactor(0).setDepth(7001);
     bt.AU.play(null); bt.AU.wind(.7); this.intro();
   }
   async intro() {
     const bt = BT(), tok = this.tok; await bt.fade(0, 1); if (!bt.alive(tok)) return;
+    if (this.side) { await bt.card('番外', '那几盏灯', 'Dream, Alone in the Blizzard', 2.6); if (!bt.alive(tok)) return;
+      await bt.say(['|【番外 · Dream 视角】雪崩过后，Dream 一个人醒在另一条街上。', 'yao|……人呢？', 'yao|提灯在他手里。那他至少看得见。', 'yao|我看不见他。但他能看见灯。', 'yao|——那我就把回钟楼的路，一盏一盏点亮。']); if (!bt.alive(tok)) return;
+      bt.hint('<kbd>WASD</kbd> 移动 · 走到灭着的路灯旁按 <kbd>E</kbd> 点亮 · <kbd>K</kbd> 火焰驱散身边的影子（耗灯油）· 一路点到钟楼', 10); this.busy = false; return; }
     await bt.card('CHAPTER 06', '失散', 'Alone in the Blizzard', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|雪崩过后，你一个人醒在陌生的街口。', '|Dream 不见了。手里只剩她塞给你的提灯。', '|风雪里，远处有一盏灯亮着。又一盏。——是她点的吗？', 'me|……Dream？']); if (!bt.alive(tok)) return;
     await ruleCard('surv', ['Dream 不在身边，但她的火在你手里的提灯里。这一章，冰和火变成了三样要分配的资源：体温、灯油、光。', '按 J：冰封。把身边的怪物冻住几秒——但寒气会带走你的体温。', '按 K：把灯油倒进提灯里猛烧一阵，体温大幅回升——但灯油是照明用的。', '开着灯安全，但会引来飞蛾、更费油；关了灯省油，但影子会靠近。怎么分，由你决定。']); if (!bt.alive(tok)) return;
-    bt.hint('<kbd>WASD</kbd> 移动 · <kbd>F</kbd> 开/关提灯 · <kbd>J</kbd> 冰封（耗体温） · <kbd>K</kbd> 烧灯取暖（耗灯油） · 按住 <kbd>E</kbd> 搜索小店 · <kbd>C</kbd> 技能', 10);
+    bt.hint('<kbd>WASD</kbd> 移动 · <kbd>F</kbd> 开/关提灯 · <kbd>J</kbd> 冰封（耗体温） · <kbd>K</kbd> 烧灯取暖（耗灯油） · 按住 <kbd>E</kbd> 搜索小店 · <kbd>V</kbd> 制作 · <kbd>C</kbd> 技能', 10);
     this.busy = false; this.tip('temp', '好冷……体温在往下掉。前面有个避风处，里面有火。');
   }
   tip(id: string, line: string) { if (this.tips.has(id)) return; this.tips.add(id); BT().bark(line, 'me'); }
@@ -78,10 +82,12 @@ export class Survival extends Phaser.Scene {
     for (const q of this.prints) { q.t -= dt * (1 + this.wind); q.s.setAlpha(Math.max(0, q.t / 9) * .5); } this.prints = this.prints.filter(q => { if (q.t <= 0) { q.s.destroy(); return false; } return true; });
     if (JD(k.F) || this.edge('throw')) { this.lamp = !this.lamp && this.fuel > 0; bt.AU.sfx('blip', this.lamp ? 1200 : 600); if (this.lamp) this.tip('moth', '……那些发着白光的东西在往灯这边飞？'); else this.tip('dark', '关了灯，那些黑影就会靠近。'); }
     if (JD(k.C) || this.edge('tactic')) this.skillPanel();
+    if (!this.side && (JD(k.V) || this.edge('swappos'))) this.toggleBench(); if (this.bench) { [k.ONE, k.TWO, k.THREE].forEach((q: any, i: number) => { if (JD(q)) this.craft(i); }); }
     this.duo.update(dt);
-    if ((JD(k.J) || this.edge('shoot')) && !this.busy) { if (!this.duo.ready(this.duo.ice)) this.tip('icecd', '手还冻着……等一下。'); else if (this.temp < 15) this.tip('icecold', '太冷了，再用冰会冻僵的。'); else {
+    if (this.side) { this.sideStep(JD(k.E) || this.edge('act'), JD(k.K) || this.edge('dash'), JD(k.J) || this.edge('shoot')); }
+    else if ((JD(k.J) || this.edge('shoot')) && !this.busy) { if (!this.duo.ready(this.duo.ice)) this.tip('icecd', '手还冻着……等一下。'); else if (this.temp < 15) this.tip('icecold', '太冷了，再用冰会冻僵的。'); else {
       this.duo.use(this.duo.ice); this.temp -= 12; let n = 0; for (const m of this.mons) if (Math.hypot(m.x - p.x, m.y - p.y) < 420) { m.frz = m.kind === 'tall' ? 2 : 4; n++; } bt.AU.sfx('block', .6); this.cameras.main.flash(120, 160, 220, 255); reaction(this, p.x, p.y - 160, n ? '冰封 ×' + n : '冰封', '#bfe8ff'); } }
-    if ((JD(k.K) || this.edge('dash')) && !this.busy) { if (!this.duo.ready(this.duo.fire)) this.tip('firecd', '灯芯还在烧……'); else if (this.fuel < 15) this.tip('fuelno', '灯油不够了。'); else {
+    if (!this.side && (JD(k.K) || this.edge('dash')) && !this.busy) { if (!this.duo.ready(this.duo.fire)) this.tip('firecd', '灯芯还在烧……'); else if (this.fuel < 15) this.tip('fuelno', '灯油不够了。'); else {
       this.duo.use(this.duo.fire); this.fuel -= 15; this.temp = Math.min(100, this.temp + 35); for (const m of this.mons) if (Math.hypot(m.x - p.x, m.y - p.y) < 300 && (m.frz || 0) > 0) { m.frz = 0; m.x -= (p.x - m.x) * .6; m.y -= (p.y - m.y) * .6; reaction(this, m.x, m.y - 80, '融化 · 逃散', '#ffb060', 34); } bt.AU.sfx('boom', .4); reaction(this, p.x, p.y - 160, '烧灯取暖 +35', '#ffb060'); } }
     // resources
     const shelter = this.shelters.find(s => Math.hypot(s.x - p.x, s.y - p.y) < 150);
@@ -97,10 +103,11 @@ export class Survival extends Phaser.Scene {
     if (shop && (k.E.isDown || bt.held('act'))) { shop.t = (shop.t || 0) + dt; if (shop.t > 1.6) this.loot(shop); } else if (shop) shop.t = 0;
     // phases & ending
     const prog = 1 - (p.y - 600) / 3600; this.phase = prog > .75 ? 3 : prog > .45 ? 2 : prog > .2 ? 1 : 0;
-    if (Math.hypot(p.x - TOWER.x, p.y - 760) < 260 && !this.ended) this.ambush();
+    if (Math.hypot(p.x - TOWER.x, p.y - 760) < 260 && !this.ended) { if (this.side) this.sideEnd(); else this.ambush(); }
   }
   async loot(s: any) {
     const bt = BT(), tok = this.tok; s.done = true; bt.AU.sfx('pickup', .6);
+    { const M = this.mat; const got: string[] = []; for (const k of ['wood', 'cloth', 'oil']) if (Math.random() < .6) { const n = 1 + (Math.random() < .3 ? 1 : 0); M[k] += n; got.push({ wood: '木条', cloth: '布', oil: '油' }[k] + ' +' + n); } if (got.length) this.time.delayedCall(1200, () => bt.UI.toast('材料', got.join(' · ') + '（按 V 制作）')); }
     const L: Record<string, () => Promise<void>> = {
       fuel: async () => { this.fuel = Math.min(100, this.fuel + 45); bt.UI.toast('找到了', '灯油 +45'); },
       med: async () => { this.hp = Math.min(5, this.hp + 2); bt.UI.toast('找到了', '急救包 · 生命 +2'); },
@@ -142,6 +149,30 @@ export class Survival extends Phaser.Scene {
     c.add(this.add.text(960, 940, '按 C 关闭', { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '28px', color: '#8a9ac8' }).setOrigin(.5));
     const close = (e: KeyboardEvent) => { if (e.code === 'KeyC' || e.code === 'Escape') { this.input.keyboard!.off('keydown', close); c.destroy(); this.panel = null; } }; this.input.keyboard!.on('keydown', close);
   }
+  side = false; litN = 0; mat: Record<string, number> = { wood: 1, cloth: 1, oil: 0 }; bench: any = null; torches: any[] = [];
+  // 制作: scarce materials, three recipes, each one a different trade (a permanent light on the map / heat now / fuel later)
+  RECIPES = [{ n: '火把', need: { wood: 1, cloth: 1 }, d: '插在脚下：一处永久的光和暖，影子不敢靠近' }, { n: '暖宝宝', need: { cloth: 1, oil: 1 }, d: '体温 +40' }, { n: '灯油瓶', need: { oil: 2 }, d: '灯油 +35' }];
+  toggleBench() { if (this.bench) { this.bench.destroy(); this.bench = null; return; } const st = { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '28px', color: '#ffe7b0', stroke: '#0a0c18', strokeThickness: 6, lineSpacing: 12 } as any;
+    this.bench = this.add.text(960, 520, '', st).setOrigin(.5).setScrollFactor(0).setDepth(9900).setInteractive({ useHandCursor: true }).on('pointerdown', (ptr: any) => { const ly = ptr.y - (this.bench.y - this.bench.height / 2); const i = Math.floor((ly - 80) / 52); if (i >= 0 && i < 3) this.craft(i); }); this.paintBench(); }
+  paintBench() { if (!this.bench) return; const M = this.mat; this.bench.setText('制作台    木条 ' + M.wood + ' · 布 ' + M.cloth + ' · 油 ' + M.oil + '\n\n' + this.RECIPES.map((r, i) => (i + 1) + '  ' + r.n + '（' + Object.entries(r.need).map(([k, v]) => ({ wood: '木条', cloth: '布', oil: '油' } as any)[k] + '×' + v).join(' ') + '）  ' + r.d).join('\n') + '\n\n按 1/2/3 制作 · V 关闭'); }
+  craft(i: number) { const r = this.RECIPES[i], M = this.mat, bt = BT(); if (!Object.entries(r.need).every(([k, v]) => M[k] >= (v as number))) { bt.AU.sfx('miss', .4); return; } for (const [k, v] of Object.entries(r.need)) M[k] -= v as number; bt.AU.sfx('pickup', .6);
+    if (i === 0) { const p = this.p; this.add.image(p.x, p.y, 'tLamp').setOrigin(.5, 1).setDepth(p.y).setScale(.6); const glow = this.add.image(p.x, p.y - 100, 'tGlow').setDepth(4000).setBlendMode(Phaser.BlendModes.ADD).setScale(1.2); this.lamps.push({ x: p.x, y: p.y - 100, on: true, glow, i: 99 }); this.shelters.push({ x: p.x, y: p.y, torch: true }); reaction(this, p.x, p.y - 160, '火把', '#ffb060'); }
+    if (i === 1) this.temp = Math.min(100, this.temp + 40); if (i === 2) this.fuel = Math.min(100, this.fuel + 35); this.paintBench(); }
+  sideStep(light: boolean, fire: boolean, ice: boolean) {
+    const p = this.p, bt = BT(); if (this.busy) return; this.temp = Math.min(100, this.temp + .02); // she runs warm
+    if (ice) this.tip('noice', '冰是他的。我只会烧。');
+    if (light) { const q = this.lamps.find(q => !q.on && Math.hypot(q.x - p.x, q.y + 170 - p.y) < 190); if (q) { q.on = true; q.glow.setVisible(true); this.litN++; bt.AU.sfx('pickup', .7); this.cameras.main.flash(120, 255, 200, 120);
+        const L = ['……走散了。他手里有我的提灯，应该不会有事吧。', '我点一盏灯，他就能少走一段黑路。', '九月刚来的时候，我也是这样，一个人在路灯下面找路。', '那时候没人给我点灯。所以这次，换我来。', '手套……我把剩下那只也留在小店里了。他会看到的吧。', '他一定会跟着灯走。比任何定位算法都准。', '……其实我有点怕黑。别告诉他。', '如果他走错了路呢？……那就多点几盏。', '再往前就是钟楼了。'];
+        bt.bark(L[Math.min(L.length - 1, this.litN - 1)], 'yao', 3.5); } }
+    if (fire) { if (!this.duo.ready(this.duo.fire)) return; if (this.fuel < 10) { this.tip('nofuel2', '火……快烧不动了。'); return; } this.duo.use(this.duo.fire); this.fuel -= 10;
+      let n = 0; for (const m of this.mons) { const d = Math.hypot(m.x - p.x, m.y - p.y); if (d < 460) { m.frz = 2.5; m.x += (m.x - p.x) / (d || 1) * 220; m.y += (m.y - p.y) / (d || 1) * 220; n++; } }
+      bt.AU.sfx('boom', .5); this.cameras.main.flash(160, 255, 150, 70); reaction(this, p.x, p.y - 160, n ? '火焰驱散 ×' + n : '火焰', '#ffb060'); }
+  }
+  async sideEnd() {
+    const bt = BT(), tok = this.tok; this.ended = true; this.busy = true;
+    await bt.say(['|钟楼底下。Dream 回头看了一眼——一路点过来的灯，像一条发光的线。', this.litN >= 10 ? 'yao|……都点上了。这下他想走错都难。' : 'yao|还有几盏没点上……希望够了。', 'yao|我就在这里等他。', 'yao|要是他不来呢？', 'yao|……他会来的。', '|远处，有一盏小小的提灯，正跟着灯光一点一点靠近。']); if (!bt.alive(tok)) return;
+    await bt.fade(1, 1.2); bt.modeDone('dreamside', {});
+  }
   async ambush() {
     const bt = BT(), tok = this.tok; this.ended = true; this.busy = true; bt.AU.sfx('rumble', .6); this.cameras.main.shake(600, .01);
     for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; const c = this.add.container(this.p.x + Math.cos(a) * 300, this.p.y + Math.sin(a) * 220).setDepth(this.p.y); const g = this.add.graphics(); g.fillStyle(0x2a3050, .9).fillEllipse(0, -60, 70, 130).fillStyle(0x9fd8ff, 1).fillCircle(-12, -80, 6).fillCircle(12, -80, 6); c.add(g); this.tweens.add({ targets: c, x: this.p.x + Math.cos(a) * 140, y: this.p.y + Math.sin(a) * 100, duration: 2400 }); this.time.delayedCall(4200, () => { this.tweens.add({ targets: c, alpha: 0, duration: 400 }); }); }
@@ -155,7 +186,7 @@ export class Survival extends Phaser.Scene {
   drawSnow(dt: number) { const g = this.snow; g.clear(); for (const f of this.flakes) { f.x -= (300 + this.wind * 900) * dt * (.5 + f.z); f.y += (120 + f.z * 200) * dt; if (f.x < 0) f.x += 1920; if (f.y > 1080) f.y -= 1080; g.fillStyle(0xffffff, .5 + f.z * .5).fillRect(f.x, f.y, 2 + f.z * 6 + this.wind * 8, 2 + f.z * 2); } }
   render() {
     const p = this.p, cam = this.cameras.main; p.spr.setPosition(p.x, p.y).setDepth(p.y).setFlipX(p.fx < 0).setAlpha(this.inv > .8 ? .6 : 1);
-    autoWalk(p, p.spr, BT().G.gender === 'f' ? 'tMeF' : 'tMe', this.time.now / 1000); p.lan.setPosition(p.x + 34 * (p.fx < 0 ? -1 : 1), p.y - 70).setDepth(p.y + 1).setVisible(true).setTint(this.lamp ? 0xffffff : 0x5a5a6a);
+    autoWalk(p, p.spr, this.side ? 'tDream' : BT().G.gender === 'f' ? 'tMeF' : 'tMe', this.time.now / 1000); p.lan.setPosition(p.x + 34 * (p.fx < 0 ? -1 : 1), p.y - 70).setDepth(p.y + 1).setVisible(true).setTint(this.lamp ? 0xffffff : 0x5a5a6a);
     const rt = this.dark, L = this.light; rt.clear(); rt.fill(0x05070f, .78 + this.wind * .1);
     const stamp = (x: number, y: number, s: number) => { L.setScale(s); rt.erase(L, x - cam.scrollX, y - cam.scrollY); };
     stamp(p.x, p.y - 60, this.lamp ? 3.4 * (BT().equipped('lantern2') ? 1.3 : 1) * (.6 + .4 * this.fuel / 100) : 1.1);

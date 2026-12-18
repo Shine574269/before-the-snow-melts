@@ -18,6 +18,9 @@ const ITEMS={
  emberCharm:{n:'余烬护符',kind:'饰品',d:'Dream 的火蓄能 +40% · 代价：冰霜剑伤害 -15%',from:'老陈杂货铺',slot:'acc',sch:'fire'},
  twinThread:{n:'一根红线',kind:'饰品',d:'离 Dream 很近时伤害 +20% · 代价：离远了伤害 -15%',from:'礼品摊',slot:'acc',sch:'twin'},
  glassHeart:{n:'玻璃心',kind:'饰品',d:'所有伤害 +25% · 代价：最大生命 -1',from:'老陈杂货铺',slot:'acc',sch:''},
+ sledWax:{n:'雪橇 · 滑雪蜡',kind:'雪橇改装',d:'最高速度 +6%',from:'雪橇改装铺'},
+ sledEdge:{n:'雪橇 · 钢刃',kind:'雪橇改装',d:'抓地 +25%（冰路和冰湖上更稳）',from:'雪橇改装铺'},
+ sledFrame:{n:'雪橇 · 加固车架',kind:'雪橇改装',d:'撞击损伤 -40%',from:'雪橇改装铺'},
  juice:{n:'热苹果汁',kind:'任务',d:'街头艺人想要的',from:'热饮摊'},
 };
 const SETS={manc:{n:'曼城圣诞套装',need:['warmer','bell','beehat'],d:'Dream 的火蓄能 +30%，战斗开局多一层护盾'}};
@@ -54,9 +57,11 @@ const CHGOAL={
  9:['在雪融化之前',[]],
 };
 const ACHHINT={bees:'城里藏着八只蜜蜂',shopper:'唐人街后面好像有条小巷',kind:'路人们好像都有心事',aries:'抬头看看极光',nocrash:'一次都别撞',snowking:'打赢 Dream',spicy:'厨房里有一份隐藏菜单',maestro:'音乐会同步率 90%',p0408:'礼物盒的密码……她的生日？',setmanc:'暖手宝、小铃铛、蜜蜂帽',ss:'地牢评价拿到 SS',detective:'把九月的那一夜拼完整',bond100:'默契满格',roofshard:'有的碎片只有冰和火一起用才够得着',sledice:'赛道上的泥雪，冻住了会更快',steamturret:'冰炮台和火炮台放在相邻车厢'};
+const CHSTRUCT={1:['走路与对话','套圈 / 射击','支线 + 商店','射击高分 · 八只蜜蜂','委托顺序自由 · 秘密商店'],2:['跑跳滑铲','蹬墙 · 冲刺 · 完美落地','钩索 + 风 + 冰桥 / 托举','暴风雪追逐 + 救 Dream','冰桥接人 · 蒸汽升腾'],3:['做饭 + 调参','漂移 · 擦边','冰路 + 融冰墙 + 救援','雪崩 · 峡谷','改装与冻路的路线'],4:['各个摊位','雪球 · 厨房','冰火双声部','烟花设计','隐藏菜单 · 密码'],5:['射击 · 修理','冻结 → 碎冰 / 融化','炮台 + 补给 + 救援','首领波次','联合炮台 · 升级路线'],6:['体温 · 灯油 · 光','三种怪物','冰封 · 烧灯 · 制作','钟楼下被包围','火把位置 · 路线'],7:['冰霜剑 · 弹反','破防 · 元素反应','换人 · 换位 · 合击 · 流派','精英词缀 · 守卫','自由构筑'],8:['同步','镜像 · 交替','滑行 · 冰与火','回声','多种顺序'],9:['','','','','']};
 function journalHTML(){const box=document.createElement('div');box.className='jr';const ch=G.last||1;
  const sec=(t)=>{const h=document.createElement('h4');h.textContent=t;box.appendChild(h)};const row=(t,s,cls)=>{const e=document.createElement('div');e.className='jrow '+(cls||'');const a=document.createElement('b');a.textContent=t;e.appendChild(a);if(s){const p=document.createElement('span');p.textContent=s;e.appendChild(p)}box.appendChild(e)};
  const g=CHGOAL[ch]||CHGOAL[1];sec('主线 · 第 '+ch+' 章');row(g[0],'',G.done?'ok':'');
+ {const st=CHSTRUCT[ch];if(st&&st[0])row('本章结构','教学 '+st[0]+' → 掌握 '+st[1]+' → 组合 '+st[2]+' → 检验 '+st[3]+' → 创新 '+st[4])}
  const ach=G.ach||[];if(g[1].length){sec('本章挑战');for(const id of g[1]){const a=ACH[id];if(!a)continue;const got=ach.includes(id);row(got?a[0]:'？？？',got?a[1]:'提示：'+(ACHHINT[id]||'……'),got?'ok':'')}}
  sec('支线委托');let any=0;for(const k in SIDEQ){const s=quest(k);if(!s)continue;any=1;const q=SIDEQ[k];row(q.n+' · '+q.who,(q.st[s]||'')+(s==='done'?' → '+q.pay:''),s==='done'?'ok':'')}
  if(!any)row('还没有人拜托你','在第一章的城里，和路人多聊几句');
@@ -64,7 +69,7 @@ function journalHTML(){const box=document.createElement('div');box.className='jr
  return box}
 // ===== one difficulty setting for every chapter =====
 const DIFF={story:{n:'故事',d:'生命 +2 · 敌人更脆 · 暴雪不那么冷',hp:2,foe:.7,temp:.6},normal:{n:'标准',d:'推荐',hp:0,foe:1,temp:1},hard:{n:'挑战',d:'生命 -1 · 敌人更硬 · 暴雪更冷',hp:-1,foe:1.35,temp:1.3}};
-function diff(){return DIFF[G.diff]||DIFF.normal}
+function diff(){const d=DIFF[G.diff]||DIFF.normal,n=G.ngp||0,e=(typeof MODE!=='undefined'&&MODE==='endless')?(MODEDATA.floor||1)-1:0;return (n||e)?Object.assign({},d,{foe:d.foe*(1+.3*n)*(1+.25*e)}):d}
 function diffHTML(){const box=document.createElement('div');box.className='dif';const l=document.createElement('span');l.textContent='难度';box.appendChild(l);
  for(const k in DIFF){const b=document.createElement('button');b.className='btn'+((G.diff||'normal')===k?' main':'');b.textContent=DIFF[k].n;b.title=DIFF[k].d;b.onclick=e=>{e.stopPropagation();G.diff=k;save();noteDiff();box.replaceWith(diffHTML());UI.toast('难度：'+DIFF[k].n,DIFF[k].d+'（继续游戏后立即生效，敌人血量从下一波起 · 本局按玩过的最低难度计入排行榜）')};box.appendChild(b)}return box}
 // ===== equipment: six slots, trade-offs, and three schools (冰 / 火 / 双生) — the build is the player's choice =====
