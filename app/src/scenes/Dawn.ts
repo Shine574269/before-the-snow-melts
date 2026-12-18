@@ -1,6 +1,6 @@
 // CHAPTER 09 — 在雪融化之前 · Piccadilly at dawn. The same goodbye, now in light.
 import Phaser from 'phaser';
-import { makeTownTextures } from '../townArt';
+import { makeTownTextures , autoWalk } from '../townArt';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080, GY = 840;
@@ -21,6 +21,7 @@ export class Dawn extends Phaser.Scene {
   async run() {
     const bt = BT(), tok = this.tok, ok = () => bt.alive(tok);
     await bt.fade(0, 1.6); if (!ok()) return; await bt.card('CHAPTER 09', '在雪融化之前', 'Before the Snow Melts', 3); if (!ok()) return;
+    await bt.cg('dawn', '天亮了。雪变得很轻，像是不舍得落地。'); if (!ok()) return;
     this.tweens.add({ targets: this.me, x: 980, duration: 4200 }); this.tweens.add({ targets: this.yao, x: 1080, duration: 4400 }); await this.wait(4.6); if (!ok()) return;
     this.me.y = GY - 18; this.yao.y = GY - 18;
     await bt.say(['|Piccadilly 站。危机解除了，雪变得很轻，像是不舍得落地。', 'yao|调度员说，列车二十分钟后重新发车。', 'yao|我们终于有时间坐下来了。', 'me|今晚好长。', 'yao|嗯。跑过了屋顶，坐过了雪橇，还把市政厅的大钟敲醒了。', 'yao|这些写进 CPD 报告里，老师会信吗？', 'yao|要看看吗？我们一路留下的东西。']); if (!ok()) return;
@@ -55,7 +56,8 @@ export class Dawn extends Phaser.Scene {
     await bt.fade(1, 2.5); bt.finishGame();
   }
   update(_t: number, dms: number) {
-    const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .05), t = this.time.now / 1000; this.sun = Math.min(1, this.sun + dt / 120);
+    const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .05), t = this.time.now / 1000;
+    autoWalk(this, this.me, bt.G.gender === 'f' ? 'tMeF' : 'tMe', t); autoWalk(this.yao, this.yao, 'tDream', t); this.sun = Math.min(1, this.sun + dt / 120);
     if (this.train.out) { this.train.v += dt * 300; this.train.x -= this.train.v * dt; } else this.train.x += (this.train.tx - this.train.x) * Math.min(1, dt * 1.1);
     if (this.stay) { this.stayT += dt; this.lineT -= dt; if (this.lineT <= 0) { this.lineT = Phaser.Math.FloatBetween(16, 26); bt.bark(Phaser.Utils.Array.GetRandom(['雪好像小了。', '听，钟声。', '下学期的设计项目，我们一组吧？', '下次一起打瓦吧，我带你上分。', '冠军赛那天，一起看比赛？', '回国第一件事：吃一碗超辣的拉面。不放香菜。', '春节的时候，唐人街有舞龙。一起去看？', '英国人圣诞节吃百果馅饼，我还是更想吃饺子。'])); } if (this.stayT > 8) bt.showStay(); if (!bt.UI.album && (bt.hit('act') || Phaser.Input.Keyboard.JustDown(this.input.keyboard!.addKey('E', false)))) bt.openAlbum(); }
     const g = this.g; g.clear();

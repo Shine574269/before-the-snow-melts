@@ -144,6 +144,7 @@ export class Rooftop extends Phaser.Scene {
   }
   async finish() {
     const bt = BT(), tok = this.tok; this.ended = true; this.busy = true; bt.addMem('bell'); bt.bond(2);
+    await bt.cg('roof', 'Northern Quarter 的屋顶上，雪是横着飞的。整座城在脚下亮着。'); if (!bt.alive(tok)) return;
     await bt.say(['|最后一个屋顶的尽头挂着一串小铃铛。Dream 顺手摘了下来。', 'yao|完美落地 ' + this.perfectN + ' 次。……可以啊，有点东西。', 'yao|前面就是 Deansgate。下面停着一架雪橇——']); if (!bt.alive(tok)) return; await bt.fade(1, .5); bt.nextCh(3);
   }
   render() {

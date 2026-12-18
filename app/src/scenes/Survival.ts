@@ -1,7 +1,7 @@
 // CHAPTER 06 — 失散 · alone in the blizzard. Body heat, lantern fuel and health pull against each other.
 // Light drives the shades away but draws the moths in; the tall one can only be avoided.
 import Phaser from 'phaser';
-import { makeTownTextures, building } from '../townArt';
+import { makeTownTextures, building , autoWalk } from '../townArt';
 
 const BT = () => (window as any).BT;
 const WW = 4400, WH = 4400, TOWER = { x: 2200, y: 380 };
@@ -141,12 +141,14 @@ export class Survival extends Phaser.Scene {
     await bt.say(['|钟楼底下，雪魇从四面八方围了过来。', '|提灯的火苗缩成了一粒豆。', 'me|……被包围了。']); if (!bt.alive(tok)) return;
     this.cameras.main.flash(500, 255, 160, 80); bt.AU.sfx('boom', .8); this.lamp = true; this.fuel = 100; this.temp = 100;
     await new Promise(r => this.time.delayedCall(900, r)); if (!bt.alive(tok)) return;
+    await bt.cg('reunion', '一道火光从背后扫过来。有人提着灯，跑了回来。'); if (!bt.alive(tok)) return;
     bt.bond(4); await bt.say(['|一道火光从背后扫过来，雪魇尖叫着散开。', 'yao|怎么又把自己搞成这样？', 'yao|在钟楼下面等你半天，看你那盏灯一直不动，就跑回来了。', 'me|手套。你剩下的那只，你也留给我了。', 'yao|……你一路捡过来的？留着吧，到站再还。', 'yao|我就知道你会跟着灯走。比任何定位算法都准。', '|你打开技能界面——那些灰掉的格子，一格一格重新亮了起来。', 'yao|钟楼的大门被冰封死了。……市政厅地下有维多利亚时代的检修隧道，一直通到钟楼底部。', 'yao|我提灯，你开路。']);
     if (!bt.alive(tok)) return; await bt.fade(1, .6); bt.nextCh(7);
   }
   drawSnow(dt: number) { const g = this.snow; g.clear(); for (const f of this.flakes) { f.x -= (300 + this.wind * 900) * dt * (.5 + f.z); f.y += (120 + f.z * 200) * dt; if (f.x < 0) f.x += 1920; if (f.y > 1080) f.y -= 1080; g.fillStyle(0xffffff, .5 + f.z * .5).fillRect(f.x, f.y, 2 + f.z * 6 + this.wind * 8, 2 + f.z * 2); } }
   render() {
-    const p = this.p, cam = this.cameras.main; p.spr.setPosition(p.x, p.y).setDepth(p.y).setFlipX(p.fx < 0).setAlpha(this.inv > .8 ? .6 : 1); p.lan.setPosition(p.x + 34 * (p.fx < 0 ? -1 : 1), p.y - 70).setDepth(p.y + 1).setVisible(true).setTint(this.lamp ? 0xffffff : 0x5a5a6a);
+    const p = this.p, cam = this.cameras.main; p.spr.setPosition(p.x, p.y).setDepth(p.y).setFlipX(p.fx < 0).setAlpha(this.inv > .8 ? .6 : 1);
+    autoWalk(p, p.spr, BT().G.gender === 'f' ? 'tMeF' : 'tMe', this.time.now / 1000); p.lan.setPosition(p.x + 34 * (p.fx < 0 ? -1 : 1), p.y - 70).setDepth(p.y + 1).setVisible(true).setTint(this.lamp ? 0xffffff : 0x5a5a6a);
     const rt = this.dark, L = this.light; rt.clear(); rt.fill(0x05070f, .78 + this.wind * .1);
     const stamp = (x: number, y: number, s: number) => { L.setScale(s); rt.erase(L, x - cam.scrollX, y - cam.scrollY); };
     stamp(p.x, p.y - 60, this.lamp ? 3.4 * (BT().hasItem('lantern2') ? 1.3 : 1) * (.6 + .4 * this.fuel / 100) : 1.1);

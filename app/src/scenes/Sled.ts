@@ -220,6 +220,7 @@ export class Sled extends Phaser.Scene {
     if (bt.G.run) bt.G.run.pts = (bt.G.run.pts || 0) + this.nearN * 40 + this.landN * 120 + Math.max(0, Math.round(3000 - t * 10));
     await bt.say(['|雪橇冲出峡谷，在雪地上滑出很长很长一段，终于停了。', 'yao|呼……我们刚才……飞起来了吧？', 'yao|用时 ' + t.toFixed(1) + ' 秒。擦边 ' + this.nearN + ' 次，完美落地 ' + this.landN + ' 次。', 'yao|PID 调得不错嘛。期末考要是这么调就好了。', 'yao|走吧，前面是 Castlefield 的运河。']);
     if (!bt.alive(tok)) return;
+    await bt.cg('aurora', '曼彻斯特很少能看见极光。今晚它在头顶亮了很久——白羊座在里面。'); if (!bt.alive(tok)) return;
     await bt.say(['|雪橇停在 Deansgate 的尽头。远处，市政厅的钟楼下灯火通明。', 'yao|是圣诞市集！Albert Square 那边还没散！', 'yao|离下一班车还早……去逛逛？', 'me|你已经在往那边走了。', 'yao|——快点跟上！']);
     if (!bt.alive(tok)) return; await bt.fade(1, .5); bt.nextCh(4);
   }

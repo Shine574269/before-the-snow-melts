@@ -9,11 +9,13 @@ const lin = (g: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1
 function rr(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) { g.beginPath(); g.roundRect(x, y, w, h, r); }
 
 // characters: bigger, brighter chibis seen from 3/4 front
-export function person(g: CanvasRenderingContext2D, o: { coat: string; scarf: string; hair: string; skin?: string; hat?: string; pom?: string; long?: boolean; w?: number }) {
-  const s = (o.w || 96) / 96; g.save(); g.scale(s, s);
+export function person(g: CanvasRenderingContext2D, o: { coat: string; scarf: string; hair: string; skin?: string; hat?: string; pom?: string; long?: boolean; w?: number; f?: number }) {
+  const s = (o.w || 96) / 96; g.save(); g.scale(s, s); const f = o.f ?? -1, la = f < 0 ? 0 : [0, -7, 0, 5][f], lb = f < 0 ? 0 : [0, 5, 0, -7][f], bob = f < 0 ? 0 : [0, -2, 0, -2][f]; g.translate(0, bob);
   g.fillStyle = 'rgba(30,40,90,.25)'; g.beginPath(); g.ellipse(48, 132, 30, 9, 0, 0, 6.283); g.fill();
-  g.fillStyle = '#2a2a48'; rr(g, 32, 106, 13, 26, 5); g.fill(); rr(g, 51, 106, 13, 26, 5); g.fill();
+  g.fillStyle = '#2a2a48'; rr(g, 32, 106 + la, 13, 26 - la * .5, 5); g.fill(); rr(g, 51, 106 + lb, 13, 26 - lb * .5, 5); g.fill();
+  g.fillStyle = '#3a2a2a'; rr(g, 30, 128 + la * .6, 17, 7, 3); g.fill(); rr(g, 49, 128 + lb * .6, 17, 7, 3); g.fill();
   g.fillStyle = lin(g, 20, 60, 76, 120, [[0, o.coat], [1, shade(o.coat, -.25)]]); rr(g, 22, 60, 52, 56, 18); g.fill();
+  g.fillStyle = shade(o.coat, -.15); g.save(); g.translate(22, 66); g.rotate((lb) * .05); rr(g, -8, 0, 12, 38, 6); g.fill(); g.restore(); g.save(); g.translate(74, 66); g.rotate((la) * .05); rr(g, -4, 0, 12, 38, 6); g.fill(); g.restore();
   g.fillStyle = o.scarf; rr(g, 26, 58, 44, 13, 6); g.fill(); rr(g, 54, 64, 11, 26, 4); g.fill();
   g.fillStyle = 'rgba(255,255,255,.35)'; rr(g, 26, 58, 44, 4, 2); g.fill();
   g.fillStyle = o.skin || '#ffe2cc'; g.beginPath(); g.arc(48, 38, 25, 0, 6.283); g.fill();
@@ -41,7 +43,7 @@ export const NPCS: Record<string, any> = {
 };
 
 export function makeTownTextures(sc: Phaser.Scene) {
-  for (const k in NPCS) tex(sc, k, 96, 144, (g) => person(g, NPCS[k]));
+  for (const k in NPCS) { tex(sc, k, 96, 144, (g) => person(g, NPCS[k])); if (k === 'tMe' || k === 'tMeF' || k === 'tDream') for (let f = 0; f < 4; f++) tex(sc, k + '_w' + f, 96, 144, (g) => person(g, { ...NPCS[k], f })); }
   // fresh snow ground with sparkles
   tex(sc, 'tSnow', 512, 512, (g, w, h) => {
     g.fillStyle = '#f4f8ff'; g.fillRect(0, 0, w, h);
@@ -119,3 +121,7 @@ export function building(sc: Phaser.Scene, key: string, w: number, h: number, st
     if (label) { g.fillStyle = 'rgba(30,30,60,.75)'; rr(g, w / 2 - label.length * 12 - 14, roofH + face * .5 - 22, label.length * 24 + 28, 40, 12); g.fill(); g.fillStyle = '#ffffff'; g.font = 'bold 24px "Noto Sans SC",sans-serif'; g.textAlign = 'center'; g.fillText(label, w / 2, roofH + face * .5 + 6); }
   });
 }
+
+// swap to walking frames while moving
+export function walk(spr: Phaser.GameObjects.Image, base: string, moving: boolean, t: number) { spr.setTexture(moving ? base + '_w' + (Math.floor(t * 8) % 4) : base); }
+export function autoWalk(o: any, spr: Phaser.GameObjects.Image, base: string, t: number) { const m = Math.hypot(spr.x - (o._wx ?? spr.x), spr.y - (o._wy ?? spr.y)) > .6; o._wx = spr.x; o._wy = spr.y; o._wm = m ? .12 : (o._wm || 0) - .016; walk(spr, base, o._wm > 0, t); }
