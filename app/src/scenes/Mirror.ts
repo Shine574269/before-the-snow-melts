@@ -13,6 +13,7 @@ const LINES = [
   ['yao|第二层的镜子是反的。你往左，我往右。', 'yao|镜像映射，x 变成 -x。线性变换，别慌。'],
   ['yao|这一层可以分开行动了——按空格切换你控制谁。', 'yao|你那边的机关开我这边的门，我这边的机关开你那边的门。分布式协作。'],
   ['yao|地板没有摩擦了……一动就停不下来。', 'yao|紫色的门是空间折叠，进去会从另一扇出来。', 'yao|想清楚再动——一旦启动，系统就停不下来。'],
+  ['yao|这一层……镜子两边的地面不一样。你那边有冰墙，我这边是水。', 'yao|你的冰能把我这边的水冻成路，我的火能把你那边的冰墙烧开。', 'yao|可是火也会把冰路烧回水——顺序很重要。按空格切换控制。'],
   ['yao|最后一层。三块机关要同时踩下。', 'yao|可我们只有两个人……', 'yao|……不对。按 E 录下你的动作，再按 E 时间倒回，过去的你会再走一遍。', 'yao|过去的你也是你。三个智能体，一个目标。'],
 ];
 
@@ -46,7 +47,7 @@ export class Mirror extends Phaser.Scene {
     this.busy = true; this.place(true);
     await bt.card('LAYER ' + (i + 1), this.L.name, '', 1.6); if (!bt.alive(tok)) return;
     await bt.say(LINES[i]); if (!bt.alive(tok)) return;
-    bt.hint(this.L.tip + '<br><kbd>方向键</kbd> 移动 · <kbd>Z</kbd> 撤销 · <kbd>R</kbd> 重来' + (this.L.rule === 'switch' ? ' · <kbd>空格</kbd> 切换' : '') + (this.L.rule === 'echo' ? ' · <kbd>E</kbd> 录制 / 回溯' : ''), 12);
+    bt.hint(this.L.tip + '<br><kbd>方向键</kbd> 移动 · <kbd>Z</kbd> 撤销 · <kbd>R</kbd> 重来' + (this.L.rule === 'switch' || this.L.rule === 'elem' ? ' · <kbd>空格</kbd> 切换' : '') + (this.L.rule === 'echo' ? ' · <kbd>E</kbd> 录制 / 回溯' : ''), 12);
     this.busy = false;
   }
   find(g: string[], c: string): V { for (let y = 0; y < g.length; y++) { const x = g[y].indexOf(c); if (x >= 0) return [x, y]; } return [0, 0]; }
@@ -57,16 +58,19 @@ export class Mirror extends Phaser.Scene {
     if (side === 'L') return this.all(this.gr, 'a').some(q => this.at(q, this.d));
     return this.all(this.gl, 'b').some(q => this.at(q, this.p));
   }
-  blocked(side: 'L' | 'R', x: number, y: number) { const g = side === 'L' ? this.gl : this.gr; const c = g[y]?.[x]; if (!c || c === '#') return true; if (c === 'A' && side === 'L') return !this.doorOpen('L'); if (c === 'B' && side === 'R') return !this.doorOpen('R'); if (c === 'D') return !this.doorOpen(side); return false; }
+  blocked(side: 'L' | 'R', x: number, y: number) { const g = side === 'L' ? this.gl : this.gr; const c = g[y]?.[x]; if (!c || c === '#' || c === 'F' || c === 'W') return true; if (c === 'A' && side === 'L') return !this.doorOpen('L'); if (c === 'B' && side === 'R') return !this.doorOpen('R'); if (c === 'D') return !this.doorOpen(side); return false; }
   step(side: 'L' | 'R', v: V, d: V): V {
     let [x, y] = v; const g = side === 'L' ? this.gl : this.gr;
     if (this.L.rule === 'slide') { while (!this.blocked(side, x + d[0], y + d[1])) { x += d[0]; y += d[1]; if (g[y][x] === 'O') { const o = this.all(g, 'O').find(q => q[0] !== x || q[1] !== y); if (o) { [x, y] = o; } break; } } return [x, y]; }
     return this.blocked(side, x + d[0], y + d[1]) ? [x, y] : [x + d[0], y + d[1]];
   }
   act(dir: string) {
-    const bt = BT(); const d = DIR[dir]; this.hist.push({ p: [...this.p], d: [...this.d], ctrl: this.ctrl, echo: this.echo ? { ...this.echo, pos: [...this.echo.pos] } : null, rec: { ...this.rec, moves: [...this.rec.moves] }, latched: this.latched });
+    const bt = BT(); const d = DIR[dir]; this.hist.push({ gl: this.gl.slice(), gr: this.gr.slice(), p: [...this.p], d: [...this.d], ctrl: this.ctrl, echo: this.echo ? { ...this.echo, pos: [...this.echo.pos] } : null, rec: { ...this.rec, moves: [...this.rec.moves] }, latched: this.latched });
     const r = this.L.rule;
-    if (r === 'switch') { if (this.ctrl === 0) this.p = this.step('L', this.p, d); else this.d = this.step('R', this.d, d); }
+    if (r === 'switch' || r === 'elem') { const p0 = this.p, d0 = this.d; if (this.ctrl === 0) this.p = this.step('L', this.p, d); else this.d = this.step('R', this.d, d);
+      if (r === 'elem') { const sw = (g: string[], a: string, b: string) => g.map(row => row.split(a).join(b));
+        if (!this.at(p0, this.p) && this.gl[this.p[1]][this.p[0]] === 'c') { this.gr = sw(this.gr, 'W', 'i'); this.cameras.main.flash(160, 160, 220, 255); bt.AU.sfx('block', .6); bt.bark('冻住了！我这边的水变成路了。'); }
+        if (!this.at(d0, this.d) && this.gr[this.d[1]][this.d[0]] === 'h') { this.gl = sw(this.gl, 'F', 'f'); const had = this.gr.some(row => row.includes('i')); this.gr = sw(this.gr, 'i', 'W'); this.cameras.main.flash(160, 255, 170, 90); bt.AU.sfx('boom', .5); bt.bark(had ? '你那边的冰墙烧开了！……可我这边的冰路也化了。' : '你那边的冰墙烧开了！'); } } }
     else { this.p = this.step('L', this.p, d); this.d = this.step('R', this.d, r === 'mirror' ? [-d[0], d[1]] : d); }
     if (r === 'echo') { if (this.rec.on) this.rec.moves.push(dir); if (this.echo && this.echo.i < this.echo.moves.length) { this.echo.pos = this.step('L', this.echo.pos, DIR[this.echo.moves[this.echo.i]]); this.echo.i++; } this.checkPlates(); }
     this.moves++; bt.AU.sfx('blip', 700 + (this.moves % 5) * 80); this.place(false); this.check();
@@ -81,9 +85,9 @@ export class Mirror extends Phaser.Scene {
     if (this.at(this.p, this.find(this.gl, 'G')) && this.at(this.d, this.find(this.gr, 'G'))) {
       this.busy = true; bt.AU.sfx('perfect'); this.cameras.main.flash(400, 255, 240, 200); bt.bond(2);
       await new Promise(r => this.time.delayedCall(700, r)); if (!bt.alive(tok)) return;
-      const praise = ['可以啊，有点东西。', '完美同步！', '我们配合得越来越好了。', '……这都能想到？', '过去的你，现在的你，还有我。'];
+      const praise = ['可以啊，有点东西。', '完美同步！', '我们配合得越来越好了。', '……这都能想到？', '冰和火，顺序对了就都是路。', '过去的你，现在的你，还有我。'];
       await bt.say(['yao|' + praise[this.lv] + '（' + this.moves + ' 步）']); if (!bt.alive(tok)) return;
-      if (this.lv < 4) this.loadLayer(this.lv + 1); else this.finish();
+      if (this.lv < (LEVELS as any).length - 1) this.loadLayer(this.lv + 1); else this.finish();
     }
   }
   async finish() {
@@ -96,7 +100,7 @@ export class Mirror extends Phaser.Scene {
     if (!this.rec.on) { this.rec = { on: true, start: { p: [...this.p], d: [...this.d] }, moves: [] }; this.echo = null; this.es.setVisible(false); bt.bark('开始录了——走吧。'); bt.AU.sfx('shield'); }
     else { const m = this.rec.moves.slice(); this.p = this.rec.start.p; this.d = this.rec.start.d; this.echo = { pos: [...this.rec.start.p] as V, moves: m, i: 0 }; this.rec.on = false; this.es.setVisible(true); this.cameras.main.flash(250, 160, 220, 255); bt.AU.sfx('toll', .6); bt.bark('时间倒回去了。过去的你会把刚才那 ' + m.length + ' 步再走一遍。'); this.place(false); }
   }
-  undo() { const h = this.hist.pop(); if (!h) return; this.p = h.p; this.d = h.d; this.ctrl = h.ctrl; this.echo = h.echo; this.rec = h.rec; this.latched = h.latched; this.es.setVisible(!!this.echo); this.moves = Math.max(0, this.moves - 1); this.place(false); }
+  undo() { const h = this.hist.pop(); if (!h) return; if (h.gl) { this.gl = h.gl; this.gr = h.gr; } this.p = h.p; this.d = h.d; this.ctrl = h.ctrl; this.echo = h.echo; this.rec = h.rec; this.latched = h.latched; this.es.setVisible(!!this.echo); this.moves = Math.max(0, this.moves - 1); this.place(false); }
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
   update(_t: number, dms: number) {
     const bt = BT(); if (!bt || !bt.alive(this.tok)) return; this.draw();
@@ -104,7 +108,7 @@ export class Mirror extends Phaser.Scene {
     const map: [string, any[]][] = [['up', [k.UP, k.W]], ['down', [k.DOWN, k.S]], ['left', [k.LEFT, k.A]], ['right', [k.RIGHT, k.D]]];
     for (const [dir, ks] of map) { const down = ks.some((q: any) => q.isDown) || bt.held(dir); const just = ks.some((q: any) => JD(q)) || this.edge(dir);
       if (just) { this.act(dir); this.rep = .28; this.heldDir = dir; } else if (down && this.heldDir === dir) { this.rep -= dms / 1000; if (this.rep <= 0) { this.rep = .13; this.act(dir); } } else if (!down && this.heldDir === dir) this.heldDir = ''; }
-    if ((JD(k.SPACE) || this.edge('jump')) && this.L.rule === 'switch') { this.ctrl = 1 - this.ctrl; bt.AU.sfx('blip', 1200); }
+    if ((JD(k.SPACE) || this.edge('jump')) && (this.L.rule === 'switch' || this.L.rule === 'elem')) { this.ctrl = 1 - this.ctrl; bt.AU.sfx('blip', 1200); }
     if (JD(k.E) || this.edge('act')) this.toggleRecord();
     if (JD(k.Z)) this.undo();
     if (JD(k.R)) { this.load2(); }
@@ -129,14 +133,20 @@ export class Mirror extends Phaser.Scene {
         if (c === 'G') { g.fillStyle(warm ? 0xffd47a : 0x9fd8ff, .55 + .25 * Math.sin(t * 3)).fillCircle(X + T / 2, Y + T / 2, 36); g.lineStyle(4, 0xffffff, 1).strokeCircle(X + T / 2, Y + T / 2, 36); }
         if (c === 'a' || c === 'b' || c === 'x') { const on = (c === 'b' && this.at([x, y], this.p)) || (c === 'a' && this.at([x, y], this.d)) || (c === 'x' && ((side === 0 && (this.at([x, y], this.p) || (this.echo && this.at([x, y], this.echo.pos)))) || (side === 1 && this.at([x, y], this.d)))); g.fillStyle(on ? 0x5affa0 : 0xff8a5a, 1).fillRoundedRect(X + 18, Y + 18, T - 36, T - 36, 10); g.lineStyle(3, 0x3a2a3a, .5).strokeRoundedRect(X + 18, Y + 18, T - 36, T - 36, 10); }
         if (c === 'A' || c === 'B' || c === 'D') { const open = this.doorOpen(c === 'B' ? 'R' : c === 'A' ? 'L' : (side ? 'R' : 'L')); if (!open) { g.fillStyle(0x9fe0ff, .9).fillRoundedRect(X + 6, Y + 6, T - 12, T - 12, 8); g.lineStyle(3, 0xffffff, .8); for (let i = 0; i < 3; i++) g.lineBetween(X + 20 + i * 25, Y + 10, X + 10 + i * 25, Y + T - 10); } else { g.lineStyle(3, 0x9fe0ff, .5).strokeRoundedRect(X + 6, Y + 6, T - 12, T - 12, 8); } }
+        if (c === 'F') { g.fillStyle(0xbfe8ff, .95).fillRoundedRect(X + 6, Y + 6, T - 12, T - 12, 12); g.fillStyle(0xffffff, .7).fillTriangle(X + 20, Y + 20, X + 50, Y + 20, X + 20, Y + 60); }
+        if (c === 'f') { g.fillStyle(0xbfe8ff, .25).fillCircle(X + T / 2, Y + T / 2, 30); }
+        if (c === 'W') { g.fillStyle(0x3a7ad8, .9).fillRect(X, Y, T, T); g.lineStyle(3, 0x9fd8ff, .8); for (let i = 0; i < 3; i++) g.lineBetween(X + 10, Y + 25 + i * 25 + Math.sin(t * 3 + i) * 4, X + T - 10, Y + 25 + i * 25 + Math.sin(t * 3 + i + 1) * 4); }
+        if (c === 'i') { g.fillStyle(0xd8f0ff, 1).fillRect(X, Y, T, T); g.lineStyle(2, 0xffffff, .9).lineBetween(X + 15, Y + 20, X + 60, Y + 70); }
+        if (c === 'c') { g.fillStyle(0x9fd8ff, .9).fillTriangle(X + T / 2, Y + 14, X + 22, Y + T / 2, X + T - 22, Y + T / 2).fillTriangle(X + T / 2, Y + T - 14, X + 22, Y + T / 2, X + T - 22, Y + T / 2); }
+        if (c === 'h') { g.fillStyle(0x6a3a2a, 1).fillRoundedRect(X + 22, Y + 56, T - 44, 26, 8); g.fillStyle(0xff9a4a, .9).fillTriangle(X + 30, Y + 58, X + T - 30, Y + 58, X + T / 2, Y + 18 + Math.sin(t * 9) * 5); }
         if (c === 'O') { for (let i = 0; i < 4; i++) { g.lineStyle(5, 0xc08aff, .9 - i * .2).strokeCircle(X + T / 2, Y + T / 2, 12 + i * 9 + Math.sin(t * 4 + i) * 3); } }
         if (c === 'P') { }
       }));
     });
     // which one is controlled
-    if (this.L.rule === 'switch') { const q = this.ctrl === 0 ? this.px(0, this.p) : this.px(1, this.d); g.lineStyle(5, 0xffffff, .9).strokeCircle(q.x, q.y + 10, 46 + Math.sin(t * 6) * 4); }
+    if (this.L.rule === 'switch' || this.L.rule === 'elem') { const q = this.ctrl === 0 ? this.px(0, this.p) : this.px(1, this.d); g.lineStyle(5, 0xffffff, .9).strokeCircle(q.x, q.y + 10, 46 + Math.sin(t * 6) * 4); }
     if (this.rec.on) { g.fillStyle(0xff3a4a, .6 + .4 * Math.sin(t * 8)).fillCircle(GX[0] + 30, GY - 60, 14); }
-    const ruleName = ({ sync: '同步', mirror: '镜像（左右相反）', switch: '交替（空格切换 · 当前：' + (this.ctrl ? 'Dream' : '你') + '）', slide: '无摩擦滑行', echo: this.rec.on ? '回声 · 录制中 ' + this.rec.moves.length + ' 步（再按 E 倒回）' : this.echo ? '回声 · 过去的你：第 ' + this.echo.i + '/' + this.echo.moves.length + ' 步' : '回声（按 E 开始录制）' } as any)[this.L.rule];
+    const ruleName = ({ elem: '冰与火（空格切换 · 当前：' + (this.ctrl ? 'Dream · 火' : '你 · 冰') + '）', sync: '同步', mirror: '镜像（左右相反）', switch: '交替（空格切换 · 当前：' + (this.ctrl ? 'Dream' : '你') + '）', slide: '无摩擦滑行', echo: this.rec.on ? '回声 · 录制中 ' + this.rec.moves.length + ' 步（再按 E 倒回）' : this.echo ? '回声 · 过去的你：第 ' + this.echo.i + '/' + this.echo.moves.length + ' 步' : '回声（按 E 开始录制）' } as any)[this.L.rule];
     this.hud.setText(this.L.name + '   ·   ' + ruleName + '   ·   ' + this.moves + ' 步');
   }
 }

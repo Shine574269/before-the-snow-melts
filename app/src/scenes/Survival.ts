@@ -1,15 +1,16 @@
 // CHAPTER 06 — 失散 · alone in the blizzard. Body heat, lantern fuel and health pull against each other.
 // Light drives the shades away but draws the moths in; the tall one can only be avoided.
 import Phaser from 'phaser';
+import { DuoHud, reaction, ruleCard } from '../core';
 import { makeTownTextures, building , autoWalk } from '../townArt';
 
 const BT = () => (window as any).BT;
 const WW = 4400, WH = 4400, TOWER = { x: 2200, y: 380 };
-interface Mon { kind: 'shade' | 'moth' | 'tall'; x: number; y: number; vx: number; vy: number; t: number; spr: Phaser.GameObjects.Container; path?: [number, number][]; pi?: number; alert?: number; }
+interface Mon { frz?: number; kind: 'shade' | 'moth' | 'tall'; x: number; y: number; vx: number; vy: number; t: number; spr: Phaser.GameObjects.Container; path?: [number, number][]; pi?: number; alert?: number; }
 
 export class Survival extends Phaser.Scene {
   constructor() { super('Survival'); }
-  tok = 0; p: any; keys: any; solid: { x: number; y: number; w: number; h: number }[] = []; temp = 100; fuel = 70; hp = 5; lamp = true; shelters: any[] = []; shops: any[] = []; lamps: any[] = []; mons: Mon[] = []; prints: any[] = []; dark!: Phaser.GameObjects.RenderTexture; light!: Phaser.GameObjects.Image; hud: any = {}; busy = true; phase = 0; wind = 0; snow!: Phaser.GameObjects.Graphics; flakes: any[] = []; prevHeld: Record<string, boolean> = {}; inv = 0; panel: Phaser.GameObjects.Container | null = null; ended = false; tips = new Set<string>();
+  tok = 0; duo: any; p: any; keys: any; solid: { x: number; y: number; w: number; h: number }[] = []; temp = 100; fuel = 70; hp = 5; lamp = true; shelters: any[] = []; shops: any[] = []; lamps: any[] = []; mons: Mon[] = []; prints: any[] = []; dark!: Phaser.GameObjects.RenderTexture; light!: Phaser.GameObjects.Image; hud: any = {}; busy = true; phase = 0; wind = 0; snow!: Phaser.GameObjects.Graphics; flakes: any[] = []; prevHeld: Record<string, boolean> = {}; inv = 0; panel: Phaser.GameObjects.Container | null = null; ended = false; tips = new Set<string>();
 
   create() {
     const bt = BT(); this.tok = bt.tok(); makeTownTextures(this);
@@ -45,7 +46,7 @@ export class Survival extends Phaser.Scene {
     this.cameras.main.startFollow(this.p.spr, true, .1, .1);
     this.snow = this.add.graphics().setScrollFactor(0).setDepth(6000); for (let i = 0; i < 260; i++) this.flakes.push({ x: Math.random() * 1920, y: Math.random() * 1080, z: Math.random() });
     this.dark = this.add.renderTexture(0, 0, 1920, 1080).setOrigin(0).setScrollFactor(0).setDepth(5000); this.light = this.make.image({ key: 'light', add: false }).setOrigin(.5);
-    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,F,L,C,SHIFT', false);
+    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,F,L,C,J,K,SHIFT', false); this.duo = new DuoHud(this, '冰封（耗体温）', '烧灯取暖（耗灯油）', 5, 4); this.duo.t2.setText('K  烧灯取暖（耗灯油）'); this.duo.t1.setX(1500); this.duo.t2.setX(1720);
     const st = (s: number, c = '#ffffff') => ({ fontFamily: '"Noto Sans SC",sans-serif', fontSize: s + 'px', color: c, stroke: '#0a0c18', strokeThickness: 6 });
     this.hud.g = this.add.graphics().setScrollFactor(0).setDepth(7000); this.hud.t = this.add.text(40, 40, '', st(26)).setScrollFactor(0).setDepth(7001).setLineSpacing(14); this.hud.p = this.add.text(960, 940, '', st(30, '#ffe7b0')).setOrigin(.5).setScrollFactor(0).setDepth(7001);
     bt.AU.play(null); bt.AU.wind(.7); this.intro();
@@ -54,7 +55,8 @@ export class Survival extends Phaser.Scene {
     const bt = BT(), tok = this.tok; await bt.fade(0, 1); if (!bt.alive(tok)) return;
     await bt.card('CHAPTER 06', '失散', 'Alone in the Blizzard', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|雪崩过后，你一个人醒在陌生的街口。', '|Dream 不见了。手里只剩她塞给你的提灯。', '|风雪里，远处有一盏灯亮着。又一盏。——是她点的吗？', 'me|……Dream？']); if (!bt.alive(tok)) return;
-    bt.hint('<kbd>WASD</kbd> 移动 · <kbd>F</kbd> 开/关提灯 · 按住 <kbd>E</kbd> 搜索小店 · <kbd>C</kbd> 查看技能 · 体温低了去有火桶的避风处', 10);
+    await ruleCard('surv', ['Dream 不在身边，但她的火在你手里的提灯里。这一章，冰和火变成了三样要分配的资源：体温、灯油、光。', '按 J：冰封。把身边的怪物冻住几秒——但寒气会带走你的体温。', '按 K：把灯油倒进提灯里猛烧一阵，体温大幅回升——但灯油是照明用的。', '开着灯安全，但会引来飞蛾、更费油；关了灯省油，但影子会靠近。怎么分，由你决定。']); if (!bt.alive(tok)) return;
+    bt.hint('<kbd>WASD</kbd> 移动 · <kbd>F</kbd> 开/关提灯 · <kbd>J</kbd> 冰封（耗体温） · <kbd>K</kbd> 烧灯取暖（耗灯油） · 按住 <kbd>E</kbd> 搜索小店 · <kbd>C</kbd> 技能', 10);
     this.busy = false; this.tip('temp', '好冷……体温在往下掉。前面有个避风处，里面有火。');
   }
   tip(id: string, line: string) { if (this.tips.has(id)) return; this.tips.add(id); BT().bark(line, 'me'); }
@@ -76,6 +78,11 @@ export class Survival extends Phaser.Scene {
     for (const q of this.prints) { q.t -= dt * (1 + this.wind); q.s.setAlpha(Math.max(0, q.t / 9) * .5); } this.prints = this.prints.filter(q => { if (q.t <= 0) { q.s.destroy(); return false; } return true; });
     if (JD(k.F) || this.edge('throw')) { this.lamp = !this.lamp && this.fuel > 0; bt.AU.sfx('blip', this.lamp ? 1200 : 600); if (this.lamp) this.tip('moth', '……那些发着白光的东西在往灯这边飞？'); else this.tip('dark', '关了灯，那些黑影就会靠近。'); }
     if (JD(k.C) || this.edge('tactic')) this.skillPanel();
+    this.duo.update(dt);
+    if ((JD(k.J) || this.edge('shoot')) && !this.busy) { if (!this.duo.ready(this.duo.ice)) this.tip('icecd', '手还冻着……等一下。'); else if (this.temp < 15) this.tip('icecold', '太冷了，再用冰会冻僵的。'); else {
+      this.duo.use(this.duo.ice); this.temp -= 12; let n = 0; for (const m of this.mons) if (Math.hypot(m.x - p.x, m.y - p.y) < 420) { m.frz = m.kind === 'tall' ? 2 : 4; n++; } bt.AU.sfx('block', .6); this.cameras.main.flash(120, 160, 220, 255); reaction(this, p.x, p.y - 160, n ? '冰封 ×' + n : '冰封', '#bfe8ff'); } }
+    if ((JD(k.K) || this.edge('dash')) && !this.busy) { if (!this.duo.ready(this.duo.fire)) this.tip('firecd', '灯芯还在烧……'); else if (this.fuel < 15) this.tip('fuelno', '灯油不够了。'); else {
+      this.duo.use(this.duo.fire); this.fuel -= 15; this.temp = Math.min(100, this.temp + 35); for (const m of this.mons) if (Math.hypot(m.x - p.x, m.y - p.y) < 300 && (m.frz || 0) > 0) { m.frz = 0; m.x -= (p.x - m.x) * .6; m.y -= (p.y - m.y) * .6; reaction(this, m.x, m.y - 80, '融化 · 逃散', '#ffb060', 34); } bt.AU.sfx('boom', .4); reaction(this, p.x, p.y - 160, '烧灯取暖 +35', '#ffb060'); } }
     // resources
     const shelter = this.shelters.find(s => Math.hypot(s.x - p.x, s.y - p.y) < 150);
     { const hs = this.shelters.find(s => s.who && !s.met && Math.hypot(s.x - p.x, s.y - p.y) < 170); if (hs && !this.busy) { hs.met = true; this.helper(hs.who); } } /* helpers are checked on their own, so an ordinary fire barrel nearby can't swallow them */ const nearLamp = this.lamps.some(q => q.on && Math.hypot(q.x - p.x, q.y + 170 - p.y) < 160);
@@ -118,7 +125,7 @@ export class Survival extends Phaser.Scene {
   }
   updMons(dt: number) {
     const p = this.p, bt = BT(); const R = this.lamp ? 380 : 140;
-    for (const m of this.mons) { m.t += dt; const dx = p.x - m.x, dy = p.y - m.y, d = Math.hypot(dx, dy) || 1; const safe = this.shelters.some(s => Math.hypot(s.x - p.x, s.y - p.y) < 150);
+    for (const m of this.mons) { if ((m.frz || 0) > 0) { m.frz! -= dt; m.spr.setAlpha(.5); continue; } m.t += dt; const dx = p.x - m.x, dy = p.y - m.y, d = Math.hypot(dx, dy) || 1; const safe = this.shelters.some(s => Math.hypot(s.x - p.x, s.y - p.y) < 150);
       if (m.kind === 'shade') { if (this.lamp && d < R + 40) { m.vx = -dx / d * 260; m.vy = -dy / d * 260; } else if (d < 700 && !safe) { m.vx = dx / d * (this.lamp ? 90 : 170); m.vy = dy / d * (this.lamp ? 90 : 170); } else { m.vx = Math.cos(m.t * .5) * 40; m.vy = Math.sin(m.t * .4) * 40; } }
       if (m.kind === 'moth') { if (this.lamp && d < 900 && !safe) { m.vx = dx / d * 230 + Math.cos(m.t * 6) * 80; m.vy = dy / d * 230 + Math.sin(m.t * 6) * 80; if (d < 600) this.tip('moth2', '它们是冲着灯来的——关灯！'); } else { m.vx = Math.cos(m.t) * 60; m.vy = Math.sin(m.t * 1.3) * 60; } }
       if (m.kind === 'tall') { const tgt = m.path![m.pi!]; const tx = tgt[0] - m.x, ty = tgt[1] - m.y, td = Math.hypot(tx, ty); if (td < 20) m.pi = (m.pi! + 1) % m.path!.length; const see = d < (this.lamp ? 520 : 260) && !safe; m.alert = see ? Math.min(1.5, m.alert! + dt) : Math.max(0, m.alert! - dt); const chase = m.alert! > .8;

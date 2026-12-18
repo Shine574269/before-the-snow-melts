@@ -3,16 +3,17 @@
 import Phaser from 'phaser';
 import { makeTownTextures } from '../townArt';
 import { Night } from '../night';
+import { DuoHud, reaction, ruleCard } from '../core';
 
 const BT = () => (window as any).BT;
 const H = 1080, LEN = 15000, G = 2300;
-type Plat = { x: number; y: number; w: number; t: 'tile' | 'metal' | 'glass' | 'ice'; load?: number; broken?: boolean };
+type Plat = { x: number; y: number; w: number; t: 'tile' | 'metal' | 'glass' | 'ice'; load?: number; broken?: boolean; life?: number };
 type Wall = { x: number; y: number; h: number };
 type Hook = { x: number; y: number; sturdy: boolean; broken?: boolean; hold?: number };
 
 export class Rooftop extends Phaser.Scene {
   constructor() { super('Rooftop'); }
-  tok = 0; plats: Plat[] = []; walls: Wall[] = []; hooks: Hook[] = []; pipes: { x: number; y: number }[] = []; winds: { x0: number; x1: number; f: number }[] = []; iceWalls: { x: number; y: number; melted: boolean }[] = []; cps = [300, 3600, 7600, 11200];
+  tok = 0; duo: any; shards: { x: number; y: number; got: boolean }[] = []; shardN = 0; stuckT = 0; plats: Plat[] = []; walls: Wall[] = []; hooks: Hook[] = []; pipes: { x: number; y: number }[] = []; winds: { x0: number; x1: number; f: number }[] = []; iceWalls: { x: number; y: number; melted: boolean }[] = []; cps = [300, 3600, 7600, 11200];
   p: any; d: any; keys: any; g!: Phaser.GameObjects.Graphics; st!: Phaser.GameObjects.Graphics; bw = -900; mom = 1; combo = 0; busy = true; air = 0; dash = 1; rope: Hook | null = null; ang = 0; angV = 0; ropeL = 0; landBuf = 0; perfectN = 0; prevHeld: Record<string, boolean> = {}; hud: any = {}; attic = false; rescueDone = false; dreamHang = false; cp = 0; ended = false; tips = new Set<string>(); avgV = 0;
 
   create() {
@@ -31,6 +32,7 @@ export class Rooftop extends Phaser.Scene {
     const sty = (s: number, c = '#ffffff') => ({ fontFamily: '"Noto Sans SC",sans-serif', fontSize: s + 'px', color: c, stroke: '#1a1030', strokeThickness: 6 });
     this.hud.t = this.add.text(40, 40, '', sty(28)).setScrollFactor(0).setDepth(100); this.hud.pop = this.add.text(960, 260, '', { ...sty(56, '#ffe7b0'), fontStyle: '700' }).setOrigin(.5).setScrollFactor(0).setDepth(100).setAlpha(0); this.hud.g = this.add.graphics().setScrollFactor(0).setDepth(99);
     { const n = new Night(this, 'snow'); n.rt.fillColor = 0x8a8ad0; for (const q of this.plats) for (let x = q.x + 60; x < q.x + q.w - 40; x += 240) n.add(x, q.y + 110, 120, 0xffc070, .3); for (const h of this.hooks) n.add(h.x, h.y, 140, 0xffd47a, .6); }
+    this.duo = new DuoHud(this, '冰桥', '托举 · 融冰', 2.4, 3.2); this.shards = [[1200, 520], [3650, 300], [6250, 400], [10150, 560], [14200, 380]].map(([x, y]) => ({ x, y, got: false })); this.shardN = 0; this.stuckT = 0;
     bt.AU.play('run', 1); bt.AU.wind(.35); this.intro();
   }
   build() {
@@ -50,6 +52,7 @@ export class Rooftop extends Phaser.Scene {
   drawStatic() {
     const g = this.st; g.clear();
     for (const p of this.plats) { const col = { tile: 0xb8483a, metal: 0x6a7aa8, glass: 0x8ad8ff, ice: 0xbfe8ff }[p.t];
+      if (p.life !== undefined) { g.fillStyle(0xbfe8ff, .85).fillRoundedRect(p.x, p.y, p.w, 26, 10); g.fillStyle(0xffffff, .9).fillRect(p.x + 8, p.y + 4, p.w - 16, 4); for (let x = p.x + 20; x < p.x + p.w; x += 60) g.fillStyle(0xe8f8ff, .9).fillTriangle(x - 10, p.y + 26, x + 10, p.y + 26, x, p.y + 60); continue; }
       g.fillStyle(0x3a2a4a, 1).fillRect(p.x + 10, p.y + 30, p.w - 20, H - p.y + 300); for (let wy = p.y + 80; wy < H + 200; wy += 90) for (let wx = p.x + 40; wx < p.x + p.w - 60; wx += 120) g.fillStyle(0xffd87a, .85).fillRoundedRect(wx, wy, 50, 60, 8);
       g.fillStyle(col, p.t === 'glass' ? .8 : 1).fillRect(p.x, p.y, p.w, 34); if (p.t === 'tile') for (let x = p.x; x < p.x + p.w; x += 30) g.fillStyle(0x9a3a2e, 1).fillRect(x, p.y + 18, 26, 6);
       g.fillStyle(0xffffff, 1).fillRoundedRect(p.x - 6, p.y - 12, p.w + 12, 18, 9); for (let x = p.x + 10; x < p.x + p.w; x += 26) g.fillStyle([0xff4a5a, 0xffd23a, 0x3ac8ff, 0x9aff7a][(x / 26 | 0) % 4], 1).fillCircle(x, p.y + 40 + Math.sin(x * .05) * 4, 5); }
@@ -60,8 +63,9 @@ export class Rooftop extends Phaser.Scene {
   async intro() {
     const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('CHAPTER 02', '屋顶狂奔', 'Run Through the Night', 2.6); if (!bt.alive(tok)) return;
-    await bt.say(['|你们翻上了市集背后的屋顶。身后，一堵白色的暴风雪墙正吞掉一条又一条街。', 'yao|老板没追上来……但那个追上来了！', 'yao|跑！跑得越漂亮，它追得越紧——跑得磕磕绊绊，它也不会放过我们！']); if (!bt.alive(tok)) return;
-    bt.hint('<kbd>←→</kbd> 跑 · <kbd>空格</kbd> 跳（贴墙再跳 = 蹬墙跳）· 跑动中按 <kbd>↓</kbd> 滑铲 · 空中 <kbd>L</kbd> 冲刺 · 落地前一瞬按 <kbd>↓</kbd> = 完美落地加速 · 空中靠近挂点按住 <kbd>K</kbd> 钩索摆荡', 12);
+    await bt.say(['|你们翻上了市集背后的屋顶。身后，一堵白色的暴风雪墙正吞掉一条又一条街。', 'yao|老板没追上来……但那个追上来了！', 'yao|跑！跑得越漂亮，它追得越紧——跑得磕磕绊绊，它也不会放过我们！', '|你伸手扶住屋檐，指尖碰到的雪一下子凝成了冰。', '|Dream 拉住你的手——她的手心烫得吓人。', 'yao|……你的手好冰。我的怎么这么烫？', 'me|先别管了。冰和火——也许正好够用。']); if (!bt.alive(tok)) return;
+    await ruleCard('roof', ['你的冰能在脚下造路，Dream 的火能融冰、能把你托上高处。', '按 J：在脚下或前方凝出一段冰桥（几秒后融化）。冰面很滑，但跑得更快。', '按 E：Dream 在附近时，用热气把你托起来；对着冰墙按，她会把冰墙烧开。', '冰桥 + 火焰 = 蒸汽：在冰桥上按 E，蒸汽会把你托得比平时更高。', '屋顶上藏着 5 块星星碎片，有的只有冰火一起用才够得着。']); if (!bt.alive(tok)) return;
+    bt.hint('<kbd>←→</kbd> 跑 · <kbd>空格</kbd> 跳 / 蹬墙跳 · <kbd>↓</kbd> 滑铲 · 空中 <kbd>L</kbd> 冲刺 · 按住 <kbd>K</kbd> 钩索 · <kbd>J</kbd> 冰桥 · <kbd>E</kbd> Dream 托举 / 融冰', 12);
     this.busy = false;
   }
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
@@ -77,6 +81,7 @@ export class Rooftop extends Phaser.Scene {
     const L = k.LEFT.isDown || k.A.isDown || bt.held('left'), R = k.RIGHT.isDown || k.D.isDown || bt.held('right'), D = k.DOWN.isDown || k.S.isDown || bt.held('down');
     const jump = JD(k.SPACE) || JD(k.UP) || JD(k.W) || this.edge('jump'), dashK = JD(k.L) || JD(k.SHIFT) || this.edge('dash'), hookHeld = k.K.isDown || bt.held('shoot');
     const ax = (R ? 1 : 0) - (L ? 1 : 0); if (ax) p.face = ax;
+    this.duoStep(dt, JD(k.J) || this.edge('throw'), JD(k.E) || this.edge('act'));
     if (D) this.landBuf = .15; this.landBuf -= dt;
     // rope swing
     if (this.rope) { const h = this.rope; this.angV += (-G / this.ropeL) * Math.sin(this.ang) * dt + ax * 2.4 * dt; this.angV *= .998; this.ang += this.angV * dt; p.x = h.x + Math.sin(this.ang) * this.ropeL; p.y = h.y + Math.cos(this.ang) * this.ropeL;
@@ -102,15 +107,35 @@ export class Rooftop extends Phaser.Scene {
       if (land.t === 'glass') { land.load = (land.load || 0) + dt; if (land.load > .7) { land.broken = true; bt.AU.sfx('crash'); this.pop('玻璃天窗碎了！', '#8ad8ff'); this.drawStatic(); this.tip('glass', '玻璃顶不能久站！'); } } }
     else p.g = false;
     // ice wall blocks the way until Dream melts it
-    for (const w of this.iceWalls) if (!w.melted) { if (p.x > w.x - 60 && p.x < w.x + 20 && p.y > w.y - 320) { p.x = w.x - 60; p.vx = 0; } if (Math.abs(this.d.x - w.x) < 400 || Math.abs(p.x - w.x) < 300) { w.melted = true; bt.AU.sfx('boom', .4); bt.bark('冰墙！看我的——'); this.cameras.main.flash(200, 255, 170, 90); } }
+    for (const w of this.iceWalls) if (!w.melted) { if (p.x > w.x - 60 && p.x < w.x + 20 && p.y > w.y - 320) { p.x = w.x - 60; p.vx = 0; } if (Math.abs(p.x - w.x) < 160) { this.stuckT += dt; if (this.stuckT > 1.5) { this.stuckT = -6; bt.bark('冰墙！按 E——我来烧开它！'); } } }
     // pipes need a slide
     for (const q of this.pipes) if (Math.abs(p.x - q.x) < 60 && p.y > q.y - 20 && p.y <= q.y + 2 && p.slide <= 0) { p.x = q.x - 62 * Math.sign(p.vx || 1); p.vx = 0; this.tip('pipe' + q.x, '管子太低了——滑铲过去！'); }
     this.after(dt);
   }
+  // 冰: a bridge under/ahead of your feet · 火: Dream lifts you, melts ice walls, turns your bridge to steam
+  duoStep(dt: number, ice: boolean, fire: boolean) {
+    const p = this.p, bt = BT(), duo = this.duo; let redraw = false;
+    for (const q of this.plats) if (q.life !== undefined && !q.broken) { q.life -= dt; if (q.life <= 0) { q.broken = true; redraw = true; } }
+    if (redraw) { this.plats = this.plats.filter(q => !(q.life !== undefined && q.broken)); this.drawStatic(); }
+    if (ice) { if (!duo.ready(duo.ice)) this.pop('冰还没凝好……', '#8aa0c8'); else {
+      const y = p.g ? p.y : p.y + 24, w = 440, x0 = p.face > 0 ? p.x - 60 : p.x - w + 60; this.plats.push({ x: x0, y, w, t: 'ice', life: 3.2 }); duo.use(duo.ice); this.drawStatic(); bt.AU.sfx('block', .5); reaction(this, p.x, p.y - 140, '冰桥', '#bfe8ff', 38);
+      if (this.dreamHang && !this.rescueDone && Math.abs(p.x - 13350) < 600) { this.rescueDone = true; this.dreamHang = false; bt.bond(5); this.pop('冰桥接住了她！', '#9affb0'); bt.say(['yao|……你在我脚下变出了一座桥？！', 'me|钩索太慢了。', 'yao|……下次能不能先说一声。吓死我了。']); }
+      this.tip('icefirst', '冰面滑，但是快——别在上面急刹。'); } }
+    if (fire) { if (!duo.ready(duo.fire)) { this.pop('Dream：等我缓一下！', '#c8a080'); return; }
+      const wall = this.iceWalls.find(w => !w.melted && Math.abs(w.x - p.x) < 520); const d = this.d; const near = Math.hypot(d.x - p.x, d.y - p.y) < 650;
+      if (wall) { wall.melted = true; duo.use(duo.fire, .6); bt.AU.sfx('boom', .5); this.cameras.main.flash(200, 255, 170, 90); reaction(this, wall.x, wall.y - 200, '融化', '#ffb060'); bt.bark('冰墙交给我——'); return; }
+      if (!near) { this.pop('Dream 离你太远了', '#c8a080'); return; }
+      const bridge = this.plats.find(q => q.life !== undefined && !q.broken && p.x > q.x - 40 && p.x < q.x + q.w + 40 && Math.abs(p.y - q.y) < 200);
+      if (bridge) { bridge.broken = true; this.plats = this.plats.filter(q => q !== bridge); this.drawStatic(); p.vy = -1500; p.g = false; this.dash = 1; reaction(this, p.x, p.y - 60, '蒸汽升腾', '#e8f0ff', 48); bt.AU.sfx('boom', .4); this.tip('steam', '冰 + 火 = 蒸汽！你看，比我自己托你飞得高多了。'); }
+      else { p.vy = Math.min(p.vy, -1250); p.g = false; this.dash = 1; reaction(this, p.x, p.y - 60, '火焰托举', '#ffb060', 40); bt.AU.sfx('dash', .6); }
+      duo.use(duo.fire); this.mom = Math.min(1.7, this.mom + .04); }
+  }
   tip(id: string, s: string) { if (this.tips.has(id)) return; this.tips.add(id); BT().bark(s); }
   after(dt: number) {
     const p = this.p, bt = BT();
-    this.mom = Math.max(1, this.mom - dt * .04); this.avgV = this.avgV * .98 + Math.abs(p.vx) * .02;
+    this.mom = Math.max(1, this.mom - dt * .04); this.avgV = this.avgV * .98 + Math.abs(p.vx) * .02; this.duo.update(dt);
+    { const plat = p.g ? this.plats.find(q => q.life !== undefined && !q.broken && p.x > q.x && p.x < q.x + q.w && Math.abs(p.y - q.y) < 3) : null; if (plat && Math.abs(p.vx) > 200) this.mom = Math.min(1.7, this.mom + dt * .25); }
+    for (const s of this.shards) if (!s.got && Math.hypot(s.x - p.x, s.y - (p.y - 60)) < 80) { s.got = true; this.shardN++; bt.coins(10); bt.AU.sfx('pickup', .7); this.pop('星星碎片 ' + this.shardN + ' / 5', '#ffe7b0'); if (this.shardN >= 5) { bt.addAch('roofshard'); bt.bark('五块全齐了！你是怎么想到那么用冰和火的……'); } }
     // adaptive blizzard: pressure scales with how well you are doing, but always keeps up
     const gap = p.x - this.bw; const sp = 300 + this.avgV * .35 + (gap > 1600 ? 260 : gap < 500 ? -120 : 0);
     if (!this.attic) this.bw += sp * dt * ((BT().G.cho || {}).attic === 2 ? .8 : 1);
@@ -155,6 +180,7 @@ export class Rooftop extends Phaser.Scene {
     const g = this.g, p = this.p, t = this.time.now / 1000; g.clear();
     for (const h of this.hooks) { if (h.broken) continue; g.fillStyle(h.sturdy ? 0x5a6a8a : 0xbfe8ff, 1).fillCircle(h.x, h.y, 16); if (!h.sturdy) g.fillStyle(0xe8f8ff, 1).fillTriangle(h.x - 10, h.y + 10, h.x + 10, h.y + 10, h.x, h.y + 70); else g.fillStyle(0x3a4a6a, 1).fillRect(h.x - 50, h.y - 8, 100, 10); if (!p.g && Math.hypot(h.x - p.x, h.y - p.y) < 420) g.lineStyle(3, 0xffd47a, .5 + .3 * Math.sin(t * 8)).strokeCircle(h.x, h.y, 30); }
     for (const w of this.iceWalls) if (!w.melted) g.fillStyle(0xbfe8ff, .9).fillRoundedRect(w.x - 40, w.y - 320, 80, 320, 14);
+    for (const s of this.shards) if (!s.got) { const b = Math.sin(t * 3 + s.x) * 8; g.fillStyle(0xffe7b0, .25).fillCircle(s.x, s.y + b, 34); g.fillStyle(0xffe7b0, 1).fillTriangle(s.x, s.y - 26 + b, s.x - 16, s.y + b, s.x + 16, s.y + b).fillTriangle(s.x, s.y + 26 + b, s.x - 16, s.y + b, s.x + 16, s.y + b); }
     if (this.rope) g.lineStyle(5, 0xd8c08a, 1).lineBetween(this.rope.x, this.rope.y, p.x, p.y - 60);
     // blizzard wall
     g.fillStyle(0xf4f8ff, .92).fillRect(this.bw - 3000, -400, 3000, H + 800); for (let i = 0; i < 30; i++) g.fillStyle(0xffffff, .6).fillCircle(this.bw + Math.sin(t * 3 + i) * 60, (i * 97 + t * 400) % (H + 400) - 200, 30 + (i % 4) * 10);

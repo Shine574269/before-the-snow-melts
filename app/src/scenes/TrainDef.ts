@@ -3,16 +3,17 @@
 import Phaser from 'phaser';
 import { makeTownTextures } from '../townArt';
 import { Night } from '../night';
+import { reaction, ruleCard } from '../core';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080, CAR = 860, GAP = 90, ROOF = 640, WORLD = 4 * CAR + 3 * GAP + 200;
 const CARS = [{ name: '车头', kind: 'engine' }, { name: '礼物车厢 A', kind: 'gift' }, { name: '礼物车厢 B', kind: 'gift' }, { name: '补给车厢', kind: 'supply' }];
-interface Foe { kind: string; x: number; y: number; vx: number; vy: number; hp: number; max: number; face: number; t: number; cd: number; charge: number; car: number; armor: number; carry?: boolean; dead?: boolean; spr: Phaser.GameObjects.Container; bar?: Phaser.GameObjects.Rectangle; }
+interface Foe { frost?: number; frz?: number; kind: string; x: number; y: number; vx: number; vy: number; hp: number; max: number; face: number; t: number; cd: number; charge: number; car: number; armor: number; carry?: boolean; dead?: boolean; spr: Phaser.GameObjects.Container; bar?: Phaser.GameObjects.Rectangle; }
 
 export class TrainDef extends Phaser.Scene {
   constructor() { super('TrainDef'); }
   tok = 0; g!: Phaser.GameObjects.Graphics; bg!: Phaser.GameObjects.Graphics; keys: any; p: any; d: any; foes: Foe[] = []; shots: any[] = []; eshots: any[] = [];
-  cars: { x: number; hp: number; frozen: number; lurk: boolean; turret: number; tcd: number }[] = []; gifts = [100, 100]; ammo = 30; maxAmmo = 30; gArmor = 1; parts = 0; wave = 0; spawnQ: string[] = []; spawnT = 0; busy = true; scroll = 0; fireG = 0; hud: any = {}; dreamGrab: Foe | null = null; boss: Foe | null = null; prevHeld: Record<string, boolean> = {}; aimMouse = false; mx = 0; my = 0; done = false; tips = new Set<string>();
+  cars: { x: number; hp: number; frozen: number; lurk: boolean; turret: number; tcd: number; tt?: string[]; scd?: number }[] = []; steamOn = false; gifts = [100, 100]; ammo = 30; maxAmmo = 30; gArmor = 1; parts = 0; wave = 0; spawnQ: string[] = []; spawnT = 0; busy = true; scroll = 0; fireG = 0; hud: any = {}; dreamGrab: Foe | null = null; boss: Foe | null = null; prevHeld: Record<string, boolean> = {}; aimMouse = false; mx = 0; my = 0; done = false; tips = new Set<string>();
 
   create() {
     const bt = BT(); this.tok = bt.tok(); makeTownTextures(this);
@@ -38,6 +39,7 @@ export class TrainDef extends Phaser.Scene {
     await bt.say(['|你们穿过停摆的城市，在 Castlefield 的高架桥下跳上了一列货运列车。', '|中间两节车厢里，是今晚要送去 Piccadilly 的全部圣诞礼物。', 'yao|它们来了。这次不能只站着射——', 'yao|礼物车厢被打坏了就按住 E 修，没子弹了去最后一节补给车厢拿。拆下来的零件可以在车顶装炮台。', 'yao|我守车头。……要是我被抓走了，你得来救我。', 'me|知道了，指挥官。']);
     if (!bt.alive(tok)) return;
     { const ch = bt.G.cho || {}; this.gArmor = 1; this.maxAmmo = 30; if (ch.wish === 2) { this.gArmor = .7; this.maxAmmo = this.ammo = 40; await bt.say(['me|我刚才查过这趟车的货单——礼物箱外面有一层泡沫衬板，中间那节还有备用弹药。', 'yao|……你烟花底下问我飞机怎么办，原来是真的在想这些。', '|【你的选择】礼物受到的伤害 -30% · 弹药上限 40']); if (!bt.alive(tok)) return; } }
+    await ruleCard('train', ['你的子弹是冰，Dream 的火球是火。', '同一个敌人中你 3 枪会被冻住：冻住的敌人不能动，盔甲也挡不住。', '冻住以后：你再开枪 = 碎冰（×1.8）；Dream 的火（K）= 融化（×2.5）。', '用零件装炮台（Q）：默认是冰炮台；Dream 站在同一节车厢时装，就是火炮台。', '冰炮台和火炮台放在相邻车厢，中间会定时喷出蒸汽，烫伤附近所有敌人。']); if (!bt.alive(tok)) return;
     bt.hint('<kbd>←→</kbd> 移动 · <kbd>空格</kbd> 跳（跨车厢）· 鼠标或 <kbd>↑↓</kbd> 瞄准，<kbd>J</kbd>/点击 射击 · 按住 <kbd>E</kbd> 修理/补给/赶走潜伏者 · <kbd>Q</kbd> 用 2 个零件装炮台 · <kbd>K</kbd> Dream 的火', 12);
     this.busy = false; this.nextWave();
   }
@@ -107,7 +109,7 @@ export class TrainDef extends Phaser.Scene {
       else if (CARS[ci].kind === 'supply' && this.ammo < this.maxAmmo) { if (p.rep > .5) { p.rep = 0; this.ammo = Math.min(this.maxAmmo, this.ammo + 6); bt.AU.sfx('gate', .3); } }
       else if (car.hp < 100) { car.hp = Math.min(100, car.hp + dt * 14); if (CARS[ci].kind === 'gift') this.gifts[ci - 1] = Math.min(100, this.gifts[ci - 1] + dt * 6); }
     } else p.rep = 0;
-    if ((JD(k.Q) || this.edge('finisher')) && this.parts >= 2 && car.turret < 2) { this.parts -= 2; car.turret++; bt.AU.sfx('gate'); bt.bark('炮台装好了！'); }
+    if ((JD(k.Q) || this.edge('finisher')) && this.parts >= 2 && car.turret < 2) { this.parts -= 2; car.turret++; const hot = !this.d.grabbed && this.carOf(this.d.x) === ci; car.tt = car.tt || []; car.tt.push(hot ? 'fire' : 'ice'); bt.AU.sfx('gate'); bt.bark(hot ? '我往里面塞了一团火——火炮台！' : '冰炮台装好了！打中的会慢慢冻住。'); this.checkSteam(); }
     if ((JD(k.K) || this.edge('dash')) && this.fireG >= 1 && !this.d.grabbed) this.dreamFire();
   }
   aim(): [number, number] {
@@ -121,6 +123,8 @@ export class TrainDef extends Phaser.Scene {
     const [ax, ay] = this.aim(); p.cd = .2; this.ammo--; const dmg = (bt.G.items || []).includes('steady') ? 1.3 : 1;
     this.shots.push({ x: p.x + ax * 40, y: p.y - 70 + ay * 40, vx: ax * 1500, vy: ay * 1500, life: .9, dmg, me: true }); bt.AU.sfx('shoot', .4);
   }
+  isPair(a: any, b: any) { const A = a.tt || [], B = b.tt || []; return (A.includes('ice') && B.includes('fire')) || (A.includes('fire') && B.includes('ice')); }
+  checkSteam() { const bt = BT(); for (let i = 0; i < this.cars.length - 1; i++) if (this.isPair(this.cars[i], this.cars[i + 1])) { if (!this.steamOn) { this.steamOn = true; bt.addAch('steamturret'); bt.bark('冰炮台挨着火炮台——它们之间会喷蒸汽！联合炮台！'); } return; } }
   dreamFire() {
     const bt = BT(); this.fireG = 0; bt.AU.sfx('boom', .7); this.cameras.main.shake(300, .01); bt.bark('……手心又烫起来了。烧！');
     for (const f of this.foes) { if (f.dead) continue; if (Math.abs(f.x - this.d.x) < 900) { if (f.armor > 0) { f.armor--; this.pop(f.x, f.y - 90, '破甲！', '#ffb060'); } this.hit(f, f.kind === 'boss' ? 6 : 3, true); } }
@@ -133,7 +137,10 @@ export class TrainDef extends Phaser.Scene {
   }
   hit(f: Foe, dmg: number, fire = false, fromX?: number) {
     const bt = BT(); if (f.dead) return;
-    if (f.armor > 0 && !fire) { const front = fromX !== undefined && Math.sign(fromX - f.x) === f.face; if (front || f.kind === 'boss') { bt.AU.sfx('block', .4); if (!this.tips.has('armor')) { this.tips.add('armor'); this.pop(f.x, f.y - 100, '正面打不穿——绕到背后！', '#bfe8ff'); } if (f.kind === 'boss') { f.charge = Math.max(0, f.charge - .05); f.armor = Math.max(0, f.armor - .08); } return; } }
+    if (f.armor > 0 && !fire && !((f.frz || 0) > 0)) { const front = fromX !== undefined && Math.sign(fromX - f.x) === f.face; if (front || f.kind === 'boss') { bt.AU.sfx('block', .4); if (!this.tips.has('armor')) { this.tips.add('armor'); this.pop(f.x, f.y - 100, '正面打不穿——绕到背后！', '#bfe8ff'); } if (f.kind === 'boss') { f.charge = Math.max(0, f.charge - .05); f.armor = Math.max(0, f.armor - .08); } return; } }
+    // 冰火反应: your shots build frost; frozen foes take 碎冰 from ice or 融化 from fire, and their armour no longer protects them
+    if ((f.frz || 0) > 0) { if (fire) { dmg *= 2.5; f.frz = 0; f.frost = 0; if (f.armor > 0) f.armor = 0; reaction(this, f.x, f.y - 120, '融化', '#ffb060'); this.fireG = Math.min(1, this.fireG + .05); } else { dmg *= 1.8; f.frz = 0; f.frost = 0; reaction(this, f.x, f.y - 120, '碎冰', '#bfe8ff'); } }
+    else if (!fire) { f.frost = (f.frost || 0) + 1; if (f.frost >= (f.kind === 'boss' ? 14 : 3)) { f.frost = 0; f.frz = f.kind === 'boss' ? 1.5 : 2.4; reaction(this, f.x, f.y - 120, '冻结', '#9fd8ff', 38); if (!this.tips.has('frzTip')) { this.tips.add('frzTip'); bt.bark('冻住了！现在让我烧它（K）——融化伤害翻倍，连盔甲都没用了！'); } } }
     if (f.kind === 'mage' && f.charge > 0) { f.charge = 0; this.pop(f.x, f.y - 110, '打断！', '#d8b8ff'); bt.AU.sfx('perfect', .4); }
     f.hp -= dmg / bt.diff().foe; bt.AU.sfx('hit', .3);
     if (f.hp <= 0) { f.dead = true; f.spr.destroy(); bt.addKill(160, 40, f.kind === 'boss' ? 2000 : 100); this.fireG = Math.min(1, this.fireG + .08); if (Math.random() < .45 || f.kind === 'armor' || f.kind === 'mage') { this.parts++; this.pop(f.x, f.y - 60, '+1 零件', '#ffd47a'); }
@@ -143,7 +150,7 @@ export class TrainDef extends Phaser.Scene {
   updFoes(dt: number) {
     const p = this.p, bt = BT();
     for (const f of this.foes) {
-      if (f.dead) continue; f.t += dt; f.cd -= dt;
+      if (f.dead) continue; if ((f.frz || 0) > 0) { f.frz! -= dt; continue; } f.t += dt; f.cd -= dt;
       const tgtCar = this.cars[1 + (f.t % 20 < 10 ? 0 : 1)];
       if (f.kind === 'walker' || f.kind === 'armor') { if (Math.abs(f.y - ROOF) > 4) { f.vy += 2400 * dt; f.y = Math.min(ROOF, f.y + f.vy * dt); } const tx = p.x; f.face = Math.sign(tx - f.x) || f.face; f.x += f.face * (f.kind === 'armor' ? 120 : 190) * dt; if (Math.abs(p.x - f.x) < 60 && Math.abs(p.y - f.y) < 80) this.hurtP(f.x); }
       if (f.kind === 'bomber') { const tx = tgtCar.x + CAR / 2; f.face = Math.sign(tx - f.x) || 1; f.x += f.face * 230 * dt; f.y = ROOF; if (Math.abs(tx - f.x) < 30) { f.dead = true; f.spr.destroy(); const ci = this.carOf(f.x); this.cars[ci].hp -= 22; if (CARS[ci].kind === 'gift') this.gifts[ci - 1] -= 18 * this.gArmor; this.cameras.main.shake(300, .012); bt.AU.sfx('boom'); this.pop(f.x, ROOF - 120, CARS[ci].name + ' 受损！', '#ff8a6a'); } }
@@ -164,7 +171,8 @@ export class TrainDef extends Phaser.Scene {
   }
   updCars(dt: number) {
     for (const [i, c] of this.cars.entries()) { c.frozen -= dt; c.tcd -= dt;
-      if (c.turret && c.frozen <= 0 && c.tcd <= 0) { const t = this.foes.find(f => !f.dead && f.spr.visible && Math.abs(f.x - (c.x + CAR / 2)) < 700); if (t) { c.tcd = 1.2 / c.turret; const ox = c.x + CAR / 2, oy = ROOF - 60, a = Math.atan2(t.y - 30 - oy, t.x - ox); this.shots.push({ x: ox, y: oy, vx: Math.cos(a) * 1300, vy: Math.sin(a) * 1300, life: 1, dmg: .7 }); } } }
+      if (c.turret && c.frozen <= 0 && c.tcd <= 0) { const t = this.foes.find(f => !f.dead && f.spr.visible && Math.abs(f.x - (c.x + CAR / 2)) < 700); if (t) { c.tcd = 1.2 / c.turret; const ox = c.x + CAR / 2, oy = ROOF - 60, a = Math.atan2(t.y - 30 - oy, t.x - ox); const el = (c.tt || [])[Math.floor(this.time.now / 1200) % Math.max(1, (c.tt || []).length)] || 'ice'; this.shots.push({ x: ox, y: oy, vx: Math.cos(a) * 1300, vy: Math.sin(a) * 1300, life: 1, dmg: .7, fire: el === 'fire' }); } }
+      if (this.steamOn && c.turret && i < this.cars.length - 1 && this.isPair(c, this.cars[i + 1])) { c.scd = (c.scd ?? 5) - dt; if (c.scd <= 0 && c.frozen <= 0) { c.scd = 5; const cx = c.x + CAR + GAP / 2; reaction(this, cx, ROOF - 260, '蒸汽爆发', '#e8f0ff', 52); this.cameras.main.shake(120, .004); BT().AU.sfx('boom', .4); for (const f of this.foes) if (!f.dead && f.spr.visible && Math.abs(f.x - cx) < 650) { this.hit(f, 1.6, true); f.cd += 1; } } } }
     if (this.gifts.some(g => g <= 0)) this.lose('一整节车厢的礼物都没了……');
   }
   flow(dt: number) {
@@ -201,10 +209,11 @@ export class TrainDef extends Phaser.Scene {
       if (kind === 'gift') for (let b = 0; b < 6; b++) g.fillStyle([0xff4a5a, 0xffd23a, 0x3ac8ff, 0xff8ad8][b % 4], 1).fillRoundedRect(c.x + 70 + b * 125, ROOF + 140, 70, 52, 8);
       if (c.frozen > 0) g.fillStyle(0xbfe8ff, .55).fillRoundedRect(c.x, ROOF - 10, CAR, 220, 18);
       g.fillStyle(0x1a1a2a, .7).fillRect(c.x + 20, ROOF + 18, CAR - 40, 12); g.fillStyle(c.hp > 50 ? 0x5aff9a : c.hp > 25 ? 0xffd23a : 0xff5a4a, 1).fillRect(c.x + 20, ROOF + 18, (CAR - 40) * Math.max(0, c.hp) / 100, 12);
-      for (let k = 0; k < c.turret; k++) { const tx = c.x + CAR / 2 + (k ? 80 : -80); g.fillStyle(0x5a6a8a, 1).fillRoundedRect(tx - 30, ROOF - 60, 60, 50, 10).fillStyle(0xffd47a, 1).fillRect(tx - 4, ROOF - 90, 8, 34); }
+      for (let k = 0; k < c.turret; k++) { const tx = c.x + CAR / 2 + (k ? 80 : -80), hot = (c.tt || [])[k] === 'fire'; g.fillStyle(hot ? 0x8a4a3a : 0x4a6a9a, 1).fillRoundedRect(tx - 30, ROOF - 60, 60, 50, 10).fillStyle(hot ? 0xffa04a : 0xbfe8ff, 1).fillRect(tx - 4, ROOF - 90, 8, 34); }
       if (c.lurk && !this.tips.has('lurk' + i)) { this.tips.add('lurk' + i); BT().bark(CARS[i].name + '的窗户在闪……里面藏着东西！去那节车厢按住 E 把它赶出来！'); }
     }
-    for (const s of this.shots) g.fillStyle(s.fire ? 0xffa04a : 0xffffff, 1).fillCircle(s.x, s.y, s.fire ? 12 : 9);
+    for (const s of this.shots) g.fillStyle(s.fire ? 0xffa04a : 0xbfe8ff, 1).fillCircle(s.x, s.y, s.fire ? 12 : 9);
+    for (const f of this.foes) if (!f.dead && f.spr.visible && (f.frz || 0) > 0) g.fillStyle(0x9fd8ff, .45).fillRoundedRect(f.x - 50, f.y - 120, 100, 130, 18);
     for (const s of this.eshots) g.fillStyle(0x9fc4ff, 1).fillCircle(s.x, s.y, 11).fillStyle(0xffffff, 1).fillCircle(s.x, s.y, 5);
     for (const f of this.foes) if (!f.dead && f.spr.visible) { if (f.kind === 'mage' && f.charge > 0) { g.fillStyle(0x1a1030, .8).fillRect(f.x - 50, f.y - 140, 100, 10).fillStyle(0xd8b8ff, 1).fillRect(f.x - 50, f.y - 140, 100 * f.charge, 10); } if (f.armor > 0) g.lineStyle(4, 0xbfe8ff, .8).strokeCircle(f.x, f.y - 30, f.kind === 'boss' ? 150 : 56); }
     const p = this.p; p.spr.setPosition(p.x, p.y).setFlipX(p.face < 0).setAlpha(p.inv > 0 && Math.floor(p.inv * 14) % 2 ? .4 : 1);

@@ -345,10 +345,11 @@ export class Undercroft extends Phaser.Scene {
     const style = ['tacit', 'rival', 'care'][ch.meet ?? 0] || 'tacit';
     const buff: any = { dmg: Math.min(2.2, (1 + (F['变态辣拉面'] ? .25 : 0) + (eq('sword3') ? .6 : eq('sword2') ? .3 : 0)) * (eq('emberCharm') ? .85 : 1)), dashCd: F['番茄鸡蛋面'] ? .75 : 1, pudding: !!F['约克郡布丁'], fireRate: (eq('scarf') ? 1.25 : 1) * (ch.glove === 1 ? 1.2 : 1), set: bt.setDone('manc'),
       all: eq('glassHeart') ? 1.25 : 1, fdmg: (eq('frostRing') ? .85 : 1) * (sch('fire') ? 1.25 : 1) * (style === 'rival' ? 1.2 : 1), thread: eq('twinThread'), frostNeed: eq('frostRing') ? 1 : 0, ice: sch('ice'), fire: sch('fire'), twin: sch('twin'),
-      fireGain: (eq('emberCharm') ? 1.4 : 1) * (sch('fire') ? 1.25 : 1), jointGain: (sch('twin') ? 1.25 : 1) * (style === 'tacit' ? 1.15 : 1), jointDmg: sch('twin') ? 1.4 : 1 };
+      fireGain: (eq('emberCharm') ? 1.4 : 1) * (sch('fire') ? 1.25 : 1), jointGain: (sch('twin') ? 1.25 : 1) * (style === 'tacit' ? 1.15 : 1) * (1 + .25 * (bt.G.harmony || 0)), jointDmg: sch('twin') ? 1.4 : 1 };
     const maxHp = Math.max(2, 5 + (this.skills.get('hp') || 0) + (eq('warmer') ? 1 : 0) + (F['饺子'] ? 1 : 0) - (eq('glassHeart') ? 1 : 0) + bt.diff().hp);
     if (eq('glassHeart')) notes.push('玻璃心：伤害 +25%、生命 -1'); if (F['饺子']) notes.push('饺子：生命 +1'); if (F['变态辣拉面']) notes.push('变态辣拉面：伤害 +25%');
     if (eq('sword2') || eq('sword3')) notes.push((eq('sword3') ? '寒铁' : '淬火') + '冰霜剑'); for (const x of ['ice', 'fire', 'twin']) if (sch(x)) notes.push('流派「' + bt.SCHOOL[x].n + '」：' + bt.SCHOOL[x].d);
+    if (bt.G.harmony) notes.push('音乐会和声 ' + Math.round(bt.G.harmony * 100) + '%：联合槽蓄能 +' + Math.round(25 * bt.G.harmony) + '%');
     notes.push(['搭档风格「默契」：Dream 主动进攻，联合槽蓄能 +15%', '搭档风格「较劲」：Dream 火力 +20%，但她不会主动给你糖', '搭档风格「照顾」：Dream 默认救援，每个房间第一次濒危时拉你一把'][ch.meet ?? 0] || '');
     return { buff, maxHp, notes: notes.filter(Boolean) };
   }
