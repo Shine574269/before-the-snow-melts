@@ -169,7 +169,9 @@ export class Town extends Phaser.Scene {
     const bt = BT(), tok = this.tok; this.state = 'met'; this.busy = true; this.prompt.setVisible(false);
     await bt.cg('station', '23:48 · Piccadilly。末班车刚刚开走，站台上只剩下两个人。'); if (!bt.alive(tok)) return;
     await bt.say(['yao|你也是来赶末班车的？', 'me|……我看起来像赶上了吗？', 'yao|不像。像刚跑完马拉松，发现终点线被人搬走了。', 'yao|等等——你是 MSc Robotics 的吧？控制课坐第三排那个。', 'yao|我叫 Dream。别问为什么，我爸妈取的。', 'yao|我明早六点的飞机回家。今晚没车了……打车软件说要排一百四十个人。', '|她从口袋里摸出一块怀表看了一眼。表针停在 04:08。', 'yao|……别看，坏了，懒得修。', 'yao|反正也走不了，陪我逛逛圣诞市集？就在东北边。我请你套圈。']);
-    if (!bt.alive(tok)) return; bt.addClue('watch'); bt.addMem('ticket'); this.d.follow = true; this.busy = false; this.setObj('去东北边的圣诞市集，找套圈摊（路上可以和路人聊聊、找找蜜蜂）');
+    if (!bt.alive(tok)) return;
+    { const c = await bt.choose(['好啊，反正也走不了。', '……你请客的话。', '先说好，我套圈很菜。']); if (!bt.alive(tok)) return; bt.G.cho = bt.G.cho || {}; bt.G.cho.meet = c; bt.save();
+      await bt.say([['yao|爽快。走！', 'yao|……你这人，第一句话就谈钱。行，我请。', 'yao|没事，我也很菜。菜鸡互啄，公平。'][c]]); if (!bt.alive(tok)) return; } bt.addClue('watch'); bt.addMem('ticket'); this.d.follow = true; this.busy = false; this.setObj('去东北边的圣诞市集，找套圈摊（路上可以和路人聊聊、找找蜜蜂）');
   }
   startMini(m: any) { this.mini = m; this.prompt.setVisible(false); this.obj.setVisible(false); }
   endMini() { this.mini = null; this.obj.setVisible(true); }

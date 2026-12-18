@@ -31,3 +31,30 @@ function bagHTML(){const box=document.createElement('div');box.className='bag';c
  for(const id in SETS){const s=SETS[id],n=s.need.filter(hasItem).length;const e=document.createElement('span');e.className=n===s.need.length?'on':'';e.textContent=s.n+' '+n+'/'+s.need.length;e.title=s.d;box.appendChild(e)}
  const fd=Object.keys(G.food||{});if(fd.length){const e=document.createElement('span');e.textContent='做过的菜：'+fd.join('、');e.title=fd.map(f=>f+'：'+FOOD[f]).join('\n');box.appendChild(e)}
  return box}
+// ===== quest journal: main goal per chapter, side quests with their later payoffs, hidden challenges =====
+const SIDEQ={
+ gran:{n:'运河边的猫',who:'运河边的奶奶',st:{asked:'奶奶的猫跑丢了，最后一次看到是在城南的小巷',cat:'找到猫了——抱回运河边给奶奶',done:'奶奶把织好的围巾送给了你（暴雪里会更暖）'},pay:'暴雪里，奶奶家的窗还亮着'},
+ busk:{n:'跑调的 Last Christmas',who:'街头艺人',st:{asked:'他弹了一晚上，手都冻僵了：去热饮摊买一杯热苹果汁给他',done:'他说今晚的音乐会，会给你们加一段和声'},pay:'音乐会上多一层伴奏'},
+ chef:{n:'一盏留着的灯',who:'中餐馆老板',st:{asked:'先帮街头艺人，老板想当面谢谢你们',done:'老板给了你一张饭票：「出什么事，来我店里」'},pay:'暴雪里，中餐馆会给你留灯和灯油'},
+ guard:{n:'值夜记录本',who:'钟楼守夜人',st:{asked:'守夜人的记录本掉在城北了',found:'找到记录本了——还给守夜人',done:'本子里记着去年 12 月 25 日 04:08，钟停了一秒'},pay:'证据板上多一条决定性证词'},
+};
+const CHGOAL={
+ 1:['在 Piccadilly 遇见 Dream，去圣诞市集套圈',['bees','shopper','kind']],
+ 2:['跟上 Dream，穿过 Northern Quarter 的屋顶',['aries']],
+ 3:['调好 PID，雪橇冲下 Deansgate',['nocrash','aries']],
+ 4:['逛完 Albert Square 的圣诞市集，一起看烟花',['snowking','spicy','maestro','p0408']],
+ 5:['守住 Piccadilly 的货运列车',[]],
+ 6:['在暴雪里找到 Dream',['setmanc']],
+ 7:['穿过钟楼地下的检修隧道',['ss']],
+ 8:['在钟楼镜廊拼出真相，让大钟重新走起来',['detective','bond100']],
+ 9:['在雪融化之前',[]],
+};
+const ACHHINT={bees:'城里藏着八只蜜蜂',shopper:'唐人街后面好像有条小巷',kind:'路人们好像都有心事',aries:'抬头看看极光',nocrash:'一次都别撞',snowking:'打赢 Dream',spicy:'厨房里有一份隐藏菜单',maestro:'音乐会同步率 90%',p0408:'礼物盒的密码……她的生日？',setmanc:'暖手宝、小铃铛、蜜蜂帽',ss:'地牢评价拿到 SS',detective:'把去年的平安夜拼完整',bond100:'默契满格'};
+function journalHTML(){const box=document.createElement('div');box.className='jr';const ch=G.last||1;
+ const sec=(t)=>{const h=document.createElement('h4');h.textContent=t;box.appendChild(h)};const row=(t,s,cls)=>{const e=document.createElement('div');e.className='jrow '+(cls||'');const a=document.createElement('b');a.textContent=t;e.appendChild(a);if(s){const p=document.createElement('span');p.textContent=s;e.appendChild(p)}box.appendChild(e)};
+ const g=CHGOAL[ch]||CHGOAL[1];sec('主线 · 第 '+ch+' 章');row(g[0],'',G.done?'ok':'');
+ const ach=G.ach||[];if(g[1].length){sec('本章挑战');for(const id of g[1]){const a=ACH[id];if(!a)continue;const got=ach.includes(id);row(got?a[0]:'？？？',got?a[1]:'提示：'+(ACHHINT[id]||'……'),got?'ok':'')}}
+ sec('支线委托');let any=0;for(const k in SIDEQ){const s=quest(k);if(!s)continue;any=1;const q=SIDEQ[k];row(q.n+' · '+q.who,(q.st[s]||'')+(s==='done'?' → '+q.pay:''),s==='done'?'ok':'')}
+ if(!any)row('还没有人拜托你','在第一章的城里，和路人多聊几句');
+ sec('隐藏成就 '+ach.length+' / '+Object.keys(ACH).length);const e=document.createElement('div');e.className='jach';for(const id in ACH){const s=document.createElement('span');const got=ach.includes(id);s.textContent=got?ACH[id][0]:'？';s.title=got?ACH[id][1]:(ACHHINT[id]||'');if(got)s.className='ok';e.appendChild(s)}box.appendChild(e);
+ return box}

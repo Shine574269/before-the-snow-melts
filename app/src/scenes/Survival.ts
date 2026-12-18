@@ -98,7 +98,7 @@ export class Survival extends Phaser.Scene {
       fuel: async () => { this.fuel = Math.min(100, this.fuel + 45); bt.UI.toast('找到了', '灯油 +45'); },
       med: async () => { this.hp = Math.min(5, this.hp + 2); bt.UI.toast('找到了', '急救包 · 生命 +2'); },
       warm: async () => { this.temp = Math.min(100, this.temp + 40); bt.UI.toast('找到了', '暖宝宝 · 体温 +40'); },
-      glove: async () => { this.busy = true; await bt.say(['|柜台上放着一只红色的手套。', '|是 Dream 借你的那只……不，这是另一只。她把自己剩下的那只也留在这儿了。', '|手套里塞着一张纸条：「戴上。别冻着。」']); bt.addMem('glove'); this.temp = 100; this.busy = false; },
+      glove: async () => { this.busy = true; await bt.say(['|柜台上放着一只红色的手套。', '|是 Dream 借你的那只……不，这是另一只。她把自己剩下的那只也留在这儿了。', '|手套里塞着一张纸条：「戴上。别冻着。」']); bt.addMem('glove'); const c = await bt.choose(['戴上。（体温回满）', '揣进口袋，留着当面还给她。']); bt.G.cho = bt.G.cho || {}; bt.G.cho.glove = c; bt.save(); if (c === 0) this.temp = 100; else { bt.bond(3); bt.bark('……手冻得发疼。但还是想亲手还给她。'); } this.busy = false; },
       note1: async () => { this.busy = true; await bt.say(['|门上贴着一张纸条，字迹被冻得有点抖。', '|「这边好黑。我把灯一盏一盏点着，你应该看得到吧。顺着灯走。」', '|「其实我有点怕黑。……不许笑。」']); this.busy = false; },
       note2: async () => { this.busy = true; await bt.say(['|一张旧一点的纸条，像是在口袋里放了很久。', '|「去年圣诞我也一个人在这儿。宿舍的人都回家了。」', '|「凌晨的时候我走到市政厅底下，对着钟楼说了一句话……那天钟好像也停了一下。还是我记错了？」', '|下面一行新写的字：「……骗你的，不怕黑。快点来。」']); bt.addClue('lastyear'); this.busy = false; },
     };
@@ -142,7 +142,7 @@ export class Survival extends Phaser.Scene {
     this.cameras.main.flash(500, 255, 160, 80); bt.AU.sfx('boom', .8); this.lamp = true; this.fuel = 100; this.temp = 100;
     await new Promise(r => this.time.delayedCall(900, r)); if (!bt.alive(tok)) return;
     await bt.cg('reunion', '一道火光从背后扫过来。有人提着灯，跑了回来。'); if (!bt.alive(tok)) return;
-    bt.bond(4); await bt.say(['|一道火光从背后扫过来，雪魇尖叫着散开。', 'yao|怎么又把自己搞成这样？', 'yao|在钟楼下面等你半天，看你那盏灯一直不动，就跑回来了。', 'me|手套。你剩下的那只，你也留给我了。', 'yao|……你一路捡过来的？留着吧，到站再还。', 'yao|我就知道你会跟着灯走。比任何定位算法都准。', '|你打开技能界面——那些灰掉的格子，一格一格重新亮了起来。', 'yao|钟楼的大门被冰封死了。……市政厅地下有维多利亚时代的检修隧道，一直通到钟楼底部。', 'yao|我提灯，你开路。']);
+    bt.bond(4); await bt.say(['|一道火光从背后扫过来，雪魇尖叫着散开。', 'yao|怎么又把自己搞成这样？', 'yao|在钟楼下面等你半天，看你那盏灯一直不动，就跑回来了。', ...((bt.G.cho?.glove === 1) ? ['|你从口袋里掏出那只手套，塞回她手里。', 'yao|……你没戴？手都冻紫了！', 'me|说好了要当面还的。', 'yao|笨蛋。……谢谢。'] : ['me|手套。你剩下的那只，你也留给我了。', 'yao|……你一路捡过来的？留着吧，到站再还。']), 'yao|我就知道你会跟着灯走。比任何定位算法都准。', '|你打开技能界面——那些灰掉的格子，一格一格重新亮了起来。', 'yao|钟楼的大门被冰封死了。……市政厅地下有维多利亚时代的检修隧道，一直通到钟楼底部。', 'yao|我提灯，你开路。']);
     if (!bt.alive(tok)) return; await bt.fade(1, .6); bt.nextCh(7);
   }
   drawSnow(dt: number) { const g = this.snow; g.clear(); for (const f of this.flakes) { f.x -= (300 + this.wind * 900) * dt * (.5 + f.z); f.y += (120 + f.z * 200) * dt; if (f.x < 0) f.x += 1920; if (f.y > 1080) f.y -= 1080; g.fillStyle(0xffffff, .5 + f.z * .5).fillRect(f.x, f.y, 2 + f.z * 6 + this.wind * 8, 2 + f.z * 2); } }
