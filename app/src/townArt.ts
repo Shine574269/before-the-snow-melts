@@ -40,6 +40,7 @@ export const NPCS: Record<string, any> = {
   nKid: { coat: '#ffb02a', scarf: '#3a8aff', hair: '#2a1a10', w: 78 },
   nProf: { coat: '#6a5a8a', scarf: '#5ad0a0', hair: '#c8c8d0' },
   nChef: { coat: '#ffffff', scarf: '#e83a3a', hair: '#1a1a1a', hat: '#ffffff', pom: '#ffffff' },
+  nMate1: { coat: '#3a8a5a', scarf: '#f0c040', hair: '#1a1a1a' }, nMate2: { coat: '#e87a3a', scarf: '#ffffff', hair: '#5a3a2a', long: true }, nTA: { coat: '#5a4a8a', scarf: '#8ad8ff', hair: '#2a2a2a' }, nTech: { coat: '#2a5a8a', scarf: '#c8c8c8', hair: '#9a9a9a', hat: '#22314e', pom: '#c8c8c8' },
 };
 
 export function makeTownTextures(sc: Phaser.Scene) {
