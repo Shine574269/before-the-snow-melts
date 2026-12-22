@@ -19,9 +19,10 @@ function Title(){const S={t:0};
  return S}
 function toTitle(){$('#pauseBtn').hidden=true;AU.useCustom('title');$('#fade').style.transition='none';$('#fade').style.opacity=1;go(Title)}
 $('#bCal').onclick=()=>openCal();
-function buildMenu(){const cont=$('#bCont'),sel=$('#chsel');sel.innerHTML='';
- cont.hidden=!(G.last>1&&!G.done);cont.textContent='继续 · 第 '+G.last+' 章';cont.onclick=()=>startCh(G.last);
- $('#bStart').textContent=G.unlocked>1?'重新开始':'开始旅程';$('#bStart').onclick=()=>showPick(true);
+function buildMenu(){const cont=$('#bCont');
+ cont.hidden=!(G.last>1&&!G.done);cont.textContent='继续 · 第 '+G.last+' 章';cont.onclick=()=>startCh(G.last);cont.classList.toggle('main',!cont.hidden);$('#bStart').classList.toggle('main',cont.hidden);
+ $('#bStart').textContent=G.unlocked>1?'重新开始':'开始旅程';
+ $('#bChap').hidden=!(G.unlocked>1);$('#bChap').onclick=()=>{AU.init();openChapters()};$('#chClose').onclick=()=>{$('#chpanel').hidden=true};$('#bStart').onclick=()=>showPick(true);
  $('#pickBack').onclick=()=>showPick(false);
  $('#bModes').hidden=!G.done;$('#bModes').onclick=()=>{AU.init();openModes()};$('#modesClose').onclick=()=>{$('#modes').hidden=true};$('#bQuiz').hidden=!G.done;$('#bQuiz').onclick=async()=>{AU.init();$('#menu').hidden=true;await runQuiz(false);$('#menu').hidden=false};
  $('#bAlbum').hidden=!G.done;$('#bAlbum').onclick=()=>{AU.init();openAlbum(true)};
@@ -29,7 +30,15 @@ function buildMenu(){const cont=$('#bCont'),sel=$('#chsel');sel.innerHTML='';
  $('#menu .en').textContent=G.done?'Some dreams are worth remembering. · 有些梦，值得被记住。':'Before the Snow Melts';
  $('#bMusic').onclick=()=>{buildMusic();$('#mpanel').hidden=false};$('#mClose').onclick=()=>{$('#mpanel').hidden=true};
  document.querySelectorAll('#pick .opts button').forEach(b=>{const g=b.dataset.g,c=b.querySelector('canvas'),cg=c.getContext('2d');c.width=64;c.height=96;cg.setTransform(4,0,0,4,0,0);cg.clearRect(0,0,16,24);const old=ctx;ctx=cg;drawChar('me',8,23,{face:1,st:'idle',g});ctx=old;b.onclick=()=>pickGender(g)});
- if(G.unlocked>1)for(let i=1;i<=G.unlocked;i++){const b=document.createElement('button');b.textContent=String(i).padStart(2,'0')+' '+CHN[i];b.onclick=()=>{if(G.run)G.run.full=false;startCh(i)};sel.appendChild(b)}}
+ $('#bMusic').hidden=!G.done}
+const CHICON={1:'hTree',2:'hCabin',3:'hSled',4:'hGiftA',5:'hLoco',6:'hLantern',7:'hNut',8:'hFlake',9:'hSnowman'};
+function openChapters(){const grid=$('#chpanel .chgrid');grid.textContent='';const ach=G.ach||[],IMG=window.K_IMG||{};
+ for(let i=1;i<=9;i++){const b=document.createElement('button');b.className='chcard'+(i===G.last&&!G.done?' cur':'');const lock=i>(G.unlocked||1);b.disabled=lock;
+  const im=document.createElement('img');im.alt='';if(IMG[CHICON[i]])im.src=IMG[CHICON[i]];const sm=document.createElement('small');sm.textContent='第 '+i+' 章';const t=document.createElement('b');t.textContent=lock?'？？？':CHN[i];
+  const d=document.createElement('span');const g=CHGOAL[i];d.textContent=lock?'还没走到这里':(g?g[0]:'');b.append(im,sm,t,d);
+  if(!lock&&g&&g[1].length){const n=g[1].filter(x=>ach.includes(x)).length;const pr=document.createElement('i');pr.className='pr';pr.textContent='挑战 '+n+'/'+g[1].length;b.appendChild(pr)}
+  b.onclick=()=>{$('#chpanel').hidden=true;if(G.run)G.run.full=false;startCh(i)};grid.appendChild(b)}
+ $('#chpanel').hidden=false}
 function showPick(on){$('#pick').hidden=!on;document.querySelector('#menu nav').hidden=on;$('#menu h2').hidden=false;if(on){PICK.sel=G.gender==='f'?1:0;markPick()}}
 const PICK={sel:0};function markPick(){document.querySelectorAll('#pick .opts button').forEach((b,i)=>b.classList.toggle('sel',i===PICK.sel))}
 function pickGender(g){G.gender=g;runReset();G.mem=[];G.clues=[];G.snowman=false;G.fails=0;G.done=false;save();showPick(false);startCh(1)}

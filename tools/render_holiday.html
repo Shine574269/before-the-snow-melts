@@ -1,0 +1,24 @@
+<!doctype html><html><body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const S = 256;
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(S, S); r.setClearColor(0x000000, 0);
+r.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(r.domElement);
+const loader = new GLTFLoader();
+window.renderModel = async (name, yaw = -0.6, pitch = 0.42) => {
+  const g = await loader.loadAsync('./models/' + name + '.glb');
+  const scene = new THREE.Scene(); const obj = g.scene; scene.add(obj);
+  scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x302838, 1.25));
+  const sun = new THREE.DirectionalLight(0xfff0d8, 2.0); sun.position.set(-3, 5, 4); scene.add(sun);
+  const rim = new THREE.DirectionalLight(0x9fc8ff, .9); rim.position.set(4, 2, -4); scene.add(rim);
+  const box = new THREE.Box3().setFromObject(obj); const c = box.getCenter(new THREE.Vector3()); const sz = box.getSize(new THREE.Vector3());
+  obj.position.sub(c);
+  const R = Math.max(sz.x, sz.y, sz.z) * 0.62;
+  const cam = new THREE.OrthographicCamera(-R, R, R, -R, 0.01, 100);
+  const d = 10; cam.position.set(Math.sin(yaw) * Math.cos(pitch) * d, Math.sin(pitch) * d, Math.cos(yaw) * Math.cos(pitch) * d); cam.lookAt(0, 0, 0);
+  r.render(scene, cam); return r.domElement.toDataURL('image/png');
+};
+window.ready = true;
+</script></body></html>

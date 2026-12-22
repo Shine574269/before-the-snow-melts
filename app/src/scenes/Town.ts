@@ -1,7 +1,7 @@
 // CHAPTER 01 — 错过末班车 · a bright, walkable slice of Manchester on Christmas Eve.
 // Free roaming, NPC testimonies, hidden bees, and two physical mini-games at the market.
 import Phaser from 'phaser';
-import { makeTownTextures, building , autoWalk } from '../townArt';
+import { prop, makeTownTextures, building , autoWalk } from '../townArt';
 import { Night } from '../night';
 import { Shop } from '../shop';
 
@@ -53,6 +53,10 @@ export class Town extends Phaser.Scene {
     // street furniture
     const R = new Phaser.Math.RandomDataGenerator(['manc']);
     for (let i = 0; i < 46; i++) { const x = R.between(60, WW - 60), y = R.between(60, WH - 60); if (this.blocked(x, y, 120) || (x > 1440 && x < 1860) || (y > 1240 && y < 1620)) continue; this.add.image(x, y, 'tTree').setOrigin(.5, .95).setDepth(y).setScale(R.realInRange(.8, 1.2)); this.solid.push({ x: x - 30, y: y - 40, w: 60, h: 40 }); }
+    // holiday props: presents under the big tree, a reindeer by the market, benches along the road, snowmen in the open snow
+    for (const [k, x, y, sc] of [['hGiftA', 2740, 790, .55], ['hGiftB', 2950, 795, .5], ['hGiftC', 2850, 815, .5], ['hReindeer', 3120, 830, .75], ['hNut', 3290, 1120, .7], ['hGinger', 3480, 640, .5], ['hSled', 2560, 1180, .7], ['hWreath', 2480, 620, .45]] as [string, number, number, number][]) prop(this, k, x, y, sc, this.solid);
+    for (let y = 300; y < WH; y += 720) prop(this, 'hBench', 1560, y, .6, this.solid);
+    { let n = 0; for (let i = 0; i < 60 && n < 7; i++) { const x = R.between(200, WW - 200), y = R.between(200, WH - 200); if (this.blocked(x, y, 140) || (x > 1400 && x < 1900)) continue; prop(this, n % 3 ? 'hSnowman2' : 'hSnowman', x, y, .75, this.solid); n++; } }
     for (let y = 120; y < WH; y += 360) for (const x of [1460, 1840]) { this.add.image(x, y, 'tLamp').setOrigin(.5, 1).setDepth(y); this.lightQ.push([x, y - 170, 330, 0xffc070, .5]); }
     this.add.image(1360, 2120, 'tBoard').setOrigin(.5, 1).setDepth(2120); this.props.push({ x: 1360, y: 2150, r: 110, k: 'board' });
     this.add.text(1650, 40, '↑ Albert Square · 市政厅', { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '30px', color: '#3a3a6a', backgroundColor: '#ffffffcc', padding: { x: 12, y: 6 } }).setOrigin(.5, 0).setDepth(9);
@@ -80,7 +84,7 @@ export class Town extends Phaser.Scene {
     const kb = this.input.keyboard!; this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,J,SPACE,ENTER,ONE,TWO,THREE,R,SHIFT', false);
     // HUD
     const st = { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '30px', color: '#2a2a5a', backgroundColor: '#ffffffd8', padding: { x: 16, y: 10 } };
-    this.obj = this.add.text(40, 40, '', st).setScrollFactor(0).setDepth(9000);
+    this.obj = this.add.text(40, 40, '', st).setScrollFactor(0).setDepth(9000).setVisible(false);
     this.prompt = this.add.text(960, 980, '', { ...st, color: '#ffffff', backgroundColor: '#2a2a5ad8' }).setOrigin(.5).setScrollFactor(0).setDepth(9000).setVisible(false);
     this.night = new Night(this, 'snow'); for (const [x, y, r, c, f] of this.lightQ) this.night.add(x, y, r, c, f); this.tramLight = this.night.add(-600, 1400, 300, 0xfff0c0, 0);
     bt.AU.play('meet', 1.2); bt.AU.wind(.06);
@@ -93,7 +97,7 @@ export class Town extends Phaser.Scene {
     await bt.say(['|平安夜，晚上十一点四十八分。Oxford Road 站。', '|408 次末班车的尾灯，消失在了雪里。', '|告示牌上写着：暴风雪预警，今夜所有列车停运。明天圣诞节，全线无列车服务。', 'me|……不是吧。']);
     if (!bt.alive(tok)) return; this.busy = false; this.setObj('站台外面好像有个人。过去看看');
   }
-  setObj(t: string) { this.obj.setText('◆ ' + t); }
+  setObj(t: string) { this.obj.setText('◆ ' + t).setVisible(!!t); }
 
   // ---------- update ----------
   update(_t: number, dms: number) {

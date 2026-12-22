@@ -28,8 +28,8 @@ export class Shop {
   update() {
     const k = (this.s as any).keys, JD = Phaser.Input.Keyboard.JustDown, bt = BT();
     const up = JD(k.UP) || JD(k.W) || this.ed('up'), dn = JD(k.DOWN) || JD(k.S) || this.ed('down'), buy = JD(k.J) || JD(k.SPACE) || this.ed('shoot') || this.tapBuy, out = JD(k.E) || this.ed('act') || this.tapOut; this.tapBuy = false; this.tapOut = false;
-    if (up) this.sel = (this.sel + this.goods.length - 1) % this.goods.length; if (dn) this.sel = (this.sel + 1) % this.goods.length;
-    if (buy) { const g = this.goods[this.sel]; if (this.owned(g)) bt.AU.sfx('miss', .3); else if (g.need && !bt.hasItem(g.need)) bt.AU.sfx('miss', .3); else if ((bt.G.coins || 0) < g.price) { bt.AU.sfx('miss', .4); this.info.setText('金币不够……套圈、射击、找蜜蜂、帮路人都能赚到金币。'); return; } else { bt.coins(-g.price); bt.giveItem(g.k); bt.AU.sfx('pickup', .6); if (bt.setDone('manc')) bt.addAch('setmanc'); } }
+    if (up) { this.sel = (this.sel + this.goods.length - 1) % this.goods.length; bt.AU.sfx('uiHover'); } if (dn) { this.sel = (this.sel + 1) % this.goods.length; bt.AU.sfx('uiHover'); }
+    if (buy) { const g = this.goods[this.sel]; if (this.owned(g)) bt.AU.sfx('uiErr'); else if (g.need && !bt.hasItem(g.need)) bt.AU.sfx('uiErr'); else if ((bt.G.coins || 0) < g.price) { bt.AU.sfx('uiErr'); this.info.setText('金币不够……套圈、射击、找蜜蜂、帮路人都能赚到金币。'); return; } else { bt.coins(-g.price); bt.giveItem(g.k); bt.AU.sfx('uiOk'); if (bt.setDone('manc')) bt.addAch('setmanc'); } }
     if (up || dn || buy) this.paint();
     if (out) { BT().AU.sfx('doorClose'); this.c.destroy(); this.done(); }
   }

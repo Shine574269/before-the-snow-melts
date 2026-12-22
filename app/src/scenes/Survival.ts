@@ -2,7 +2,7 @@
 // Light drives the shades away but draws the moths in; the tall one can only be avoided.
 import Phaser from 'phaser';
 import { DuoHud, reaction, ruleCard } from '../core';
-import { makeTownTextures, building , autoWalk } from '../townArt';
+import { prop, makeTownTextures, building , autoWalk } from '../townArt';
 
 const BT = () => (window as any).BT;
 const WW = 4400, WH = 4400, TOWER = { x: 2200, y: 380 };
@@ -33,6 +33,7 @@ export class Survival extends Phaser.Scene {
     const shopSpots: [number, number, string][] = [[800, 3600, 'fuel'], [1300, 2850, 'note1'], [2050, 3300, 'med'], [1800, 2300, 'glove'], [2900, 2900, 'fuel'], [2300, 1700, 'note2'], [1000, 1900, 'warm'], [3100, 1500, 'fuel'], [1900, 1250, 'med']];
     for (const [x, y, item] of shopSpots) { const g = this.add.graphics().setDepth(y); g.fillStyle(0x7a5a8a, 1).fillRoundedRect(x - 70, y - 100, 140, 100, 10).fillStyle(0xffe8a0, .25).fillRect(x - 50, y - 80, 100, 50); this.add.text(x, y - 120, '废弃小店', { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '22px', color: '#ffe7b0', backgroundColor: '#2a2040aa', padding: { x: 6, y: 2 } }).setOrigin(.5).setDepth(y + 1); this.shops.push({ x, y, item, done: false }); }
     const L = [[620, 3900], [640, 3400], [1000, 3200], [1450, 3000], [1700, 2700], [2100, 2550], [2250, 2100], [1900, 1850], [1700, 1500], [2000, 1300], [2300, 1100], [2400, 800]];
+    { const R2 = new Phaser.Math.RandomDataGenerator(['props']); for (let i = 0; i < 40; i++) { const x = R2.between(300, WW - 300), y = R2.between(600, WH - 300); if (this.solid.some(b => x + 90 > b.x && x - 90 < b.x + b.w && y + 40 > b.y && y - 160 < b.y + b.h)) continue; prop(this, R2.pick(['hSnowman', 'hSnowman2', 'hSnowPile', 'hSnowPile', 'hPine', 'hRocks', 'hSled']), x, y, R2.realInRange(.6, .9)); } }
     L.forEach(([x, y], i) => { this.add.image(x, y, 'tLamp').setOrigin(.5, 1).setDepth(y); const glow = this.add.image(x, y - 170, 'tGlow').setDepth(4000).setBlendMode(Phaser.BlendModes.ADD).setScale(1.6); this.lamps.push({ x, y: y - 170, on: true, glow, i }); });
     // monsters by phase
     const mk = (kind: Mon['kind'], x: number, y: number, path?: [number, number][]) => { const c = this.add.container(x, y).setDepth(y); const g = this.add.graphics(); const s = kind === 'tall' ? 2.2 : kind === 'moth' ? .8 : 1.1;

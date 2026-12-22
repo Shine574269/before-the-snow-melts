@@ -1,6 +1,6 @@
 // CHAPTER 04 — 圣诞庆典 · Albert Square at its brightest, right before the clock stops.
 import Phaser from 'phaser';
-import { makeTownTextures, building , autoWalk } from '../townArt';
+import { prop, makeTownTextures, building , autoWalk } from '../townArt';
 import { Snowball, Kitchen, Concert, Game } from './festGames';
 import { Night } from '../night';
 
@@ -26,6 +26,7 @@ export class Festival extends Phaser.Scene {
     st('stGift', 700, 960, 'snow', '雪球对决'); st('stFood', 1300, 1000, 'cook', '合作厨房'); st('stShoot', 2500, 960, 'music', '广场音乐会');
     this.add.image(1900, 1100, 'tXmas').setOrigin(.5, 1).setDepth(1100).setScale(1.3); this.solid.push({ x: 1760, y: 980, w: 280, h: 120 }); this.spots.push({ id: 'lock', x: 2020, y: 1150, label: '树下的密码礼物盒' });
     this.add.rectangle(2060, 1120, 60, 50, 0xd8303a).setDepth(1121); this.add.rectangle(2060, 1120, 12, 50, 0xffd23a).setDepth(1122);
+    for (const [k, x, y, sc] of [['hGiftA', 1790, 1120, .6], ['hGiftB', 1950, 1135, .55], ['hReindeer', 2300, 1240, .8], ['hSnowman', 520, 1250, .85], ['hSnowman2', 2840, 1300, .85], ['hNut', 960, 900, .7], ['hNut', 2240, 900, .7], ['hBench', 1150, 1350, .65], ['hBench', 2050, 1380, .65], ['hLamp', 400, 900, .9], ['hLamp', 2800, 900, .9], ['hGinger', 1440, 1030, .45]] as [string, number, number, number][]) prop(this, k, x, y, sc, this.solid);
     this.spots.push({ id: 'fire', x: 1600, y: 1560, label: '烟花台' }); this.add.rectangle(1600, 1600, 360, 40, 0x6a4a3a).setDepth(1600);
     for (let i = 0; i < 26; i++) { const x = 300 + Math.random() * 2600, y = 700 + Math.random() * 900; const c = this.add.image(x, y, Phaser.Utils.Array.GetRandom(['nGran', 'nBusk', 'nKid', 'nGuard', 'nChef', 'nProf'])).setOrigin(.5, .92).setDepth(y).setAlpha(0); this.crowd.push(c); }
     for (let i = 0; i < 90; i++) { const x = 220 + i * 31, y = 620 + Math.sin(i * .4) * 30; const l = this.add.circle(x, y, 8, [0xff4a5a, 0xffd23a, 0x3ac8ff, 0x9aff7a][i % 4]).setDepth(5000).setAlpha(.2); this.bulbs.push(l); }
@@ -35,7 +36,7 @@ export class Festival extends Phaser.Scene {
     this.cameras.main.startFollow(this.p.spr, true, .12, .12);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,J,K,L,Q,SPACE,ENTER,ONE,TWO,THREE,R', false);
     const sty = { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '30px', color: '#2a2a5a', backgroundColor: '#ffffffd8', padding: { x: 16, y: 10 } };
-    this.obj = this.add.text(40, 40, '', sty).setScrollFactor(0).setDepth(9000); this.prompt = this.add.text(960, 980, '', { ...sty, color: '#ffffff', backgroundColor: '#2a2a5ad8' }).setOrigin(.5).setScrollFactor(0).setDepth(9000).setVisible(false);
+    this.obj = this.add.text(40, 40, '', sty).setScrollFactor(0).setDepth(9000).setVisible(false); this.prompt = this.add.text(960, 980, '', { ...sty, color: '#ffffff', backgroundColor: '#2a2a5ad8' }).setOrigin(.5).setScrollFactor(0).setDepth(9000).setVisible(false);
     this.input.keyboard!.on('keydown', (e: KeyboardEvent) => { if (!this.lockOn) return; if (/^(Digit|Numpad)\d$/.test(e.code)) { this.code += e.code.slice(-1); BT().AU.sfx('blip', 700 + this.code.length * 100); if (this.code.length === 4) this.tryCode(); this.prompt.setText('🔒  ' + (this.code + '····').slice(0, 4).split('').join(' ') + '   （数字键输入 · E 放弃）'); } });
     { const n = (this as any).night = new Night(this, 'snow'); for (const [x, y] of [[700, 820], [1300, 860], [2500, 820]]) n.add(x, y, 380, 0xffb868, .4); n.add(1900, 800, 560, 0xffc870, .3); n.add(1840, 640, 180, 0xff5a7a, 1); n.add(1960, 760, 180, 0x5ac8ff, 1);
       for (let x = 860; x < 2380; x += 110) for (const y of [330, 450]) if ((x + y) % 3) n.add(x, y, 70, 0xffc070, .3); n.add(1600, 40, 220, 0xfff0c0, 0); n.add(1600, 1580, 300, 0xffb060, .5);
@@ -48,7 +49,7 @@ export class Festival extends Phaser.Scene {
     await bt.say(['|Albert Square。市政厅的钟楼下，圣诞市集正热闹。', 'yao|……哇。来曼城三个月了，天天赶 due 路过这里，第一次觉得这个广场这么好看。', 'yao|下一班车要等午夜之后。在那之前——比赛、做饭、听音乐会，最后一起放烟花！', 'yao|今天谁也别提 deadline。']);
     if (!bt.alive(tok)) return; this.busy = false; this.setObj();
   }
-  setObj() { const n = ['snow', 'cook', 'music'].filter(k => this.done[k]).length; this.obj.setText(n < 3 ? `◆ 庆典项目 ${n}/3：雪球对决 · 合作厨房 · 广场音乐会` : '◆ 去广场南边的烟花台'); const lit = .2 + n * .27; this.bulbs.forEach(l => l.setAlpha(lit)); this.crowd.forEach((c, i) => c.setAlpha(i < n * 9 ? 1 : 0)); }
+  setObj() { const n = ['snow', 'cook', 'music'].filter(k => this.done[k]).length; this.obj.setVisible(true); this.obj.setText(n < 3 ? `◆ 庆典项目 ${n}/3：雪球对决 · 合作厨房 · 广场音乐会` : '◆ 去广场南边的烟花台'); const lit = .2 + n * .27; this.bulbs.forEach(l => l.setAlpha(lit)); this.crowd.forEach((c, i) => c.setAlpha(i < n * 9 ? 1 : 0)); }
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
   update(_t: number, dms: number) {
     const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .05); if (bt.paused()) return;
