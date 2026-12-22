@@ -33,17 +33,17 @@ function buildMenu(){const cont=$('#bCont');
  $('#bMusic').onclick=()=>{buildMusic();$('#mpanel').hidden=false};$('#mClose').onclick=()=>{$('#mpanel').hidden=true};
  document.querySelectorAll('#pick .opts button').forEach(b=>{const g=b.dataset.g,c=b.querySelector('canvas'),cg=c.getContext('2d');c.width=64;c.height=96;cg.setTransform(4,0,0,4,0,0);cg.clearRect(0,0,16,24);const old=ctx;ctx=cg;drawChar('me',8,23,{face:1,st:'idle',g});ctx=old;b.onclick=()=>pickGender(g)});
  $('#bMusic').hidden=!G.done}
-const CHICON={1:'hTree',2:'hCabin',3:'hSled',4:'hGiftA',5:'hLoco',6:'hLantern',7:'hNut',8:'hFlake',9:'hSnowman'};
+const CHICON={0:'hGiftB',1:'hTree',2:'hCabin',3:'hSled',4:'hGiftA',5:'hLoco',6:'hLantern',7:'hNut',8:'hFlake',9:'hSnowman'};
 function openChapters(){const grid=$('#chpanel .chgrid');grid.textContent='';const ach=G.ach||[],IMG=window.K_IMG||{};
- for(let i=1;i<=9;i++){const b=document.createElement('button');b.className='chcard'+(i===G.last&&!G.done?' cur':'');const lock=i>(G.unlocked||1);b.disabled=lock;
-  const im=document.createElement('img');im.alt='';if(IMG[CHICON[i]])im.src=IMG[CHICON[i]];const sm=document.createElement('small');sm.textContent='第 '+i+' 章';const t=document.createElement('b');t.textContent=lock?'？？？':CHN[i];
+ for(let i=0;i<=9;i++){const b=document.createElement('button');b.className='chcard'+(i===G.last&&!G.done?' cur':'');const lock=i>(G.unlocked||1);b.disabled=lock;
+  const im=document.createElement('img');im.alt='';if(IMG[CHICON[i]])im.src=IMG[CHICON[i]];const sm=document.createElement('small');sm.textContent=i?'第 '+i+' 章':'序章';const t=document.createElement('b');t.textContent=lock?'？？？':CHN[i];
   const d=document.createElement('span');const g=CHGOAL[i];d.textContent=lock?'还没走到这里':(g?g[0]:'');b.append(im,sm,t,d);
   if(!lock&&g&&g[1].length){const n=g[1].filter(x=>ach.includes(x)).length;const pr=document.createElement('i');pr.className='pr';pr.textContent='挑战 '+n+'/'+g[1].length;b.appendChild(pr)}
   b.onclick=()=>{$('#chpanel').hidden=true;if(G.run)G.run.full=false;startCh(i)};grid.appendChild(b)}
  $('#chpanel').hidden=false}
 function showPick(on){$('#pick').hidden=!on;document.querySelector('#menu nav').hidden=on;$('#menu h2').hidden=false;if(on){PICK.sel=G.gender==='f'?1:0;markPick()}}
 const PICK={sel:0};function markPick(){document.querySelectorAll('#pick .opts button').forEach((b,i)=>b.classList.toggle('sel',i===PICK.sel))}
-function pickGender(g){G.gender=g;runReset();G.mem=[];G.clues=[];G.snowman=false;G.fails=0;G.done=false;save();showPick(false);startCh(1)}
+function pickGender(g){G.gender=g;runReset();G.mem=[];G.clues=[];G.snowman=false;G.fails=0;G.done=false;save();showPick(false);startCh(0)}
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;realT+=dt;
  try{

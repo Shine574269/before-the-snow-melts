@@ -46,6 +46,7 @@ const SIDEQ={
  guard:{n:'值夜记录本',who:'钟楼守夜人',st:{asked:'守夜人的记录本掉在城北了',found:'找到记录本了——还给守夜人',done:'本子里记着 9 月 20 日 04:08，钟停了一秒'},pay:'证据板上多一条决定性证词'},
 };
 const CHGOAL={
+ 0:['调好 coursework 的 PID，赶在锁门前离开实验室',['pid','turtle','ik','robotquiz','duck']],
  1:['在 Oxford Road 站遇见 Dream，去圣诞市集套圈',['bees','shopper','kind']],
  2:['跟上 Dream，穿过 Northern Quarter 的屋顶',['roofshard']],
  3:['调好 PID，雪橇冲下 Deansgate',['nocrash','sledice','aries']],
