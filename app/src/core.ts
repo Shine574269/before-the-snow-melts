@@ -3,6 +3,7 @@
 // Dream is 火 (E): she melts and burns — clears ice, lifts you on hot air, lights and warms.
 // 冰 + 火 together make a reaction (融化 / 碎冰 / 蒸汽), and every chapter rewards using both.
 import Phaser from 'phaser';
+import { vfx, vfxFor } from './vfx';
 
 const BT = () => (window as any).BT;
 const F = (sz: number, c: string) => ({ fontFamily: '"Noto Sans SC",sans-serif', fontSize: sz + 'px', color: c, stroke: '#0a0618', strokeThickness: 6 });
@@ -32,6 +33,7 @@ export class DuoHud {
 
 // floating reaction word in world space
 export function reaction(sc: Phaser.Scene, x: number, y: number, name: string, col = '#ffe0b0', size = 44) {
+  { const k = vfxFor(name); if (k) vfx(sc, k, x, y + 90, size / 44); }
   const t = sc.add.text(x, y, name, F(size, col)).setOrigin(.5).setDepth(9600);
   sc.tweens.add({ targets: t, y: y - 90, alpha: 0, duration: 900, ease: 'Cubic.out', onComplete: () => t.destroy() });
 }

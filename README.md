@@ -62,6 +62,14 @@
 
 完整通关后会算出成绩，可以留下名字上榜，标题画面也会解锁排行榜、相册和「Dream 小测验」。在 Claude 分享链接里游玩时，同学们共用一份排行榜；在 GitHub Pages 或本地打开时，排行榜只保存在当前设备上。
 
+## 素材来源
+
+- 粒子与烟雾特效：[Kenney · Particle Pack](https://kenney.nl/assets/particle-pack)、[Kenney · Smoke Particles](https://kenney.nl/assets/smoke-particles)
+- 打击、脚步、金币、开门等音效：[Kenney · RPG Audio](https://kenney.nl/assets/rpg-audio)
+- 冰块、冰柱、雪球：[Kenney · Platformer Art Winter](https://kenney.nl/assets/platformer-art-winter)
+
+以上均为 CC0 授权（见 `assets/kenney/` 里的 License 文件）。其余画面与音乐均为代码绘制和程序生成；挑选和压缩后的素材在 `assets/kenney/`，`tools/kassets.py` 会把它们打包进单文件游戏。
+
 ## 开发
 
 技术栈：**Phaser 3 + TypeScript + Vite**（新章节）+ 原生 Canvas 2D / Web Audio（早期章节，逐步迁移中）。所有美术和音乐都由代码生成，没有外部图片或音频。

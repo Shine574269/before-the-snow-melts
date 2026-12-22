@@ -12,7 +12,7 @@ AU.init=function(){
  AU.out=c.createGain();AU.out.gain.value=.85;
  const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;AU.out.connect(comp);comp.connect(c.destination);
  AU.mus=c.createGain();AU.mus.gain.value=0;AU.mus.connect(AU.out);
- AU.sfxG=c.createGain();AU.sfxG.gain.value=.55;AU.sfxG.connect(AU.out);
+ AU.sfxG=c.createGain();AU.sfxG.gain.value=.55;AU.sfxG.connect(AU.out);AU.loadSmp();
  AU.hbG=c.createGain();AU.hbG.gain.value=.9;AU.hbG.connect(AU.out);
  const len=c.sampleRate*2.4,ib=c.createBuffer(2,len,c.sampleRate);
  for(let ch=0;ch<2;ch++){const d=ib.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
@@ -102,7 +102,13 @@ AU.sched=function(){const c=AU.c;if(!c||c.state!=='running')return;const ahead=c
  if(HB.on&&HB.clk==='a'){let guard=0;while(HB.next<ahead&&guard++<8){if(HB.next>c.currentTime-.05)INS.heart(HB.next,HB.vol);HB.list.push(HB.next);if(HB.list.length>8)HB.list.shift();HB.next+=HB.period}}};
 AU.bossSync=function(){if(AU.override){AU.ext.play().catch(()=>{});return}if(!AU.c)return;AU.cur='boss';AU.arr=ARR.boss;AU.nt=HB.next;AU.st=0;const g=AU.mus.gain;g.cancelScheduledValues(AU.c.currentTime);g.setTargetAtTime(.6,AU.c.currentTime,.2)};
 // sfx
-AU.sfx=function(n,v=1){if(!AU.ok())return;const t=AU.c.currentTime+.005,D=AU.sfxG;
+// recorded foley (Kenney RPG Audio, CC0) for the sounds a synth can't fake well; synth stays as the fallback
+AU.smp={};AU.loadSmp=function(){if(AU._smpL||!window.K_SFX||!AU.c)return;AU._smpL=1;
+ for(const k in window.K_SFX)fetch(window.K_SFX[k]).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AU.c.decodeAudioData(b,ok,no))).then(buf=>{const base=k.replace(/\d+$/,'');(AU.smp[base]=AU.smp[base]||[]).push(buf)}).catch(()=>{})};
+AU.ps=function(base,v,rate=1){const L=AU.smp[base];if(!L||!L.length||!AU.ok())return false;const s=AU.c.createBufferSource();s.buffer=L[Math.random()*L.length|0];s.playbackRate.value=rate*(.94+Math.random()*.12);const g=AU.c.createGain();g.gain.value=v;s.connect(g);g.connect(AU.sfxG);s.start();return true};
+const SMP={hit:['hit',.9,1],kill:['hit',1,.85],pickup:['pickup',.9,1],land:['drop',.45,1],gate:['gate',.9,1],coin:['coin',.8,1],step:['step',.32,1],slash:['slash',.55,1.1],door:['door',.7,1],doorClose:['door',.7,.9],page:['page',.6,1],creak:['creak',.6,1],pot:['pot',.55,1],equip:['belt',.8,1],click:['click',.6,1],push:['pot',.4,1.2]};
+const SMPONLY={hit:1,pickup:1,land:1,gate:1,coin:1,step:1,slash:1,door:1,doorClose:1,page:1,creak:1,pot:1,equip:1,click:1,push:1};
+AU.sfx=function(n,v=1){if(!AU.ok())return;const sm=SMP[n];if(sm&&AU.ps(sm[0],sm[1]*v,sm[2])&&SMPONLY[n])return;const t=AU.c.currentTime+.005,D=AU.sfxG;
  switch(n){
  case'jump':vo('square',380,t,.09,.05*v,D,.003,720);break;
  case'jump2':vo('triangle',620,t,.14,.09*v,D,.003,1250);vo('sine',1250,t+.04,.2,.03*v,D);break;

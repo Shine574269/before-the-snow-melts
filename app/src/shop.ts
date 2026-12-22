@@ -4,7 +4,7 @@ const BT = () => (window as any).BT;
 export interface Good { k: string; price: number; once?: boolean; need?: string; }
 export class Shop {
   s: Phaser.Scene; c: Phaser.GameObjects.Container; rows: Phaser.GameObjects.Text[] = []; info: Phaser.GameObjects.Text; sel = 0; goods: Good[]; done: () => void; prev: Record<string, boolean> = {};
-  constructor(s: Phaser.Scene, title: string, greet: string, goods: Good[], done: () => void) {
+  constructor(s: Phaser.Scene, title: string, greet: string, goods: Good[], done: () => void) { BT().AU.sfx('door');
     this.s = s; this.goods = goods; this.done = done; const bt = BT();
     this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(30000);
     this.c.add(s.add.rectangle(0, 0, 1920, 1080, 0x05070f, .72).setOrigin(0));
@@ -31,6 +31,6 @@ export class Shop {
     if (up) this.sel = (this.sel + this.goods.length - 1) % this.goods.length; if (dn) this.sel = (this.sel + 1) % this.goods.length;
     if (buy) { const g = this.goods[this.sel]; if (this.owned(g)) bt.AU.sfx('miss', .3); else if (g.need && !bt.hasItem(g.need)) bt.AU.sfx('miss', .3); else if ((bt.G.coins || 0) < g.price) { bt.AU.sfx('miss', .4); this.info.setText('金币不够……套圈、射击、找蜜蜂、帮路人都能赚到金币。'); return; } else { bt.coins(-g.price); bt.giveItem(g.k); bt.AU.sfx('pickup', .6); if (bt.setDone('manc')) bt.addAch('setmanc'); } }
     if (up || dn || buy) this.paint();
-    if (out) { this.c.destroy(); this.done(); }
+    if (out) { BT().AU.sfx('doorClose'); this.c.destroy(); this.done(); }
   }
 }

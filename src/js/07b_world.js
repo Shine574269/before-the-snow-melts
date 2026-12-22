@@ -29,7 +29,7 @@ function hasItem(k){return (G.items||[]).includes(k)}
 function giveItem(k,quiet){G.items=G.items||[];if(G.items.includes(k))return;G.items.push(k);eqInit();const on=autoEquip(k);save();if(!quiet&&ITEMS[k])UI.toast('获得物品',ITEMS[k].n+' · '+ITEMS[k].d+(ITEMS[k].slot&&!on?'（槽位已满：暂停菜单里可以换上）':''))}
 function takeItem(k){G.items=(G.items||[]).filter(x=>x!==k);if(G.eq)for(const s in G.eq)if(G.eq[s]===k)G.eq[s]=null;save()}
 function setDone(id){const s=SETS[id];return s&&s.need.every(equipped)}
-function coins(n){G.coins=G.coins||0;if(n>0&&equipped('badge'))n=Math.round(n*1.25);G.coins=Math.max(0,G.coins+n);save();if(n)UI.toast(n>0?'金币 +'+n:'花费 '+(-n),'现在有 '+G.coins+' 枚');return G.coins}
+function coins(n){G.coins=G.coins||0;if(n>0)AU.sfx('coin',.8);if(n>0&&equipped('badge'))n=Math.round(n*1.25);G.coins=Math.max(0,G.coins+n);save();if(n)UI.toast(n>0?'金币 +'+n:'花费 '+(-n),'现在有 '+G.coins+' 枚');return G.coins}
 function quest(k,v){G.q=G.q||{};if(v!==undefined){G.q[k]=v;save()}return G.q[k]}
 function addFood(n){G.food=G.food||{};G.food[n]=(G.food[n]||0)+1;save()}
 // album page: what you carry and why
@@ -84,7 +84,7 @@ function equipped(k){eqInit();for(const s in G.eq)if(G.eq[s]===k)return true;ret
 function school(){eqInit();const n={ice:0,fire:0,twin:0};for(const s in G.eq){const it=ITEMS[G.eq[s]];if(it&&it.sch)n[it.sch]++}return n}
 function schoolOn(x){return school()[x]>=2}
 function eqCycle(slot){eqInit();const want=slot.startsWith('acc')?'acc':slot;const other=slot==='acc1'?G.eq.acc2:slot==='acc2'?G.eq.acc1:null;
- const opts=[null].concat((G.items||[]).filter(k=>slotOf(k)===want&&k!==other));const i=opts.indexOf(G.eq[slot]||null);G.eq[slot]=opts[(i+1)%opts.length];G.eqv=(G.eqv||0)+1;save()}
+ const opts=[null].concat((G.items||[]).filter(k=>slotOf(k)===want&&k!==other));const i=opts.indexOf(G.eq[slot]||null);G.eq[slot]=opts[(i+1)%opts.length];G.eqv=(G.eqv||0)+1;AU.sfx('equip');save()}
 function eqHTML(){eqInit();const box=document.createElement('div');box.className='eq';const h=document.createElement('h4');h.textContent='装备 · 点槽位更换（关掉暂停菜单就立即生效，战斗中也一样）';box.appendChild(h);
  const grid=document.createElement('div');grid.className='eqg';for(const [sl,nm] of SLOTS){const b=document.createElement('button');b.className='eqs';const it=ITEMS[G.eq[sl]];
   const a=document.createElement('small');a.textContent=nm;const t=document.createElement('b');t.textContent=it?it.n:'— 空 —';if(it&&it.sch)t.style.color=SCHOOL[it.sch].c;const d=document.createElement('span');d.textContent=it?it.d:'';b.append(a,t,d);
