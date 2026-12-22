@@ -1,6 +1,9 @@
 // Entry: boot the classic engine (chapters 1–6, 8, 9), then host Phaser chapters on demand.
 import legacySrc from './legacy.gen.js?raw';
 import Phaser from 'phaser';
+import { K_SFX } from './kassets';
+(window as any).K_SFX = K_SFX;
+import { loadKenney } from './vfx';
 import { makeTextures } from './textures';
 import { Undercroft } from './scenes/Undercroft';
 import { Sled } from './scenes/Sled';
@@ -23,6 +26,7 @@ let pending: string | null = null;
 
 class Boot extends Phaser.Scene {
   constructor() { super('Boot'); }
+  preload() { loadKenney(this); }
   create() {
     makeTextures(this);
     this.input.keyboard!.addCapture('UP,DOWN,LEFT,RIGHT,SPACE');

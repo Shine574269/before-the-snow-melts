@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { vfx } from './vfx';
 // 打击反馈：镜头推近回弹 + 冲击环 + 斜向刀光 + 屏幕边缘色闪
 export function punch(sc: Phaser.Scene, amt = .04, ms = 120) {
   const cam = sc.cameras.main as any; if (cam._z0 === undefined) cam._z0 = cam.zoom;
@@ -6,6 +7,7 @@ export function punch(sc: Phaser.Scene, amt = .04, ms = 120) {
   cam._pt = sc.tweens.add({ targets: cam, zoom: cam._z0, duration: ms * 2.2, ease: 'Quad.out' });
 }
 export function impact(sc: Phaser.Scene, x: number, y: number, col = 0xffffff, big = false, depth = 9000) {
+  { const warm = ((col >> 16) & 255) > (col & 255) + 40; vfx(sc, big ? (warm ? 'boom' : 'shatter') : 'hit', x, y, big ? .9 : .8, depth + 1); }
   const g = sc.add.graphics().setDepth(depth).setBlendMode(Phaser.BlendModes.ADD); const o = { r: big ? 30 : 16, a: 1 };
   const ang = Math.random() * Math.PI;
   sc.tweens.add({ targets: o, r: big ? 190 : 90, a: 0, duration: big ? 380 : 220, ease: 'Cubic.out', onUpdate: () => {

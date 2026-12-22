@@ -3,6 +3,7 @@
 // skill cards that each carry a shared memory, and the Gearwarden at the bottom.
 import Phaser from 'phaser';
 import { punch, impact, edgeFlash, slowmo } from '../fx';
+import { vfx, vfxFor } from '../vfx';
 import { offer, SIDE_COL, SIDE_NAME, Skill } from '../skills';
 
 const BT = () => (window as any).BT;
@@ -297,6 +298,7 @@ export class Undercroft extends Phaser.Scene {
   aimAt(range: number) { const p = this.p, f = this.nearest(p.x, p.y, range); if (f) { const a = Math.atan2(f.y - 20 - (p.y - 30), f.x - p.x); return [Math.cos(a), Math.sin(a)]; } return [p.fx, p.fy]; }
   swing(heavy: boolean) {
     this.habit.melee++;
+    BT().AU.sfx('slash', heavy ? 1 : .7);
     const p = this.p, bt = BT(); const [dx, dy] = this.aimAt(heavy ? 260 : 200); p.fx = dx; p.fy = dy;
     const chain = heavy ? 0 : this.atk.chain; const reach = heavy ? 230 : 170 + chain * 15, arc = heavy ? 1.6 : 1.15, dmg = (heavy ? 4 : chain === 2 ? 2.2 : 1.2) * this.buff.dmg, poise = heavy ? 7 : 1.5 + chain;
     this.atk.cd = heavy ? .5 : chain === 2 ? .38 : .17; this.atk.rec = heavy ? .3 : .14; this.atk.chain = heavy ? 0 : (chain + 1) % 3; this.atk.chainT = .6;
@@ -456,6 +458,7 @@ export class Undercroft extends Phaser.Scene {
   }
   addFrost(f: Foe, n: number) { if (f.frozen > 0 || f.elite === 'frostclad') return; f.frost += n; if (f.frost >= (f.boss ? 10 : 3) - (this.buff.frostNeed || 0)) { f.frost = 0; f.frozen = (f.boss ? 2.2 : 2.6) * (this.buff.ice ? 1.5 : 1); f.stun = Math.max(f.stun, f.frozen); this.pop(f.x, f.y - f.r - 50, '冻结', '#bfe8ff', 34); BT().AU.sfx('block', .5); } }
   react(f: Foe, name: string, col: number, style: number) {
+    { const k = vfxFor(name); vfx(this, k || 'spark', f.x, f.y - 40, 1.1, f.y + 80); }
     // 元素连锁: reactions landed within 2.5 s of each other stack — each link hurts more, the third sets off 冰火交融
     this.chainN++; this.chainT = 2.5; const n = this.chainN;
     if (n >= 2) { const extra = .6 * (n - 1) * (this.buff.all || 1); f.hp -= extra; this.pop(f.x, f.y - f.r - 130, '元素连锁 ×' + n, '#ffd47a', 34 + Math.min(n, 6) * 3); this.addStyle(6 * n, ''); }

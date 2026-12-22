@@ -124,4 +124,6 @@ export function building(sc: Phaser.Scene, key: string, w: number, h: number, st
 
 // swap to walking frames while moving
 export function walk(spr: Phaser.GameObjects.Image, base: string, moving: boolean, t: number) { spr.setTexture(moving ? base + '_w' + (Math.floor(t * 8) % 4) : base); }
-export function autoWalk(o: any, spr: Phaser.GameObjects.Image, base: string, t: number) { const m = Math.hypot(spr.x - (o._wx ?? spr.x), spr.y - (o._wy ?? spr.y)) > .6; o._wx = spr.x; o._wy = spr.y; o._wm = m ? .12 : (o._wm || 0) - .016; walk(spr, base, o._wm > 0, t); }
+export function autoWalk(o: any, spr: Phaser.GameObjects.Image, base: string, t: number) { const m = Math.hypot(spr.x - (o._wx ?? spr.x), spr.y - (o._wy ?? spr.y)) > .6; o._wx = spr.x; o._wy = spr.y; o._wm = m ? .12 : (o._wm || 0) - .016; walk(spr, base, o._wm > 0, t);
+  // footsteps (recorded foley) for whoever you control — Dream is silent unless she's the one you're playing
+  const bt = (window as any).BT; if (m && (base !== 'tDream' || bt?.mode?.() === 'dreamside')) { const ph = Math.floor(t * 3.4); if (ph !== o._sp) { o._sp = ph; bt?.AU?.sfx('step', .7); } } }
