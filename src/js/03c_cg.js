@@ -42,7 +42,16 @@ const CG={
   g.fillStyle='#2a5ad8';g.fillRect(-100,640,1200,180);g.fillStyle='#d8f0ff';for(let w=0;w<9;w++)g.fillRect(-60+w*130,670,90,70);
   cgPerson(g,900,840,1.2,'#2a4a8a','#3ac0e0');cgPerson(g,1020,840,1.15,'#efe6da','#e8443a',true);cgSnow(g,60)},
 };
-function cg(key,caption,hold=6){return new Promise(res=>{const el=$('#cg');if(!el||!CG[key]){res();return}const c=el.querySelector('canvas'),g=c.getContext('2d');g.clearRect(0,0,CGW,CGH);CG[key](g);
- el.querySelector('p').textContent=caption||'';el.hidden=false;el.classList.remove('kb');void el.offsetWidth;el.classList.add('kb');AU.sfx&&AU.sfx('blip',500);
- let done=false;const fin=()=>{if(done)return;done=true;el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out');res()},700)};
+// rendered 3D illustrations (assets/cg, built in tools/cg_render.html) with live snow + vignette on top; painted CG above is the fallback
+const CGIMG={};function cgImg(key){const K=window.K_CG||{};if(typeof G!=='undefined'&&G.gender==='f'&&K[key+'_f'])key+='_f';const src=K[key];if(!src)return Promise.resolve(null);if(!CGIMG[key])CGIMG[key]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});return CGIMG[key]}
+function cgPreload(){for(const k of Object.keys(window.K_CG||{}))cgImg(k)}
+const CGSNOW={station:[140,.4],roof:[220,1.4],aurora:[70,.3],fireworks:[90,.2],clockstop:[0,0],reunion:[420,3.2],relight:[60,.3],dawn:[40,.2]};
+function cgFinish(g,key){const v=g.createRadialGradient(CGW/2,CGH*.55,CGH*.35,CGW/2,CGH*.55,CGH*1.05);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(4,6,24,.55)');g.fillStyle=v;g.fillRect(0,0,CGW,CGH);
+ const n=g.createImageData(256,256);for(let i=0;i<n.data.length;i+=4){const q=Math.random()*255;n.data[i]=n.data[i+1]=n.data[i+2]=q;n.data[i+3]=10}const c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').putImageData(n,0,0);g.fillStyle=g.createPattern(c,'repeat');g.fillRect(0,0,CGW,CGH)}
+let cgAnim=0;function cgLiveSnow(el,key){cancelAnimationFrame(cgAnim);let sc=el.querySelector('canvas.snow');if(!sc){sc=document.createElement('canvas');sc.className='snow';sc.width=960;sc.height=540;el.insertBefore(sc,el.querySelector('p'))}const g=sc.getContext('2d');const [n,wind]=CGSNOW[key]||[100,.4];
+ const fl=Array.from({length:n},()=>({x:Math.random()*960,y:Math.random()*540,r:Math.random()**2*2.6+.6,v:.4+Math.random()*1.1,p:Math.random()*6}));const step=()=>{g.clearRect(0,0,960,540);for(const f of fl){f.y+=f.v*(1+f.r*.4);f.x+=wind*f.v+Math.sin((f.y+f.p*80)/40)*.3;if(f.y>545){f.y=-5;f.x=Math.random()*960}if(f.x>965)f.x=-5;if(f.x<-5)f.x=965;g.globalAlpha=.35+f.r*.2;g.fillStyle='#f4f8ff';g.beginPath();g.arc(f.x,f.y,f.r,0,6.283);g.fill()}if(!el.hidden)cgAnim=requestAnimationFrame(step)};g.clearRect(0,0,960,540);if(n&&!matchMedia('(prefers-reduced-motion: reduce)').matches)step()}
+function cg(key,caption,hold=6){return new Promise(async res=>{const el=$('#cg');if(!el||!CG[key]){res();return}const c=el.querySelector('canvas'),g=c.getContext('2d');g.clearRect(0,0,CGW,CGH);
+ const im=await cgImg(key);if(im){g.drawImage(im,0,0,CGW,CGH);cgFinish(g,key)}else CG[key](g);
+ el.querySelector('p').textContent=caption||'';el.hidden=false;el.classList.remove('kb');void el.offsetWidth;el.classList.add('kb');cgLiveSnow(el,key);AU.sfx&&AU.sfx('blip',500);
+ let done=false;const fin=()=>{if(done)return;done=true;el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out');cancelAnimationFrame(cgAnim);res()},700)};
  setTimeout(()=>{el.onclick=fin;const kd=e=>{if(['KeyE','Space','Enter','KeyJ'].includes(e.code)){removeEventListener('keydown',kd,true);fin()}};addEventListener('keydown',kd,true)},900);setTimeout(fin,hold*1000)})}

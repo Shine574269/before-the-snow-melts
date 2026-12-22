@@ -1,17 +1,15 @@
 <title>在雪融化之前</title>
 <meta name="claude:search" content="A short 2D pixel-art adventure game set on a snowy night: you miss the last train, team up with a stranger named Yao, race across rooftops ahead of a blizzard, ride a runaway sled, search a dark forest alone and fight a bullet-hell boss with one shared heartbeat. Deep blue snow scenes with warm golden lights, Chinese dialogue, keyboard and touch controls. Also known as Before the Snow Melts, a narrative platformer and rhythm boss fight.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#070d1c;--ink:#eef2fb;--dim:#93a6c9;--gold:#ffcc6e;--teal:#ffa070;--red:#f0655b;--panel:#0b1530}
 :root[data-theme=light]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
-body{background:radial-gradient(120% 80% at 50% -10%,#1a3160 0%,#0b1630 45%,#060b17 100%) #060b17;color:var(--ink);font:16px/1.55 "Noto Sans SC",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px));touch-action:manipulation;-webkit-user-select:none;user-select:none}
+body{font-synthesis:none;background:radial-gradient(120% 80% at 50% -10%,#1a3160 0%,#0b1630 45%,#060b17 100%) #060b17;color:var(--ink);font:16px/1.55 "Fredoka","Kuaile",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px));touch-action:manipulation;-webkit-user-select:none;user-select:none}
 header{width:min(100%,calc((100dvh - 96px)*16/9),1280px);display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header h1{margin:0;font:700 clamp(17px,2.2vw,22px)/1.2 "Noto Serif SC",serif;letter-spacing:.04em}
+header h1{margin:0;font:700 clamp(17px,2.2vw,22px)/1.2 "Wenkai",serif;letter-spacing:.04em}
 header h1 small{font:italic 400 .72em/1 Georgia,serif;color:var(--dim);margin-left:.6em;letter-spacing:0}
 header p{margin:0;color:var(--dim);font-size:13px}
 header p b{color:var(--ink);font-weight:500}
@@ -20,43 +18,43 @@ canvas{width:100%;height:100%;display:block}
 #ui{position:absolute;inset:0;pointer-events:none;font-size:clamp(12px,2.3cqw,21px)}
 #ui>*{position:absolute}
 .pe{pointer-events:auto}
-#cg{position:fixed;inset:0;z-index:60;background:#000;overflow:hidden;cursor:pointer;opacity:1;transition:opacity .7s}#cg.out{opacity:0}#cg canvas{width:100%;height:100%;object-fit:cover;transform-origin:50% 60%}#cg.kb canvas{animation:kb 9s ease-out forwards}@keyframes kb{from{transform:scale(1.12) translate(1.5%,1%)}to{transform:scale(1) translate(0,0)}}#cg::before,#cg::after{content:"";position:absolute;left:0;right:0;height:9%;background:#000;z-index:2}#cg::before{top:0}#cg::after{bottom:0}#cg p{position:absolute;left:0;right:0;bottom:1.2%;z-index:3;margin:0;text-align:center;color:#fff4dc;font:500 clamp(16px,2.6vw,30px)/1.5 "Noto Serif SC",serif;text-shadow:0 2px 12px #000,0 0 30px #ffb46a66;padding:0 8%;animation:cgcap 1.6s .5s both}@keyframes cgcap{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){#cg.kb canvas,#cg p{animation:none}}
-#dlg{left:3%;right:3%;top:5%;min-height:22%;padding:1.1em 1.4em 1em;background:linear-gradient(#0c1734f2,#081026f7);border:1px solid #ffffff26;border-radius:10px;box-shadow:0 8px 30px #000a;font:500 1em/1.6 "Noto Serif SC",serif;cursor:pointer}
-#dlg .nm{position:absolute;top:-.85em;left:1em;padding:.1em .8em;border-radius:6px;font:700 .82em/1.5 "Noto Sans SC",sans-serif;background:#2b3a5c;color:#fff}
+#cg{position:fixed;inset:0;z-index:60;background:#000;overflow:hidden;cursor:pointer;opacity:1;transition:opacity .7s}#cg.out{opacity:0}#cg canvas{width:100%;height:100%;object-fit:cover;transform-origin:50% 60%}#cg canvas.snow{position:absolute;inset:0;z-index:1;pointer-events:none}#cg.kb canvas:not(.snow){animation:kb 9s ease-out forwards}@keyframes kb{from{transform:scale(1.12) translate(1.5%,1%)}to{transform:scale(1) translate(0,0)}}#cg::before,#cg::after{content:"";position:absolute;left:0;right:0;height:9%;background:#000;z-index:2}#cg::before{top:0}#cg::after{bottom:0}#cg p{position:absolute;left:0;right:0;bottom:1.2%;z-index:3;margin:0;text-align:center;color:#fff4dc;font:500 clamp(16px,2.6vw,30px)/1.5 "Wenkai",serif;text-shadow:0 2px 12px #000,0 0 30px #ffb46a66;padding:0 8%;animation:cgcap 1.6s .5s both}@keyframes cgcap{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){#cg.kb canvas,#cg p{animation:none}}
+#dlg{left:3%;right:3%;top:5%;min-height:22%;padding:1.1em 1.4em 1em;background:linear-gradient(#0c1734f2,#081026f7);border:1px solid #ffffff26;border-radius:10px;box-shadow:0 8px 30px #000a;font:500 1em/1.6 "Wenkai",serif;cursor:pointer}
+#dlg .nm{position:absolute;top:-.85em;left:1em;padding:.1em .8em;border-radius:6px;font:700 .82em/1.5 "Fredoka","Kuaile",sans-serif;background:#2b3a5c;color:#fff}
 #dlg .nm.yao{background:#c8553a}#dlg .nm.me{background:#2f6fa8}#dlg .nm.sys{background:#7a6428}
 #dlg .tx{white-space:pre-wrap}
 #dlg.hasp{padding-left:8.6em;min-height:28%}#dlg.hasp .nm{left:8.6em}#por{position:absolute;left:.4em;bottom:0;width:7.6em;height:8.9em;filter:drop-shadow(0 4px 10px #0008)}#por.me{transform:scaleX(-1)}
 #dlg .tx.nar{color:#c8d4ec;font-style:italic}
 #dlg .more{position:absolute;right:1em;bottom:.5em;color:var(--gold);animation:bob 1s infinite}
 @keyframes bob{50%{transform:translateY(3px)}}
-#bark{left:8%;right:8%;bottom:6%;text-align:center;font:500 .92em/1.5 "Noto Serif SC",serif;text-shadow:0 1px 3px #000,0 0 10px #000c;transition:opacity .4s}
+#bark{left:8%;right:8%;bottom:6%;text-align:center;font:500 .92em/1.5 "Wenkai",serif;text-shadow:0 1px 3px #000,0 0 10px #000c;transition:opacity .4s}
 #bark b{color:var(--teal);font-weight:700}
 #hint{left:50%;top:11%;transform:translateX(-50%);padding:.35em .9em;border-radius:14px;background:#060c1dd0;border:1px solid #ffffff20;font-size:.72em;width:max-content;max-width:92%;text-align:center;line-height:1.6;transition:opacity .4s}
-#hint kbd{font:700 .95em "Noto Sans SC",sans-serif;color:var(--gold);padding:0 .25em}
+#hint kbd{font:700 .95em "Fredoka","Kuaile",sans-serif;color:var(--gold);padding:0 .25em}
 #toast{right:2.5%;top:4%;padding:.6em 1em;border-radius:8px;background:linear-gradient(#2a2412f2,#1b170bf2);border:1px solid #ffcc6e70;font-size:.74em;line-height:1.4;transition:opacity .5s,transform .5s;max-width:46%}
 #toast small{display:block;color:var(--gold);font-size:.85em}
 #card{inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at center,#0a1430cc,#030712f5);transition:opacity 1s}
-#card .no{color:var(--gold);font:600 .8em/1 "Noto Sans SC",sans-serif;letter-spacing:.3em;margin-bottom:1.2em}
-#card .zh{font:900 2.4em/1.15 "Noto Serif SC",serif;letter-spacing:.08em}
+#card .no{color:var(--gold);font:600 .8em/1 "Fredoka","Kuaile",sans-serif;letter-spacing:.3em;margin-bottom:1.2em}
+#card .zh{font:900 2.4em/1.15 "Wenkai",serif;letter-spacing:.08em}
 #card .en{margin-top:.6em;color:var(--dim);font:italic 1em/1.3 Georgia,serif}
 #choices{left:50%;top:50%;transform:translate(-50%,-50%);display:grid;gap:.6em;width:min(80%,30em)}
-#choices button{font:500 1em/1.4 "Noto Serif SC",serif;color:var(--ink);background:#0c1734ee;border:1px solid #ffffff30;border-radius:8px;padding:.75em 1em;text-align:left;cursor:pointer;min-height:44px}
+#choices button{font:500 1em/1.4 "Wenkai",serif;color:var(--ink);background:#0c1734ee;border:1px solid #ffffff30;border-radius:8px;padding:.75em 1em;text-align:left;cursor:pointer;min-height:44px}
 #choices button:hover,#choices button:focus-visible,#choices button.sel{border-color:var(--gold);background:#1b2547f0;outline:none}
 #choices button span{color:var(--gold);margin-right:.6em}
 #fade{inset:0;background:#000;opacity:0;transition:opacity .5s}
 #hud{inset:0;font-size:.62em}
 #hud .lab{position:absolute;color:#dfe8fb;text-shadow:0 1px 2px #000;white-space:nowrap}
 #menu{inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 6% 7%;background:linear-gradient(90deg,#050b1ccc 0%,#050b1c66 45%,transparent 70%)}
-#menu h2{margin:0;font:900 3.1em/1.05 "Noto Serif SC",serif;letter-spacing:.06em;text-shadow:0 0 30px #ffcc6e44}
+#menu h2{margin:0;font:900 3.1em/1.05 "Wenkai",serif;letter-spacing:.06em;text-shadow:0 0 30px #ffcc6e44}
 #menu .en{font:italic 1.05em Georgia,serif;color:var(--gold);margin:.35em 0 1.3em}
 #menu nav{display:flex;flex-wrap:wrap;gap:.45em;align-items:center;max-width:32em}
 #menu nav .main{margin-right:.3em}
-#menu button,.btn{font:500 .95em/1 "Noto Sans SC",sans-serif;color:var(--ink);background:#0c1734cc;border:1px solid #ffffff2e;border-radius:99px;padding:.7em 1.4em;cursor:pointer;min-height:40px}
+#menu button,.btn{font:500 .95em/1 "Fredoka","Kuaile",sans-serif;color:var(--ink);background:#0c1734cc;border:1px solid #ffffff2e;border-radius:99px;padding:.7em 1.4em;cursor:pointer;min-height:40px}
 #menu button:hover,#menu button:focus-visible,.btn:hover,.btn:focus-visible{border-color:var(--gold);color:#fff;outline:none;background:#1a2650}
 #menu button.main{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:700}
 #chsel{display:flex;flex-wrap:wrap;gap:.4em;max-width:32em}
 #chsel button{padding:.5em .9em;font-size:.8em}
-#pick .q{font:600 1.05em/1.4 "Noto Serif SC",serif;margin-bottom:.7em}
+#pick .q{font:600 1.05em/1.4 "Wenkai",serif;margin-bottom:.7em}
 #pick .opts{display:flex;gap:.7em;margin-bottom:.7em}
 #pick .opts button{display:flex;flex-direction:column;align-items:center;gap:.35em;border-radius:14px;padding:.8em 1.5em;min-width:6em}
 #pick .opts button.sel{border-color:var(--gold);background:#1a2650}
@@ -64,7 +62,7 @@ canvas{width:100%;height:100%;display:block}
 #pick .back{padding:.5em 1.1em;font-size:.8em}
 #menu .tip{margin-top:1em;font-size:.62em;color:#c8d2ee;background:#050b1cb0;padding:.35em .9em;border-radius:99px}
 #menu .more{display:flex;gap:.3em;margin-top:.55em}#menu .more button{font-size:.74em;padding:.45em 1em;min-height:34px;background:#0c173488;color:#c8d2ee}
-#chpanel{inset:0;background:radial-gradient(ellipse at 50% 10%,#1e3060f4,#050a18fa);display:flex;flex-direction:column;align-items:center;gap:.5em;padding:3% 4%;overflow-y:auto}#chpanel h3,#modes h3{margin:0;font:700 1.4em "Noto Serif SC",serif;color:#ffd47a}#chpanel .sub{margin:0;font-size:.62em;color:#9fb0d8;text-align:center}
+#chpanel{inset:0;background:radial-gradient(ellipse at 50% 10%,#1e3060f4,#050a18fa);display:flex;flex-direction:column;align-items:center;gap:.5em;padding:3% 4%;overflow-y:auto}#chpanel h3,#modes h3{margin:0;font:700 1.4em "Wenkai",serif;color:#ffd47a}#chpanel .sub{margin:0;font-size:.62em;color:#9fb0d8;text-align:center}
 .chgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55em;width:min(100%,46em)}
 .chcard{position:relative;display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:.1em .7em;align-items:center;text-align:left;font:inherit;padding:.6em .7em;border-radius:12px;border:1px solid #ffffff22;background:linear-gradient(160deg,#16244cdd,#0b1430dd);color:#e8eeff;cursor:pointer;min-height:44px;transition:transform .15s,border-color .15s}
 .chcard:hover:not(:disabled){transform:translateY(-2px);border-color:#ffd47a}.chcard img{grid-row:span 3;width:3.2em;height:3.2em;object-fit:contain;filter:drop-shadow(0 3px 6px #0008)}
@@ -75,24 +73,24 @@ canvas{width:100%;height:100%;display:block}
 .mrow{display:grid!important;grid-template-columns:3em minmax(0,1fr);column-gap:.8em;align-items:center}.mrow img{grid-row:span 2;width:3em;height:3em;object-fit:contain;filter:drop-shadow(0 3px 6px #0008)}.mrow img{grid-column:1;grid-row:1/3}.mrow b{grid-column:2;grid-row:1}.mrow span{grid-column:2;grid-row:2}.mrow em{grid-column:2;grid-row:1;justify-self:end;font-style:normal;font-size:.68em;color:#ffd47a;background:#ffd47a1e;padding:.1em .6em;border-radius:99px}
 .lbRow span:first-child{display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:#ffffff14;font-weight:700}.lbRow.r1 span:first-child{background:#ffd47a;color:#2a1a05}.lbRow.r2 span:first-child{background:#d8e0ee;color:#1a2030}.lbRow.r3 span:first-child{background:#d8925a;color:#2a1405}.lbRow.r1{background:linear-gradient(90deg,#ffd47a22,#0d1838)}
 .lbEmptyBox{display:flex;flex-direction:column;align-items:center;gap:.3em;padding:1em}.lbEmptyBox img{width:5em;height:5em;object-fit:contain;filter:drop-shadow(0 4px 10px #0008)}
-.lbTabs{justify-content:center}#lbPanel h3{font:700 1.4em "Noto Serif SC",serif;color:#ffd47a;margin:0}
+.lbTabs{justify-content:center}#lbPanel h3{font:700 1.4em "Wenkai",serif;color:#ffd47a;margin:0}
 #mpanel{inset:0;background:radial-gradient(ellipse at 50% 20%,#16244ae8,#050a18f7);display:flex;flex-direction:column;align-items:center;gap:.6em;padding:4% 5%;overflow-y:auto}
-#mpanel h3{margin:0;font:700 1.2em "Noto Serif SC",serif}
+#mpanel h3{margin:0;font:700 1.2em "Wenkai",serif}
 #mpanel .note{margin:0;max-width:36em;text-align:center;color:var(--dim);font-size:.68em;line-height:1.6}
 #mpanel .rows{display:grid;gap:.35em;width:min(100%,36em)}
 #mpanel .row{display:flex;align-items:center;gap:.5em;padding:.45em .7em;border-radius:8px;background:#0d1838;border:1px solid #ffffff1a}
 #mpanel .lb{flex:1;display:flex;flex-direction:column;font-size:.72em;line-height:1.35}
 #mpanel .lb span{color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mpanel .row .btn{font-size:.62em;padding:.55em 1em;min-height:32px;white-space:nowrap}
-#cal{z-index:25;inset:0;background:radial-gradient(ellipse at 50% 30%,#1a2a52f2,#050a18f9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7em;padding:4% 8%;text-align:center;color:#dfe8ff}#cal h3{margin:0;font:600 1.4em "Noto Serif SC",serif;color:#ffe7b0}#cal p{margin:0;font-size:.75em;line-height:1.7;color:#b8c6e8;max-width:32em}#cal .dot{width:4.5em;height:4.5em;border-radius:50%;background:radial-gradient(circle,#ffe7b0,#ff9a5a);box-shadow:0 0 30px #ffb07a88;opacity:.25;cursor:pointer;touch-action:none}#cal .res{font-size:.8em;color:#ffe7b0;min-height:1.4em}#cal .row{display:flex;gap:.6em;flex-wrap:wrap;justify-content:center}
+#cal{z-index:25;inset:0;background:radial-gradient(ellipse at 50% 30%,#1a2a52f2,#050a18f9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7em;padding:4% 8%;text-align:center;color:#dfe8ff}#cal h3{margin:0;font:600 1.4em "Wenkai",serif;color:#ffe7b0}#cal p{margin:0;font-size:.75em;line-height:1.7;color:#b8c6e8;max-width:32em}#cal .dot{width:4.5em;height:4.5em;border-radius:50%;background:radial-gradient(circle,#ffe7b0,#ff9a5a);box-shadow:0 0 30px #ffb07a88;opacity:.25;cursor:pointer;touch-action:none}#cal .res{font-size:.8em;color:#ffe7b0;min-height:1.4em}#cal .row{display:flex;gap:.6em;flex-wrap:wrap;justify-content:center}
 #lbPanel{inset:0;background:radial-gradient(ellipse at 50% 20%,#1a2a52f2,#050a18f9);display:flex;flex-direction:column;align-items:center;gap:.5em;padding:3.5% 5%;overflow-y:auto}
-#lbPanel h3{margin:0;font:700 1.2em "Noto Serif SC",serif}
+#lbPanel h3{margin:0;font:700 1.2em "Wenkai",serif}
 #lbPanel .res{display:flex;flex-direction:column;align-items:center;gap:.35em}
 #lbPanel .res:empty{display:none}
-#lbPanel .tot{font:900 2em/1 "Noto Serif SC",serif;color:var(--gold)}
+#lbPanel .tot{font:900 2em/1 "Wenkai",serif;color:var(--gold)}
 #lbPanel .parts{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em .9em;font-size:.62em;color:var(--dim)}
 #lbPanel .sub{display:flex;gap:.5em}
-#lbPanel input{font:16px "Noto Sans SC",sans-serif;padding:.45em .8em;border-radius:99px;border:1px solid #ffffff40;background:#0c1734;color:var(--ink);width:10em;min-height:40px}
+#lbPanel input{font:16px "Fredoka","Kuaile",sans-serif;padding:.45em .8em;border-radius:99px;border:1px solid #ffffff40;background:#0c1734;color:var(--ink);width:10em;min-height:40px}
 #lbPanel input:focus{outline:2px solid var(--gold)}
 #lbPanel .msg{margin:0;font-size:.7em;color:var(--gold);text-align:center}
 .lbList{display:grid;gap:.25em;width:min(100%,30em)}
@@ -102,34 +100,34 @@ canvas{width:100%;height:100%;display:block}
 .lbRow span:nth-child(4){color:var(--dim);text-align:right}
 .lbRow.me{outline:1px solid var(--gold)}
 .lbEmpty,.lbNote{margin:0;font-size:.62em;color:var(--dim);text-align:center}
-#dlg .skip{position:absolute;right:1em;top:-.9em;padding:.1em .7em;border-radius:6px;background:#1a2547;border:1px solid #ffffff30;font:600 .62em/1.6 "Noto Sans SC",sans-serif;color:var(--dim);cursor:pointer}
+#dlg .skip{position:absolute;right:1em;top:-.9em;padding:.1em .7em;border-radius:6px;background:#1a2547;border:1px solid #ffffff30;font:600 .62em/1.6 "Fredoka","Kuaile",sans-serif;color:var(--dim);cursor:pointer}
 #dlg .skip:hover{color:#fff;border-color:var(--gold)}
-#combo{right:3%;top:13%;text-align:right;font:700 .7em/1 "Noto Sans SC",sans-serif;color:#ffe7b0;text-shadow:0 0 8px #ff8a3a,0 1px 2px #000;transition:opacity .2s}
-#combo b{display:block;font:900 2.2em/1 "Noto Serif SC",serif;color:#ffd47a}
+#combo{right:3%;top:13%;text-align:right;font:700 .7em/1 "Fredoka","Kuaile",sans-serif;color:#ffe7b0;text-shadow:0 0 8px #ff8a3a,0 1px 2px #000;transition:opacity .2s}
+#combo b{display:block;font:900 2.2em/1 "Wenkai",serif;color:#ffd47a}
 #pauseBtn{right:1.5%;top:2%;width:2.2em;height:2.2em;border-radius:50%;border:1px solid #ffffff40;background:#0c1734aa;color:#fff;font-size:.7em;cursor:pointer;min-width:32px;min-height:32px}
 #pause{inset:0;background:#050a18e6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em}
-#pJournal{max-width:min(44em,92vw);max-height:56vh;overflow:auto;font-size:.62em;text-align:left;background:#0c1734cc;border:1px solid #ffffff22;border-radius:10px;padding:.6em 1.2em}.dif{display:flex;gap:.5em;align-items:center;flex-wrap:wrap;padding:.3em 0 .5em;border-bottom:1px solid #ffffff22}.dif span{color:#ffd47a;font-weight:700;margin-right:.4em}.dif .btn{font-size:.9em;padding:.3em .9em;min-height:36px}.lbTabs{display:flex;gap:.4em;margin-bottom:.5em}.lbTabs button{font:inherit;font-size:.85em;padding:.25em .9em;border-radius:99px;border:1px solid #ffffff30;background:#ffffff10;color:#c8d4f0;cursor:pointer;min-height:32px}.lbTabs button.on{background:#ffd47a;color:#1a1424;border-color:#ffd47a}.eq h4{margin:.6em 0 .3em;color:#ffd47a;font:700 1.05em "Noto Serif SC",serif}.eqg{display:grid;grid-template-columns:repeat(auto-fill,minmax(12em,1fr));gap:.4em}.eqs{display:flex;flex-direction:column;align-items:flex-start;gap:.1em;text-align:left;font:inherit;padding:.45em .7em;border-radius:8px;border:1px solid #ffffff26;background:#ffffff0d;color:#e8eeff;cursor:pointer;min-height:44px}.eqs:hover:not(:disabled){border-color:#ffd47a}.eqs:disabled{opacity:.45;cursor:default}.eqs small{color:#8a9ac8}.eqs span{color:#9fb0d8;font-size:.85em;line-height:1.35}.eqst{margin:.5em 0 0;color:#ffd47a}#modes{inset:0;background:#050a18f0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8em;padding:1em}#modes h3{margin:0;font:700 1.4em "Noto Serif SC",serif;color:#ffd47a}#modes .mlist{display:grid;gap:.5em;width:min(34em,92vw);max-height:70vh;overflow:auto}.mrow{display:flex;flex-direction:column;align-items:flex-start;gap:.15em;text-align:left;font:inherit;padding:.6em .9em;border-radius:10px;border:1px solid #ffffff26;background:#ffffff0d;color:#e8eeff;cursor:pointer;min-height:44px}.mrow:hover{border-color:#ffd47a}.mrow b{font-size:1em}.mrow span{color:#9fb0d8;font-size:.78em}#album .pg.right::after{content:"";position:absolute;right:.3em;bottom:.2em;width:4.2em;height:4.2em;background:var(--hWreath) center/contain no-repeat;opacity:.95;pointer-events:none;filter:drop-shadow(0 3px 5px #0005)}
+#pJournal{max-width:min(44em,92vw);max-height:56vh;overflow:auto;font-size:.62em;text-align:left;background:#0c1734cc;border:1px solid #ffffff22;border-radius:10px;padding:.6em 1.2em}.dif{display:flex;gap:.5em;align-items:center;flex-wrap:wrap;padding:.3em 0 .5em;border-bottom:1px solid #ffffff22}.dif span{color:#ffd47a;font-weight:700;margin-right:.4em}.dif .btn{font-size:.9em;padding:.3em .9em;min-height:36px}.lbTabs{display:flex;gap:.4em;margin-bottom:.5em}.lbTabs button{font:inherit;font-size:.85em;padding:.25em .9em;border-radius:99px;border:1px solid #ffffff30;background:#ffffff10;color:#c8d4f0;cursor:pointer;min-height:32px}.lbTabs button.on{background:#ffd47a;color:#1a1424;border-color:#ffd47a}.eq h4{margin:.6em 0 .3em;color:#ffd47a;font:700 1.05em "Wenkai",serif}.eqg{display:grid;grid-template-columns:repeat(auto-fill,minmax(12em,1fr));gap:.4em}.eqs{display:flex;flex-direction:column;align-items:flex-start;gap:.1em;text-align:left;font:inherit;padding:.45em .7em;border-radius:8px;border:1px solid #ffffff26;background:#ffffff0d;color:#e8eeff;cursor:pointer;min-height:44px}.eqs:hover:not(:disabled){border-color:#ffd47a}.eqs:disabled{opacity:.45;cursor:default}.eqs small{color:#8a9ac8}.eqs span{color:#9fb0d8;font-size:.85em;line-height:1.35}.eqst{margin:.5em 0 0;color:#ffd47a}#modes{inset:0;background:#050a18f0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8em;padding:1em}#modes h3{margin:0;font:700 1.4em "Wenkai",serif;color:#ffd47a}#modes .mlist{display:grid;gap:.5em;width:min(34em,92vw);max-height:70vh;overflow:auto}.mrow{display:flex;flex-direction:column;align-items:flex-start;gap:.15em;text-align:left;font:inherit;padding:.6em .9em;border-radius:10px;border:1px solid #ffffff26;background:#ffffff0d;color:#e8eeff;cursor:pointer;min-height:44px}.mrow:hover{border-color:#ffd47a}.mrow b{font-size:1em}.mrow span{color:#9fb0d8;font-size:.78em}#album .pg.right::after{content:"";position:absolute;right:.3em;bottom:.2em;width:4.2em;height:4.2em;background:var(--hWreath) center/contain no-repeat;opacity:.95;pointer-events:none;filter:drop-shadow(0 3px 5px #0005)}
 #pause h3{display:flex;align-items:center;gap:.4em}#pause h3::before{content:"";width:1.1em;height:1.1em;background:var(--hLantern) center/contain no-repeat}
 #modes h3::before,#chpanel h3::before,#lbPanel h3::before{content:"";display:inline-block;vertical-align:-.25em;width:1.3em;height:1.3em;margin-right:.35em;background:var(--hGiftB) center/contain no-repeat}
-.jr h4{margin:.8em 0 .3em;color:#ffd47a;font:700 1.05em "Noto Serif SC",serif}.jrow{display:flex;flex-wrap:wrap;gap:.2em 1em;padding:.25em 0;border-bottom:1px solid #ffffff12}.jrow b{color:#e8eeff;font-weight:600}.jrow span{color:#9fb0d8}.jrow.ok b::before{content:"✓ ";color:#8fe0a0}.jach{display:flex;flex-wrap:wrap;gap:.35em}.jach span{padding:.15em .6em;border-radius:99px;background:#ffffff10;color:#7a88b8}.jach span.ok{background:#ffd47a26;color:#ffd47a}
-#pause h3{margin:0;font:700 1.6em "Noto Serif SC",serif;letter-spacing:.2em}
+.jr h4{margin:.8em 0 .3em;color:#ffd47a;font:700 1.05em "Wenkai",serif}.jrow{display:flex;flex-wrap:wrap;gap:.2em 1em;padding:.25em 0;border-bottom:1px solid #ffffff12}.jrow b{color:#e8eeff;font-weight:600}.jrow span{color:#9fb0d8}.jrow.ok b::before{content:"✓ ";color:#8fe0a0}.jach{display:flex;flex-wrap:wrap;gap:.35em}.jach span{padding:.15em .6em;border-radius:99px;background:#ffffff10;color:#7a88b8}.jach span.ok{background:#ffd47a26;color:#ffd47a}
+#pause h3{margin:0;font:700 1.6em "Wenkai",serif;letter-spacing:.2em}
 #pause .pbtns{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:.5em;align-items:stretch}
 #pause .keys{margin:0;max-width:30em;text-align:center;font-size:.62em;color:var(--dim);line-height:1.7}
 #album{z-index:20;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5em;padding:2.5% 3%;background:repeating-linear-gradient(90deg,#3a2414 0 3px,#4a2e1a 3px 9px,#3f2716 9px 14px),#3a2414;overflow:hidden}
 #album .book{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);width:min(100%,62em);height:88%;border-radius:6px;background:#2a3a26;padding:.5em;box-shadow:0 12px 30px #0009}
 #album .pg{position:relative;min-height:0;overflow-y:auto;padding:1em 1.1em;background:radial-gradient(circle at 20% 80%,#d8b88066 0 8%,transparent 9%),radial-gradient(circle at 75% 15%,#c8a06a44 0 6%,transparent 7%),linear-gradient(135deg,#f2e3c2,#e6d0a4);color:#4a3420;box-shadow:inset 0 0 30px #a07a4a66}
 #album .pg.left{border-radius:4px 0 0 4px;border-right:1px solid #b89a6a}#album .pg.right{border-radius:0 4px 4px 0}
-#album h3{margin:0;font:400 1.5em/1.2 "Ma Shan Zheng","Noto Serif SC",serif;color:#5a3a1e}
-#album .to{margin:.2em 0 .8em;font:400 .85em "Ma Shan Zheng","Noto Serif SC",serif;color:#8a5a3a}
+#album h3{margin:0;font:400 1.5em/1.2 "Wenkai",serif;color:#5a3a1e}
+#album .to{margin:.2em 0 .8em;font:400 .85em "Wenkai",serif;color:#8a5a3a}
 #album .profile{display:flex;flex-direction:column;gap:.15em;margin-bottom:.8em;padding:.6em .7em;background:#fff6dccc;border:1px dashed #c89a6a;font-size:.6em;color:#5a3a1e;transform:rotate(-1deg)}
-#album .profile b{font:400 1.4em "Ma Shan Zheng","Noto Serif SC",serif;color:#c8553a}
-#album .taste{display:flex;align-items:center;gap:.5em;font:400 .7em "Ma Shan Zheng","Noto Serif SC",serif;color:#6a4a2a;margin-bottom:.8em}
+#album .profile b{font:400 1.4em "Wenkai",serif;color:#c8553a}
+#album .taste{display:flex;align-items:center;gap:.5em;font:400 .7em "Wenkai",serif;color:#6a4a2a;margin-bottom:.8em}
 #album .tb{flex:1;display:flex;height:1.4em;border-radius:99px;overflow:hidden;box-shadow:0 1px 2px #0003}
 #album .tb i{display:grid;place-items:center;font-style:normal;color:#2a1810;font-weight:700}
-#album .clues{display:flex;flex-wrap:wrap;gap:.3em;margin-bottom:.8em;font:400 .62em "Ma Shan Zheng","Noto Serif SC",serif}#album .clues b{width:100%;color:#5a3a1e;font-size:1.15em;font-weight:400}#album .clues button{font:inherit;padding:.15em .5em;border:1px dashed #b89a6a;border-radius:3px;background:none;color:#a08a6a;cursor:default}#album .clues button.on{background:#e8f0d8;border-style:solid;color:#3a5a2a;cursor:pointer}
-#album .bag{display:flex;flex-wrap:wrap;gap:.3em;margin-bottom:.8em;font:400 .62em "Ma Shan Zheng","Noto Serif SC",serif}#album .bag b{width:100%;color:#5a3a1e;font-size:1.15em;font-weight:400}#album .bag span{padding:.15em .5em;border:1px solid #c89a6a;border-radius:4px;background:#fff6dc;color:#5a3a1e;cursor:help}#album .bag span.on{background:#ffe08a}
-#album .ach{display:flex;flex-wrap:wrap;gap:.3em;margin-bottom:.8em;font:400 .62em "Ma Shan Zheng","Noto Serif SC",serif}#album .ach b{width:100%;color:#5a3a1e;font-size:1.15em;font-weight:400}#album .ach span{padding:.15em .5em;border:1px dashed #b89a6a;border-radius:99px;color:#a08a6a}#album .ach span.on{background:#ffe8b0;border-style:solid;color:#8a4a1e}
-#album .memo{font:400 .85em/1.6 "Ma Shan Zheng","Noto Serif SC",serif;color:#4a3420}
+#album .clues{display:flex;flex-wrap:wrap;gap:.3em;margin-bottom:.8em;font:400 .62em "Wenkai",serif}#album .clues b{width:100%;color:#5a3a1e;font-size:1.15em;font-weight:400}#album .clues button{font:inherit;padding:.15em .5em;border:1px dashed #b89a6a;border-radius:3px;background:none;color:#a08a6a;cursor:default}#album .clues button.on{background:#e8f0d8;border-style:solid;color:#3a5a2a;cursor:pointer}
+#album .bag{display:flex;flex-wrap:wrap;gap:.3em;margin-bottom:.8em;font:400 .62em "Wenkai",serif}#album .bag b{width:100%;color:#5a3a1e;font-size:1.15em;font-weight:400}#album .bag span{padding:.15em .5em;border:1px solid #c89a6a;border-radius:4px;background:#fff6dc;color:#5a3a1e;cursor:help}#album .bag span.on{background:#ffe08a}
+#album .ach{display:flex;flex-wrap:wrap;gap:.3em;margin-bottom:.8em;font:400 .62em "Wenkai",serif}#album .ach b{width:100%;color:#5a3a1e;font-size:1.15em;font-weight:400}#album .ach span{padding:.15em .5em;border:1px dashed #b89a6a;border-radius:99px;color:#a08a6a}#album .ach span.on{background:#ffe8b0;border-style:solid;color:#8a4a1e}
+#album .memo{font:400 .85em/1.6 "Wenkai",serif;color:#4a3420}
 #album .memo b{display:block;color:#b8452e;font-size:1.15em;margin-bottom:.2em}
 #album .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1em .7em;padding:.6em .2em}
 #album .pol{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:.3em;padding:.35em .35em .5em;background:#fbf7ee;border:0;box-shadow:0 3px 8px #5a3a1a55;transform:rotate(var(--r));cursor:pointer;transition:transform .2s;min-height:44px}
@@ -137,18 +135,18 @@ canvas{width:100%;height:100%;display:block}
 #album .pol:hover,#album .pol.on,#album .pol:focus-visible{transform:rotate(0) scale(1.06);outline:none;z-index:2}
 #album .pol.on{box-shadow:0 0 0 2px #e8a040,0 4px 12px #5a3a1a77}
 #album .pol .ph{width:100%;aspect-ratio:4/3;height:auto;display:block;background:#d8ccb0}
-#album .pol .cap{font:400 .62em/1.2 "Ma Shan Zheng","Noto Serif SC",serif;color:#4a3420;text-align:center}
+#album .pol .cap{font:400 .62em/1.2 "Wenkai",serif;color:#4a3420;text-align:center}
 #album .pol.empty{opacity:.45;cursor:default}
 @media (max-width:700px){#album .book{grid-template-columns:minmax(0,1fr);height:auto;max-height:88%;overflow-y:auto}#album .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #ph{position:absolute;inset:0;background:#02040a}#cv{filter:saturate(1.4) brightness(1.1) contrast(1.06)}#ph canvas{filter:saturate(1.08)}#ph canvas{display:block;width:100%!important;height:100%!important;margin:0!important}
-#endtx{inset:0;display:grid;place-content:center;text-align:center;background:#03060ef2;font:500 1.05em/1.9 "Noto Serif SC",serif;padding:4%}
+#endtx{inset:0;display:grid;place-content:center;text-align:center;background:#03060ef2;font:500 1.05em/1.9 "Wenkai",serif;padding:4%}
 #endtx p:empty{height:.8em}
 #endtx p{margin:0;opacity:0;transition:opacity 2s}
-#endtx p.dd{margin-top:1.4em;font:500 .6em/1.6 "Noto Sans SC",sans-serif;color:var(--dim)}
+#endtx p.dd{margin-top:1.4em;font:500 .6em/1.6 "Fredoka","Kuaile",sans-serif;color:var(--dim)}
 #endtx p.mc{margin-top:1.2em;color:var(--gold);font:italic 1.2em Georgia,serif}
 #endtx .again{margin-top:2em;opacity:0;transition:opacity 2s;justify-self:center}
 #stay{right:3%;bottom:5%;transition:opacity 1.5s}
-.pop{position:absolute;transform:translate(-50%,-100%);font:700 .8em "Noto Sans SC",sans-serif;text-shadow:0 1px 2px #000,0 0 6px #000;animation:pop .9s ease-out forwards;white-space:nowrap}
+.pop{position:absolute;transform:translate(-50%,-100%);font:700 .8em "Fredoka","Kuaile",sans-serif;text-shadow:0 1px 2px #000,0 0 6px #000;animation:pop .9s ease-out forwards;white-space:nowrap}
 @keyframes pop{0%{opacity:0;margin-top:4px}15%{opacity:1}100%{opacity:0;margin-top:-18px}}
 #touch{display:none}
 @media (pointer:coarse){
@@ -157,7 +155,7 @@ canvas{width:100%;height:100%;display:block}
  #touch .g{display:grid;gap:8px;pointer-events:auto}
  #touch .pad{grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px)}
  #touch .acts{grid-template-columns:repeat(4,52px);grid-template-rows:repeat(3,46px)}
- #touch button{border-radius:14px;background:#ffffff14;border:1px solid #ffffff30;color:#fff;font:700 15px "Noto Sans SC",sans-serif;touch-action:none;padding:0}
+ #touch button{border-radius:14px;background:#ffffff14;border:1px solid #ffffff30;color:#fff;font:700 15px "Fredoka","Kuaile",sans-serif;touch-action:none;padding:0}
  #touch button.on{background:#ffcc6e55}
  #pause .keys{display:none}
  @media (orientation:landscape){
@@ -180,7 +178,7 @@ canvas{width:100%;height:100%;display:block}
 #bQuiz::before{background-image:var(--ic_question)}#bMusic::before{background-image:var(--ic_musicOn)}#bCal::before{background-image:var(--ic_target)}
 #pResume::before{background-image:var(--icK_right)}#pRestart::before{background-image:var(--ic_return)}#pTitle::before{background-image:var(--ic_home)}
 #pauseBtn{border-radius:0;border:7px solid transparent;border-image:var(--uBtnNight) 16 / 7px stretch;background:#26386a var(--ic_pause) center/60% no-repeat padding-box;font-size:0;width:2.6em;height:2.6em;min-width:40px;min-height:40px}
-#chpanel h3,#modes h3,#lbPanel h3,#pause h3,#mpanel h3,#cal h3{display:inline-flex;align-items:center;justify-content:center;min-width:9em;padding:.28em 2.4em .5em;background:var(--uBanner) center/100% 100% no-repeat;color:#fff8ea!important;text-shadow:0 2px 0 #8a2a22,0 0 12px #0006;font:700 1.25em "Noto Serif SC",serif}
+#chpanel h3,#modes h3,#lbPanel h3,#pause h3,#mpanel h3,#cal h3{display:inline-flex;align-items:center;justify-content:center;min-width:9em;padding:.28em 2.4em .5em;background:var(--uBanner) center/100% 100% no-repeat;color:#fff8ea!important;text-shadow:0 2px 0 #8a2a22,0 0 12px #0006;font:700 1.25em "Wenkai",serif}
 #chpanel h3::before,#modes h3::before,#lbPanel h3::before{width:1.1em;height:1.1em}
 #pause h3::before{width:1em;height:1em}
 .chcard,.mrow{border-radius:0!important;border:12px solid transparent!important;border-image:var(--uFrame) 26 / 12px stretch!important;background:linear-gradient(160deg,#14224aee,#0a1330ee) padding-box!important;background-clip:padding-box!important}
@@ -222,7 +220,7 @@ header p b.kc{display:inline-flex;gap:.08em;vertical-align:-.3em}header p b.kc i
    <nav><button id="bCont" hidden>继续</button><button class="main" id="bStart">开始旅程</button><button id="bChap" hidden>选择章节</button><button id="bAlbum" hidden>相册</button><button id="bBoard" hidden>排行榜</button><button id="bModes" hidden>挑战与番外</button></nav>
    <div class="more"><button id="bQuiz" hidden>Dream 小测验</button><button id="bMusic" hidden>背景音乐</button><button id="bCal">节拍校准</button></div><div id="chsel" hidden></div>
    <div id="pick" hidden><div class="q">在出发之前——你是？</div><div class="opts"><button data-g="m"><canvas width="16" height="20"></canvas><span>男生</span></button><button data-g="f"><canvas width="16" height="20"></canvas><span>女生</span></button></div><button class="back" id="pickBack">返回</button></div>
-   <div class="tip">献给第一年来到曼城的 UoM MSc Robotics 同学们 · 建议佩戴耳机 · 完整通关约 3～4 小时 · 每章自动存档 · 通关后解锁排行榜</div>
+   <div class="tip">献给 UoM MSc Robotics 的老师和同学们 · 建议佩戴耳机 · 完整通关约 3～4 小时 · 每章自动存档 · 通关后解锁排行榜</div>
   </div>
   <div id="chpanel" class="pe" hidden><h3>选择章节</h3><p class="sub">已解锁的章节都可以重玩。从这里进入不计入排行榜，但成就和收集会保留。</p><div class="chgrid"></div><button class="btn" id="chClose">返回</button></div>
   <div id="modes" class="pe" hidden><h3>挑战与番外</h3><div class="mlist"></div><button class="btn" id="modesClose">返回</button></div>

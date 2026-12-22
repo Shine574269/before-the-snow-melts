@@ -29,8 +29,8 @@ export class Boss extends Phaser.Scene {
     this.g = this.add.graphics(); this.bell = this.add.image(BX, BY, 'gear').setScale(1.9).setDepth(5);
     this.ps = this.add.image(0, 0, bt.G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .9).setDepth(20); this.ds = this.add.image(0, 0, 'tDream').setOrigin(.5, .9).setDepth(19);
     { const n = this.night = new Night(this, 'night', 30); n.rt.fillColor = 0x9494dc; n.add(BX, BY, 430, 0xffd27a, .3); this.dGlow = n.add(700, 900, 170, 0xff9a4a, .7); this.pGlow = n.add(960, 860, 130, 0x9fd8ff, .2); for (const x of [160, 1760]) n.add(x, 300, 260, 0xffc880, .4); }
-    this.ui = this.add.graphics().setDepth(50); this.t = this.add.text(40, 30, '', { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '28px', color: '#ffe7b0', stroke: '#0a0618', strokeThickness: 6 }).setDepth(51);
-    this.big = this.add.text(960, 470, '', { fontFamily: '"Noto Serif SC",serif', fontSize: '64px', color: '#ffe7b0', stroke: '#0a0618', strokeThickness: 8 }).setOrigin(.5).setDepth(52).setAlpha(0);
+    this.ui = this.add.graphics().setDepth(50); this.t = this.add.text(40, 30, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#ffe7b0', stroke: '#0a0618', strokeThickness: 6 }).setDepth(51);
+    this.big = this.add.text(960, 470, '', { fontFamily: '"Wenkai",serif', fontSize: '64px', color: '#ffe7b0', stroke: '#0a0618', strokeThickness: 8 }).setOrigin(.5).setDepth(52).setAlpha(0);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,J,K,L,E,Q,SPACE', false);
     bt.AU.play(null); this.intro();
   }
@@ -195,7 +195,7 @@ export class Boss extends Phaser.Scene {
     if (bt.mode() === 'boss') { await bt.fade(1, 1.2); bt.modeDone('boss', { t: this.elapsed }); return; }
     bt.addMem('heart'); bt.bond(10); await bt.fade(1, 1.2); bt.nextCh(9);
   }
-  pop(s: string, c: string) { const tx = this.add.text(this.p.x, this.p.y - 160, s, { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '36px', fontStyle: '700', color: c, stroke: '#0a0618', strokeThickness: 6 }).setOrigin(.5).setDepth(60); this.tweens.add({ targets: tx, y: tx.y - 70, alpha: 0, duration: 900, onComplete: () => tx.destroy() }); }
+  pop(s: string, c: string) { const tx = this.add.text(this.p.x, this.p.y - 160, s, { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '36px', fontStyle: '700', color: c, stroke: '#0a0618', strokeThickness: 6 }).setOrigin(.5).setDepth(60); this.tweens.add({ targets: tx, y: tx.y - 70, alpha: 0, duration: 900, onComplete: () => tx.destroy() }); }
   render(dt: number) {
     const g = this.g, p = this.p, d = this.d, t = this.time.now / 1000; g.clear();
     // the city below lights up with each sync

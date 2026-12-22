@@ -92,7 +92,7 @@ export class Sled extends Phaser.Scene {
   tune() {
     const bt = BT(); this.tuning = true; const cont = this.add.container(0, 0).setDepth(20000); let sel = 0;
     cont.add(this.add.rectangle(0, 0, W, H, 0x050a18, .9).setOrigin(0));
-    const T = (x: number, y: number, s: string, size: number, col = '#ffe7b0') => this.add.text(x, y, s, { fontFamily: '"Noto Sans SC",sans-serif', fontSize: size + 'px', color: col });
+    const T = (x: number, y: number, s: string, size: number, col = '#ffe7b0') => this.add.text(x, y, s, { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: size + 'px', color: col });
     cont.add(T(W / 2, 90, '出发前：调一下雪橇的转向控制器', 52).setOrigin(.5));
     cont.add(T(W / 2, 160, '方向键 ↑↓ 选择 · ←→ 调整 · 回车出发      右边是阶跃响应：蓝线越快贴住目标、越少来回晃，转向越好用', 26, '#b8c6e8').setOrigin(.5));
     const names = [['Kp', '比例 · 转向灵敏度', 'kp', .4, 6], ['Ki', '积分 · 修正偏移（冰面更稳）', 'ki', 0, 2], ['Kd', '微分 · 阻尼，防止来回摆', 'kd', 0, 3]] as const;
@@ -297,7 +297,7 @@ export class Sled extends Phaser.Scene {
   }
   quad(g: Phaser.GameObjects.Graphics, x1: number, y1: number, w1: number, x2: number, y2: number, w2: number, c: number) { g.fillStyle(c, 1); g.beginPath(); g.moveTo(x1 - w1, y1); g.lineTo(x2 - w2, y2); g.lineTo(x2 + w2, y2); g.lineTo(x1 + w1, y1); g.closePath(); g.fillPath(); }
   makeHud() {
-    const st = (s: number, c = '#ffe7b0') => ({ fontFamily: '"Noto Sans SC",sans-serif', fontSize: s + 'px', color: c, stroke: '#05070f', strokeThickness: 6 });
+    const st = (s: number, c = '#ffe7b0') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: '#05070f', strokeThickness: 6 });
     this.hud.spd = this.add.text(W - 60, H - 160, '', { ...st(84), fontStyle: '700' }).setOrigin(1, 0).setDepth(9500);
     this.hud.info = this.add.text(60, 40, '', st(30)).setDepth(9500);
     this.hud.bars = this.add.graphics().setDepth(9500); this.hud.rope = this.add.graphics().setDepth(9600);

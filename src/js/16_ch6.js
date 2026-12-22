@@ -106,6 +106,6 @@ function memSnap(k){const[c,g]=mkC(120,90,3);const old=ctx;ctx=g;const sky=(a,b)
  case'glove':sky('#03060e','#0b1428');glow(60,46,36,'#ffc86a',.6);drawDec({k:'lantern',on:true},40,70);drawDec({k:'glove'},62,70);break;
  case'heart':sky('#070d2a','#3a2a5a');glow(60,40,46,'#ffb04a',.6);ctx.fillStyle='#ffd47a';ctx.beginPath();ctx.moveTo(60,58);ctx.bezierCurveTo(40,44,48,26,60,36);ctx.bezierCurveTo(72,26,80,44,60,58);ctx.fill();drawChar('me',30,84,{st:'fly',face:1});drawChar('yao',90,84,{st:'fly',face:-1});break;
  case'booth':ctx.fillStyle='#f6f1e6';ctx.fillRect(0,0,120,90);for(let i=0;i<2;i++){ctx.fillStyle=i?'#3a4f96':'#5a6fb8';ctx.fillRect(14+i*48,8,44,74);drawChar('me',30+i*48,78,{face:1,blush:i===1});drawChar('yao',44+i*48,78,{face:i?1:-1})}break;
- case'promise':ctx.fillStyle='#ffe58a';ctx.fillRect(0,0,120,90);ctx.fillStyle='#ffd04a';ctx.fillRect(0,0,120,10);ctx.fillStyle='#6a4a20';ctx.font='7px "Ma Shan Zheng","Noto Serif SC",serif';ctx.fillText('下次比赛一起看。',12,32);ctx.fillText('输了的人请吃超辣拉面',12,48);ctx.fillText('——不放香菜。',12,64);ctx.fillText('Dream',80,80);break;
+ case'promise':ctx.fillStyle='#ffe58a';ctx.fillRect(0,0,120,90);ctx.fillStyle='#ffd04a';ctx.fillRect(0,0,120,10);ctx.fillStyle='#6a4a20';ctx.font='7px "Wenkai",serif';ctx.fillText('下次比赛一起看。',12,32);ctx.fillText('输了的人请吃超辣拉面',12,48);ctx.fillText('——不放香菜。',12,64);ctx.fillText('Dream',80,80);break;
  default:sky('#0b1640','#3a4f96')}}catch(e){}
  ctx=old;return c}

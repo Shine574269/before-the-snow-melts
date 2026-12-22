@@ -26,8 +26,8 @@ function memGame(){return new Promise(res=>{const tok=sceneTok,keep={u:S.update,
  S.draw=function(){ctx.fillStyle=lg(0,0,0,H,['#140c24','#2a1a3a']);ctx.fillRect(0,0,W,H);glow(160,92,120,'#ffc86a',.12);
   ctx.strokeStyle='rgba(255,220,160,.25)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(160,92,70,0,6.283);ctx.stroke();for(let i=0;i<12;i++){const a=i/12*6.283;ell(160+Math.cos(a)*70,92+Math.sin(a)*70,1.2,1.2,'#ffd47a')}
   for(const d of DIRS){const[x,y]=POS[d],on=M.lit===d;ctx.save();ctx.translate(x,y);ctx.fillStyle='#fbf7ee';ctx.fillRect(-30,-24,60,50);ctx.drawImage(snaps[d].c,-27,-21,54,40.5);if(!on){ctx.fillStyle='rgba(20,12,36,.55)';ctx.fillRect(-30,-24,60,50)}ctx.restore();
-   if(on){glow(x,y,46,'#ffd47a',.55);ctx.strokeStyle='#ffd47a';ctx.lineWidth=1.4;ctx.strokeRect(x-30,y-24,60,50)}ctx.fillStyle='#ffe7b0';ctx.font='700 7px "Noto Sans SC",sans-serif';ctx.textAlign='center';ctx.fillText({up:'↑',left:'←',right:'→',down:'↓'}[d],x,y+33);ctx.textAlign='left'}
-  ctx.fillStyle='#ffe7b0';ctx.font='600 7px "Noto Sans SC",sans-serif';ctx.textAlign='center';ctx.fillText(M.show?'……':M.msg,160,95);ctx.textAlign='left'}})}
+   if(on){glow(x,y,46,'#ffd47a',.55);ctx.strokeStyle='#ffd47a';ctx.lineWidth=1.4;ctx.strokeRect(x-30,y-24,60,50)}ctx.fillStyle='#ffe7b0';ctx.font='700 7px "Fredoka","Kuaile",sans-serif';ctx.textAlign='center';ctx.fillText({up:'↑',left:'←',right:'→',down:'↓'}[d],x,y+33);ctx.textAlign='left'}
+  ctx.fillStyle='#ffe7b0';ctx.font='600 7px "Fredoka","Kuaile",sans-serif';ctx.textAlign='center';ctx.fillText(M.show?'……':M.msg,160,95);ctx.textAlign='left'}})}
 
 // ---- deduction: put the clues together before the last climb ----
 async function deduce(){const tok=sceneTok;let right=0;const n=(G.clues||[]).length;

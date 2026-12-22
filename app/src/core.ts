@@ -6,7 +6,7 @@ import Phaser from 'phaser';
 import { vfx, vfxFor } from './vfx';
 
 const BT = () => (window as any).BT;
-const F = (sz: number, c: string) => ({ fontFamily: '"Noto Sans SC",sans-serif', fontSize: sz + 'px', color: c, stroke: '#0a0618', strokeThickness: 6 });
+const F = (sz: number, c: string) => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: sz + 'px', color: c, stroke: '#0a0618', strokeThickness: 6 });
 
 export interface Orb { cd: number; max: number; }
 

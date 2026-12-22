@@ -1,6 +1,6 @@
 # 在雪融化之前 · Before the Snow Melts
 
-献给 UoM MSc Robotics 同学们的一个冬日小游戏——我们都是今年九月第一次来到曼城的硕士新生，这是大家在这里的第一个圣诞。
+献给 UoM MSc Robotics 老师和同学们的一个冬日小游戏——我们这些学生都是今年九月第一次来到曼城的硕士新生，这是大家在这里的第一个圣诞；也谢谢一学期里带着我们调代码、修机器人的老师们。
 
 圣诞前夜，你在实验室调参数调到最后一刻，眼看着 Oxford Road 站的末班车开走了。暴风雪封住了曼彻斯特，你遇见了同样被困在站台上的同学 Dream——她和你一样，九月才第一次来到曼城。为了赶上 Piccadilly 那班开往机场的凌晨夜车，两个人决定临时组队，穿过整座城市。
 
@@ -64,6 +64,8 @@
 
 ## 素材来源
 
+- 全屏剧情插图、标题画面、远景城市天际线：用 three.js 搭 3D 场景渲染（场景脚本 `tools/cg.html`，模型来自 Kenney Holiday Kit，人物是代码搭的低多边形角色），男女主角两套
+- 字体：[霞鹜文楷 LXGW WenKai](https://github.com/lxgw/LxgwWenKai)（剧情文字）、[站酷快乐体 ZCOOL KuaiLe](https://fonts.google.com/specimen/ZCOOL+KuaiLe)（界面）、[Fredoka](https://fonts.google.com/specimen/Fredoka)（数字与英文），均为 SIL OFL，按游戏用到的字裁剪后内嵌（`tools/fonts.py`）
 - 粒子与烟雾特效：[Kenney · Particle Pack](https://kenney.nl/assets/particle-pack)、[Kenney · Smoke Particles](https://kenney.nl/assets/smoke-particles)
 - 打击、脚步、金币、开门等音效：[Kenney · RPG Audio](https://kenney.nl/assets/rpg-audio)
 - 冰块、冰柱、雪球：[Kenney · Platformer Art Winter](https://kenney.nl/assets/platformer-art-winter)

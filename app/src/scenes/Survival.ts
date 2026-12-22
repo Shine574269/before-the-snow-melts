@@ -31,7 +31,7 @@ export class Survival extends Phaser.Scene {
     if (q('gran') === 'done') { this.shelters.push({ x: 1450, y: 3260, who: 'gran' }); this.add.image(1520, 3240, 'nGran').setOrigin(.5, .92).setDepth(3240); }
     if (bt.hasItem('coupon')) { this.shelters.push({ x: 2420, y: 2480, who: 'chef' }); this.add.image(2490, 2460, 'nChef').setOrigin(.5, .92).setDepth(2460); }
     const shopSpots: [number, number, string][] = [[800, 3600, 'fuel'], [1300, 2850, 'note1'], [2050, 3300, 'med'], [1800, 2300, 'glove'], [2900, 2900, 'fuel'], [2300, 1700, 'note2'], [1000, 1900, 'warm'], [3100, 1500, 'fuel'], [1900, 1250, 'med']];
-    for (const [x, y, item] of shopSpots) { const g = this.add.graphics().setDepth(y); g.fillStyle(0x7a5a8a, 1).fillRoundedRect(x - 70, y - 100, 140, 100, 10).fillStyle(0xffe8a0, .25).fillRect(x - 50, y - 80, 100, 50); this.add.text(x, y - 120, '废弃小店', { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '22px', color: '#ffe7b0', backgroundColor: '#2a2040aa', padding: { x: 6, y: 2 } }).setOrigin(.5).setDepth(y + 1); this.shops.push({ x, y, item, done: false }); }
+    for (const [x, y, item] of shopSpots) { const g = this.add.graphics().setDepth(y); g.fillStyle(0x7a5a8a, 1).fillRoundedRect(x - 70, y - 100, 140, 100, 10).fillStyle(0xffe8a0, .25).fillRect(x - 50, y - 80, 100, 50); this.add.text(x, y - 120, '废弃小店', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '22px', color: '#ffe7b0', backgroundColor: '#2a2040aa', padding: { x: 6, y: 2 } }).setOrigin(.5).setDepth(y + 1); this.shops.push({ x, y, item, done: false }); }
     const L = [[620, 3900], [640, 3400], [1000, 3200], [1450, 3000], [1700, 2700], [2100, 2550], [2250, 2100], [1900, 1850], [1700, 1500], [2000, 1300], [2300, 1100], [2400, 800]];
     { const R2 = new Phaser.Math.RandomDataGenerator(['props']); for (let i = 0; i < 40; i++) { const x = R2.between(300, WW - 300), y = R2.between(600, WH - 300); if (this.solid.some(b => x + 90 > b.x && x - 90 < b.x + b.w && y + 40 > b.y && y - 160 < b.y + b.h)) continue; prop(this, R2.pick(['hSnowman', 'hSnowman2', 'hSnowPile', 'hSnowPile', 'hPine', 'hRocks', 'hSled']), x, y, R2.realInRange(.6, .9)); } }
     L.forEach(([x, y], i) => { this.add.image(x, y, 'tLamp').setOrigin(.5, 1).setDepth(y); const glow = this.add.image(x, y - 170, 'tGlow').setDepth(4000).setBlendMode(Phaser.BlendModes.ADD).setScale(1.6); this.lamps.push({ x, y: y - 170, on: true, glow, i }); });
@@ -49,7 +49,7 @@ export class Survival extends Phaser.Scene {
     this.snow = this.add.graphics().setScrollFactor(0).setDepth(6000); for (let i = 0; i < 260; i++) this.flakes.push({ x: Math.random() * 1920, y: Math.random() * 1080, z: Math.random() });
     this.dark = this.add.renderTexture(0, 0, 1920, 1080).setOrigin(0).setScrollFactor(0).setDepth(5000); this.light = this.make.image({ key: 'light', add: false }).setOrigin(.5);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,F,L,C,J,K,V,ONE,TWO,THREE,SHIFT', false); this.duo = new DuoHud(this, '冰封（耗体温）', '烧灯取暖（耗灯油）', 5, 4); this.duo.t2.setText('K  烧灯取暖（耗灯油）'); this.duo.t1.setX(1500); this.duo.t2.setX(1720);
-    const st = (s: number, c = '#ffffff') => ({ fontFamily: '"Noto Sans SC",sans-serif', fontSize: s + 'px', color: c, stroke: '#0a0c18', strokeThickness: 6 });
+    const st = (s: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: '#0a0c18', strokeThickness: 6 });
     this.hud.g = this.add.graphics().setScrollFactor(0).setDepth(7000); this.hud.t = this.add.text(40, 40, '', st(26)).setScrollFactor(0).setDepth(7001).setLineSpacing(14); this.hud.p = this.add.text(960, 940, '', st(30, '#ffe7b0')).setOrigin(.5).setScrollFactor(0).setDepth(7001);
     bt.AU.play(null); bt.AU.wind(.7); this.intro();
   }
@@ -143,17 +143,17 @@ export class Survival extends Phaser.Scene {
   }
   skillPanel() {
     const bt = BT(); const sk: string[] = bt.G.skills || []; const c = this.add.container(0, 0).setScrollFactor(0).setDepth(20000); this.panel = c;
-    c.add(this.add.rectangle(0, 0, 1920, 1080, 0x05070f, .85).setOrigin(0)); c.add(this.add.text(960, 140, '技能', { fontFamily: '"Noto Serif SC",serif', fontSize: '56px', color: '#ffe7b0' }).setOrigin(.5));
+    c.add(this.add.rectangle(0, 0, 1920, 1080, 0x05070f, .85).setOrigin(0)); c.add(this.add.text(960, 140, '技能', { fontFamily: '"Wenkai",serif', fontSize: '56px', color: '#ffe7b0' }).setOrigin(.5));
     const DREAM = ['烈焰辣椒', '凤凰突袭', '余温手套', '永冬提灯', 'Dream 的火（E）', '联合终结技（Q）', '冰火风暴', '时空共振', '极限救援'];
-    DREAM.forEach((n, i) => c.add(this.add.text(560 + (i % 3) * 400, 320 + Math.floor(i / 3) * 120, n, { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '34px', color: '#5a5a6a', backgroundColor: '#1a1a24', padding: { x: 18, y: 12 } }).setOrigin(.5)));
-    c.add(this.add.text(960, 760, 'Dream 不在身边。这些能力都用不了了。' + (sk.length ? '\n你只剩下冰霜和机械：' + sk.filter(s => ['parry', 'frost', 'hook', 'rewind'].includes(s)).length + ' 项。' : ''), { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '34px', color: '#c8d0e8', align: 'center' }).setOrigin(.5));
-    c.add(this.add.text(960, 940, '按 C 关闭', { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '28px', color: '#8a9ac8' }).setOrigin(.5));
+    DREAM.forEach((n, i) => c.add(this.add.text(560 + (i % 3) * 400, 320 + Math.floor(i / 3) * 120, n, { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '34px', color: '#5a5a6a', backgroundColor: '#1a1a24', padding: { x: 18, y: 12 } }).setOrigin(.5)));
+    c.add(this.add.text(960, 760, 'Dream 不在身边。这些能力都用不了了。' + (sk.length ? '\n你只剩下冰霜和机械：' + sk.filter(s => ['parry', 'frost', 'hook', 'rewind'].includes(s)).length + ' 项。' : ''), { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '34px', color: '#c8d0e8', align: 'center' }).setOrigin(.5));
+    c.add(this.add.text(960, 940, '按 C 关闭', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#8a9ac8' }).setOrigin(.5));
     const close = (e: KeyboardEvent) => { if (e.code === 'KeyC' || e.code === 'Escape') { this.input.keyboard!.off('keydown', close); c.destroy(); this.panel = null; } }; this.input.keyboard!.on('keydown', close);
   }
   side = false; litN = 0; mat: Record<string, number> = { wood: 1, cloth: 1, oil: 0 }; bench: any = null; torches: any[] = [];
   // 制作: scarce materials, three recipes, each one a different trade (a permanent light on the map / heat now / fuel later)
   RECIPES = [{ n: '火把', need: { wood: 1, cloth: 1 }, d: '插在脚下：一处永久的光和暖，影子不敢靠近' }, { n: '暖宝宝', need: { cloth: 1, oil: 1 }, d: '体温 +40' }, { n: '灯油瓶', need: { oil: 2 }, d: '灯油 +35' }];
-  toggleBench() { if (this.bench) { this.bench.destroy(); this.bench = null; return; } const st = { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '28px', color: '#ffe7b0', stroke: '#0a0c18', strokeThickness: 6, lineSpacing: 12 } as any;
+  toggleBench() { if (this.bench) { this.bench.destroy(); this.bench = null; return; } const st = { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#ffe7b0', stroke: '#0a0c18', strokeThickness: 6, lineSpacing: 12 } as any;
     this.bench = this.add.text(960, 520, '', st).setOrigin(.5).setScrollFactor(0).setDepth(9900).setInteractive({ useHandCursor: true }).on('pointerdown', (ptr: any) => { const ly = ptr.y - (this.bench.y - this.bench.height / 2); const i = Math.floor((ly - 80) / 52); if (i >= 0 && i < 3) this.craft(i); }); this.paintBench(); }
   paintBench() { if (!this.bench) return; const M = this.mat; this.bench.setText('制作台    木条 ' + M.wood + ' · 布 ' + M.cloth + ' · 油 ' + M.oil + '\n\n' + this.RECIPES.map((r, i) => (i + 1) + '  ' + r.n + '（' + Object.entries(r.need).map(([k, v]) => ({ wood: '木条', cloth: '布', oil: '油' } as any)[k] + '×' + v).join(' ') + '）  ' + r.d).join('\n') + '\n\n按 1/2/3 制作 · V 关闭'); }
   craft(i: number) { const r = this.RECIPES[i], M = this.mat, bt = BT(); if (!Object.entries(r.need).every(([k, v]) => M[k] >= (v as number))) { bt.AU.sfx('miss', .4); return; } for (const [k, v] of Object.entries(r.need)) M[k] -= v as number; bt.AU.sfx('pickup', .6);

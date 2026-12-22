@@ -1,8 +1,10 @@
 // Entry: boot the classic engine (chapters 1–6, 8, 9), then host Phaser chapters on demand.
 import legacySrc from './legacy.gen.js?raw';
 import Phaser from 'phaser';
-import { K_SFX, K_IMG } from './kassets';
-(window as any).K_SFX = K_SFX; (window as any).K_IMG = K_IMG;
+import { K_SFX, K_IMG, K_CG } from './kassets';
+import { FONT_CSS } from './kfonts';
+{ const st = document.createElement('style'); st.textContent = FONT_CSS; document.head.appendChild(st); for (const f of ['400 16px Wenkai', '600 16px Wenkai', '16px Kuaile', '400 16px Fredoka', '600 16px Fredoka']) document.fonts?.load(f).catch(() => {}); }
+(window as any).K_SFX = K_SFX; (window as any).K_IMG = K_IMG; (window as any).K_CG = K_CG;
 for (const k of Object.keys(K_IMG)) if (/^(h[A-Z]|u[A-Z]|ic_|icK_)/.test(k)) document.documentElement.style.setProperty('--' + k, `url(${K_IMG[k]})`);
 import { loadKenney } from './vfx';
 import { makeTextures } from './textures';

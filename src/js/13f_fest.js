@@ -48,7 +48,7 @@ function ChFest(){
   drawChar('yao',S.yx,GY,{face:S.yf,st:Math.abs(S.p.x-S.p.face*16-S.yx)>3?'run':'idle',t:realT});
   drawChar('me',S.p.x,GY,{face:S.p.face,st:S.p.mv?'run':'idle',t:S.p.t});
   ctx.restore()}
- function sign(x,y,t,d){ctx.fillStyle=d?'#5a7a4a':'#5a3a2a';rr(x-20,y,40,10,2);ctx.fill();ctx.fillStyle='#ffe7b0';ctx.font='600 6px "Noto Sans SC",sans-serif';ctx.textAlign='center';ctx.fillText((d?'✓ ':'')+t,x,y+7.5);ctx.textAlign='left'}
+ function sign(x,y,t,d){ctx.fillStyle=d?'#5a7a4a':'#5a3a2a';rr(x-20,y,40,10,2);ctx.fill();ctx.fillStyle='#ffe7b0';ctx.font='600 6px "Fredoka","Kuaile",sans-serif';ctx.textAlign='center';ctx.fillText((d?'✓ ':'')+t,x,y+7.5);ctx.textAlign='left'}
  // ---------- 1. snowball duel ----------
  const SD={};
  async function snowDuel(){const tok=sceneTok;await say(['yao|规则很简单：上下移动，按 J 扔雪球。','yao|三十秒，谁砸中对方次数多谁赢。','yao|输了的人……请赢的人喝热可可！','me|你确定？我可是在 lab 里扔过纸团的人。','yao|那正好，我在 lab 里躲过纸团。']);if(!alive(tok))return;
@@ -96,10 +96,10 @@ function ChFest(){
   fr(126,112,68,10,'#2a2a30');ctx.fillStyle='#5a6478';rr(138,92,44,22,4);ctx.fill();fr(136,92,48,3,'#7a869c');if(k.fire){for(let i=0;i<10;i++){const fx=140+i*4,fh=10+Math.sin(realT*20+i)*6;ctx.fillStyle=i%2?'#ffb04a':'#ff5a2a';ctx.beginPath();ctx.moveTo(fx,92);ctx.quadraticCurveTo(fx+2,92-fh,fx+4,92);ctx.fill()}glow(160,84,40,'#ff7a2a',.6)}
   else for(let i=0;i<3;i++){const y=88-((realT*16+i*7)%20);ell(148+i*10+Math.sin(realT*2+i)*2,y,2,3,'rgba(255,255,255,.35)')}
   // pot contents
-  k.pot.forEach((q,i)=>{const x=110+i*16;ctx.fillStyle=q==='right'?'#c8443a':'#f6ecd2';rr(x,60,13,13,3);ctx.fill();ctx.fillStyle=q==='right'?'#fff':'#5a3a20';ctx.font='700 8px "Noto Sans SC",sans-serif';ctx.textAlign='center';ctx.fillText(ING[q],x+6.5,70)});ctx.textAlign='left';
+  k.pot.forEach((q,i)=>{const x=110+i*16;ctx.fillStyle=q==='right'?'#c8443a':'#f6ecd2';rr(x,60,13,13,3);ctx.fill();ctx.fillStyle=q==='right'?'#fff':'#5a3a20';ctx.font='700 8px "Fredoka","Kuaile",sans-serif';ctx.textAlign='center';ctx.fillText(ING[q],x+6.5,70)});ctx.textAlign='left';
   // orders
   k.orders.forEach((o,i)=>{const x=14+i*102,y=14;ctx.fillStyle=o.r===SPICY?'#ffe0d8':'#fff6dc';rr(x,y,94,24,3);ctx.fill();fr(x,y+21,94*o.t/o.max,3,o.t/o.max<.3?'#ff6a5a':'#8ac07a');
-   ctx.fillStyle='#4a3420';ctx.font='700 7px "Noto Sans SC",sans-serif';ctx.fillText(o.r[0],x+4,y+9);ctx.font='600 6.5px "Noto Sans SC",sans-serif';ctx.fillStyle=o.r===SPICY?'#c8443a':'#6a5a4a';ctx.fillText(o.r[1].map(q=>ING[q]).join(' + '),x+4,y+18)});
+   ctx.fillStyle='#4a3420';ctx.font='700 7px "Fredoka","Kuaile",sans-serif';ctx.fillText(o.r[0],x+4,y+9);ctx.font='600 6.5px "Fredoka","Kuaile",sans-serif';ctx.fillStyle=o.r===SPICY?'#c8443a':'#6a5a4a';ctx.fillText(o.r[1].map(q=>ING[q]).join(' + '),x+4,y+18)});
   drawChar('me',100,120,{face:1,st:'build',t:realT});drawChar('yao',224,120,{face:-1,st:'idle',t:realT})}
  // ---------- 3. concert (rhythm) ----------
  const MC={},LANE=['left','down','up','right'],LCOL=['#ff8ab0','#8ad0ff','#9affb0','#ffd47a'],BPM=100,MEL=[72,74,76,79,81,84];
@@ -119,9 +119,9 @@ function ChFest(){
   for(let i=0;i<8;i++){const a=-1.2+i*.34+Math.sin(realT*.8+i)*.1;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.08;ctx.fillStyle=LCOL[i%4];ctx.beginPath();ctx.moveTo(160,-10);ctx.lineTo(160+Math.cos(a+1.57)*400-30,H);ctx.lineTo(160+Math.cos(a+1.57)*400+30,H);ctx.fill();ctx.restore()}
   fr(0,120,W,60,'#2a1a2a');fr(0,120,W,2,'#6a4a6a');
   for(let l=0;l<4;l++){const x=70+l*60;ctx.fillStyle='rgba(255,255,255,.05)';ctx.fillRect(x-12,0,24,H);ctx.strokeStyle=LCOL[l];ctx.globalAlpha=held(LANE[l])?.9:.35;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(x,150,9,0,6.283);ctx.stroke();ctx.globalAlpha=1;
-   ctx.fillStyle=LCOL[l];ctx.font='700 8px "Noto Sans SC",sans-serif';ctx.textAlign='center';ctx.fillText(['←','↓','↑','→'][l],x,170)}
+   ctx.fillStyle=LCOL[l];ctx.font='700 8px "Fredoka","Kuaile",sans-serif';ctx.textAlign='center';ctx.fillText(['←','↓','↑','→'][l],x,170)}
   for(const n of m.notes){if(n.done)continue;const y=150-(n.b*spb-m.t)*110;if(y<-10||y>H+10)continue;const x=70+n.l*60;glow(x,y,12,LCOL[n.l],.5);ell(x,y,6,4,LCOL[n.l]);ell(x,y-1,3,1.5,'#fff')}
-  if(m.jt>0){ctx.globalAlpha=Math.min(1,m.jt*3);ctx.fillStyle=m.judge==='MISS'?'#ff8a8a':'#fff2c0';ctx.font='800 12px "Noto Sans SC",sans-serif';ctx.fillText(m.judge,160,110);ctx.globalAlpha=1}ctx.textAlign='left';
+  if(m.jt>0){ctx.globalAlpha=Math.min(1,m.jt*3);ctx.fillStyle=m.judge==='MISS'?'#ff8a8a':'#fff2c0';ctx.font='800 12px "Fredoka","Kuaile",sans-serif';ctx.fillText(m.judge,160,110);ctx.globalAlpha=1}ctx.textAlign='left';
   drawChar('me',22,120,{face:1,st:'idle',t:realT});drawChar('yao',298,120,{face:-1,st:'build',t:realT})}
  // ---------- hidden: 0408 gift box ----------
  let lockKey=null;

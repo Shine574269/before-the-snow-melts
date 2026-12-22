@@ -31,7 +31,7 @@ export class Rooftop extends Phaser.Scene {
     this.d = { x: 520, y: 700, spr: this.add.image(0, 0, 'tDream').setOrigin(.5, .95).setDepth(19) };
     this.cameras.main.startFollow(this.p.spr, true, .12, .08, -300, 120);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,K,L,E,J,SHIFT', false);
-    const sty = (s: number, c = '#ffffff') => ({ fontFamily: '"Noto Sans SC",sans-serif', fontSize: s + 'px', color: c, stroke: '#1a1030', strokeThickness: 6 });
+    const sty = (s: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: '#1a1030', strokeThickness: 6 });
     this.hud.t = this.add.text(40, 40, '', sty(28)).setScrollFactor(0).setDepth(100); this.hud.pop = this.add.text(960, 260, '', { ...sty(56, '#ffe7b0'), fontStyle: '700' }).setOrigin(.5).setScrollFactor(0).setDepth(100).setAlpha(0); this.hud.g = this.add.graphics().setScrollFactor(0).setDepth(99);
     { const n = new Night(this, 'snow'); n.rt.fillColor = 0x8a8ad0; for (const q of this.plats) for (let x = q.x + 60; x < q.x + q.w - 40; x += 240) n.add(x, q.y + 110, 120, 0xffc070, .3); for (const h of this.hooks) n.add(h.x, h.y, 140, 0xffd47a, .6); }
     this.duo = new DuoHud(this, '冰桥', '托举 · 融冰', 2.4, 3.2); this.shards = [[1200, 520], [3650, 300], [6250, 400], [10150, 560], [14200, 380]].map(([x, y]) => ({ x, y, got: false })); this.shardN = 0; this.stuckT = 0;
@@ -160,7 +160,7 @@ export class Rooftop extends Phaser.Scene {
     const bt = BT(), tok = this.tok; this.attic = true;
     await bt.say(['|一扇半开的天窗。你们钻进了一间堆满旧物的阁楼，暴风雪被关在了外面。', 'yao|……先喘口气。', '|角落里有个落满灰的八音盒，发条断了一半。', 'yao|我来上发条，你帮我按着节拍——它的齿轮卡住了。']); if (!bt.alive(tok)) return;
     // music box: one key, eight beats — the first lesson in keeping time together
-    const c = this.add.container(0, 0).setScrollFactor(0).setDepth(200); const gg = this.add.graphics(); c.add([this.add.rectangle(0, 0, 1920, 1080, 0x2a1810, .92).setOrigin(0), gg]); const tx = this.add.text(960, 160, '光点碰到圆圈时按 空格 / J', { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '36px', color: '#ffe7b0' }).setOrigin(.5); c.add(tx);
+    const c = this.add.container(0, 0).setScrollFactor(0).setDepth(200); const gg = this.add.graphics(); c.add([this.add.rectangle(0, 0, 1920, 1080, 0x2a1810, .92).setOrigin(0), gg]); const tx = this.add.text(960, 160, '光点碰到圆圈时按 空格 / J', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '36px', color: '#ffe7b0' }).setOrigin(.5); c.add(tx);
     let hits = 0; const beats = [1.2, 1.9, 2.6, 3.3, 3.65, 4.4, 5.1, 5.8]; let t = 0; const done: boolean[] = beats.map(() => false); const k = this.keys, JD = Phaser.Input.Keyboard.JustDown;
     await new Promise<void>(res => { const ev = this.time.addEvent({ delay: 16, loop: true, callback: () => { t += .016; gg.clear(); gg.fillStyle(0x7a5038, 1).fillRoundedRect(760, 640, 400, 160, 20).fillStyle(0xc9903c, 1).fillRoundedRect(800, 560, 320, 90, 16); gg.lineStyle(6, 0xffe7b0, 1).strokeCircle(960, 420, 60);
       beats.forEach((b, i) => { if (done[i]) return; const d = b - t; if (d > 1.5 || d < -.3) return; gg.fillStyle(0xffd47a, 1).fillCircle(960 + d * 500, 420, 22); if (d < -.2) { done[i] = true; } });

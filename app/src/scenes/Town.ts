@@ -44,12 +44,12 @@ export class Town extends Phaser.Scene {
     this.add.rectangle(980, 700, 18, 260, 0xd8202a).setOrigin(.5, 1).setDepth(700); this.add.rectangle(1260, 700, 18, 260, 0xd8202a).setOrigin(.5, 1).setDepth(700);
     this.add.rectangle(1120, 460, 360, 44, 0xffc828).setDepth(701); this.add.rectangle(1120, 440, 400, 20, 0xd8202a).setDepth(702);
     for (let i = 0; i < 5; i++) { this.lightQ.push([1000 + i * 60, 520, 120, 0xff5a3a, .6]); const l = this.add.ellipse(1000 + i * 60, 520, 34, 42, 0xff3a2a).setDepth(703); this.tweens.add({ targets: l, angle: 6, duration: 900 + i * 90, yoyo: true, repeat: -1 }); }
-    this.add.text(1120, 460, '唐 人 街', { fontFamily: '"Noto Serif SC",serif', fontSize: '28px', color: '#8a1010' }).setOrigin(.5).setDepth(704);
+    this.add.text(1120, 460, '唐 人 街', { fontFamily: '"Wenkai",serif', fontSize: '28px', color: '#8a1010' }).setOrigin(.5).setDepth(704);
     // Christmas market
     this.add.image(2840, 760, 'tXmas').setOrigin(.5, 1).setDepth(760); this.lightQ.push([2840, 560, 520, 0xffc870, .3], [2780, 480, 160, 0xff5a7a, 1], [2900, 600, 160, 0x5ac8ff, 1], [2840, 300, 180, 0xffe08a, .5]); this.solid.push({ x: 2730, y: 660, w: 220, h: 100 });
     const stalls: [string, number, number, string][] = [['stRing', 2300, 520, 'ring'], ['stShoot', 2300, 980, 'shoot'], ['stFood', 3380, 520, 'food'], ['stGift', 3380, 980, 'gift']];
     for (const [k, x, y, id] of stalls) { this.add.image(x, y, k).setOrigin(.5, 1).setDepth(y); this.lightQ.push([x, y - 140, 360, 0xffb868, .4]); this.solid.push({ x: x - 120, y: y - 110, w: 240, h: 100 }); this.props.push({ x, y: y + 40, r: 120, k: id }); }
-    this.add.text(2840, 220, '圣诞市集 · Christmas Markets', { fontFamily: '"Noto Serif SC",serif', fontSize: '44px', color: '#d8202a', stroke: '#ffffff', strokeThickness: 10 }).setOrigin(.5).setDepth(5);
+    this.add.text(2840, 220, '圣诞市集 · Christmas Markets', { fontFamily: '"Wenkai",serif', fontSize: '44px', color: '#d8202a', stroke: '#ffffff', strokeThickness: 10 }).setOrigin(.5).setDepth(5);
     // street furniture
     const R = new Phaser.Math.RandomDataGenerator(['manc']);
     for (let i = 0; i < 46; i++) { const x = R.between(60, WW - 60), y = R.between(60, WH - 60); if (this.blocked(x, y, 120) || (x > 1440 && x < 1860) || (y > 1240 && y < 1620)) continue; this.add.image(x, y, 'tTree').setOrigin(.5, .95).setDepth(y).setScale(R.realInRange(.8, 1.2)); this.solid.push({ x: x - 30, y: y - 40, w: 60, h: 40 }); }
@@ -59,7 +59,7 @@ export class Town extends Phaser.Scene {
     { let n = 0; for (let i = 0; i < 60 && n < 7; i++) { const x = R.between(200, WW - 200), y = R.between(200, WH - 200); if (this.blocked(x, y, 140) || (x > 1400 && x < 1900)) continue; prop(this, n % 3 ? 'hSnowman2' : 'hSnowman', x, y, .75, this.solid); n++; } }
     for (let y = 120; y < WH; y += 360) for (const x of [1460, 1840]) { this.add.image(x, y, 'tLamp').setOrigin(.5, 1).setDepth(y); this.lightQ.push([x, y - 170, 330, 0xffc070, .5]); }
     this.add.image(1360, 2120, 'tBoard').setOrigin(.5, 1).setDepth(2120); this.props.push({ x: 1360, y: 2150, r: 110, k: 'board' });
-    this.add.text(1650, 40, '↑ Albert Square · 市政厅', { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '30px', color: '#3a3a6a', backgroundColor: '#ffffffcc', padding: { x: 12, y: 6 } }).setOrigin(.5, 0).setDepth(9);
+    this.add.text(1650, 40, '↑ Albert Square · 市政厅', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#3a3a6a', backgroundColor: '#ffffffcc', padding: { x: 12, y: 6 } }).setOrigin(.5, 0).setDepth(9);
     // hidden Manchester bees
     const beeSpots = [[160, 1080], [1100, 2050], [3900, 1250], [2050, 1580], [700, 300], [3600, 120], [3150, 2650], [180, 2700]];
     beeSpots.forEach(([x, y]) => { const s = this.add.image(x, y, 'tBee').setDepth(y).setScale(.9); this.tweens.add({ targets: s, y: y - 10, duration: 700 + Math.random() * 300, yoyo: true, repeat: -1 }); this.props.push({ x, y, r: 70, k: 'bee', spr: s }); });
@@ -83,7 +83,7 @@ export class Town extends Phaser.Scene {
     this.cameras.main.startFollow(this.p.spr, true, .12, .12);
     const kb = this.input.keyboard!; this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,J,SPACE,ENTER,ONE,TWO,THREE,R,SHIFT', false);
     // HUD
-    const st = { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '30px', color: '#2a2a5a', backgroundColor: '#ffffffd8', padding: { x: 16, y: 10 } };
+    const st = { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#2a2a5a', backgroundColor: '#ffffffd8', padding: { x: 16, y: 10 } };
     this.obj = this.add.text(40, 40, '', st).setScrollFactor(0).setDepth(9000).setVisible(false);
     this.prompt = this.add.text(960, 980, '', { ...st, color: '#ffffff', backgroundColor: '#2a2a5ad8' }).setOrigin(.5).setScrollFactor(0).setDepth(9000).setVisible(false);
     this.night = new Night(this, 'snow'); for (const [x, y, r, c, f] of this.lightQ) this.night.add(x, y, r, c, f); this.tramLight = this.night.add(-600, 1400, 300, 0xfff0c0, 0);
@@ -197,8 +197,8 @@ class RingToss {
     this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(20000);
     this.c.add(s.add.rectangle(0, 0, W, H, 0x2a1a4a).setOrigin(0));
     this.g = s.add.graphics(); this.c.add(this.g);
-    this.t = s.add.text(W / 2, 40, '套圈 · ←→ 瞄准 · ↑↓ 旋转（弧线）· 按住 J/空格蓄力，松开出手 · 1 大圈 / 2 小圈（更难，分翻倍）', { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '28px', color: '#ffe7b0' }).setOrigin(.5, 0); this.c.add(this.t);
-    this.info = s.add.text(960, 96, '', { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '30px', color: '#ffffff' }).setOrigin(.5, 0); this.c.add(this.info);
+    this.t = s.add.text(W / 2, 40, '套圈 · ←→ 瞄准 · ↑↓ 旋转（弧线）· 按住 J/空格蓄力，松开出手 · 1 大圈 / 2 小圈（更难，分翻倍）', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#ffe7b0' }).setOrigin(.5, 0); this.c.add(this.t);
+    this.info = s.add.text(960, 96, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffffff' }).setOrigin(.5, 0); this.c.add(this.info);
     const P = (x: number, d: number, v: number, name: string, item: string, mv = 0) => this.pegs.push({ x, d, v, name, item, mv });
     P(-.35, .3, 50, '糖果', 'candy'); P(.05, .3, 50, '热可可券', 'cocoa'); P(.4, .3, 50, '糖果', 'candy');
     P(-.25, .58, 120, '暖手宝', 'warmer'); P(.15, .58, 150, '0408 钥匙扣', 'keychain', 1);
@@ -277,8 +277,8 @@ class Gallery {
   constructor(s: Town) {
     this.s = s; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(20000);
     this.c.add(s.add.rectangle(0, 0, 1920, 1080, 0x1a2a5a).setOrigin(0)); this.g = s.add.graphics(); this.c.add(this.g);
-    this.c.add(s.add.text(960, 30, '射击摊 · 方向键/鼠标瞄准 · J/点击射击 · 1/2/3 换枪 · R 装填 · 别打到 Dream 的纸板和小朋友！', { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '28px', color: '#ffe7b0' }).setOrigin(.5, 0));
-    this.info = s.add.text(60, 84, '', { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '30px', color: '#ffffff' }); this.c.add(this.info);
+    this.c.add(s.add.text(960, 30, '射击摊 · 方向键/鼠标瞄准 · J/点击射击 · 1/2/3 换枪 · R 装填 · 别打到 Dream 的纸板和小朋友！', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#ffe7b0' }).setOrigin(.5, 0));
+    this.info = s.add.text(60, 84, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffffff' }); this.c.add(this.info);
     s.input.on('pointermove', (p: any) => { if (this.done) return; this.cx = p.x; this.cy = p.y; });
     s.input.on('pointerdown', () => this.fire());
     BT().bark('射击摊！准确的一枪比乱打十枪更值钱——不过速度也算分。');

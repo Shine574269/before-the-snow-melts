@@ -12,8 +12,8 @@ export class Shop {
     const sk = s.textures.exists('uPanelCream') && s.textures.exists('uBanner');
     if (sk) this.c.add(s.add.nineslice(960, 545, 'uPanelCream', undefined, 1120, 780, 34, 34, 34, 34)); else this.c.add(s.add.rectangle(960, 540, 1100, 760, 0x2a1a24, .96).setStrokeStyle(6, 0xffd47a, .8));
     if (sk) this.c.add(s.add.image(960, 196, 'uBanner').setDisplaySize(620, 120));
-    const f = (sz: number, c = sk ? '#4a2a10' : '#ffe7b0') => ({ fontFamily: '"Noto Sans SC",sans-serif', fontSize: sz + 'px', color: c });
-    this.c.add(s.add.text(960, 188, title, { ...f(44, '#fff8ea'), fontFamily: '"Noto Serif SC",serif', stroke: '#8a2a22', strokeThickness: 6 }).setOrigin(.5));
+    const f = (sz: number, c = sk ? '#4a2a10' : '#ffe7b0') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: sz + 'px', color: c });
+    this.c.add(s.add.text(960, 188, title, { ...f(44, '#fff8ea'), fontFamily: '"Wenkai",serif', stroke: '#8a2a22', strokeThickness: 6 }).setOrigin(.5));
     this.c.add(s.add.text(960, 270, greet, f(26, sk ? '#8a5a2a' : '#c8b8a8')).setOrigin(.5));
     const gap = goods.length > 6 ? 58 : 70; goods.forEach((g, i) => { const t = s.add.text(480, 320 + i * gap, '', f(goods.length > 6 ? 29 : 32)); t.setInteractive({ useHandCursor: true }).on('pointerdown', () => { if (this.sel === i) this.tapBuy = true; this.sel = i; this.paint(); }); this.rows.push(t); this.c.add(t); });
     this.info = s.add.text(960, 840, '', { ...f(26, sk ? '#5a3a1a' : '#e8d8c8'), align: 'center', wordWrap: { width: 980 } }).setOrigin(.5); this.c.add(this.info);
