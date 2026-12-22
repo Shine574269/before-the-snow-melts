@@ -19,6 +19,7 @@ function Title(){const S={t:0};
  return S}
 function toTitle(){$('#pauseBtn').hidden=true;AU.useCustom('title');$('#fade').style.transition='none';$('#fade').style.opacity=1;go(Title)}
 $('#bCal').onclick=()=>openCal();
+setTimeout(()=>keycaps(document.querySelector('header')),0);
 function buildMenu(){const cont=$('#bCont');
  cont.hidden=!(G.last>1&&!G.done);cont.textContent='继续 · 第 '+G.last+' 章';cont.onclick=()=>startCh(G.last);cont.classList.toggle('main',!cont.hidden);$('#bStart').classList.toggle('main',cont.hidden);
  $('#bStart').textContent=G.unlocked>1?'重新开始':'开始旅程';

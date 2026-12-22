@@ -8,21 +8,24 @@ export class Shop {
     this.s = s; this.goods = goods; this.done = done; const bt = BT();
     this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(30000);
     this.c.add(s.add.rectangle(0, 0, 1920, 1080, 0x05070f, .72).setOrigin(0));
-    this.c.add(s.add.rectangle(960, 540, 1100, 760, 0x2a1a24, .96).setStrokeStyle(6, 0xffd47a, .8));
-    const f = (sz: number, c = '#ffe7b0') => ({ fontFamily: '"Noto Sans SC",sans-serif', fontSize: sz + 'px', color: c });
-    this.c.add(s.add.text(960, 200, title, { ...f(48), fontFamily: '"Noto Serif SC",serif' }).setOrigin(.5));
-    this.c.add(s.add.text(960, 260, greet, f(26, '#c8b8a8')).setOrigin(.5));
-    const gap = goods.length > 6 ? 58 : 70; goods.forEach((g, i) => { const t = s.add.text(480, 320 + i * gap, '', f(goods.length > 6 ? 29 : 32, '#ffffff')); t.setInteractive({ useHandCursor: true }).on('pointerdown', () => { if (this.sel === i) this.tapBuy = true; this.sel = i; this.paint(); }); this.rows.push(t); this.c.add(t); });
-    this.info = s.add.text(960, 840, '', { ...f(26, '#e8d8c8'), align: 'center', wordWrap: { width: 980 } }).setOrigin(.5); this.c.add(this.info);
-    this.c.add(s.add.text(960, 890, '↑↓ 选择 · J 购买 · E 离开 · 手机：点一下选中，再点一下购买', f(24, '#a89888')).setOrigin(.5));
-    const leave = s.add.text(1460, 200, '✕ 离开', f(30, '#ffd47a')).setOrigin(.5).setInteractive({ useHandCursor: true }).on('pointerdown', () => { this.tapOut = true; }); this.c.add(leave);
+    // a parchment shop sign: cream panel with brown corners and a red ribbon title (Kenney UI Pack Adventure)
+    const sk = s.textures.exists('uPanelCream') && s.textures.exists('uBanner');
+    if (sk) this.c.add(s.add.nineslice(960, 545, 'uPanelCream', undefined, 1120, 780, 34, 34, 34, 34)); else this.c.add(s.add.rectangle(960, 540, 1100, 760, 0x2a1a24, .96).setStrokeStyle(6, 0xffd47a, .8));
+    if (sk) this.c.add(s.add.image(960, 196, 'uBanner').setDisplaySize(620, 120));
+    const f = (sz: number, c = sk ? '#4a2a10' : '#ffe7b0') => ({ fontFamily: '"Noto Sans SC",sans-serif', fontSize: sz + 'px', color: c });
+    this.c.add(s.add.text(960, 188, title, { ...f(44, '#fff8ea'), fontFamily: '"Noto Serif SC",serif', stroke: '#8a2a22', strokeThickness: 6 }).setOrigin(.5));
+    this.c.add(s.add.text(960, 270, greet, f(26, sk ? '#8a5a2a' : '#c8b8a8')).setOrigin(.5));
+    const gap = goods.length > 6 ? 58 : 70; goods.forEach((g, i) => { const t = s.add.text(480, 320 + i * gap, '', f(goods.length > 6 ? 29 : 32)); t.setInteractive({ useHandCursor: true }).on('pointerdown', () => { if (this.sel === i) this.tapBuy = true; this.sel = i; this.paint(); }); this.rows.push(t); this.c.add(t); });
+    this.info = s.add.text(960, 840, '', { ...f(26, sk ? '#5a3a1a' : '#e8d8c8'), align: 'center', wordWrap: { width: 980 } }).setOrigin(.5); this.c.add(this.info);
+    this.c.add(s.add.text(960, 892, '↑↓ 选择 · J 购买 · E 离开 · 手机：点一下选中，再点一下购买', f(22, sk ? '#9a7a5a' : '#a89888')).setOrigin(.5));
+    const leave = s.add.text(1440, 290, '✕ 离开', f(30, sk ? '#a03a2a' : '#ffd47a')).setOrigin(.5).setInteractive({ useHandCursor: true }).on('pointerdown', () => { this.tapOut = true; }); this.c.add(leave);
     this.paint();
   }
   tapBuy = false; tapOut = false;
   ed(a: string) { const v = !!BT().held(a); const w = !!this.prev[a]; this.prev[a] = v; return v && !w; }
   owned(g: Good) { return g.once !== false && BT().hasItem(g.k); }
   paint() {
-    const bt = BT(); this.goods.forEach((g, i) => { const it = bt.ITEMS[g.k]; const lock = g.need && !bt.hasItem(g.need); this.rows[i].setText((i === this.sel ? '▶ ' : '   ') + it.n + '    ' + (this.owned(g) ? '已拥有' : lock ? '需要先拥有「' + bt.ITEMS[g.need!].n + '」' : g.price + ' 金币')).setColor(i === this.sel ? '#ffe7b0' : this.owned(g) || lock ? '#7a6a6a' : '#ffffff'); });
+    const bt = BT(); this.goods.forEach((g, i) => { const it = bt.ITEMS[g.k]; const lock = g.need && !bt.hasItem(g.need); this.rows[i].setText((i === this.sel ? '▶ ' : '   ') + it.n + '    ' + (this.owned(g) ? '已拥有' : lock ? '需要先拥有「' + bt.ITEMS[g.need!].n + '」' : g.price + ' 金币')).setColor(i === this.sel ? '#c0402a' : this.owned(g) || lock ? '#a8988a' : '#4a2a10').setFontStyle(i === this.sel ? '700' : '400'); });
     const g = this.goods[this.sel], it = bt.ITEMS[g.k]; this.info.setText(it.kind + ' · ' + it.d + '\n你有 ' + (bt.G.coins || 0) + ' 枚金币');
   }
   update() {

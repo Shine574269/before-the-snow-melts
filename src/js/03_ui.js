@@ -28,7 +28,11 @@ UI.update=function(dt){
  if(UI.toastT>0){UI.toastT-=dt;if(UI.toastT<=0)$('#toast').hidden=true}
 };
 function bark(t,w='yao',d){const e=$('#bark');e.innerHTML='';if(w){const b=document.createElement('b');b.textContent=(NAMES[w]||w)+'：';e.appendChild(b)}e.appendChild(document.createTextNode(t));e.hidden=false;UI.barkT=d||Math.max(2.2,t.length*.13)}
-function hint(html,d=5){const e=$('#hint');e.innerHTML=html;e.hidden=false;UI.hintT=d}
+// key hints drawn as real keycaps (Kenney Input Prompts, CC0); anything unrecognised stays as text
+const KCMAP={'←':['arrow_left'],'→':['arrow_right'],'↑':['arrow_up'],'↓':['arrow_down'],'←→':['arrow_left','arrow_right'],'↑↓':['arrow_up','arrow_down'],'WASD':['w','a','s','d'],'空格':['space'],'SPACE':['space'],'ESC':['escape'],'TAB':['tab'],'ENTER':['enter'],'SHIFT':['shift']};
+function kcKeys(t){t=t.replace(/\s+/g,'');const u=t.toUpperCase();if(KCMAP[t])return KCMAP[t];if(KCMAP[u])return KCMAP[u];if(/^[A-Z0-9]$/.test(u))return[u.toLowerCase()];return null}
+function keycaps(root){const IMG=window.K_IMG;if(!IMG||!root)return;root.querySelectorAll('kbd:not(.kc),header p b:not(.kc)').forEach(k=>{const ks=kcKeys(k.textContent.trim());if(!ks||!ks.every(n=>IMG['key_'+n]))return;k.textContent='';for(const n of ks){const i=document.createElement('img');i.src=IMG['key_'+n];i.alt=n;k.appendChild(i)}k.classList.add('kc')})}
+function hint(html,d=5){const e=$('#hint');e.innerHTML=html;keycaps(e);e.hidden=false;UI.hintT=d}
 UI.toast=function(a,b){const e=$('#toast');e.innerHTML='';const s=document.createElement('small');s.textContent=a;e.appendChild(s);e.appendChild(document.createTextNode(b));e.hidden=false;UI.toastT=3.6};
 function choose(opts){return new Promise(res=>{const box=$('#choices');box.innerHTML='';UI.choice=opts;UI.sel=0;UI.res=res;
  opts.forEach((o,i)=>{const b=document.createElement('button');const sp=document.createElement('span');sp.textContent=(i+1)+'';b.appendChild(sp);b.appendChild(document.createTextNode(o));b.onclick=e=>{e.stopPropagation();UI.pick(i)};box.appendChild(b)});box.hidden=false;UI.mark()})}

@@ -3,7 +3,7 @@ import legacySrc from './legacy.gen.js?raw';
 import Phaser from 'phaser';
 import { K_SFX, K_IMG } from './kassets';
 (window as any).K_SFX = K_SFX; (window as any).K_IMG = K_IMG;
-for (const k of ['hWreath', 'hCane', 'hLantern', 'hTree', 'hGiftB', 'hSnowman2']) document.documentElement.style.setProperty('--' + k, `url(${K_IMG[k]})`);
+for (const k of Object.keys(K_IMG)) if (/^(h[A-Z]|u[A-Z]|ic_|icK_)/.test(k)) document.documentElement.style.setProperty('--' + k, `url(${K_IMG[k]})`);
 import { loadKenney } from './vfx';
 import { makeTextures } from './textures';
 import { Undercroft } from './scenes/Undercroft';

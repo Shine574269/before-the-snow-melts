@@ -168,6 +168,35 @@ canvas{width:100%;height:100%;display:block}
  }
 }
 @media (prefers-reduced-motion:reduce){#dlg .more,.pop{animation:none}}
+
+/* ===== storybook UI skin (Kenney UI Pack Adventure, recoloured for the winter night) ===== */
+#menu button,.btn{border-radius:0;border:9px solid transparent;border-image:var(--uBtnNight) 16 fill / 9px stretch;background:none;padding:.45em 1.1em;text-shadow:0 1px 2px #0008;transition:filter .15s,transform .15s}
+#menu button:hover,#menu button:focus-visible,.btn:hover,.btn:focus-visible{background:none;border-color:transparent;filter:brightness(1.25);transform:translateY(-1px)}
+#menu button.main,.btn.main{border-image:var(--uBtnGold) 16 fill / 9px stretch;color:#3a2008;text-shadow:none;font-weight:800}
+#menu .more button{border-width:7px;border-image-width:7px;padding:.3em .8em;opacity:.92}
+#menu nav button::before,#menu .more button::before,.pbtns .btn::before{content:"";display:inline-block;width:1.05em;height:1.05em;margin-right:.45em;vertical-align:-.16em;background-position:center;background-size:contain;background-repeat:no-repeat}
+#bCont::before,#bStart::before{background-image:var(--icK_right)!important}#bStart:not(.main)::before{background-image:var(--ic_return)!important}
+#bChap::before{background-image:var(--ic_menuGrid)}#bAlbum::before{background-image:var(--ic_movie)}#bBoard::before{background-image:var(--ic_trophy)}#bModes::before{background-image:var(--ic_star)}
+#bQuiz::before{background-image:var(--ic_question)}#bMusic::before{background-image:var(--ic_musicOn)}#bCal::before{background-image:var(--ic_target)}
+#pResume::before{background-image:var(--icK_right)}#pRestart::before{background-image:var(--ic_return)}#pTitle::before{background-image:var(--ic_home)}
+#pauseBtn{border-radius:0;border:7px solid transparent;border-image:var(--uBtnNight) 16 / 7px stretch;background:#26386a var(--ic_pause) center/60% no-repeat padding-box;font-size:0;width:2.6em;height:2.6em;min-width:40px;min-height:40px}
+#chpanel h3,#modes h3,#lbPanel h3,#pause h3,#mpanel h3,#cal h3{display:inline-flex;align-items:center;justify-content:center;min-width:9em;padding:.28em 2.4em .5em;background:var(--uBanner) center/100% 100% no-repeat;color:#fff8ea!important;text-shadow:0 2px 0 #8a2a22,0 0 12px #0006;font:700 1.25em "Noto Serif SC",serif}
+#chpanel h3::before,#modes h3::before,#lbPanel h3::before{width:1.1em;height:1.1em}
+#pause h3::before{width:1em;height:1em}
+.chcard,.mrow{border-radius:0!important;border:12px solid transparent!important;border-image:var(--uFrame) 26 / 12px stretch!important;background:linear-gradient(160deg,#14224aee,#0a1330ee) padding-box!important;background-clip:padding-box!important}
+.chcard{padding:.35em .45em}.mrow{padding:.35em .8em .45em!important;height:auto!important;min-height:0}#modes .mlist{gap:.2em;max-height:76vh}
+.chcard.cur{border-image:var(--uFrameGold) 26 / 12px stretch!important;box-shadow:0 0 22px #ffd47a33}
+.chcard:disabled::after{content:"";position:absolute;right:.5em;bottom:.5em;width:1.1em;height:1.1em;background:var(--ic_locked) center/contain no-repeat;opacity:.8}
+.chcard .pr{padding-left:1.5em!important;background:#ffd47a1e var(--ic_star) .35em 50%/1em no-repeat!important;filter:drop-shadow(0 0 0 #ffd47a)}
+#pJournal{border-radius:0;border:12px solid transparent;border-image:var(--uFrame) 26 / 12px stretch;background:#0b1532e8 padding-box}
+.lbList{padding:.6em;border:12px solid transparent;border-image:var(--uFrame) 26 / 12px stretch;background:#0b1532e8 padding-box}
+#dlg{border-radius:0;border:14px solid transparent;border-image:var(--uFrame) 26 / 14px stretch;background:linear-gradient(#0c1734f4,#081026f8) padding-box}
+.eqs{border-radius:0!important;border:8px solid transparent!important;border-image:var(--uFrame) 26 / 8px stretch!important;background:#14224acc padding-box!important}.eqs:hover:not(:disabled){filter:brightness(1.2)}
+.lbTabs button{border-radius:0;border:7px solid transparent;border-image:var(--uBtnNight) 16 fill / 7px stretch;background:none}.lbTabs button.on{border-image:var(--uBtnGold) 16 fill / 7px stretch;background:none;color:#3a2008}
+.dif .btn.main{color:#3a2008}
+#choices button{border-radius:0!important;border:9px solid transparent!important;border-image:var(--uFrame) 26 / 9px stretch!important;background:#0b1532ee padding-box!important}#choices button:hover,#choices button.sel{border-image:var(--uFrameGold) 26 / 9px stretch!important;filter:brightness(1.12)}
+kbd.kc{display:inline-flex;gap:.08em;vertical-align:-.28em;padding:0!important;margin:0 .1em}kbd.kc img{height:1.35em;width:auto;filter:drop-shadow(0 1px 1px #0008)}
+header p b.kc{display:inline-flex;gap:.08em;vertical-align:-.3em}header p b.kc img{height:1.5em}
 </style>
 
 <header><h1>在雪融化之前<small>Before the Snow Melts</small></h1><p><b>←→</b> 移动 · <b>空格</b> 跳跃 · <b>K</b> 冲刺/守护 · <b>J</b> 射击 · <b>E</b> 互动/继续</p></header>
