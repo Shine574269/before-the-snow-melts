@@ -10,5 +10,9 @@ for kind, ext, mime in (('img', '.png', 'image/png'), ('sfx', '.mp3', 'audio/mpe
         b = base64.b64encode(open(os.path.join(d, f), 'rb').read()).decode()
         out.append("  '%s': 'data:%s;base64,%s'," % (f[:-len(ext)], mime, b))
     out.append('};')
+cg = os.path.join(root, 'assets', 'cg'); out.append('export const K_CG: Record<string, string> = {')
+for f in sorted(os.listdir(cg)):
+    if f.endswith('.webp'): out.append("  '%s': 'data:image/webp;base64,%s'," % (f[:-5], base64.b64encode(open(os.path.join(cg, f), 'rb').read()).decode()))
+out.append('};')
 open(os.path.join(root, 'app', 'src', 'kassets.ts'), 'w').write('\n'.join(out) + '\n')
 print('kassets.ts', os.path.getsize(os.path.join(root, 'app', 'src', 'kassets.ts')), 'bytes')

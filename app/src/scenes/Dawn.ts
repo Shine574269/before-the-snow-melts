@@ -13,7 +13,7 @@ export class Dawn extends Phaser.Scene {
     this.g = this.add.graphics(); this.fx = this.add.graphics().setDepth(40);
     this.me = this.add.image(-120, GY, bt.G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .92).setScale(1.5).setDepth(20);
     this.yao = this.add.image(-260, GY, 'tDream').setOrigin(.5, .92).setScale(1.5).setDepth(20);
-    this.add.text(960, 265, 'Manchester Piccadilly', { fontFamily: '"Noto Serif SC",serif', fontSize: '40px', color: '#ffffff' }).setOrigin(.5).setDepth(5);
+    this.add.text(960, 265, 'Manchester Piccadilly', { fontFamily: '"Wenkai",serif', fontSize: '40px', color: '#ffffff' }).setOrigin(.5).setDepth(5);
     for (let i = 0; i < 70; i++) this.flakes.push({ x: Math.random() * W, y: Math.random() * H, z: Math.random() });
     bt.AU.play('ending', 2); bt.AU.wind(.04); this.run();
   }

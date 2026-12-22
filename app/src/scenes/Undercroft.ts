@@ -60,7 +60,7 @@ export class Undercroft extends Phaser.Scene {
     this.lightImg = this.make.image({ key: 'light', add: false }).setOrigin(.5);
     this.makeHud();
     const kb = this.input.keyboard!;
-    this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,J,K,L,E,Q,C,V,SPACE,SHIFT,ONE,TWO,THREE,FOUR,ENTER', false); this.ctrlD = false; this.swapCd = 0; this.posCd = 0; this.chainN = 0; this.chainT = 0; this.grabCd = 22; this.d.caught = null; this.caughtTx = this.add.text(0, 0, '', { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '30px', color: '#ffe7b0', stroke: '#0a0618', strokeThickness: 6, align: 'center' }).setOrigin(.5).setDepth(8950); this.ctlMark = this.add.text(0, 0, '▼', { fontSize: '34px', color: '#ffd47a', stroke: '#1a0a20', strokeThickness: 6 }).setOrigin(.5).setDepth(8900);
+    this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,J,K,L,E,Q,C,V,SPACE,SHIFT,ONE,TWO,THREE,FOUR,ENTER', false); this.ctrlD = false; this.swapCd = 0; this.posCd = 0; this.chainN = 0; this.chainT = 0; this.grabCd = 22; this.d.caught = null; this.caughtTx = this.add.text(0, 0, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffe7b0', stroke: '#0a0618', strokeThickness: 6, align: 'center' }).setOrigin(.5).setDepth(8950); this.ctlMark = this.add.text(0, 0, '▼', { fontSize: '34px', color: '#ffd47a', stroke: '#1a0a20', strokeThickness: 6 }).setOrigin(.5).setDepth(8900);
     kb.removeAllListeners(); // keep legacy keys working too
     bt.AU.play('run', 1.2); bt.AU.wind(.15);
     this.enterRoom(this.rooms.get('0,0')!, null);
@@ -164,7 +164,7 @@ export class Undercroft extends Phaser.Scene {
   makeElite(f: Foe) {
     const A: Record<string, [string, number, string]> = { blaze: ['炽热', 0xffa060, '它身上带火——火伤害减半，用冰去碎它！'], frostclad: ['寒甲', 0x7ad8ff, '寒甲冻不住，但怕火——交给我！'], swift: ['迅捷', 0x9affb0, '它好快——盯住它头上的红光，看准了再闪。'], stalwart: ['坚韧', 0xffd47a, '它扛得住普通攻击，出招时还不会被打断——弹反或者重击！'], split: ['分裂', 0xd8a0ff, '打碎它会裂成小的——用范围的火一起烧掉。'] };
     const k = Phaser.Utils.Array.GetRandom(Object.keys(A)); const [n, col, tip] = A[k]; f.elite = k; f.hp *= 1.8; f.max *= 1.8; f.spr.setScale(f.spr.scale * 1.2).setTint(col); if (k === 'stalwart') { f.poise *= 2; f.maxPoise *= 2; }
-    f.tag = this.add.text(f.x, f.y - 140, '精英 · ' + n, { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '26px', color: '#' + col.toString(16).padStart(6, '0'), stroke: '#0a0618', strokeThickness: 6 }).setOrigin(.5).setDepth(8800);
+    f.tag = this.add.text(f.x, f.y - 140, '精英 · ' + n, { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '26px', color: '#' + col.toString(16).padStart(6, '0'), stroke: '#0a0618', strokeThickness: 6 }).setOrigin(.5).setDepth(8800);
     const seen = (this as any)._eliteSeen = (this as any)._eliteSeen || {}; if (!seen[k]) { seen[k] = 1; this.time.delayedCall(500, () => BT().bark(tip)); }
   }
   spawnBoss() {
@@ -197,15 +197,15 @@ export class Undercroft extends Phaser.Scene {
     const bt = BT(); const opts = offer(this.skills, bt.G.mem || [], 3); if (!opts.length) return;
     this.picking = true; let sel = 0; const cont = this.add.container(0, 0).setDepth(9000);
     cont.add(this.add.rectangle(0, 0, W, H, 0x02040a, .72).setOrigin(0));
-    cont.add(this.add.text(W / 2, 170, elite ? '精英房间 · 选择一项能力' : '选择一项能力', { fontFamily: '"Noto Serif SC",serif', fontSize: '54px', color: '#ffe7b0' }).setOrigin(.5));
-    cont.add(this.add.text(W / 2, 236, '每一种能力背后，都有一段和 Dream 一起经历的事', { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '26px', color: '#b8c6e8' }).setOrigin(.5));
+    cont.add(this.add.text(W / 2, 170, elite ? '精英房间 · 选择一项能力' : '选择一项能力', { fontFamily: '"Wenkai",serif', fontSize: '54px', color: '#ffe7b0' }).setOrigin(.5));
+    cont.add(this.add.text(W / 2, 236, '每一种能力背后，都有一段和 Dream 一起经历的事', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '26px', color: '#b8c6e8' }).setOrigin(.5));
     const cards = opts.map((k: Skill, i) => {
       const x = W / 2 + (i - (opts.length - 1) / 2) * 520, y = 600; const c = this.add.container(x, y);
       const bg = this.add.rectangle(0, 0, 460, 560, SIDE_COL[k.side], .95).setStrokeStyle(4, 0xffe7b0, .3);
-      const side = this.add.text(0, -236, SIDE_NAME[k.side], { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '24px', color: '#ffe7b0' }).setOrigin(.5);
-      const nm = this.add.text(0, -170, k.name + (this.skills.has(k.id) ? ' +' : ''), { fontFamily: '"Noto Serif SC",serif', fontSize: '42px', color: '#ffffff', align: 'center', wordWrap: { width: 400 } }).setOrigin(.5);
-      const ds = this.add.text(0, 10, k.desc, { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '27px', color: '#e8eefc', align: 'center', wordWrap: { width: 390, useAdvancedWrap: true }, lineSpacing: 10 }).setOrigin(.5, 0);
-      const ky = this.add.text(0, 240, String(i + 1), { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '30px', color: '#ffe7b0' }).setOrigin(.5);
+      const side = this.add.text(0, -236, SIDE_NAME[k.side], { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '24px', color: '#ffe7b0' }).setOrigin(.5);
+      const nm = this.add.text(0, -170, k.name + (this.skills.has(k.id) ? ' +' : ''), { fontFamily: '"Wenkai",serif', fontSize: '42px', color: '#ffffff', align: 'center', wordWrap: { width: 400 } }).setOrigin(.5);
+      const ds = this.add.text(0, 10, k.desc, { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '27px', color: '#e8eefc', align: 'center', wordWrap: { width: 390, useAdvancedWrap: true }, lineSpacing: 10 }).setOrigin(.5, 0);
+      const ky = this.add.text(0, 240, String(i + 1), { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffe7b0' }).setOrigin(.5);
       c.add([bg, side, nm, ds, ky]); c.setSize(460, 560).setInteractive({ useHandCursor: true }).on('pointerdown', () => choose(i)).on('pointerover', () => { sel = i; paint(); });
       cont.add(c); return { c, bg };
     });
@@ -670,7 +670,7 @@ export class Undercroft extends Phaser.Scene {
   bond(n: number) { BT().bond(n); }
   addStyle(n: number, label: string) { this.style += n; if (label) this.pop(this.p.x, this.p.y - 140, label, '#ffe7b0', 30); }
   rankIdx() { let i = 0; for (let k = 0; k < RANK_AT.length; k++) if (this.style >= RANK_AT[k]) i = k; if (i > this.best) this.best = i; return i; }
-  pop(x: number, y: number, t: string, col: string, size: number) { const tx = this.add.text(x, y, t, { fontFamily: '"Noto Sans SC",sans-serif', fontSize: size + 'px', fontStyle: '700', color: col, stroke: '#0a0c18', strokeThickness: 6 }).setOrigin(.5).setDepth(6000); this.tweens.add({ targets: tx, y: y - 60, alpha: 0, duration: 800, ease: 'Cubic.easeOut', onComplete: () => tx.destroy() }); }
+  pop(x: number, y: number, t: string, col: string, size: number) { const tx = this.add.text(x, y, t, { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: size + 'px', fontStyle: '700', color: col, stroke: '#0a0c18', strokeThickness: 6 }).setOrigin(.5).setDepth(6000); this.tweens.add({ targets: tx, y: y - 60, alpha: 0, duration: 800, ease: 'Cubic.easeOut', onComplete: () => tx.destroy() }); }
   burst(x: number, y: number, col: number, n: number) { const e = this.add.particles(x, y, 'spark', { speed: { min: 120, max: 420 }, lifespan: { min: 300, max: 700 }, scale: { start: 1.2, end: 0 }, tint: col, blendMode: 'ADD', emitting: false }).setDepth(4600); e.explode(n); this.time.delayedCall(800, () => e.destroy()); }
   line(x1: number, y1: number, x2: number, y2: number, col: number) { const g = this.add.graphics().setDepth(4400).setBlendMode(Phaser.BlendModes.ADD); g.lineStyle(10, col, .8); g.lineBetween(x1, y1, x2, y2); this.tweens.add({ targets: g, alpha: 0, duration: 350, onComplete: () => g.destroy() }); }
 
@@ -707,14 +707,14 @@ export class Undercroft extends Phaser.Scene {
     const ch = (this.cur as any).chest; if (ch && !ch.open) stamp(ch.x, ch.y, 1.6);
   }
   makeHud() {
-    const st = (s: number, c = '#ffe7b0') => ({ fontFamily: '"Noto Sans SC",sans-serif', fontSize: s + 'px', color: c, stroke: '#05070f', strokeThickness: 5 });
+    const st = (s: number, c = '#ffe7b0') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: '#05070f', strokeThickness: 5 });
     this.hud.hearts = []; for (let i = 0; i < 9; i++) this.hud.hearts.push(this.add.image(60 + i * 48, 52, 'heart').setDepth(7000).setScale(.95));
     this.hud.shield = this.add.text(60, 84, '', st(22, '#ffb060')).setDepth(7000);
     this.hud.fireBg = this.add.rectangle(40, H - 70, 360, 18, 0x1a1010).setOrigin(0, .5).setDepth(7000); this.hud.fire = this.add.rectangle(40, H - 70, 360, 18, 0xff8a3a).setOrigin(0, .5).setDepth(7001);
     this.hud.fireT = this.add.text(40, H - 112, '', st(24)).setDepth(7000);
     this.hud.jBg = this.add.rectangle(W - 400, H - 70, 360, 18, 0x101a28).setOrigin(0, .5).setDepth(7000); this.hud.j = this.add.rectangle(W - 400, H - 70, 360, 18, 0xbfe8ff).setOrigin(0, .5).setDepth(7001);
     this.hud.jT = this.add.text(W - 40, H - 112, '', st(24, '#bfe8ff')).setOrigin(1, 0).setDepth(7000);
-    this.hud.rank = this.add.text(W - 60, 200, '', { fontFamily: '"Noto Serif SC",serif', fontSize: '110px', fontStyle: '700', color: '#ffd47a', stroke: '#05070f', strokeThickness: 8 }).setOrigin(1, .5).setDepth(7000);
+    this.hud.rank = this.add.text(W - 60, 200, '', { fontFamily: '"Wenkai",serif', fontSize: '110px', fontStyle: '700', color: '#ffd47a', stroke: '#05070f', strokeThickness: 8 }).setOrigin(1, .5).setDepth(7000);
     this.hud.combo = this.add.text(W - 60, 280, '', st(28)).setOrigin(1, .5).setDepth(7000);
     this.hud.boss = this.add.rectangle(W / 2 - 400, 60, 800, 20, 0xff7a6a).setOrigin(0, .5).setDepth(7001).setVisible(false); this.hud.bossBg = this.add.rectangle(W / 2 - 400, 60, 800, 20, 0x1a1020).setOrigin(0, .5).setDepth(7000).setVisible(false);
     this.hud.bossT = this.add.text(W / 2, 96, '齿轮守卫', st(28, '#ffb0a0')).setOrigin(.5, 0).setDepth(7000).setVisible(false);

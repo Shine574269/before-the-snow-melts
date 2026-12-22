@@ -27,7 +27,7 @@ export class TrainDef extends Phaser.Scene {
     const kb = this.input.keyboard!; this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,J,K,E,SPACE,Q,R,ONE,TWO', false);
     this.input.on('pointermove', (pt: any) => { this.aimMouse = true; this.mx = pt.worldX; this.my = pt.worldY; });
     this.input.on('pointerdown', () => { this.aimMouse = true; this.fire(); });
-    const st = (s: number, c = '#ffffff') => ({ fontFamily: '"Noto Sans SC",sans-serif', fontSize: s + 'px', color: c, stroke: '#101830', strokeThickness: 6 });
+    const st = (s: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: '#101830', strokeThickness: 6 });
     this.hud.t = this.add.text(30, 24, '', st(28)).setScrollFactor(0).setDepth(100); this.hud.c = this.add.text(1890, 24, '', st(26, '#ffe7b0')).setOrigin(1, 0).setScrollFactor(0).setDepth(100);
     this.hud.g = this.add.graphics().setScrollFactor(0).setDepth(99); this.hud.w = this.add.text(960, 120, '', st(44, '#ffd47a')).setOrigin(.5).setScrollFactor(0).setDepth(100);
     { const n = new Night(this, 'snow'); n.rt.fillColor = 0x7a86c8; for (const c of this.cars) for (let w = 0; w < 5; w++) n.add(c.x + 110 + w * 160, ROOF + 85, 110, 0xffd890, .2); n.add(this.cars[0].x - 40, ROOF + 120, 420, 0xfff4c8, 0); n.add(1600, 160, 260, 0xdfe8ff, 0, true); }
@@ -191,7 +191,7 @@ export class TrainDef extends Phaser.Scene {
     bt.AU.sfx('rumble'); this.cameras.main.shake(1200, .02); await bt.say(['yao|……那是什么声音？', '|山坡上的积雪整片滑了下来，直直冲向桥面。', 'me|Dream！抓紧——']); if (!bt.alive(tok)) return;
     await bt.fade(1, .4, '#f4f8ff'); bt.nextCh(6);
   }
-  pop(x: number, y: number, t: string, c: string) { const tx = this.add.text(x, y, t, { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '36px', fontStyle: '700', color: c, stroke: '#101830', strokeThickness: 6 }).setOrigin(.5).setDepth(90); this.tweens.add({ targets: tx, y: y - 70, alpha: 0, duration: 1100, onComplete: () => tx.destroy() }); }
+  pop(x: number, y: number, t: string, c: string) { const tx = this.add.text(x, y, t, { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '36px', fontStyle: '700', color: c, stroke: '#101830', strokeThickness: 6 }).setOrigin(.5).setDepth(90); this.tweens.add({ targets: tx, y: y - 70, alpha: 0, duration: 1100, onComplete: () => tx.destroy() }); }
   // ---------- drawing ----------
   drawBg() {
     const g = this.bg; g.clear(); g.fillGradientStyle(0x2a3a9a, 0x2a3a9a, 0x9a8ad8, 0x9a8ad8, 1).fillRect(0, 0, W, H);

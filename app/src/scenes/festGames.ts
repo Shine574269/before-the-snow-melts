@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080;
-const font = (s: number, c = '#ffffff') => ({ fontFamily: '"Noto Sans SC",sans-serif', fontSize: s + 'px', color: c, stroke: '#1a1a3a', strokeThickness: 6 });
+const font = (s: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: '#1a1a3a', strokeThickness: 6 });
 export interface Game { update(dt: number): void; }
 type Done = (res: any) => void;
 const edgeOf = (store: Record<string, boolean>) => (a: string) => { const v = !!BT().held(a); const w = !!store[a]; store[a] = v; return v && !w; };

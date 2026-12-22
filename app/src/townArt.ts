@@ -118,7 +118,7 @@ export function building(sc: Phaser.Scene, key: string, w: number, h: number, st
     g.fillStyle = '#5a2a2a'; rr(g, w / 2 - 22, h - 60, 44, 60, 14); g.fill(); g.fillStyle = '#ffd23a'; g.beginPath(); g.arc(w / 2 + 12, h - 30, 3, 0, 6.283); g.fill();
     // fairy lights along the eaves
     const cs = ['#ff3a4a', '#ffd23a', '#3ac8ff', '#9aff7a']; for (let x = 10; x < w; x += 22) { g.fillStyle = cs[(x / 22 | 0) % 4]; g.beginPath(); g.arc(x, roofH + 14 + Math.sin(x * .05) * 4, 4, 0, 6.283); g.fill(); }
-    if (label) { g.fillStyle = 'rgba(30,30,60,.75)'; rr(g, w / 2 - label.length * 12 - 14, roofH + face * .5 - 22, label.length * 24 + 28, 40, 12); g.fill(); g.fillStyle = '#ffffff'; g.font = 'bold 24px "Noto Sans SC",sans-serif'; g.textAlign = 'center'; g.fillText(label, w / 2, roofH + face * .5 + 6); }
+    if (label) { g.fillStyle = 'rgba(30,30,60,.75)'; rr(g, w / 2 - label.length * 12 - 14, roofH + face * .5 - 22, label.length * 24 + 28, 40, 12); g.fill(); g.fillStyle = '#ffffff'; g.font = 'bold 24px "Fredoka","Kuaile",sans-serif'; g.textAlign = 'center'; g.fillText(label, w / 2, roofH + face * .5 + 6); }
   });
 }
 

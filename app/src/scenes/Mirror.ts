@@ -31,7 +31,7 @@ export class Mirror extends Phaser.Scene {
     this.ps = this.add.image(0, 0, bt.G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .85).setScale(.75).setDepth(10);
     this.ds = this.add.image(0, 0, 'tDream').setOrigin(.5, .85).setScale(.75).setDepth(10).setFlipX(true);
     this.es = this.add.image(0, 0, bt.G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .85).setScale(.75).setDepth(9).setAlpha(.45).setTint(0x9fd8ff).setVisible(false);
-    this.hud = this.add.text(960, 30, '', { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '30px', color: '#ffe7b0', align: 'center' }).setOrigin(.5, 0).setDepth(20);
+    this.hud = this.add.text(960, 30, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffe7b0', align: 'center' }).setOrigin(.5, 0).setDepth(20);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,E,Z,R', false);
     bt.AU.play('meet', 1); this.start();
   }

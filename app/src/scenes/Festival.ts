@@ -22,7 +22,7 @@ export class Festival extends Phaser.Scene {
     this.add.rectangle(1600, 120, 220, 460, 0xd8b878).setDepth(561).setStrokeStyle(6, 0x8a6a3a); this.add.circle(1600, 40, 80, 0xfff4d8).setDepth(562).setStrokeStyle(8, 0x8a6a3a);
     this.clockHand = this.add.rectangle(1600, 40, 8, 64, 0x2a1a10).setOrigin(.5, 1).setDepth(563);
     // market & stations
-    const st = (k: string, x: number, y: number, id: string, label: string) => { this.add.image(x, y, k).setOrigin(.5, 1).setDepth(y); this.solid.push({ x: x - 120, y: y - 110, w: 240, h: 100 }); this.spots.push({ id, x, y: y + 50, label }); this.add.text(x, y - 290, label, { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '34px', color: '#ffffff', backgroundColor: '#d8303acc', padding: { x: 14, y: 6 } }).setOrigin(.5).setDepth(y + 1); };
+    const st = (k: string, x: number, y: number, id: string, label: string) => { this.add.image(x, y, k).setOrigin(.5, 1).setDepth(y); this.solid.push({ x: x - 120, y: y - 110, w: 240, h: 100 }); this.spots.push({ id, x, y: y + 50, label }); this.add.text(x, y - 290, label, { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '34px', color: '#ffffff', backgroundColor: '#d8303acc', padding: { x: 14, y: 6 } }).setOrigin(.5).setDepth(y + 1); };
     st('stGift', 700, 960, 'snow', '雪球对决'); st('stFood', 1300, 1000, 'cook', '合作厨房'); st('stShoot', 2500, 960, 'music', '广场音乐会');
     this.add.image(1900, 1100, 'tXmas').setOrigin(.5, 1).setDepth(1100).setScale(1.3); this.solid.push({ x: 1760, y: 980, w: 280, h: 120 }); this.spots.push({ id: 'lock', x: 2020, y: 1150, label: '树下的密码礼物盒' });
     this.add.rectangle(2060, 1120, 60, 50, 0xd8303a).setDepth(1121); this.add.rectangle(2060, 1120, 12, 50, 0xffd23a).setDepth(1122);
@@ -35,7 +35,7 @@ export class Festival extends Phaser.Scene {
     this.d = { x: 1500, y: 1440, spr: this.add.image(0, 0, 'tDream').setOrigin(.5, .92).setScale(1.3) };
     this.cameras.main.startFollow(this.p.spr, true, .12, .12);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,J,K,L,Q,SPACE,ENTER,ONE,TWO,THREE,R', false);
-    const sty = { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '30px', color: '#2a2a5a', backgroundColor: '#ffffffd8', padding: { x: 16, y: 10 } };
+    const sty = { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#2a2a5a', backgroundColor: '#ffffffd8', padding: { x: 16, y: 10 } };
     this.obj = this.add.text(40, 40, '', sty).setScrollFactor(0).setDepth(9000).setVisible(false); this.prompt = this.add.text(960, 980, '', { ...sty, color: '#ffffff', backgroundColor: '#2a2a5ad8' }).setOrigin(.5).setScrollFactor(0).setDepth(9000).setVisible(false);
     this.input.keyboard!.on('keydown', (e: KeyboardEvent) => { if (!this.lockOn) return; if (/^(Digit|Numpad)\d$/.test(e.code)) { this.code += e.code.slice(-1); BT().AU.sfx('blip', 700 + this.code.length * 100); if (this.code.length === 4) this.tryCode(); this.prompt.setText('🔒  ' + (this.code + '····').slice(0, 4).split('').join(' ') + '   （数字键输入 · E 放弃）'); } });
     { const n = (this as any).night = new Night(this, 'snow'); for (const [x, y] of [[700, 820], [1300, 860], [2500, 820]]) n.add(x, y, 380, 0xffb868, .4); n.add(1900, 800, 560, 0xffc870, .3); n.add(1840, 640, 180, 0xff5a7a, 1); n.add(1960, 760, 180, 0x5ac8ff, 1);
@@ -104,7 +104,7 @@ export class Festival extends Phaser.Scene {
     await bt.say(['|你们在烟花台前停下。放烟花的大叔说，今晚压轴这一场交给你们设计。', 'yao|你设计左边三发，我设计右边三发——最后一起放。', 'yao|按着节拍点火，两边同时炸开会特别好看。']); if (!bt.alive(tok)) return;
     const plan: any[] = []; for (let i = 0; i < 3; i++) plan.push({ shape: 0, col: i, h: .5, side: 0 });
     const dreamPlan = [{ shape: 1, col: 0, h: .6, side: 1 }, { shape: 2, col: 1, h: .45, side: 1 }, { shape: 5, col: 5, h: .7, side: 1 }];
-    const c = this.add.container(0, 0).setScrollFactor(0).setDepth(30000); const gg = this.add.graphics(); const tx = this.add.text(960, 60, '', { fontFamily: '"Noto Sans SC",sans-serif', fontSize: '32px', color: '#ffe7b0', align: 'center' }).setOrigin(.5, 0);
+    const c = this.add.container(0, 0).setScrollFactor(0).setDepth(30000); const gg = this.add.graphics(); const tx = this.add.text(960, 60, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '32px', color: '#ffe7b0', align: 'center' }).setOrigin(.5, 0);
     c.add([this.add.rectangle(0, 0, 1920, 1080, 0x0a0a28).setOrigin(0), gg, tx]);
     let slot = 0, field = 0; const k = this.keys, JD = Phaser.Input.Keyboard.JustDown;
     const drawD = () => { gg.clear(); plan.forEach((p, i) => { const x = 360 + i * 300; gg.fillStyle(i === slot ? 0x3a3a7a : 0x1a1a4a, 1).fillRoundedRect(x - 130, 300, 260, 420, 20); this.preview(gg, x, 480, p, 1); }); dreamPlan.forEach((p, i) => this.preview(gg, 1320 + i * 200, 480, p, .7)); tx.setText(`设计你的三发烟花（←→ 选择烟花 · ↑↓ 选择项目 · J/空格 修改 · 回车 完成）\n\n第 ${slot + 1} 发：${['形状', '颜色', '高度'][field]} ▶  形状 ${SHAPES[plan[slot].shape]} · 颜色 ${CNAME[plan[slot].col]} · 高度 ${Math.round(plan[slot].h * 100)}%            右边三发是 Dream 设计的`); };

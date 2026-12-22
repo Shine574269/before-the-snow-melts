@@ -4,7 +4,7 @@ import Phaser from 'phaser';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080;
-const F = (s: number, c = '#3a2a1a') => ({ fontFamily: '"Noto Sans SC",sans-serif', fontSize: s + 'px', color: c, align: 'center' as const, wordWrap: { width: 300, useAdvancedWrap: true } });
+const F = (s: number, c = '#3a2a1a') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, align: 'center' as const, wordWrap: { width: 300, useAdvancedWrap: true } });
 const ORDER = ['ticket', 'ring', 'musicbox', 'bell', 'soup', 'photo', 'firework', 'glove'];
 const NAME: Record<string, string> = { ticket: '两张作废的车票', ring: '套中的竹圈', musicbox: '修好的八音盒', bell: '屋顶的小铃铛', soup: '酸甜苦辣汤', photo: '失焦的极光照片', firework: '没放完的烟花', glove: '一只手套' };
 // evidence: clue/testimony ids and the true links between them

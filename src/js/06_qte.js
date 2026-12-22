@@ -15,8 +15,8 @@ function updQTE(dt){const q=QTE.on;if(!q)return;q.t-=dt;q.shake=Math.max(0,q.sha
  if(q.t<=0)end(false)}
 function drawQTE(){const q=QTE.on;if(!q)return;const cx=W/2+(q.shake?Math.sin(realT*80)*2*q.shake:0),cy=q.mode==='timing'?H*.42:H*.62;
  ctx.save();ctx.fillStyle='rgba(5,10,24,.55)';rr(cx-78,cy-22,156,44,8);ctx.fill();ctx.strokeStyle='rgba(255,212,122,.5)';ctx.lineWidth=.6;rr(cx-78,cy-22,156,44,8);ctx.stroke();
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffe7b0';ctx.font='600 5px "Noto Sans SC",sans-serif';ctx.fillText(q.title||'',cx,cy-15);
- const key=(x,y,lab,st)=>{ctx.fillStyle=st==='done'?'#ffd47a':st==='now'?'#ffffff':'rgba(255,255,255,.18)';rr(x-7,y-7,14,14,3);ctx.fill();ctx.fillStyle=st==='todo'?'#cfd8ee':'#1a1020';ctx.font=(lab.length>1?'700 4.2px':'700 7px')+' "Noto Sans SC",sans-serif';ctx.fillText(lab,x,y+.4)};
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffe7b0';ctx.font='600 5px "Fredoka","Kuaile",sans-serif';ctx.fillText(q.title||'',cx,cy-15);
+ const key=(x,y,lab,st)=>{ctx.fillStyle=st==='done'?'#ffd47a':st==='now'?'#ffffff':'rgba(255,255,255,.18)';rr(x-7,y-7,14,14,3);ctx.fill();ctx.fillStyle=st==='todo'?'#cfd8ee':'#1a1020';ctx.font=(lab.length>1?'700 4.2px':'700 7px')+' "Fredoka","Kuaile",sans-serif';ctx.fillText(lab,x,y+.4)};
  if(q.mode==='seq'){const n=q.keys.length;q.keys.forEach((k,i)=>key(cx+(i-(n-1)/2)*17,cy+2,QK[k],i<q.i?'done':i===q.i?'now':'todo'))}
  else if(q.mode==='tug'){key(cx-58,cy+2,'←',q.last==='right'||!q.last?'now':'todo');key(cx+58,cy+2,'→',q.last==='left'?'now':'todo');ctx.fillStyle='#2a2040';rr(cx-44,cy-1,88,6,3);ctx.fill();ctx.fillStyle=lg(cx-44,0,cx+44,0,['#ff9a5a','#ffd47a']);rr(cx-44,cy-1,88*Math.min(1,q.fill),6,3);ctx.fill()}
  else{const ph=q.t/q.max,r=6+ph*40;ctx.strokeStyle='#ffd47a';ctx.lineWidth=1.2;ctx.globalAlpha=.4+.6*(1-ph);ctx.beginPath();ctx.arc(cx,cy+2,r,0,6.283);ctx.stroke();ctx.globalAlpha=1;ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=.6;ctx.beginPath();ctx.arc(cx,cy+2,6+.32*40,0,6.283);ctx.stroke();key(cx,cy+2,QK[q.key],'now')}
