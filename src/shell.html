@@ -151,20 +151,48 @@ canvas{width:100%;height:100%;display:block}
 #touch{display:none}
 @media (pointer:coarse){
  header p{display:none}
- #touch{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;width:min(100%,calc((100dvh - 96px)*16/9),1280px);pointer-events:none}
+ #touch{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;width:min(100%,calc((100dvh - 96px)*16/9),1280px);pointer-events:none;font-family:"Fredoka","Kuaile",sans-serif}
+ #touch .joyzone{display:none}
  #touch .g{display:grid;gap:8px;pointer-events:auto}
  #touch .pad{grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px)}
- #touch .acts{grid-template-columns:repeat(4,52px);grid-template-rows:repeat(3,46px)}
- #touch button{border-radius:14px;background:#ffffff14;border:1px solid #ffffff30;color:#fff;font:700 15px "Fredoka","Kuaile",sans-serif;touch-action:none;padding:0}
- #touch button.on{background:#ffcc6e55}
+ #touch .acts{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+ #touch .row2{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+ #touch .cluster{display:grid;grid-template-columns:repeat(4,58px);gap:8px}
+ #touch button{border-radius:14px;background:#ffffff14;border:1px solid #ffffff30;color:#fff;font:600 15px "Fredoka","Kuaile",sans-serif;touch-action:none;padding:0;-webkit-tap-highlight-color:transparent}
+ #touch button small{display:block;font-size:10px;opacity:.7}
+ #touch button.s{height:34px;padding:0 12px;border-radius:17px;font-size:13px}
+ #touch button.c{height:58px}
+ #touch button.on{background:#ffcc6e66;transform:scale(.94)}
  #pause .keys{display:none}
+ @media (orientation:portrait){#rot:not(.no){display:flex}}
  @media (orientation:landscape){
-  body{gap:0}
+  body{gap:0;padding:0}
   header{display:none}
-  #stage{width:min(100%,calc(100dvh*16/9))}
-  #touch{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));width:auto;opacity:.75}
+  #stage{width:min(100vw,calc(100dvh*16/9));border-radius:0;box-shadow:none}
+  #touch{position:fixed;inset:0;width:auto;display:block;z-index:30;opacity:1;transition:opacity .25s}
+  #touch .pad{display:none}
+  #touch .joyzone{display:block;position:absolute;left:0;bottom:0;width:38vw;height:72vh;pointer-events:auto;touch-action:none}
+  #touch .joyzone .hint{position:absolute;left:max(22px,env(safe-area-inset-left,0px));bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 6px);font-size:11px;color:#fff9;letter-spacing:.04em;text-shadow:0 1px 3px #000}
+  #touch .joy{position:absolute;left:calc(max(24px,env(safe-area-inset-left,0px)) + 64px);bottom:calc(max(18px,env(safe-area-inset-bottom,0px)) + 74px);width:128px;height:128px;margin:-64px 0 0 -64px;border-radius:50%;background:radial-gradient(circle,#ffffff10 55%,#ffffff22 56%,#ffffff10 70%);border:2px solid #ffffff40;box-shadow:0 0 0 1px #0004,inset 0 0 20px #0005;transform:translate(0,50%);transition:opacity .2s;opacity:.55}
+  #touch .joy i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#cfe0ff 45%,#7e9ad8);box-shadow:0 4px 12px #0008;transition:transform .06s}
+  #touch .joy.live{opacity:.95;transition:none}
+  #touch .acts{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));pointer-events:auto;gap:12px}
+  #touch .row2{max-width:46vw}
+  #touch button.s{background:#0c1734b0;border-color:#ffffff38;backdrop-filter:blur(3px)}
+  #touch .cluster{position:relative;display:block;width:200px;height:170px}
+  #touch button.c{position:absolute;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff38,#ffffff12 60%);border:2px solid #ffffff55;box-shadow:0 4px 14px #0007;backdrop-filter:blur(3px);font-size:14px;line-height:1.05}
+  #touch button.jump{right:0;bottom:0;width:92px;height:92px;font-size:22px;background:radial-gradient(circle at 35% 30%,#ffe3a0,#f0a848 60%,#b8682a);color:#3a2008;border-color:#fff4d0aa}
+  #touch button.shoot{right:100px;bottom:0;background:radial-gradient(circle at 35% 30%,#ffb08a,#e8643a 60%,#9a3418);border-color:#ffd0b8aa}
+  #touch button.dash{right:24px;bottom:102px;background:radial-gradient(circle at 35% 30%,#bfe8ff,#4aa8e8 60%,#1a5a9a);border-color:#d8f0ffaa}
+  #touch button.act{right:96px;bottom:74px}
+  body.ui #touch{opacity:.25}body.ui #touch .joyzone,body.ui #touch .acts{pointer-events:none}
  }
 }
+#rot{display:none;position:fixed;inset:0;z-index:90;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 35%,#1a2a5a,#060b17 70%);color:#eef3ff}
+#rot b{font:600 24px "Wenkai",serif;color:#ffe7b0}#rot p{margin:0;color:#b8c6e8;font-size:14px}
+#rot .ph{width:64px;height:110px;border:4px solid #dfe8ff;border-radius:14px;position:relative;animation:rotph 2.4s ease-in-out infinite;margin-bottom:10px}#rot .ph::after{content:"";position:absolute;left:50%;bottom:6px;width:16px;height:4px;margin-left:-8px;border-radius:2px;background:#dfe8ff}
+@keyframes rotph{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+#rot .lnk{background:none;border:0;color:#9fb0d8;text-decoration:underline;font:14px "Fredoka","Kuaile",sans-serif;padding:10px}
 @media (prefers-reduced-motion:reduce){#dlg .more,.pop{animation:none}}
 
 /* ===== storybook UI skin (Kenney UI Pack Adventure, recoloured for the winter night) ===== */
@@ -232,6 +260,11 @@ header p b.kc{display:inline-flex;gap:.08em;vertical-align:-.3em}header p b.kc i
  </div>
 </div>
 <div id="touch">
+ <div class="joyzone" id="joyzone"><div class="joy" id="joy"><i></i></div><span class="hint">按住拖动 · 移动</span></div>
  <div class="g pad"><span></span><button data-a="up">▲</button><span></span><button data-a="left">◀</button><button data-a="down">▼</button><button data-a="right">▶</button></div>
- <div class="g acts"><button data-a="act">E</button><button data-a="shoot">射</button><button data-a="dash">冲</button><button data-a="throw">雪</button><button data-a="jump" style="grid-column:span 2">跳 / 弹反</button><button data-a="finisher">合</button><button data-a="tactic">令</button><button data-a="swap" title="切换操作 Dream（C）">换人</button><button data-a="swappos" title="和 Dream 换位（V）">换位</button></div>
+ <div class="g acts">
+  <div class="row2"><button data-a="throw" class="s">雪球</button><button data-a="finisher" class="s">合击</button><button data-a="tactic" class="s">指令</button><button data-a="swap" class="s" title="切换操作 Dream（C）">换人</button><button data-a="swappos" class="s" title="和 Dream 换位（V）">换位</button></div>
+  <div class="cluster"><button data-a="act" class="c act">互动<small>E</small></button><button data-a="shoot" class="c shoot">射击<small>J</small></button><button data-a="dash" class="c dash">冲刺<small>K</small></button><button data-a="jump" class="c jump">跳<small>弹反</small></button></div>
+ </div>
 </div>
+<div id="rot"><div class="ph"></div><b>把手机横过来玩</b><p>横屏时左边是摇杆，右边是动作键</p><button id="rotFs" class="btn main">全屏横屏</button><button id="rotNo" class="lnk">就竖着玩</button></div>

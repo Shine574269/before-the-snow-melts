@@ -23,6 +23,20 @@ document.querySelectorAll('#touch button').forEach(b=>{const a=b.dataset.a;
  const on=e=>{e.preventDefault();b.classList.add('on');press(a)},off=e=>{e.preventDefault();b.classList.remove('on');release(a)};
  b.addEventListener('pointerdown',e=>{TOUCH=true;on(e)});b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off)});
 $('#stage').addEventListener('pointerdown',()=>AU.init());
+// floating joystick (landscape phones): touch anywhere in the left zone, drag to move; maps onto the same held/hit actions as the keys
+{const zone=$('#joyzone'),joy=$('#joy'),knob=joy&&joy.querySelector('i');let id=null,ox=0,oy=0,dirs={left:0,right:0,up:0,down:0};
+ const set=(a,v)=>{if(dirs[a]===v)return;dirs[a]=v;v?press(a):release(a)};
+ const move=(x,y)=>{let dx=x-ox,dy=y-oy;const d=Math.hypot(dx,dy),R=52;if(d>R){dx*=R/d;dy*=R/d}knob.style.transform=`translate(${dx}px,${dy}px)`;const nx=dx/R,ny=dy/R;set('left',nx<-.35);set('right',nx>.35);set('up',ny<-.55);set('down',ny>.55)};
+ const end=()=>{id=null;joy.classList.remove('live');joy.style.left=joy.style.bottom='';joy.style.top='';joy.style.transform='';knob.style.transform='';for(const a in dirs)set(a,0)};
+ if(zone){zone.addEventListener('pointerdown',e=>{if(id!==null)return;e.preventDefault();TOUCH=true;AU.init();id=e.pointerId;zone.setPointerCapture(id);const r=zone.getBoundingClientRect();ox=e.clientX;oy=e.clientY;joy.style.left=(ox-r.left)+'px';joy.style.top=(oy-r.top)+'px';joy.style.bottom='auto';joy.style.transform='none';joy.classList.add('live');move(ox,oy)});
+  zone.addEventListener('pointermove',e=>{if(e.pointerId===id)move(e.clientX,e.clientY)});for(const ev of['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(ev,e=>{if(e.pointerId===id)end()})}
+ // dim and disable the controls while a menu, panel or dialogue is up, so taps reach the UI underneath
+ setInterval(()=>{const ui=!$('#menu').hidden||!!document.querySelector('#stage .pe:not([hidden]):not(#pauseBtn)');document.body.classList.toggle('ui',ui);if(ui&&id!==null)end()},150)}
+// portrait phones: ask to rotate; try fullscreen + landscape lock where the browser allows it
+{const rot=$('#rot');const fs=async()=>{try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'})}catch(e){}try{await screen.orientation.lock('landscape')}catch(e){}};
+ if(rot){$('#rotFs').onclick=async()=>{AU.init();await fs();setTimeout(()=>{if(matchMedia('(orientation:portrait)').matches)rot.querySelector('p').textContent='这个浏览器不能自动横屏，请打开手机的自动旋转后把手机横过来'},600)};$('#rotNo').onclick=()=>{rot.classList.add('no')}}
+ addEventListener('orientationchange',()=>{if(matchMedia('(pointer:coarse)').matches&&document.fullscreenElement==null&&screen.orientation&&screen.orientation.type.startsWith('landscape'))fs()})}
+
 
 // ---- save ----
 const G={run:{play:0,perf:0,joints:0,full:false},gender:'m',unlocked:1,mem:[],fails:0,snowman:false,last:1};
