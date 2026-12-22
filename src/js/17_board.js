@@ -28,8 +28,8 @@ async function submitScore(name){const sc=runScore(),dk=runDiff(),nm=String(name
 function renderBoard(){const tab=BOARD.tab||runDiff();document.querySelectorAll('.lbList').forEach(box=>{box.innerHTML='';
  const tabs=document.createElement('div');tabs.className='lbTabs';for(const k in DRANK){const b=document.createElement('button');b.textContent=DIFF[k].n;b.className=k===tab?'on':'';b.onclick=ev=>{ev.stopPropagation();BOARD.tab=k;renderBoard()};tabs.appendChild(b)}box.appendChild(tabs);
  const all=BOARD.live?BOARD.rows.flatMap(entries):BOARD.local.map(r=>Object.assign({diff:r.diff||'normal'},r));const rows=all.filter(r=>r.diff===tab).sort((a,b)=>b.score-a.score);
- if(!rows.length){const p=document.createElement('p');p.className='lbEmpty';p.textContent=BOARD.live?'还没有人上榜。通关后留下你的名字吧。':'这台设备上还没有记录。';box.appendChild(p);return}
- rows.slice(0,10).forEach((r,i)=>{const li=document.createElement('div');li.className='lbRow'+(BOARD.live&&r.id===BOARD.uid?' me':'');
+ if(!rows.length){const w=document.createElement('div');w.className='lbEmptyBox';const im=document.createElement('img');im.alt='';const IMG=window.K_IMG||{};if(IMG.hSnowman)im.src=IMG.hSnowman;const p=document.createElement('p');p.className='lbEmpty';p.textContent=(BOARD.live?'「'+DIFF[tab].n+'」难度还没有人上榜。通关后留下你的名字吧。':'这台设备上还没有「'+DIFF[tab].n+'」难度的记录。');w.append(im,p);box.appendChild(w);return}
+ rows.slice(0,10).forEach((r,i)=>{const li=document.createElement('div');li.className='lbRow'+(i<3?' r'+(i+1):'')+(BOARD.live&&r.id===BOARD.uid?' me':'');
   [String(i+1),String(r.name||'匿名同学'),String(r.score|0),(r.mem|0)+' 件 · '+(r.mins|0)+' 分钟'].forEach((t,k)=>{const s=document.createElement('span');s.textContent=t;li.appendChild(s)});box.appendChild(li)})});
  document.querySelectorAll('.lbNote').forEach(n=>{n.textContent=BOARD.live?'同学们共用的排行榜，每人保留最好成绩。':'这份榜单只保存在这台设备上。在 Claude 分享链接里玩，才能和同学们共用一份排行榜。'})}
 function showBoard(){$('#lbPanel').hidden=false;renderBoard()}

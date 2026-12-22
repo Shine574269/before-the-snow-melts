@@ -1,8 +1,9 @@
 // Entry: boot the classic engine (chapters 1–6, 8, 9), then host Phaser chapters on demand.
 import legacySrc from './legacy.gen.js?raw';
 import Phaser from 'phaser';
-import { K_SFX } from './kassets';
-(window as any).K_SFX = K_SFX;
+import { K_SFX, K_IMG } from './kassets';
+(window as any).K_SFX = K_SFX; (window as any).K_IMG = K_IMG;
+for (const k of ['hWreath', 'hCane', 'hLantern', 'hTree', 'hGiftB', 'hSnowman2']) document.documentElement.style.setProperty('--' + k, `url(${K_IMG[k]})`);
 import { loadKenney } from './vfx';
 import { makeTextures } from './textures';
 import { Undercroft } from './scenes/Undercroft';

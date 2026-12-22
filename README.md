@@ -67,6 +67,8 @@
 - 粒子与烟雾特效：[Kenney · Particle Pack](https://kenney.nl/assets/particle-pack)、[Kenney · Smoke Particles](https://kenney.nl/assets/smoke-particles)
 - 打击、脚步、金币、开门等音效：[Kenney · RPG Audio](https://kenney.nl/assets/rpg-audio)
 - 冰块、冰柱、雪球：[Kenney · Platformer Art Winter](https://kenney.nl/assets/platformer-art-winter)
+- 圣诞树、雪人、礼物、驯鹿、雪橇等道具与图标：[Kenney · Holiday Kit](https://kenney.nl/assets/holiday-kit)（3D 模型，用 three.js 渲染成 2D 图）
+- 菜单与按钮音效：[Kenney · Interface Sounds](https://kenney.nl/assets/interface-sounds)
 
 以上均为 CC0 授权（见 `assets/kenney/` 里的 License 文件）。其余画面与音乐均为代码绘制和程序生成；挑选和压缩后的素材在 `assets/kenney/`，`tools/kassets.py` 会把它们打包进单文件游戏。
 

@@ -127,3 +127,12 @@ export function walk(spr: Phaser.GameObjects.Image, base: string, moving: boolea
 export function autoWalk(o: any, spr: Phaser.GameObjects.Image, base: string, t: number) { const m = Math.hypot(spr.x - (o._wx ?? spr.x), spr.y - (o._wy ?? spr.y)) > .6; o._wx = spr.x; o._wy = spr.y; o._wm = m ? .12 : (o._wm || 0) - .016; walk(spr, base, o._wm > 0, t);
   // footsteps (recorded foley) for whoever you control — Dream is silent unless she's the one you're playing
   const bt = (window as any).BT; if (m && (base !== 'tDream' || bt?.mode?.() === 'dreamside')) { const ph = Math.floor(t * 3.4); if (ph !== o._sp) { o._sp = ph; bt?.AU?.sfx('step', .7); } } }
+
+// low-poly holiday props (Kenney Holiday Kit, rendered to sprites) with a soft contact shadow
+export function prop(sc: Phaser.Scene, key: string, x: number, y: number, scale = .8, solid?: { x: number; y: number; w: number; h: number }[]) {
+  if (!sc.textures.exists(key)) return null;
+  const img = sc.add.image(x, y, key).setOrigin(.5, .92).setScale(scale).setDepth(y);
+  sc.add.ellipse(x, y + 2, img.displayWidth * .7, img.displayWidth * .18, 0x0a1430, .28).setDepth(y - 1);
+  if (solid) solid.push({ x: x - img.displayWidth * .3, y: y - 30, w: img.displayWidth * .6, h: 30 });
+  return img;
+}
