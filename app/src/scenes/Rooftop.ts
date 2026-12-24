@@ -1,213 +1,163 @@
-// CHAPTER 02 — 屋顶狂奔 · free-route rooftop parkour ahead of an adaptive blizzard.
-// Wall jumps, slides, hook swings, air dash, landing boosts and momentum; Dream melts frozen ledges.
+// CHAPTER 02 — 屋顶狂奔 · a three-lane endless-runner chase (Subway Surfers style) across the Northern Quarter roofs,
+// with the blizzard right behind you. ←→ change lane, ↑ jump (Dream gives a second jump), ↓ slide, E Dream burns an ice wall.
 import Phaser from 'phaser';
 import { makeTownTextures } from '../townArt';
-import { Night } from '../night';
-import { DuoHud, reaction, ruleCard } from '../core';
-import { vfx } from '../vfx';
+import { ruleCard } from '../core';
 
 const BT = () => (window as any).BT;
-const H = 1080, LEN = 15000, G = 2300;
-type Plat = { x: number; y: number; w: number; t: 'tile' | 'metal' | 'glass' | 'ice'; load?: number; broken?: boolean; life?: number };
-type Wall = { x: number; y: number; h: number };
-type Hook = { x: number; y: number; sturdy: boolean; broken?: boolean; hold?: number };
+const HOR = 400, GY = 930, LW = 340, CAM = 9;
+type Kind = 'chimney' | 'sign' | 'wall' | 'gap' | 'flake' | 'shard';
+interface Ob { z: number; lane: number; k: Kind; len: number; done?: boolean; melted?: boolean }
+const SECTIONS = 4, SECLEN = 420;
+const TIPS: Record<string, string> = { chimney: '烟囱！按 ↑ 跳过去，或者 ←→ 换到旁边的道。', sign: '低垂的招牌：跳不过去，按 ↓ 滑铲从下面钻过去。', wall: '冰墙挡住了整条道！换道，或者按 E 让 Dream 烧开它。', gap: '屋顶断开了——三条道都是空的，只能跳！' };
 
 export class Rooftop extends Phaser.Scene {
   constructor() { super('Rooftop'); }
-  tok = 0; duo: any; shards: { x: number; y: number; got: boolean }[] = []; shardN = 0; stuckT = 0; plats: Plat[] = []; walls: Wall[] = []; hooks: Hook[] = []; pipes: { x: number; y: number }[] = []; slidOk = false; winds: { x0: number; x1: number; f: number }[] = []; iceWalls: { x: number; y: number; melted: boolean }[] = []; cps = [300, 2260, 3400, 4950, 5700, 7700, 9650, 10600, 11600, 12950, 13950]; fails = 0; failCp = -1; assist = 0; dj = 1;
-  p: any; d: any; keys: any; g!: Phaser.GameObjects.Graphics; st!: Phaser.GameObjects.Graphics; bw = -900; mom = 1; combo = 0; busy = true; air = 0; dash = 1; rope: Hook | null = null; ang = 0; angV = 0; ropeL = 0; landBuf = 0; perfectN = 0; prevHeld: Record<string, boolean> = {}; hud: any = {}; attic = false; rescueDone = false; dreamHang = false; cp = 0; ended = false; tips = new Set<string>(); avgV = 0;
-
+  tok = 0; g!: Phaser.GameObjects.Graphics; keys: any; busy = true; ended = false; attic = false;
+  obs: Ob[] = []; dist = 0; sec = 0; speed = 14; lane = 0; lx = 0; h = 0; vy = 0; air = 0; jumps = 0; slide = 0; stumbleT = 0; chase = 0; chaseT = 0; inv = 0; fireCd = 0;
+  flakes = 0; shardN = 0; tips = new Set<string>(); prevHeld: Record<string, boolean> = {}; hud: any = {}; me: any; dr: any; fails = 0; tm = 0;
   create() {
-    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '跳', shoot: '钩索', dash: '滑铲', act: null, throw: '冰桥', finisher: null, tactic: null, swap: null, swappos: null }); this.tok = bt.tok(); makeTownTextures(this);
-    Object.assign(this, { fails: 0, failCp: -1, assist: 0, bw: -900, mom: 1, combo: 0, busy: true, rope: null, perfectN: 0, attic: false, rescueDone: false, dreamHang: false, cp: 0, ended: false, plats: [], walls: [], hooks: [], pipes: [], winds: [], iceWalls: [] }); this.tips.clear();
-    this.build();
-    this.cameras.main.setBounds(0, -400, LEN, H + 400);
-    const sky = this.add.graphics().setScrollFactor(0).setDepth(-50); sky.fillGradientStyle(0x2a2a8a, 0x2a2a8a, 0xc87ab8, 0xc87ab8, 1).fillRect(0, 0, 1920, 1080);
-    for (let i = 0; i < 120; i++) sky.fillStyle(0xffffff, Math.random()).fillCircle(Math.random() * 1920, Math.random() * 600, Math.random() * 2 + .5);
-    const far = this.add.graphics().setScrollFactor(.25, .2).setDepth(-40); for (let x = 0; x < LEN * .3 + 2000; x += 140) { const h = 200 + (x * 37 % 260); far.fillStyle(0x4a3a8a, 1).fillRect(x, 860 - h, 120, h + 300); for (let wy = 860 - h + 20; wy < 860; wy += 46) for (let wx = x + 14; wx < x + 110; wx += 34) if ((wx * wy) % 7 < 4) far.fillStyle([0xffd87a, 0xff9ab8, 0x8ad8ff][(wx + wy) % 3], .9).fillRect(wx, wy, 14, 20); }
-    this.st = this.add.graphics().setDepth(0); this.drawStatic();
-    if (this.textures.exists('kIcicle')) this.plats.forEach((q, i) => { if (q.life === undefined && q.t !== 'glass' && i % 2 === 0) { for (const ex of [q.x + 14, q.x + q.w - 70]) this.add.image(ex, q.y + 26, i % 4 ? 'kIcicle' : 'kIcicle2').setOrigin(0, 0).setDepth(1).setScale(.8).setAlpha(.9); } }); this.g = this.add.graphics().setDepth(10);
-    this.p = { x: 300, y: 700, vx: 0, vy: 0, g: false, face: 1, slide: 0, wall: 0, spr: this.add.image(0, 0, bt.G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .95).setDepth(20) };
-    this.d = { x: 520, y: 700, spr: this.add.image(0, 0, 'tDream').setOrigin(.5, .95).setDepth(19) };
-    this.cameras.main.startFollow(this.p.spr, true, .12, .08, -300, 120);
-    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,K,L,E,J,Q,SHIFT', false);
-    const sty = (s: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: '#1a1030', strokeThickness: 6 });
-    this.hud.t = this.add.text(40, 40, '', sty(28)).setScrollFactor(0).setDepth(100); this.hud.pop = this.add.text(960, 260, '', { ...sty(56, '#ffe7b0'), fontStyle: '700' }).setOrigin(.5).setScrollFactor(0).setDepth(100).setAlpha(0); this.hud.g = this.add.graphics().setScrollFactor(0).setDepth(99);
-    { const n = new Night(this, 'snow'); n.rt.fillColor = 0x8a8ad0; for (const q of this.plats) for (let x = q.x + 60; x < q.x + q.w - 40; x += 240) n.add(x, q.y + 110, 120, 0xffc070, .3); for (const h of this.hooks) n.add(h.x, h.y, 140, 0xffd47a, .6); }
-    this.duo = new DuoHud(this, '冰桥', '托举 · 融冰', 2.4, 3.2); this.duo.t1.setText('Q  冰桥'); this.shards = [[1200, 520], [3650, 300], [6250, 400], [10150, 560], [14200, 380]].map(([x, y]) => ({ x, y, got: false })); this.shardN = 0; this.stuckT = 0;
+    const bt = BT(); this.tok = bt.tok(); makeTownTextures(this);
+    bt.touchLabels && bt.touchLabels({ jump: '跳', shoot: null, dash: '滑铲', act: 'Dream 烧冰', throw: null, finisher: null, tactic: null, swap: null, swappos: null });
+    Object.assign(this, { busy: true, ended: false, attic: false, obs: [], dist: 0, sec: 0, speed: 14, lane: 0, lx: 0, h: 0, vy: 0, air: 0, jumps: 0, slide: 0, stumbleT: 0, chase: 0, chaseT: 0, inv: 0, fireCd: 0, flakes: 0, shardN: 0, fails: 0, tm: 0 }); this.tips.clear();
+    this.add.graphics().setDepth(-50).fillGradientStyle(0x1a1a5a, 0x1a1a5a, 0x7a5aa8, 0x7a5aa8, 1).fillRect(0, 0, 1920, HOR + 40);
+    { const sky = this.add.graphics().setDepth(-49); for (let i = 0; i < 90; i++) sky.fillStyle(0xffffff, Math.random() * .8).fillCircle(Math.random() * 1920, Math.random() * (HOR - 60), Math.random() * 2 + .4);
+      for (let x = -40; x < 1960; x += 70 + (x * 13 % 50)) { const hh = 60 + (x * 31 % 150); sky.fillStyle(0x2e2668, 1).fillRect(x, HOR - hh, 64, hh + 40); for (let wy = HOR - hh + 12; wy < HOR; wy += 22) for (let wx = x + 8; wx < x + 58; wx += 16) if ((wx * wy) % 5 < 2) sky.fillStyle([0xffd87a, 0xff9ab8, 0x8ad8ff][(wx + wy) % 3], .8).fillRect(wx, wy, 6, 8); } }
+    this.g = this.add.graphics().setDepth(0);
+    this.dr = this.add.image(0, 0, 'tDream').setOrigin(.5, 1).setDepth(40);
+    this.me = this.add.image(0, 0, bt.G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, 1).setDepth(41);
+    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,K,E,Q,J', false);
+    const st = (s: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: '#1a1030', strokeThickness: 6 });
+    this.hud.t = this.add.text(40, 26, '', st(26)).setDepth(100).setLineSpacing(6); this.hud.pop = this.add.text(960, 560, '', st(58, '#ffe7b0')).setOrigin(.5).setDepth(100).setAlpha(0);
+    this.hud.tip = this.add.text(960, 470, '', { ...st(32, '#ffffff'), align: 'center' }).setOrigin(.5).setDepth(100).setAlpha(0);
     bt.AU.play('run', 1); bt.AU.wind(.35); this.intro();
-  }
-  build() {
-    const P = (x: number, y: number, w: number, t: Plat['t'] = 'tile') => this.plats.push({ x, y, w, t });
-    // A · teach: jump, slide under signs, then a first gap that needs Dream's lift (double jump)
-    P(0, 860, 1200); P(1350, 860, 700); this.pipes.push({ x: 1700, y: 860 }); P(2200, 820, 600, 'metal'); P(3350, 860, 700); this.pipes.push({ x: 3750, y: 860 });
-    // B · step-ups too high for one jump (Dream lift), mixed with slides
-    P(4350, 620, 300); P(4900, 620, 450, 'metal'); this.pipes.push({ x: 5150, y: 620 }); P(5650, 700, 500); P(6450, 460, 300, 'tile'); P(7000, 760, 400); this.pipes.push({ x: 7250, y: 760 });
-    // C · hooks over the high route, wind and signs on the low route
-    P(7650, 860, 300); this.hooks.push({ x: 8150, y: 300, sturdy: true }); this.hooks.push({ x: 8800, y: 260, sturdy: true }); P(9200, 480, 500, 'glass'); // high
-    P(7950, 980, 1400, 'tile'); this.pipes.push({ x: 8400, y: 980 }); this.pipes.push({ x: 8900, y: 980 }); // low (slow, signs)
-    this.winds.push({ x0: 8000, x1: 9400, f: -340 }); P(9600, 860, 900); this.pipes.push({ x: 9950, y: 860 }); this.iceWalls.push({ x: 10300, y: 860, melted: false });
-    // attic at 10700; D · finale chase: wider gaps, a lift, a hook or a lift over the last gap, Dream rescue
-    P(10500, 860, 700); P(11550, 720, 350, 'metal'); P(12200, 520, 300); P(12900, 700, 300, 'glass');
-    this.hooks.push({ x: 13550, y: 330, sturdy: true }); P(13900, 860, 1100); this.pipes.push({ x: 14250, y: 860 });
-  }
-  drawStatic() {
-    const g = this.st; g.clear();
-    for (const p of this.plats) { const col = { tile: 0xb8483a, metal: 0x6a7aa8, glass: 0x8ad8ff, ice: 0xbfe8ff }[p.t];
-      if (p.life !== undefined) { if (!(p as any).spr) { if (this.textures.exists('kIceHalf')) { (p as any).spr = this.add.tileSprite(p.x, p.y - 4, p.w, 36, 'kIceHalf').setOrigin(0, 0).setDepth(6).setTileScale(.52); } else g.fillStyle(0xbfe8ff, .85).fillRoundedRect(p.x, p.y, p.w, 26, 10); } for (let x = p.x + 20; x < p.x + p.w; x += 60) g.fillStyle(0xe8f8ff, .9).fillTriangle(x - 10, p.y + 26, x + 10, p.y + 26, x, p.y + 60); continue; }
-      g.fillStyle(0x3a2a4a, 1).fillRect(p.x + 10, p.y + 30, p.w - 20, H - p.y + 300); for (let wy = p.y + 80; wy < H + 200; wy += 90) for (let wx = p.x + 40; wx < p.x + p.w - 60; wx += 120) g.fillStyle(0xffd87a, .85).fillRoundedRect(wx, wy, 50, 60, 8);
-      g.fillStyle(col, p.t === 'glass' ? .8 : 1).fillRect(p.x, p.y, p.w, 34); if (p.t === 'tile') for (let x = p.x; x < p.x + p.w; x += 30) g.fillStyle(0x9a3a2e, 1).fillRect(x, p.y + 18, 26, 6);
-      g.fillStyle(0xffffff, 1).fillRoundedRect(p.x - 6, p.y - 12, p.w + 12, 18, 9); for (let x = p.x + 10; x < p.x + p.w; x += 26) g.fillStyle([0xff4a5a, 0xffd23a, 0x3ac8ff, 0x9aff7a][(x / 26 | 0) % 4], 1).fillCircle(x, p.y + 40 + Math.sin(x * .05) * 4, 5); }
-    for (const w of this.walls) { g.fillStyle(0x8a3a2e, 1).fillRect(w.x - 40, w.y, 80, w.h); for (let y = w.y; y < w.y + w.h; y += 24) g.fillStyle(0x6a2a22, 1).fillRect(w.x - 40, y, 80, 3); g.fillStyle(0xffffff, 1).fillRoundedRect(w.x - 46, w.y - 10, 92, 16, 8); }
-    for (const p of this.pipes) { g.fillStyle(0x2a3048, 1).fillRect(p.x - 34, p.y - 1400, 8, 1160).fillRect(p.x + 26, p.y - 1400, 8, 1160); g.fillStyle(0x3a2a5a, 1).fillRoundedRect(p.x - 70, p.y - 250, 140, 160, 16); g.lineStyle(5, 0xff6a9a, 1).strokeRoundedRect(p.x - 62, p.y - 242, 124, 144, 12); g.fillStyle(0xffd23a, 1).fillTriangle(p.x - 26, p.y - 150, p.x + 26, p.y - 150, p.x, p.y - 118); g.fillStyle(0x9aff7a, 1).fillRect(p.x - 30, p.y - 210, 60, 12).fillRect(p.x - 6, p.y - 230, 12, 52); g.fillStyle(0xffd23a, .9); for (let i = -2; i <= 2; i++) g.fillCircle(p.x + i * 24, p.y - 84, 4); }
-    for (const w of this.winds) for (let x = w.x0; x < w.x1; x += 160) g.lineStyle(3, 0xffffff, .25).lineBetween(x, 300 + (x % 300), x - 80, 300 + (x % 300));
   }
   async intro() {
     const bt = BT(), tok = this.tok;
-    { const c0 = bt.sub ? (bt.sub.get('roofCp') | 0) : 0; if (c0 > 0) { this.cp = c0; this.respawn(); this.bw = this.p.x - 1400; if (c0 >= 8) { this.tips.add('attic'); this.attic = true; } await bt.fade(0, .8); if (!bt.alive(tok)) return; bt.bark('从上次的检查点继续！'); this.busy = false; return; } }
+    const c0 = bt.sub ? (bt.sub.get('roofSec') | 0) : 0;
+    if (c0 > 0) { await bt.fade(0, .8); if (!bt.alive(tok)) return; this.legend(); this.startSection(Math.min(SECTIONS - 1, c0)); bt.bark('从第 ' + (this.sec + 1) + ' 段接着跑！'); return; }
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('CHAPTER 02', '屋顶狂奔', 'Run Through the Night', 2.6); if (!bt.alive(tok)) return;
-    await bt.say(['|你们翻上了市集背后的屋顶。身后，一堵白色的暴风雪墙正吞掉一条又一条街。', 'yao|老板没追上来……但那个追上来了！', 'yao|跑！跑得越漂亮，它追得越紧——跑得磕磕绊绊，它也不会放过我们！', '|你伸手扶住屋檐，指尖碰到的雪一下子凝成了冰。', '|Dream 拉住你的手——她的手心烫得吓人。', 'yao|……你的手好冰。我的怎么这么烫？', 'me|先别管了。冰和火——也许正好够用。']); if (!bt.alive(tok)) return;
-    await ruleCard('roof', ['你的冰能在脚下造路，Dream 的火能融冰、能把你托上高处。', '这一章会自动往前跑：你只管按 空格 跳，空中再按一次，Dream 会托你二段跳。看到低垂的招牌：跳不过去，在它前面按 ↓ 或 K 滑铲钻过去（空中按 K 是向前冲刺）。', '按 Q 在脚下凝出冰桥（冰上跑得更快），按住 J 用钩索荡过去——都是可选的捷径。冰墙 Dream 会自己烧开。', '冰桥 + 火焰 = 蒸汽：在冰桥上按 E，蒸汽会把你托得比平时更高。', '屋顶上藏着 5 块星星碎片，有的只有冰火一起用才够得着。']); if (!bt.alive(tok)) return;
-    bt.hint('自动往前跑 · <kbd>空格</kbd> 跳（空中再按 = 二段跳）· <kbd>↓</kbd>/<kbd>K</kbd> 滑铲钻招牌（空中 K = 冲刺）· <kbd>→</kbd> 加速 <kbd>←</kbd> 减速 · 可选：按住 <kbd>J</kbd> 钩索 · <kbd>Q</kbd> 冰桥', 12); bt.keyLegend && bt.keyLegend('自动奔跑 · <b>空格</b> 跳 / 二段跳 · <b>↓</b>/<b>K</b> 滑铲（空中冲刺）· <b>→</b> 加速 · <b>←</b> 减速 · <b>J</b> 钩索 · <b>Q</b> 冰桥');
-    this.busy = false;
+    await bt.say(['|你们翻上了市集背后的屋顶。身后，一堵白色的暴风雪墙正吞掉一条又一条街。', 'yao|老板没追上来……但那个追上来了！', '|你伸手扶住屋檐，指尖碰到的雪一下子凝成了冰。', '|Dream 拉住你的手——她的手心烫得吓人。', 'yao|……你的手好冰。我的怎么这么烫？', 'me|先别管了。跑！']); if (!bt.alive(tok)) return;
+    await ruleCard('roof3', ['自动往前跑，屋顶上有三条道。按 ← → 换道。', '烟囱：按 ↑（或空格）跳过去。空中再按一次，Dream 会托你一下（二段跳）。', '低垂的招牌：跳不过去，按 ↓（或 K）滑铲钻过去。', '冰墙挡住整条道：换道，或者按 E 让 Dream 一把火烧开（要等一会儿才能再用）。屋顶断开的地方只能跳。', '撞到东西会踉跄一下，暴风雪就追近一步；短时间里撞两次就会被追上，从这一段开头重来。一共 4 段。']); if (!bt.alive(tok)) return;
+    this.legend(); this.startSection(0);
   }
+  legend() { const bt = BT(); bt.keyLegend && bt.keyLegend('<b>←→</b> 换道 · <b>↑</b>/<b>空格</b> 跳（空中再按 = 二段跳）· <b>↓</b>/<b>K</b> 滑铲 · <b>E</b> Dream 烧冰墙'); }
+  // each section is a fixed, always-passable run of rows; the first one introduces one obstacle at a time
+  startSection(s: number) {
+    const bt = BT(); this.sec = s; if (bt.sub) bt.sub.set('roofSec', s); this.obs = []; this.dist = 0; this.lane = 0; this.lx = 0; this.h = 0; this.vy = 0; this.slide = 0; this.chase = 0; this.stumbleT = 0; this.inv = 1.5;
+    this.speed = 13 + s * 2.2;
+    const rnd = new Phaser.Math.RandomDataGenerator(['roof' + s + this.fails]);
+    let z = 40; const add = (lane: number, k: Kind, len = 1.2) => this.obs.push({ z, lane, k, len });
+    const flakes = (lane: number, n: number) => { for (let i = 0; i < n; i++) this.obs.push({ z: z + 2 + i * 2.4, lane, k: 'flake', len: .5 }); };
+    if (s === 0) {
+      const script: [Kind, number][] = [['chimney', 0], ['chimney', -1], ['sign', 0], ['sign', 1], ['wall', 0], ['chimney', 1], ['gap', 0], ['sign', -1], ['wall', 1], ['chimney', 0]];
+      for (const [k, l] of script) { if (k === 'gap') { add(0, 'gap', 4); flakes(0, 3); } else { add(l, k); flakes(l === 0 ? 1 : 0, 4); } z += 30; }
+    } else {
+      const fill = Math.min(.75, .45 + s * .1);
+      while (z < SECLEN - 20) {
+        if (rnd.frac() < .14) { add(0, 'gap', 3.5 + s * .5); flakes(rnd.pick([-1, 0, 1]), 3); z += 26 - s; continue; }
+        const free = rnd.pick([-1, 0, 1]); const kinds: Kind[] = ['chimney', 'sign', 'wall'];
+        for (const l of [-1, 0, 1]) if (l !== free && rnd.frac() < fill) add(l, rnd.pick(kinds));
+        if (rnd.frac() < .5) add(free, rnd.pick(['chimney', 'sign'] as Kind[])); else flakes(free, 4);
+        z += Math.max(14, 24 - s * 2.5) + rnd.frac() * 6;
+      }
+    }
+    // star shards: one per section (two in the last), on a lane that takes a jump to reach
+    const sh = this.obs.filter(o => o.k === 'chimney'); for (let i = 0; i < (s === SECTIONS - 1 ? 2 : 1) && sh.length; i++) { const o = sh[Math.floor(sh.length * (.3 + i * .4))]; this.obs.push({ z: o.z, lane: o.lane, k: 'shard', len: .5 }); }
+    this.obs.sort((a, b) => a.z - b.z); (this as any).goal = (s === 0 ? z : SECLEN) + 10; this.busy = false;
+    this.pop('第 ' + (s + 1) + ' / ' + SECTIONS + ' 段');
+  }
+  pop(t: string, c = '#ffe7b0') { const p = this.hud.pop; p.setText(t).setColor(c).setAlpha(1).setScale(1.1); this.tweens.killTweensOf(p); this.tweens.add({ targets: p, alpha: 0, scale: 1, duration: 1400, delay: 500 }); }
+  tip(k: string) { if (this.tips.has(k) || !TIPS[k]) return; this.tips.add(k); const t = this.hud.tip; t.setText(TIPS[k]).setAlpha(1); this.tweens.killTweensOf(t); this.tweens.add({ targets: t, alpha: 0, duration: 800, delay: 2600 }); }
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
-  pop(t: string, c = '#ffe7b0') { const p = this.hud.pop; p.setText(t).setColor(c).setAlpha(1).setScale(1.15); this.tweens.killTweensOf(p); this.tweens.add({ targets: p, alpha: 0, scale: 1, duration: 1100 }); }
-  ground(x: number, y: number, prevY: number) { for (const p of this.plats) { if (p.broken) continue; if (x > p.x - 10 && x < p.x + p.w + 10 && prevY <= p.y + 2 && y >= p.y) return p; } for (const w of this.iceWalls) if (!w.melted && Math.abs(x - w.x) < 60 && y > w.y - 300 && y < w.y) return null; return null; }
-  update(_t: number, dms: number) {
-    const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .033);
-    if (!bt.paused() && !this.busy && !bt.UI.active() && !this.attic) this.step(dt);
-    this.render();
-  }
+  update(_t: number, dms: number) { const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .05); this.tm += dt; if (!bt.paused() && !this.busy && !bt.UI.active()) this.step(dt); this.draw(); }
   step(dt: number) {
-    const p = this.p, k = this.keys, bt = BT(), JD = Phaser.Input.Keyboard.JustDown;
-    const L = k.LEFT.isDown || k.A.isDown || bt.held('left'), R = k.RIGHT.isDown || k.D.isDown || bt.held('right'), D = k.DOWN.isDown || k.S.isDown || bt.held('down');
-    // keys match the legend shown at the top: Space jump · K/Shift dash · hold J hook · Q ice bridge · E Dream
-    const jump = JD(k.SPACE) || JD(k.UP) || JD(k.W) || this.edge('jump'), dashK = JD(k.K) || JD(k.SHIFT) || this.edge('dash'), hookHeld = k.J.isDown || bt.held('shoot');
-    // auto-runner (Canabalt-style): always running right; → a little faster, ← brakes
-    const ax = L ? .5 : R ? 1.15 : 1; p.face = 1;
-    this.duoStep(dt, JD(k.Q) || JD(k.L) || this.edge('throw'), JD(k.E) || this.edge('act'));
-    if (D) this.landBuf = .15; this.landBuf -= dt;
-    // rope swing
-    if (this.rope) { const h = this.rope; this.angV += (-G / this.ropeL) * Math.sin(this.ang) * dt + ax * 2.4 * dt; this.angV *= .998; this.ang += this.angV * dt; p.x = h.x + Math.sin(this.ang) * this.ropeL; p.y = h.y + Math.cos(this.ang) * this.ropeL;
-      if (!h.sturdy) { h.hold = (h.hold || 0) + dt; if (h.hold > .55) { h.broken = true; this.rope = null; bt.AU.sfx('crumble'); this.pop('冰凌断了！', '#bfe8ff'); bt.bark('那个是冰做的——要选铁管！'); } }
-      if (this.rope && (!hookHeld || jump)) { p.vx = Math.cos(this.ang) * this.angV * this.ropeL; p.vy = -Math.sin(this.ang) * this.angV * this.ropeL - (jump ? 400 : 0); this.rope = null; this.mom = Math.min(1.7, this.mom + .08); this.pop('摆荡！'); }
-      if (this.rope) { this.after(dt); return; } }
-    if (p.g && hookHeld && !this.rope && this.hooks.some(h => !h.broken && Math.hypot(h.x - p.x, h.y - p.y) < 520 && h.y < p.y - 100)) { p.vy = -700; p.g = false; p.y -= 4; }
-    if (!p.g && hookHeld && !this.rope) { const h = this.hooks.filter(h => !h.broken && Math.hypot(h.x - p.x, h.y - p.y) < 520 && h.y < p.y).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0]; if (h) { this.rope = h; this.ropeL = Math.hypot(p.x - h.x, p.y - h.y); this.ang = Math.atan2(p.x - h.x, p.y - h.y); this.angV = p.vx / this.ropeL; bt.AU.sfx('shoot', .5); } }
-    const plat = p.g ? this.plats.find(q => !q.broken && p.x > q.x - 10 && p.x < q.x + q.w + 10 && Math.abs(p.y - q.y) < 3) : null;
-    const fric = plat?.t === 'metal' ? .25 : plat?.t === 'ice' ? .1 : 1;
-    const maxV = 560 * this.mom; const wind = this.winds.find(w => p.x > w.x0 && p.x < w.x1);
-    if (p.slide > 0) { p.slide -= dt; p.vx = Math.max(p.vx * (1 - .3 * dt), 460 * ax); if (p.g && this.pipes.some(q => p.x > q.x - 90 && p.x < q.x + 70 && Math.abs(p.y - q.y) < 4)) p.slide = Math.max(p.slide, .12); }
-    else if (p.g) p.vx += (ax * maxV - p.vx) * Math.min(1, dt * 8 * fric); else p.vx += (ax * maxV - p.vx) * Math.min(1, dt * 3);
-    if (wind) p.vx += wind.f * dt * (p.y < 700 ? 1.4 : .5);
-    if (p.g && D && p.slide <= 0) { p.slide = .8; p.vx = Math.max(p.vx * 1.12, 560); bt.AU.sfx('dash', .4); }
-    // walls
-    p.wall = 0; for (const w of this.walls) if (Math.abs(p.x - w.x) < 52 && p.y > w.y && p.y - 60 < w.y + w.h) { if (p.y > w.y + 8) { p.wall = p.x < w.x ? 1 : -1; p.x = w.x - p.wall * 52; if (p.vx * p.wall > 0) p.vx = 0; } }
-    if (jump) { if (p.g) { p.vy = -900; p.g = false; bt.AU.sfx('jump'); } else if (this.dj > 0) { this.dj = 0; p.vy = -900; this.dash = 1; reaction(this, p.x, p.y - 40, 'Dream 托举', '#ffb060', 30); bt.AU.sfx('dash', .5); } }
-    if (!p.g && dashK && this.dash > 0) { this.dash = 0; p.vx = p.face * 1100; p.vy = Math.min(p.vy, -80); bt.AU.sfx('dash', .6); }
-    else if (p.g && dashK && p.slide <= 0) { p.slide = .8; p.vx = Math.max(p.vx, 640); bt.AU.sfx('dash', .5); }
-    if (!p.g && p.wall && p.vy > 0) p.vy = Math.min(p.vy, 260);
-    p.vy += G * dt; const prevY = p.y; p.x += p.vx * dt; p.y += p.vy * dt;
-    const land = p.vy >= 0 ? this.ground(p.x, p.y, prevY) : null;
-    if (land) { if (!p.g) { if (this.landBuf > 0 && p.vy > 400) { this.mom = Math.min(1.7, this.mom + .1); this.combo++; this.perfectN++; this.pop('完美落地 ×' + this.combo); bt.AU.sfx('perfect', .4); } else if (p.vy > 1300) { this.mom = Math.max(1, this.mom - .15); this.combo = 0; } } p.y = land.y; p.vy = 0; p.g = true; this.dash = 1; this.dj = 1;
-      if (land.t === 'glass') { land.load = (land.load || 0) + dt; if (land.load > .7) { land.broken = true; bt.AU.sfx('crash'); this.pop('玻璃天窗碎了！', '#8ad8ff'); this.drawStatic(); this.tip('glass', '玻璃顶不能久站！'); } } }
-    else p.g = false;
-    // ice wall blocks the way until Dream melts it
-    for (const w of this.iceWalls) if (!w.melted && p.x > w.x - 380) { w.melted = true; bt.AU.sfx('boom', .5); this.cameras.main.flash(200, 255, 170, 90); reaction(this, w.x, w.y - 200, '融化', '#ffb060'); bt.bark('冰墙交给我——'); }
-    for (const w of this.iceWalls) if (!w.melted) { if (p.x > w.x - 60 && p.x < w.x + 20 && p.y > w.y - 320) { p.x = w.x - 60; p.vx = 0; } if (Math.abs(p.x - w.x) < 160) { this.stuckT += dt; if (this.stuckT > 1.5) { this.stuckT = -6; bt.bark('冰墙！按 E——我来烧开它！'); } } }
-    // pipes need a slide
-    for (const q of this.pipes) if (Math.abs(p.x - q.x) < 64 && p.y > q.y - 1300 && p.y <= q.y + 2 && p.slide <= 0) { p.x = q.x - 66; p.vx = 0; this.bw = Math.min(this.bw, p.x - 900); this.mom = Math.max(1, this.mom - .15); this.combo = 0; bt.AU.sfx('hit', .4); this.cameras.main.shake(120, .004); this.pop('撞到招牌了！按 ↓ 或 K 滑铲', '#ff9a8a'); this.tip('pipe' + q.x, '招牌太高跳不过去——在它前面按 ↓ 或 K 滑铲，从下面钻过去！'); }
-    if (p.slide > 0 && this.pipes.some(q => Math.abs(p.x - q.x) < 40 && Math.abs(p.y - q.y) < 4) && !this.slidOk) { this.slidOk = true; this.pop('滑铲通过！', '#9aff7a'); this.mom = Math.min(1.7, this.mom + .08); this.time.delayedCall(500, () => this.slidOk = false); }
-    this.after(dt);
+    const bt = BT(), k = this.keys, JD = Phaser.Input.Keyboard.JustDown;
+    const left = JD(k.LEFT) || JD(k.A) || this.edge('left'), right = JD(k.RIGHT) || JD(k.D) || this.edge('right'), jump = JD(k.UP) || JD(k.W) || JD(k.SPACE) || this.edge('jump') || this.edge('up'), down = JD(k.DOWN) || JD(k.S) || JD(k.K) || this.edge('dash') || this.edge('down'), fire = JD(k.E) || JD(k.Q) || this.edge('act');
+    if (left) this.lane = Math.max(-1, this.lane - 1); if (right) this.lane = Math.min(1, this.lane + 1);
+    this.lx += Phaser.Math.Clamp(this.lane - this.lx, -dt * 9, dt * 9);
+    if (jump) { if (this.h <= 0.001) { this.vy = 9.2; this.jumps = 1; this.slide = 0; bt.AU.sfx('jump', .5); } else if (this.jumps === 1) { this.vy = 8; this.jumps = 2; bt.AU.sfx('jump', .7); } }
+    if (down) { if (this.h > .05) this.vy = Math.min(this.vy, -12); this.slide = .65; bt.AU.sfx('dash', .4); }
+    this.vy -= 26 * dt; this.h = Math.max(0, this.h + this.vy * dt); if (this.h === 0) { this.vy = 0; this.jumps = 0; } this.slide = Math.max(0, this.slide - dt);
+    this.fireCd -= dt; this.inv -= dt; this.stumbleT -= dt; this.chaseT -= dt; if (this.chaseT <= 0) this.chase = 0;
+    if (fire) { if (this.fireCd > 0) bt.bark('手还没热起来……（' + Math.ceil(this.fireCd) + ' 秒）'); else { const w = this.obs.find(o => o.k === 'wall' && !o.melted && o.z > 0 && o.z < 40 && o.lane === this.lane); this.fireCd = 6; if (w) { w.melted = true; bt.AU.sfx('boom', .4); this.cameras.main.flash(120, 255, 170, 90); bt.bark('Dream：烧开了！'); } else bt.bark('Dream：……前面这条道上没有冰墙呀？'); } }
+    const v = this.speed * (this.stumbleT > 0 ? .55 : 1) * (1 + this.dist / 2000); this.dist += v * dt; this.speed += dt * .05;
+    const myLane = Math.round(this.lx);
+    for (const o of this.obs) { const pz = o.z; o.z -= v * dt; if (o.done) continue;
+      if (o.k !== 'flake' && o.k !== 'shard' && pz > 0 && pz < 30) this.tip(o.k);
+      if (o.k === 'gap') { if (o.z <= 0 && o.z + o.len > 0 && this.h < .05) { o.done = true; this.caught('掉下去了——屋顶断开的地方要跳！'); return; } if (o.z + o.len <= 0) o.done = true; continue; }
+      if (pz > 0 && o.z <= 0) { o.done = true; if (o.lane !== myLane) continue;
+        if (o.k === 'flake') { if (this.h < 1.2) { this.flakes++; bt.AU.sfx('blip', 1200 + (this.flakes % 5) * 100); } continue; }
+        if (o.k === 'shard') { if (this.h > .5) { this.shardN++; bt.coins(10); bt.AU.sfx('pickup', .8); this.pop('星星碎片 ' + this.shardN + ' / 5', '#ffe7b0'); } continue; }
+        const ok = o.k === 'chimney' ? this.h > .55 : o.k === 'sign' ? this.slide > 0 : !!o.melted;
+        if (!ok && this.inv <= 0) this.stumble(o.k); } }
+    this.obs = this.obs.filter(o => o.z + o.len > -5);
+    if (this.dist >= (this as any).goal) this.sectionDone();
   }
-  // 冰: a bridge under/ahead of your feet · 火: Dream lifts you, melts ice walls, turns your bridge to steam
-  duoStep(dt: number, ice: boolean, fire: boolean) {
-    const p = this.p, bt = BT(), duo = this.duo; let redraw = false;
-    for (const q of this.plats) if (q.life !== undefined && !q.broken) { q.life -= dt; if (q.life <= 0) { q.broken = true; redraw = true; const sp = (q as any).spr; if (sp) { vfx(this, 'spark', sp.x + q.w / 2, q.y, 1, 30); sp.destroy(); } } }
-    if (redraw) { this.plats = this.plats.filter(q => !(q.life !== undefined && q.broken)); this.drawStatic(); }
-    if (ice) { if (!duo.ready(duo.ice)) this.pop('冰还没凝好……', '#8aa0c8'); else {
-      const y = p.g ? p.y : p.y + 24, w = 440, x0 = p.face > 0 ? p.x - 60 : p.x - w + 60; this.plats.push({ x: x0, y, w, t: 'ice', life: 3.2 }); duo.use(duo.ice); this.drawStatic(); bt.AU.sfx('block', .5); reaction(this, p.x, p.y - 140, '冰桥', '#bfe8ff', 38);
-      if (this.dreamHang && !this.rescueDone && Math.abs(p.x - 13350) < 600) { this.rescueDone = true; this.dreamHang = false; bt.bond(5); this.pop('冰桥接住了她！', '#9affb0'); bt.say(['yao|……你在我脚下变出了一座桥？！', 'me|钩索太慢了。', 'yao|……下次能不能先说一声。吓死我了。']); }
-      this.tip('icefirst', '冰面滑，但是快——别在上面急刹。'); } }
-    if (fire) { if (!duo.ready(duo.fire)) { this.pop('Dream：等我缓一下！', '#c8a080'); return; }
-      const wall = this.iceWalls.find(w => !w.melted && Math.abs(w.x - p.x) < 520); const d = this.d; const near = Math.hypot(d.x - p.x, d.y - p.y) < 650;
-      if (wall) { wall.melted = true; duo.use(duo.fire, .6); bt.AU.sfx('boom', .5); this.cameras.main.flash(200, 255, 170, 90); reaction(this, wall.x, wall.y - 200, '融化', '#ffb060'); bt.bark('冰墙交给我——'); return; }
-      if (!near) { this.pop('Dream 离你太远了', '#c8a080'); return; }
-      const bridge = this.plats.find(q => q.life !== undefined && !q.broken && p.x > q.x - 40 && p.x < q.x + q.w + 40 && Math.abs(p.y - q.y) < 200);
-      if (bridge) { bridge.broken = true; (bridge as any).spr?.destroy(); this.plats = this.plats.filter(q => q !== bridge); this.drawStatic(); p.vy = -1500; p.g = false; this.dash = 1; reaction(this, p.x, p.y - 60, '蒸汽升腾', '#e8f0ff', 48); bt.AU.sfx('boom', .4); this.tip('steam', '冰 + 火 = 蒸汽！你看，比我自己托你飞得高多了。'); }
-      else { p.vy = Math.min(p.vy, -1250); p.g = false; this.dash = 1; reaction(this, p.x, p.y - 60, '火焰托举', '#ffb060', 40); bt.AU.sfx('dash', .6); }
-      duo.use(duo.fire); this.mom = Math.min(1.7, this.mom + .04); }
-  }
-  hintNow(): string | null { const p = this.p; if (!p) return null;
-    const sign = this.pipes.find(q => q.x > p.x && q.x - p.x < 1400);
-    const here = this.plats.find(q => !q.broken && p.x >= q.x - 10 && p.x <= q.x + q.w + 10), nxt = this.plats.filter(q => !q.broken && q.x > p.x + 20).sort((a, b) => a.x - b.x)[0];
-    const far = here && nxt && (nxt.x - (here.x + here.w) > 330 || here.y - nxt.y > 160);
-    const fail = this.fails >= 2 ? '（再失败 ' + Math.max(1, 3 - this.fails) + ' 次就能选「让 Dream 拉我跳过这一段」）' : '';
-    if (sign && (!nxt || sign.x < nxt.x)) return '前面是一块跳不过去的招牌：跑到离它大约一个身位时按 ↓ 或 K 滑铲，从下面钻过去。' + fail;
-    if (far) return '前面这一段一次跳不过去：在平台边缘按空格起跳，升到最高点时再按一次空格（Dream 托举）。' + fail;
-    return '前面只要正常跳：在平台边缘按空格。按住 → 会跑得快一点、跳得更远。' + fail; }
-  tip(id: string, s: string) { if (this.tips.has(id)) return; this.tips.add(id); BT().bark(s); }
-  after(dt: number) {
-    const p = this.p, bt = BT();
-    this.mom = Math.max(1, this.mom - dt * .04); this.avgV = this.avgV * .98 + Math.abs(p.vx) * .02; this.duo.update(dt);
-    { const plat = p.g ? this.plats.find(q => q.life !== undefined && !q.broken && p.x > q.x && p.x < q.x + q.w && Math.abs(p.y - q.y) < 3) : null; if (plat && Math.abs(p.vx) > 200) this.mom = Math.min(1.7, this.mom + dt * .25); }
-    for (const s of this.shards) if (!s.got && Math.hypot(s.x - p.x, s.y - (p.y - 60)) < 80) { s.got = true; this.shardN++; bt.coins(10); bt.AU.sfx('pickup', .7); this.pop('星星碎片 ' + this.shardN + ' / 5', '#ffe7b0'); if (this.shardN >= 5) { bt.addAch('roofshard'); bt.bark('五块全齐了！你是怎么想到那么用冰和火的……'); } }
-    // adaptive blizzard: pressure scales with how well you are doing, but always keeps up
-    const gap = p.x - this.bw; const sp = 300 + this.avgV * .35 + (gap > 1600 ? 260 : gap < 500 ? -120 : 0);
-    if (!this.attic) this.bw += sp * dt * ((BT().G.cho || {}).attic === 2 ? .8 : 1) * (1 - this.assist);
-    if (gap < 40) this.caught();
-    if (p.y > H + 300) this.fall();
-    // checkpoints & events
-    for (let i = this.cps.length - 1; i >= 0; i--) if (p.x > this.cps[i] && this.cp < i) { this.cp = i; if (bt.sub) bt.sub.set('roofCp', i); bt.AU.note && bt.AU.note('bell', 76, .05); }
-    if (p.x > 2450) this.tip('dj1', '前面这道缝太宽：起跳后在空中再按一次 空格，让 Dream 托你一把！');
-    if (p.x > 4000) this.tip('dj2', '台阶太高，一次跳不上去——跳起来后再按一次 空格（Dream 托举）。');
-    if (p.x > 10700 && !this.tips.has('attic')) { this.tips.add('attic'); this.atticScene(); }
-    if (p.x > 12750 && !this.rescueDone && !this.dreamHang) { this.dreamHang = true; bt.AU.sfx('crash'); bt.bark('啊——！我滑下去了！挂在檐沟上……钩索！选结实的那个！'); }
-    if (this.dreamHang && !this.rescueDone && this.rope && this.rope.sturdy && this.rope.x > 13000) { this.rescueDone = true; this.dreamHang = false; bt.bond(4); this.pop('抓住了！', '#9affb0'); bt.say(['yao|……你荡过来的时候，我真以为你要把我撞下去。', 'me|那你还抓那么紧。', 'yao|废话！……谢了。']); }
-    if (this.dreamHang && !this.rescueDone && p.x > 13450) { this.rescueDone = true; this.dreamHang = false; bt.bond(2); this.pop('拉上来了！', '#9affb0'); bt.bark('……谢了。下次能不能早点伸手！'); }
-    if (p.x > 14600 && !this.ended) this.finish();
-    // Dream runs ahead of you
-    const d = this.d; if (this.dreamHang) { d.x = 13350; d.y = 820; } else { const tx = p.x + 220; d.x += (tx - d.x) * Math.min(1, dt * 2.5); const q = this.plats.find(q => d.x > q.x && d.x < q.x + q.w && !q.broken); d.y += ((q ? q.y : p.y) - d.y) * Math.min(1, dt * 6); }
-  }
-  async caught() { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('crash'); this.cameras.main.flash(400, 255, 255, 255); await bt.fade(1, .3); if (!bt.alive(tok)) return; this.respawn(); await bt.fade(0, .3); bt.bark(bt.failLine()); await this.afterFail(); }
-  async fall() { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('hurt'); await bt.fade(1, .3); if (!bt.alive(tok)) return; this.respawn(); await bt.fade(0, .3); bt.bark('不是吧，这都能掉下去？'); await this.afterFail(); }
-  // nobody should be stuck on a roof: the storm slows down after each fail here, and after three Dream offers to carry you past
-  async afterFail() { const bt = BT(), tok = this.tok; if (this.failCp !== this.cp) { this.failCp = this.cp; this.fails = 0; } this.fails++; this.assist = Math.min(.45, this.fails * .12);
-    if (this.fails >= 3) { const last = this.cp >= this.cps.length - 1; const c = await bt.choose(['再试一次', last ? '让 Dream 拉我跑完最后一段' : '让 Dream 拉我跳过这一段']); if (!bt.alive(tok)) return;
-      if (c === 1) { this.fails = 0; this.assist = 0; if (last) { Object.assign(this.p, { x: 14560, y: 860, vx: 0, vy: 0, g: true }); this.bw = 13000; } else { this.cp++; this.respawn(); } bt.bark('抓紧我的手——走！'); } }
-    this.busy = false; }
-  respawn() { const x = this.cps[this.cp]; const q = this.plats.find(q => x >= q.x && x <= q.x + q.w) || this.plats[0]; Object.assign(this.p, { x, y: q.y, vx: 0, vy: 0, g: true, slide: 0 }); this.rope = null; this.bw = x - 1200 - this.fails * 250; this.mom = 1; this.combo = 0; this.plats.forEach(q => { q.broken = false; q.load = 0; }); this.hooks.forEach(h => { h.broken = false; h.hold = 0; }); this.drawStatic(); }
+  stumble(k: Kind) { const bt = BT(); this.inv = .8; bt.AU.sfx('hurt'); this.cameras.main.shake(180, .008);
+    this.chase++; this.chaseT = 7; this.stumbleT = 1;
+    if (this.chase >= 2) { this.caught(k === 'wall' ? '又撞上冰墙了——暴风雪追上来了！' : '连着撞了两次——暴风雪追上来了！'); return; }
+    bt.bark(k === 'chimney' ? '撞到烟囱了！暴风雪追近了——下次早点按 ↑。' : k === 'sign' ? '撞到招牌了！暴风雪追近了——下次按 ↓ 钻过去。' : '撞到冰墙了！暴风雪追近了——换道或按 E。'); }
+  async caught(why: string) { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; this.fails++; bt.AU.sfx('crash'); this.cameras.main.flash(400, 255, 255, 255);
+    await bt.say(['|' + why, 'yao|没事，这一段再来一次！']); if (!bt.alive(tok)) return; await bt.fade(1, .25); if (!bt.alive(tok)) return; this.startSection(this.sec); await bt.fade(0, .25); }
+  async sectionDone() { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('perfect', .5);
+    if (this.sec === 1) { await bt.fade(1, .4); if (!bt.alive(tok)) return; await bt.fade(0, .3); await this.atticScene(); if (!bt.alive(tok)) return; }
+    if (this.sec + 1 >= SECTIONS) { this.finish(); return; }
+    this.startSection(this.sec + 1); }
   async atticScene() {
-    BT().AU.sfx('creak');
-    const bt = BT(), tok = this.tok; this.attic = true;
+    const bt = BT(), tok = this.tok; this.attic = true; bt.AU.sfx('creak');
     await bt.say(['|一扇半开的天窗。你们钻进了一间堆满旧物的阁楼，暴风雪被关在了外面。', 'yao|……先喘口气。', '|角落里有个落满灰的八音盒，发条断了一半。', 'yao|我来上发条，你帮我按着节拍——它的齿轮卡住了。']); if (!bt.alive(tok)) return;
-    const hits = 8; await bt.say(['|她拧着发条，你扶着八音盒，一下、一下。']); if (!bt.alive(tok)) return;
-    await bt.say([hits >= 6 ? 'yao|……响了。是《平安夜》。' : 'yao|有点走调……不过它还是响了。', 'yao|今天是冬至吧。在我们那儿要吃饺子——「冬至不端饺子碗，冻掉耳朵没人管」。', 'yao|九月来了以后就没回过家。', '|阁楼角落有一本旧书，书签夹在一页插图上：两座摆钟挂在同一根木梁上。', 'yao|惠更斯，1665 年。挂在同一根梁上的两座钟，过一夜会自己对上节拍。耦合振子。', 'me|那一座钟自己走呢？', 'yao|有一点扰动就会越走越偏……最后停下来。', '|她把一只红手套塞给你。「借你的。到站再还。」']); if (!bt.alive(tok)) return;
-    // only time for one thing before the storm catches up — and each one changes a later lock / fight
+    await bt.say(['|她拧着发条，你扶着八音盒，一下、一下。']); if (!bt.alive(tok)) return;
+    await bt.say(['yao|……响了。是《平安夜》。', 'yao|今天是冬至吧。在我们那儿要吃饺子——「冬至不端饺子碗，冻掉耳朵没人管」。', 'yao|九月来了以后就没回过家。', '|阁楼角落有一本旧书，书签夹在一页插图上：两座摆钟挂在同一根木梁上。', 'yao|惠更斯，1665 年。挂在同一根梁上的两座钟，过一夜会自己对上节拍。耦合振子。', 'me|那一座钟自己走呢？', 'yao|有一点扰动就会越走越偏……最后停下来。', '|她把一只红手套塞给你。「借你的。到站再还。」']); if (!bt.alive(tok)) return;
     await bt.say(['|窗外的风声越来越近。', 'yao|它快追上来了。走之前……只来得及再做一件事。']); if (!bt.alive(tok)) return;
     { const c2 = await bt.choose(['用手机把八音盒的旋律录下来', '把书上那页「两座钟」拍下来', '先把天窗钉牢，拖住风雪']); if (!bt.alive(tok)) return; bt.G.cho = bt.G.cho || {}; bt.G.cho.attic = c2; bt.save();
       await bt.say([['yao|录好了。……以后想家的时候可以听。', 'yao|拍它干嘛？……算了，你们学机器人的就爱存资料。', 'yao|钉牢了！这下它至少得绕一会儿。'][c2]]); if (!bt.alive(tok)) return; }
-    bt.addClue('huygens'); bt.addMem('musicbox'); this.bw = this.p.x - ((bt.G.cho || {}).attic === 2 ? 2200 : 1300); this.attic = false; bt.bark('它又追上来了——走！');
+    bt.addClue('huygens'); bt.addMem('musicbox'); this.attic = false; bt.bark('它又追上来了——走！');
   }
   async finish() {
-    const bt = BT(), tok = this.tok; this.ended = true; this.busy = true; bt.addMem('bell'); bt.bond(2);
+    const bt = BT(), tok = this.tok; this.ended = true; this.busy = true; bt.addMem('bell'); bt.bond(2); if (this.shardN >= 5) bt.addAch('roofshard');
     await bt.cg('roof', 'Northern Quarter 的屋顶上，雪是横着飞的。整座城在脚下亮着。'); if (!bt.alive(tok)) return;
-    await bt.say(['|最后一个屋顶的尽头挂着一串小铃铛。Dream 顺手摘了下来。', 'yao|完美落地 ' + this.perfectN + ' 次。……可以啊，有点东西。', 'yao|前面就是 Deansgate。下面停着一架雪橇——']); if (!bt.alive(tok)) return; await bt.fade(1, .5); bt.nextCh(3);
+    await bt.say(['|最后一个屋顶的尽头挂着一串小铃铛。Dream 顺手摘了下来。', 'yao|一路捡了 ' + this.flakes + ' 片雪花、' + this.shardN + ' 块星星碎片。……可以啊，有点东西。', 'yao|前面就是 Deansgate。下面停着一架雪橇——']); if (!bt.alive(tok)) return; await bt.fade(1, .5); bt.nextCh(3);
   }
-  render() {
-    const g = this.g, p = this.p, t = this.time.now / 1000; g.clear();
-    for (const h of this.hooks) { if (h.broken) continue; g.fillStyle(h.sturdy ? 0x5a6a8a : 0xbfe8ff, 1).fillCircle(h.x, h.y, 16); if (!h.sturdy) g.fillStyle(0xe8f8ff, 1).fillTriangle(h.x - 10, h.y + 10, h.x + 10, h.y + 10, h.x, h.y + 70); else g.fillStyle(0x3a4a6a, 1).fillRect(h.x - 50, h.y - 8, 100, 10); if (!p.g && Math.hypot(h.x - p.x, h.y - p.y) < 420) g.lineStyle(3, 0xffd47a, .5 + .3 * Math.sin(t * 8)).strokeCircle(h.x, h.y, 30); }
-    for (const w of this.iceWalls as any[]) { if (!w.melted) { if (!w.spr && this.textures.exists('kIce')) w.spr = this.add.tileSprite(w.x - 40, w.y - 320, 80, 320, 'kIce').setOrigin(0, 0).setDepth(9).setTileScale(1.15); if (!w.spr) g.fillStyle(0xbfe8ff, .9).fillRoundedRect(w.x - 40, w.y - 320, 80, 320, 14); } else if (w.spr) { vfx(this, 'melt', w.x, w.y - 160, 1.4, 30); w.spr.destroy(); w.spr = null; } }
-    for (const s of this.shards) if (!s.got) { const b = Math.sin(t * 3 + s.x) * 8; g.fillStyle(0xffe7b0, .25).fillCircle(s.x, s.y + b, 34); g.fillStyle(0xffe7b0, 1).fillTriangle(s.x, s.y - 26 + b, s.x - 16, s.y + b, s.x + 16, s.y + b).fillTriangle(s.x, s.y + 26 + b, s.x - 16, s.y + b, s.x + 16, s.y + b); }
-    if (this.rope) g.lineStyle(5, 0xd8c08a, 1).lineBetween(this.rope.x, this.rope.y, p.x, p.y - 60);
-    // blizzard wall
-    g.fillStyle(0xf4f8ff, .92).fillRect(this.bw - 3000, -400, 3000, H + 800); for (let i = 0; i < 30; i++) g.fillStyle(0xffffff, .6).fillCircle(this.bw + Math.sin(t * 3 + i) * 60, (i * 97 + t * 400) % (H + 400) - 200, 30 + (i % 4) * 10);
-    p.spr.setPosition(p.x, p.y).setFlipX(p.face < 0).setScale(p.slide > 0 ? 1.3 : 1, p.slide > 0 ? .5 : 1).setAngle(this.rope ? Phaser.Math.RadToDeg(-this.ang) * .5 : 0);
-    this.d.spr.setPosition(this.d.x, this.d.y).setAngle(this.dreamHang ? Math.sin(t * 6) * 8 : 0);
-    const hg = this.hud.g; hg.clear(); hg.fillStyle(0x1a1030, .7).fillRect(40, 90, 400, 14); hg.fillStyle(0xffd47a, 1).fillRect(40, 90, 400 * (this.mom - 1) / .7, 14);
-    const gap = Math.max(0, p.x - this.bw); hg.fillStyle(0x1a1030, .7).fillRect(1480, 40, 400, 14); hg.fillStyle(gap < 500 ? 0xff5a5a : 0xeef4ff, 1).fillRect(1480, 40, 400 * Math.min(1, gap / 2000), 14);
-    this.hud.t.setText(`速度动量 ×${this.mom.toFixed(2)}${this.combo > 1 ? '   连续完美 ' + this.combo : ''}${' '.repeat(60)}暴风雪距离`);
+  // ----- drawing: a road-style projection, the camera just behind and above you -----
+  P(lx: number, h: number, z: number) { const s = CAM / (z + CAM); return { x: 960 + lx * LW * s, y: HOR + (GY - HOR) * s - h * 260 * s, s }; }
+  draw() {
+    const g = this.g; g.clear(); const t = this.tm;
+    // roof surface: three lanes, tiles scrolling towards you
+    const far = this.P(0, 0, 70); g.fillStyle(0x3a3060, 1).fillRect(0, HOR, 1920, 1080 - HOR);
+    const quad = (z0: number, z1: number, col: number, a = 1, w = 1.6) => { const a0 = this.P(-w, 0, z0), b0 = this.P(w, 0, z0), a1 = this.P(-w, 0, z1), b1 = this.P(w, 0, z1); g.fillStyle(col, a).fillPoints([{ x: a0.x, y: a0.y }, { x: b0.x, y: b0.y }, { x: b1.x, y: b1.y }, { x: a1.x, y: a1.y }], true); };
+    quad(-1, 70, 0x6a5a8a); void far;
+    const off = (this.dist % 4); for (let z = -off; z < 70; z += 4) quad(z, z + 2, 0x5a4a7a, .8);
+    g.lineStyle(3, 0xd8d0ff, .35); for (const l of [-.5, .5]) { const a = this.P(l, 0, -1), b = this.P(l, 0, 70); g.lineBetween(a.x, a.y, b.x, b.y); }
+    // roof edges with snow
+    for (const sd of [-1, 1]) { const a = this.P(sd * 1.6, 0, -1), b = this.P(sd * 1.6, 0, 70); g.lineStyle(10, 0xf4f8ff, .9).lineBetween(a.x, a.y, b.x, b.y); }
+    // obstacles, far to near
+    const sorted = this.obs.filter(o => o.z > -2 && o.z < 70).sort((a, b) => b.z - a.z);
+    for (const o of sorted) {
+      if (o.k === 'gap') { quad(Math.max(-1, o.z), o.z + o.len, 0x0a0820); for (let i = 0; i < 6; i++) { const p = this.P(-1.4 + i * .56, -2, o.z + o.len * .6); g.fillStyle(0xffd87a, .5).fillCircle(p.x, p.y, 6 * p.s); } continue; }
+      const box = (x0: number, x1: number, h0: number, h1: number, z0: number, z1: number, front: number, top: number, a = 1) => {
+        const A = this.P(x0, h1, z0), B = this.P(x1, h1, z0), C = this.P(x1, h0, z0), D = this.P(x0, h0, z0), A2 = this.P(x0, h1, z1), B2 = this.P(x1, h1, z1);
+        g.fillStyle(top, a).fillPoints([{ x: A.x, y: A.y }, { x: B.x, y: B.y }, { x: B2.x, y: B2.y }, { x: A2.x, y: A2.y }], true); g.fillStyle(front, a).fillRect(D.x, A.y, C.x - D.x, D.y - A.y); return { A, C, D }; };
+      const L = o.lane, x0 = L - .42, x1 = L + .42;
+      if (o.k === 'chimney') { const r = box(x0 + .08, x1 - .08, 0, .5, o.z, o.z + .9, 0xa84a3a, 0xd8d8e8); g.lineStyle(Math.max(1, 3 * r.A.y / 900), 0x7a3428, .8); for (let i = 1; i < 3; i++) { const y = r.A.y + (r.D.y - r.A.y) * i / 3; g.lineBetween(r.D.x, y, r.C.x, y); } }
+      else if (o.k === 'sign') { const top = this.P(L, 1.7, o.z), bot = this.P(L, .75, o.z), s = top.s; g.lineStyle(Math.max(2, 8 * s), 0x3a3a4a, 1).lineBetween(this.P(x0, 0, o.z).x, this.P(x0, 0, o.z).y, this.P(x0, 1.8, o.z).x, this.P(x0, 1.8, o.z).y).lineBetween(this.P(x1, 0, o.z).x, this.P(x1, 0, o.z).y, this.P(x1, 1.8, o.z).x, this.P(x1, 1.8, o.z).y);
+        g.fillStyle(0xff4a6a, 1).fillRoundedRect(this.P(x0, 0, o.z).x, top.y, this.P(x1, 0, o.z).x - this.P(x0, 0, o.z).x, bot.y - top.y, 10 * s); g.fillStyle(0xffe7b0, 1).fillRect(this.P(x0 + .12, 0, o.z).x, top.y + (bot.y - top.y) * .35, (this.P(x1, 0, o.z).x - this.P(x0, 0, o.z).x) * .7, (bot.y - top.y) * .3); }
+      else if (o.k === 'wall') { if (!o.melted) { box(x0, x1, 0, 2.1, o.z, o.z + .5, 0x9fd8f8, 0xd8f2ff, .85); const p = this.P(L, 1.6, o.z); g.fillStyle(0xffffff, .7).fillCircle(p.x - 20 * p.s, p.y, 10 * p.s); } }
+      else if (o.k === 'flake') { const p = this.P(L, .5 + Math.sin(t * 4 + o.z) * .05, o.z), r = 16 * p.s; g.lineStyle(Math.max(1, 4 * p.s), 0xffffff, 1); for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3 + t; g.lineBetween(p.x - Math.cos(a) * r, p.y - Math.sin(a) * r, p.x + Math.cos(a) * r, p.y + Math.sin(a) * r); } }
+      else if (o.k === 'shard') { const p = this.P(L, 1.25, o.z), r = 26 * p.s; g.fillStyle(0xffe7b0, .3).fillCircle(p.x, p.y, r * 1.6); g.fillStyle(0xffe7b0, 1).fillTriangle(p.x, p.y - r, p.x - r * .6, p.y, p.x + r * .6, p.y).fillTriangle(p.x, p.y + r, p.x - r * .6, p.y, p.x + r * .6, p.y); }
+    }
+    // you and Dream (she runs half a step behind, in the next lane)
+    const me = this.P(this.lx, this.h, 0), dl = this.lx >= 0 ? this.lx - .9 : this.lx + .9, dp = this.P(dl, 0, 1.4);
+    g.fillStyle(0x000000, .25).fillEllipse(this.P(this.lx, 0, 0).x, this.P(this.lx, 0, 0).y, 120, 26);
+    this.me.setPosition(me.x, me.y).setScale(this.slide > 0 ? 1.25 : 1, this.slide > 0 ? .55 : 1).setAlpha(this.inv > 0 && Math.floor(t * 12) % 2 === 0 ? .5 : 1).setAngle(this.stumbleT > 0 ? Math.sin(t * 30) * 8 : 0);
+    this.dr.setPosition(dp.x, dp.y + Math.abs(Math.sin(t * 10)) * -6).setScale(dp.s).setDepth(39);
+    // the blizzard right behind you: closer after each stumble
+    const close = this.chase > 0 ? 1 : 0, edge = 1080 - (close ? 130 : 50) - Math.sin(t * 2) * 10;
+    g.fillStyle(0xf4f8ff, close ? .55 : .35).fillRect(0, edge, 1920, 1080 - edge); for (let i = 0; i < 24; i++) g.fillStyle(0xffffff, .5).fillCircle((i * 97 + t * 300) % 1960 - 20, edge + Math.sin(t * 3 + i) * 20, 30 + (i % 4) * 10);
+    // hud (top left, clear of the key legend)
+    const goal = (this as any).goal || SECLEN, pct = Math.min(1, this.dist / goal);
+    this.hud.t.setText(`第 ${this.sec + 1} / ${SECTIONS} 段  ${Math.round(pct * 100)}%    雪花 ${this.flakes}    星星碎片 ${this.shardN} / 5\nDream 烧冰：${this.fireCd > 0 ? Math.ceil(this.fireCd) + ' 秒' : '可用（E）'}${this.chase ? '    暴风雪追近了！别再撞了' : ''}`);
+    g.fillStyle(0x1a1030, .7).fillRect(40, 104, 460, 12); g.fillStyle(0xffd47a, 1).fillRect(40, 104, 460 * pct, 12);
   }
 }
