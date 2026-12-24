@@ -142,6 +142,7 @@ export class Sled extends Phaser.Scene {
     await ruleCard('sled', ['雪橇上，你负责路面，Dream 负责障碍。', '灰色的泥雪会把雪橇拖慢。按 J，把前方的泥雪冻成冰路：更快，但转弯更滑。', '冰洞里的冰墙撞上会翻车。按 E，Dream 会提前把它烧开。', '冻哪一段、什么时候让 Dream 出手，就是这条赛道的路线策略。']); if (!bt.alive(tok)) return; this.duo.setVisible(true);
     bt.hint('<kbd>←→</kbd> 转向 · <kbd>↑</kbd> 蹬地加速 · <kbd>↓</kbd> 刹车 · 转弯时按住 <kbd>K</kbd> 漂移攒加速 · 擦过障碍也能加速 · <kbd>J</kbd> 冻住泥雪变冰路 · <kbd>E</kbd> Dream 融冰墙', 9);
     this.busy = false;
+    { const s0 = bt.sub ? (bt.sub.get('sledStage') | 0) : 0; if (s0 > 0 && this.stageStart[s0] !== undefined) { this.pos = this.stageStart[s0] * SEG; bt.bark('接着滑第 ' + (s0 + 1) + ' 段！'); } }
   }
 
   // ---------- update ----------
@@ -243,7 +244,7 @@ export class Sled extends Phaser.Scene {
     if (seg.ev === 'finish') this.finish();
   }
   async nextStage(n: number) {
-    const bt = BT(), tok = this.tok; this.stage = n; this.busy = true; this.integ = Math.min(1, this.integ + .45); bt.AU.sfx('gate');
+    const bt = BT(), tok = this.tok; this.stage = n; if (bt.sub) bt.sub.set('sledStage', n); this.busy = true; this.integ = Math.min(1, this.integ + .45); bt.AU.sfx('gate');
     const lines = ['', 'yao|雪橇修好一点了。前面是冰湖——地面很滑，漂移会更容易，也更难控制。', 'yao|冰洞里很暗。看到冰墙就按 E，我融开它。', 'yao|后面那是……雪崩！别停！它会越来越快！', 'yao|峡谷！冲上跳台就飞过去，在空中用 ↑↓ 把雪橇放平！'];
     await bt.card('STAGE ' + (n + 1), STAGES[n].name, GOALS[n], 3.2); if (!bt.alive(tok)) return;
     await bt.say([lines[n]]); if (!bt.alive(tok)) return;
