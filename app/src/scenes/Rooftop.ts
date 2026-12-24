@@ -18,7 +18,7 @@ export class Rooftop extends Phaser.Scene {
   p: any; d: any; keys: any; g!: Phaser.GameObjects.Graphics; st!: Phaser.GameObjects.Graphics; bw = -900; mom = 1; combo = 0; busy = true; air = 0; dash = 1; rope: Hook | null = null; ang = 0; angV = 0; ropeL = 0; landBuf = 0; perfectN = 0; prevHeld: Record<string, boolean> = {}; hud: any = {}; attic = false; rescueDone = false; dreamHang = false; cp = 0; ended = false; tips = new Set<string>(); avgV = 0;
 
   create() {
-    const bt = BT(); this.tok = bt.tok(); makeTownTextures(this);
+    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '跳', shoot: '钩索', dash: '冲刺', act: '托举', throw: '冰桥', finisher: null, tactic: null, swap: null, swappos: null }); this.tok = bt.tok(); makeTownTextures(this);
     Object.assign(this, { bw: -900, mom: 1, combo: 0, busy: true, rope: null, perfectN: 0, attic: false, rescueDone: false, dreamHang: false, cp: 0, ended: false, plats: [], walls: [], hooks: [], pipes: [], winds: [], iceWalls: [] }); this.tips.clear();
     this.build();
     this.cameras.main.setBounds(0, -400, LEN, H + 400);

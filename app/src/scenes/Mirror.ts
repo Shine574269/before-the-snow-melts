@@ -24,7 +24,7 @@ export class Mirror extends Phaser.Scene {
   g!: Phaser.GameObjects.Graphics; ps!: Phaser.GameObjects.Image; ds!: Phaser.GameObjects.Image; es!: Phaser.GameObjects.Image; hud!: Phaser.GameObjects.Text; keys: any;
 
   create() {
-    const bt = BT(); this.tok = bt.tok(); makeTownTextures(this); this.lv = 0;
+    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '切换', shoot: null, dash: '撤销', act: '录制', throw: '重来', finisher: null, tactic: null, swap: null, swappos: null }); this.tok = bt.tok(); makeTownTextures(this); this.lv = 0;
     this.add.rectangle(0, 0, 1920, 1080, 0x1a1238).setOrigin(0).setDepth(-10);
     for (let i = 0; i < 40; i++) this.add.circle(Phaser.Math.Between(0, 1920), Phaser.Math.Between(0, 1080), Phaser.Math.Between(1, 3), 0xffe7b0, .5).setDepth(-9);
     this.g = this.add.graphics();
@@ -47,7 +47,7 @@ export class Mirror extends Phaser.Scene {
     this.busy = true; this.place(true);
     await bt.card('LAYER ' + (i + 1), this.L.name, '', 1.6); if (!bt.alive(tok)) return;
     await bt.say(LINES[i]); if (!bt.alive(tok)) return;
-    bt.hint(this.L.tip + '<br><kbd>方向键</kbd> 移动 · <kbd>Z</kbd> 撤销 · <kbd>R</kbd> 重来' + (this.L.rule === 'switch' || this.L.rule === 'elem' ? ' · <kbd>空格</kbd> 切换' : '') + (this.L.rule === 'echo' ? ' · <kbd>E</kbd> 录制 / 回溯' : ''), 12);
+    bt.hint(this.L.tip + '<br><kbd>方向键</kbd> 移动 · <kbd>Z</kbd> 撤销 · <kbd>R</kbd> 重来（触屏：冲刺 = 撤销，雪球 = 重来）' + (this.L.rule === 'switch' || this.L.rule === 'elem' ? ' · <kbd>空格</kbd> 切换' : '') + (this.L.rule === 'echo' ? ' · <kbd>E</kbd> 录制 / 回溯' : ''), 12);
     this.busy = false;
   }
   find(g: string[], c: string): V { for (let y = 0; y < g.length; y++) { const x = g[y].indexOf(c); if (x >= 0) return [x, y]; } return [0, 0]; }
@@ -110,8 +110,8 @@ export class Mirror extends Phaser.Scene {
       if (just) { this.act(dir); this.rep = .28; this.heldDir = dir; } else if (down && this.heldDir === dir) { this.rep -= dms / 1000; if (this.rep <= 0) { this.rep = .13; this.act(dir); } } else if (!down && this.heldDir === dir) this.heldDir = ''; }
     if ((JD(k.SPACE) || this.edge('jump')) && (this.L.rule === 'switch' || this.L.rule === 'elem')) { this.ctrl = 1 - this.ctrl; bt.AU.sfx('blip', 1200); }
     if (JD(k.E) || this.edge('act')) this.toggleRecord();
-    if (JD(k.Z)) this.undo();
-    if (JD(k.R)) { this.load2(); }
+    if (JD(k.Z) || this.edge('dash')) this.undo();
+    if (JD(k.R) || this.edge('throw')) { this.load2(); }
   }
   load2() { this.gl = this.L.L.slice(); this.gr = this.L.R.slice(); this.p = this.find(this.gl, 'P'); this.d = this.find(this.gr, 'P'); this.moves = 0; this.hist = []; this.echo = null; this.rec = { on: false, start: null, moves: [] }; this.latched = false; this.es.setVisible(false); this.ctrl = 0; this.place(true); }
   px(side: number, v: V) { return { x: GX[side] + v[0] * T + T / 2, y: GY + v[1] * T + T / 2 }; }

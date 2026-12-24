@@ -18,7 +18,7 @@ export class Town extends Phaser.Scene {
   state = 'arrive'; busy = true; obj!: Phaser.GameObjects.Text; prompt!: Phaser.GameObjects.Text; tram: any; bees = 0; mini: any = null; prevHeld: Record<string, boolean> = {};
 
   create() {
-    const bt = BT(); this.tok = bt.tok(); makeTownTextures(this);
+    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '跳', shoot: '射击 / 投', dash: '换弹', act: '互动', throw: null, finisher: null, tactic: '切换', swap: null, swappos: null }); this.tok = bt.tok(); makeTownTextures(this);
     Object.assign(this, { state: 'arrive', busy: true, bees: 0, mini: null, solid: [], npcs: [], props: [] });
     this.lightQ = []; this.cameras.main.setBounds(0, 0, WW, WH).setBackgroundColor('#0b1440');
     this.add.tileSprite(0, 0, WW, WH, 'tSnow').setOrigin(0).setDepth(-100);
@@ -211,9 +211,9 @@ class RingToss {
     const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown, bt = BT(); this.tm += dt;
     for (const p of this.pegs) if (p.mv) p.x = Math.sin(this.tm * 1.3) * .32;
     if (!this.fly && !this.done && this.turn === 'me') {
-      if (k.LEFT.isDown || k.A.isDown) this.aim = Math.max(-1, this.aim - dt * .8); if (k.RIGHT.isDown || k.D.isDown) this.aim = Math.min(1, this.aim + dt * .8);
-      if (JD(k.UP) || JD(k.W)) this.spin = Math.min(1, this.spin + .5); if (JD(k.DOWN) || JD(k.S)) this.spin = Math.max(-1, this.spin - .5);
-      if (JD(k.ONE)) this.big = true; if (JD(k.TWO) && this.ringsSmall > 0) this.big = false;
+      if (k.LEFT.isDown || k.A.isDown || bt.held('left')) this.aim = Math.max(-1, this.aim - dt * .8); if (k.RIGHT.isDown || k.D.isDown || bt.held('right')) this.aim = Math.min(1, this.aim + dt * .8);
+      if (JD(k.UP) || JD(k.W) || this.s.edge('up')) this.spin = Math.min(1, this.spin + .5); if (JD(k.DOWN) || JD(k.S) || this.s.edge('down')) this.spin = Math.max(-1, this.spin - .5);
+      if (JD(k.ONE)) this.big = true; if (JD(k.TWO) && this.ringsSmall > 0) this.big = false; if (this.s.edge('tactic')) this.big = !this.big || this.ringsSmall <= 0;
       const hold = k.J.isDown || k.SPACE.isDown || bt.held('shoot') || bt.held('jump');
       if (hold) { this.charging = true; this.power = (Math.sin(this.tm * 3.2) + 1) / 2; }
       else if (this.charging) { this.charging = false; this.throw('me', this.aim * .55, .18 + this.power * .78, this.spin, this.big); }
@@ -315,9 +315,9 @@ class Gallery {
     const s = this.s, k = s.keys, JD = Phaser.Input.Keyboard.JustDown, bt = BT(); if (this.done) return;
     this.t -= dt; this.cd -= dt; this.recoil = Math.max(0, this.recoil - dt * 1.6); this.spawnT -= dt;
     if (this.rel > 0) { this.rel -= dt; if (this.rel <= 0) { const need = this.mag[this.wp] - this.ammo[this.wp], got = Math.min(need, this.reserve); this.ammo[this.wp] += got; this.reserve -= got; } }
-    const sp = 900 * dt; if (k.LEFT.isDown || k.A.isDown) this.cx -= sp; if (k.RIGHT.isDown || k.D.isDown) this.cx += sp; if (k.UP.isDown || k.W.isDown) this.cy -= sp; if (k.DOWN.isDown || k.S.isDown) this.cy += sp;
+    const sp = 900 * dt; if (k.LEFT.isDown || k.A.isDown || bt.held('left')) this.cx -= sp; if (k.RIGHT.isDown || k.D.isDown || bt.held('right')) this.cx += sp; if (k.UP.isDown || k.W.isDown || bt.held('up')) this.cy -= sp; if (k.DOWN.isDown || k.S.isDown || bt.held('down')) this.cy += sp;
     this.cx = Phaser.Math.Clamp(this.cx, 0, 1920); this.cy = Phaser.Math.Clamp(this.cy, 120, 960);
-    if (JD(k.ONE)) this.wp = 0; if (JD(k.TWO)) this.wp = 1; if (JD(k.THREE)) this.wp = 2; if (JD(k.R)) this.reload();
+    if (JD(k.ONE)) this.wp = 0; if (JD(k.TWO)) this.wp = 1; if (JD(k.THREE)) this.wp = 2; if (s.edge('tactic')) this.wp = (this.wp + 1) % 3; if (JD(k.R) || s.edge('dash')) this.reload();
     if (k.J.isDown || bt.held('shoot')) { if (this.wp === 1 || JD(k.J)) this.fire(); }
     if (this.spawnT <= 0) { this.spawnT = Phaser.Math.FloatBetween(.35, .8); this.spawn(); }
     for (const t of this.tg) { t.x += t.v * dt; t.ang += dt * 2.2; } this.tg = this.tg.filter(t => !t.dead && t.x > -120 && t.x < 2040);

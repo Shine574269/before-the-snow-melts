@@ -6,7 +6,7 @@ const DRANK={story:0,normal:1,hard:2};
 // a run is ranked at the easiest difficulty it was ever played on, so switching mid-run can't game the board
 function runDiff(){return (G.run&&G.run.diff)||G.diff||'normal'}
 function noteDiff(){if(!G.run)return;const d=G.diff||'normal';if(!G.run.diff||DRANK[d]<DRANK[G.run.diff])G.run.diff=d;save()}
-function runReset(){G.run={play:0,perf:0,joints:0,full:true,diff:G.diff||'normal'};G.skills=[];G.skillLv={};G.bond=0;G.bestRank=0;G.coins=0;G.items=[];G.q={};G.food={};G.testimony=[];G.cho={};G.eq={};G.chSnap=null;G.harmony=0;G.duets=0;save()}
+function runReset(){G.run={play:0,perf:0,joints:0,full:true,diff:G.diff||'normal'};G.skills=[];G.skillLv={};G.bond=0;G.bestRank=0;G.coins=0;G.items=[];G.q={};G.food={};G.testimony=[];G.cho={};G.eq={};G.chSnap=null;G.harmony=0;G.duets=0;G.jr=jrNew();G.jrStart=null;save()}
 function runScore(){const r=G.run||{play:0,perf:0,joints:0},mem=G.mem.length,fails=G.fails||0;
  const parts=[['难度 · '+(DIFF[runDiff()]||DIFF.normal).n+'（按整局最低难度计榜）',0],['基础分',5000],['纪念品 ×'+mem,mem*500],['完美同步 ×'+r.perf,r.perf*120],['同步合击 ×'+r.joints,r.joints*40],['线索 ×'+(G.clues||[]).length,(G.clues||[]).length*250],['隐藏成就 ×'+(G.ach||[]).length,(G.ach||[]).length*300],['推理正确 ×'+((G.run&&G.run.deduce)||0),((G.run&&G.run.deduce)||0)*300],['记忆锁',((G.run&&G.run.memg)||0)*100],['用时奖励',Math.round(1000*Math.exp(-(r.play||0)/3600))],['击败敌人',Math.round(((G.run&&G.run.pts)||0)/2)],['射击摊',Math.round(((G.run&&G.run.shoot)||0)/5)],['了解 Dream '+((G.run&&G.run.quiz)||0)+'/6',((G.run&&G.run.quiz)||0)*150],['失误 ×'+fails,-Math.min(3000,fails*60)]];
  return{parts,total:Math.max(0,parts.reduce((a,p)=>a+p[1],0)),mins:Math.round(r.play/60)}}

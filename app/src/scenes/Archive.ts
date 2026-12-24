@@ -23,7 +23,7 @@ const LINKS: [string, string, string][] = [
 export class Archive extends Phaser.Scene {
   constructor() { super('Archive'); }
   tok = 0; c!: Phaser.GameObjects.Container; keys: any; prevHeld: Record<string, boolean> = {}; q: string | null = null;
-  create() { const bt = BT(); this.tok = bt.tok(); this.keys = this.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,J,E,SPACE,ENTER,ONE,TWO,THREE,FOUR', false); this.add.rectangle(0, 0, W, H, 0x2a1a24).setOrigin(0); this.run(); }
+  create() { const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '确定', shoot: null, dash: null, act: '确定', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); this.tok = bt.tok(); this.keys = this.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,J,E,SPACE,ENTER,ONE,TWO,THREE,FOUR', false); this.add.rectangle(0, 0, W, H, 0x2a1a24).setOrigin(0); this.run(); }
   snap(k: string) { const key = 'snap_' + k; if (!this.textures.exists(key)) { const cv = BT().memSnap(k); this.textures.addCanvas(key, cv); } return key; }
   // taps on cards / lanes queue an action, so every lock works on a phone too
   tap(o: any, fn: () => void) { o.setInteractive({ useHandCursor: true }).on('pointerdown', fn); }

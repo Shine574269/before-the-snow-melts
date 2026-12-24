@@ -9,7 +9,7 @@ export class Dawn extends Phaser.Scene {
   constructor() { super('Dawn'); }
   tok = 0; g!: Phaser.GameObjects.Graphics; fx!: Phaser.GameObjects.Graphics; me!: Phaser.GameObjects.Image; yao!: Phaser.GameObjects.Image; train = { x: 2400, tx: 2400, v: 0, out: false }; flash = 0; stay = false; stayT = 0; lineT = 14; sun = 0; flakes: any[] = [];
   create() {
-    const bt = BT(); this.tok = bt.tok(); makeTownTextures(this); Object.assign(this, { train: { x: 2400, tx: 2400, v: 0, out: false }, flash: 0, stay: false, sun: 0 });
+    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: null, shoot: null, dash: null, act: '相册', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); this.tok = bt.tok(); makeTownTextures(this); Object.assign(this, { train: { x: 2400, tx: 2400, v: 0, out: false }, flash: 0, stay: false, sun: 0 });
     this.g = this.add.graphics(); this.fx = this.add.graphics().setDepth(40);
     this.me = this.add.image(-120, GY, bt.G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .92).setScale(1.5).setDepth(20);
     this.yao = this.add.image(-260, GY, 'tDream').setOrigin(.5, .92).setScale(1.5).setDepth(20);
@@ -24,7 +24,13 @@ export class Dawn extends Phaser.Scene {
     { const m = (bt.G.cho || {}).meet ?? 0; await bt.cg('dawn', ['天亮了。两个人的步子，不知道什么时候变成了一样的。', '天亮了。谁也没认输，但两个人都知道，今晚是平手。', '天亮了。一整晚，你们都在确认对方有没有站稳。'][m] || '天亮了。'); } if (!ok()) return;
     this.tweens.add({ targets: this.me, x: 980, duration: 4200 }); this.tweens.add({ targets: this.yao, x: 1080, duration: 4400 }); await this.wait(4.6); if (!ok()) return;
     this.me.y = GY - 18; this.yao.y = GY - 18;
-    await bt.say(['|Piccadilly 站。危机解除了，雪变得很轻，像是不舍得落地。', 'yao|调度员说，列车二十分钟后重新发车。', 'yao|我们终于有时间坐下来了。', 'me|今晚好长。', 'yao|嗯。跑过了屋顶，坐过了雪橇，还把市政厅的大钟敲醒了。', 'yao|这些写进 CPD 报告里，老师会信吗？', 'yao|要看看吗？我们一路留下的东西。']); if (!ok()) return;
+    await bt.say(['|Piccadilly 站。危机解除了，雪变得很轻，像是不舍得落地。', 'yao|调度员说，列车二十分钟后重新发车。', 'yao|我们终于有时间坐下来了。', 'me|今晚好长。', 'yao|嗯。跑过了屋顶，坐过了雪橇，还把市政厅的大钟敲醒了。', 'yao|这些写进 CPD 报告里，老师会信吗？', 'yao|要看看吗？我们一路留下的东西。']);
+    { const J = bt.jr ? bt.jr.state() : null; if (J && J.log && J.log.length) { const late = J.t - bt.jr.DEADLINE, L: string[] = [];
+      if (late <= 0) L.push(`yao|现在是 ${bt.jr.clock(J.t)}。……我们真的赶上了。`, 'me|还早了 ' + (-late) + ' 分钟。', 'yao|04:08。你知道吗，四月八号是我的生日。', 'yao|今晚的终点线，刚好是我的生日。……好像是故意的一样。');
+      else if (late <= 40) L.push(`yao|${bt.jr.clock(J.t)}……晚了一点点。`, 'yao|幸好今晚所有的车都晚点了。这大概是曼彻斯特唯一一次准点地晚点。');
+      else L.push('yao|我的那班车，早就开走了吧。', 'me|……对不起。路上耽误太久了。', 'yao|道什么歉。调度员说雪天会加开一班。', 'yao|而且，比起准点到站，我更想要今晚这样的一路。');
+      const gs = Object.values(J.grades || {}) as number[]; if (gs.length >= 6 && gs.every(g => g >= 2)) L.push('yao|说起来，今晚每一关我们都打得很漂亮。', 'me|搭档好。'); if ((J.minWarm ?? 80) < 20) L.push('yao|你的手还是冰的。……来，暖宝宝分你一个。');
+      await bt.say(L); if (!ok()) return; } } if (!ok()) return;
     await bt.openAlbum(); if (!ok()) return;
     await bt.say(['yao|……原来才过去了几个小时。']); if (!ok()) return;
     if ((bt.G.mem || []).includes('soup')) { await bt.say(['yao|对了，还有这个。', '|她从背包里拿出保温杯，倒了两小杯。还是温的。', 'yao|……咦？怎么只剩甜味了？', 'me|其他味道，路上都尝过了吧。']); if (!ok()) return; }
