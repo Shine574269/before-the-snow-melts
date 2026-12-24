@@ -53,7 +53,7 @@ function Ch5(){
   // abilities learned in the undercroft follow you here
   if(skLv('shield')){S.gloveCd=Math.max(6,13-skLv('shield')*2);S.glove=1;buffs.push('余温手套：每 '+S.gloveCd+' 秒挡下一次伤害')}
   if(skLv('reso')){S.bspd=Math.max(.68,(S.bspd||1)*(1-.08*skLv('reso')));buffs.push('时空共振：弹幕变慢')}
-  if(skLv('rewind'))buffs.push('0408 怀表：倒下时时间倒回一次');if(skLv('ember'))buffs.push('永冬提灯：倒下时被 Dream 拉起来一次');
+  if(skLv('rewind'))buffs.push('外婆的怀表：倒下时时间倒回一次');if(skLv('ember'))buffs.push('永冬提灯：倒下时被 Dream 拉起来一次');
   if(skLv('phoenix')){S.phx=0;buffs.push('凤凰突袭：蓄满后按 E 发动')}
   {const bd=G.bond||0;if(bd>0){S.jmul=(S.jmul||1)*(1+bd/200);buffs.push('默契 '+Math.round(bd)+'：合击伤害 +'+Math.round(bd/2)+'%')}}
   SH.hp=SH.max;S.buffs=buffs;await card('SHARED HEARTBEAT','两个人，一条生命值','One heartbeat, two lives',2.4);if(!alive(tok))return;
@@ -71,7 +71,7 @@ function Ch5(){
  async function finale(){S.ctrlB=false;S.phase=4;const tok=sceneTok;S.slow=1;
   beams.push({t:.9,big:1});AU.sfx('joint',1.4);cam.shake=12;await wait(.5);await fade(1,.25,'#ffffff');B.dead=1;bul.length=0;emit.length=0;HB.stop();if(!alive(tok))return;
   await wait(1.4);if(!alive(tok))return;AU.sfx('toll');await wait(.6);AU.play('resolve',3);SNOW.wind=-6;SNOW.fall=.6;SNOW.dens=.6;await fade(0,2.2,'#ffffff');
-  await say(['|钟声重新响了起来。一下，又一下，和心跳一样的节奏。','yao|……我们，还活着？','me|嗯。两个人都在。','yao|你的手在抖。','me|你的也是。','yao|……哈哈。','|钟芯的碎片落在雪地上，还带着一点温度。','|Dream 口袋里那块停在 04:08 的怀表，滴答一声，重新走了起来。','yao|……它动了。','yao|我想起来了。九月刚到曼城的那个凌晨，四点零八分，我拖着行李箱，一个人站在 Albert Square。','yao|我对钟楼说：「要是时间停下来就好了。那样我就不算一个人来到这座城市，只是……还没开始。」','yao|今晚在烟花底下，我又说了一遍。','me|钟听见了。','yao|一座钟自己走，会越走越偏，然后停下。一个人也是。','yao|所以它要两个人的心跳——像惠更斯挂在同一根梁上的那两座钟。','me|那你手里的火呢？','yao|大概是今晚那些事吧。汤、雪球、音乐会、烟花……它们让我的手一直是热的。','yao|谢谢你今晚陪我把时间修好，搭档。']);
+  await say(['|钟声重新响了起来。一下，又一下，和心跳一样的节奏。','yao|……我们，还活着？','me|嗯。两个人都在。','yao|你的手在抖。','me|你的也是。','yao|……哈哈。','|钟芯的碎片落在雪地上，还带着一点温度。','|Dream 口袋里那块停在 03:17 的怀表，滴答一声，重新走了起来。','yao|……它动了。','yao|我想起来了。九月刚到曼城的那个凌晨，三点十七分，我拖着行李箱，一个人站在 Albert Square。','yao|我对钟楼说：「要是时间停下来就好了。那样我就不算一个人来到这座城市，只是……还没开始。」','yao|今晚在烟花底下，我又说了一遍。','me|钟听见了。','yao|一座钟自己走，会越走越偏，然后停下。一个人也是。','yao|所以它要两个人的心跳——像惠更斯挂在同一根梁上的那两座钟。','me|那你手里的火呢？','yao|大概是今晚那些事吧。汤、雪球、音乐会、烟花……它们让我的手一直是热的。','yao|谢谢你今晚陪我把时间修好，搭档。']);
   addMem('heart');bond(10);await wait(1.2);nextCh(9)}
  // ---- update ----
  S.update=function(dt){S.t+=dt;B.t+=dt*S.slow;HB.pollP();

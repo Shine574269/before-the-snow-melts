@@ -1,7 +1,7 @@
 // ===== the mystery thread: clues, the memory lock, the deduction, beat calibration =====
 const CLUE={
  legend:{n:'钟楼的传说',d:'Oxford Road 站的告示栏：冬至最长的夜里，若市政厅钟楼的大钟停止跳动，曼彻斯特将被大雪永远掩埋。'},
- watch:{n:'停住的怀表',d:'Dream 的怀表是外婆送的礼物，九月刚到曼城的第一个凌晨停在了 04:08，再也没走过。她说「坏了，懒得修」。'},
+ watch:{n:'停住的怀表',d:'Dream 的怀表是外婆送的礼物，九月刚到曼城的第一个凌晨停在了 03:17，再也没走过。她说「坏了，懒得修」。'},
  huygens:{n:'惠更斯的两座钟',d:'阁楼里的旧书，1665 年：两座摆钟挂在同一根木梁上，过一夜会自己对上节拍。Dream：耦合振子。一座钟自己走，有一点扰动就会越走越偏，最后停下。'},
  fire:{n:'Dream 手心的火',d:'炉子点不着时，Dream 拢起双手，手心里亮起一小团火。她说：外婆讲过，心里有火的人不会被冻住。……她自己也不知道为什么。'},
  wish:{n:'烟花下的愿望',d:'Dream 在烟花下说「要是时间能停在这一刻就好了」。下一秒，市政厅的钟真的停了。'},
@@ -33,7 +33,7 @@ function memGame(){return new Promise(res=>{const tok=sceneTok,keep={u:S.update,
 async function deduce(){const tok=sceneTok;let right=0;const n=(G.clues||[]).length;
  await say(['yao|等一下。上去之前，我们把今晚的事理一理。','yao|你一路上收集的线索有 '+n+' 条。翻翻看，回答我三个问题。']);if(!alive(tok))return 0;
  const Q=[['钟为什么会停？',['一座钟自己走，没有参照，越走越偏，最后停下','雪魇偷走了钟里的齿轮','钟楼的电池没电了'],0,'huygens','惠更斯的书里写过：一座钟单独走，有一点扰动就会越走越偏。'],
-  ['Dream 的怀表为什么停在 04:08？',['那是她生日的数字，也是她刚到曼城那晚对着钟楼许愿的时刻','零件冻住了，纯属巧合','她自己调的，为了好看'],0,'lastyear','九月那张纸条——刚到曼城的凌晨，她对着钟楼说了一句话，钟停了一下。'],
+  ['Dream 的怀表为什么停在 03:17？',['那是她刚到曼城的第一个凌晨，对着钟楼许愿的时刻','零件冻住了，纯属巧合','她自己调的，为了好看'],0,'lastyear','九月那张纸条——刚到曼城的凌晨，她对着钟楼说了一句话，钟停了一下。'],
   ['为什么钟楼需要两个人的心跳才能重新启动？',['两个互相「听」的振子会同步，比一个更稳定','因为钟太重，一个人推不动','这是曼彻斯特市政厅的规定'],0,'huygens','耦合振子：挂在同一根梁上的两座钟，会慢慢对上节拍。']];
  for(const[q,opts,ans,ck,why]of Q){await say(['yao|'+q]);if(!alive(tok))return 0;const order=[0,1,2].sort(()=>Math.random()-.5);const c=await choose(order.map(i=>opts[i]));if(!alive(tok))return 0;
   if(order[c]===ans){right++;AU.sfx('perfect',.5);await say(['yao|'+pick(['对。','嗯，我也是这么想的。','可以啊，侦探。']),'yao|'+why])}else{AU.sfx('miss',.5);await say(['yao|'+(hasClue(ck)?'再想想你捡到的那条线索。':'这条线索你好像没捡到……')+'我觉得答案是：'+opts[ans]+'。','yao|'+why])}if(!alive(tok))return 0}
