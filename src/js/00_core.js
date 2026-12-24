@@ -58,6 +58,7 @@ function touchLabels(m){document.querySelectorAll('#touch .acts [data-a]').forEa
 function keyTokens(t){t=t.replace(/<[^>]+>/g,'').trim();const out=[];for(const p of t.split(/[\/\s·,，]+/)){if(!p)continue;if(/^[↑↓←→]+$/.test(p))out.push(...p);else if(/^[A-Z0-9]-[A-Z0-9]$/.test(p)){for(let c=p.charCodeAt(0);c<=p.charCodeAt(2);c++)out.push(String.fromCharCode(c))}else out.push(p.toUpperCase())}return out}
 function keySlots(html){const e2=document.getElementById('keyhint2');if(!e2)return;e2.textContent='';
  for(const seg of String(html||'').split(/\s·\s/)){const ks=[];seg.replace(/<(b|kbd)>(.*?)<\/\1>/g,(m,_,k)=>{ks.push(...keyTokens(k));return m});const sp=document.createElement('span');sp.className='slot';sp.innerHTML=seg;sp.dataset.k='|'+ks.join('|')+'|';e2.appendChild(sp)}
+ {const sp=document.createElement('span');sp.className='slot';sp.innerHTML='<b>H</b> 卡关提示';sp.dataset.k='|H|';e2.appendChild(sp)}
  if(typeof keycaps==='function')keycaps(e2)}
 const CODE2K={Space:['空格','SPACE'],Enter:['回车','ENTER'],ShiftLeft:['SHIFT'],ShiftRight:['SHIFT'],ArrowUp:['↑','W'],ArrowDown:['↓','S'],ArrowLeft:['←','A'],ArrowRight:['→','D'],Tab:['TAB']};
 addEventListener('keydown',e=>{const e2=document.getElementById('keyhint2');if(!e2||e2.hidden)return;let ks=CODE2K[e.code]||[];if(/^Key[A-Z]$/.test(e.code))ks=[e.code.slice(3)].concat({KeyW:['↑'],KeyS:['↓'],KeyA:['←'],KeyD:['→']}[e.code]||[]);else if(/^Digit\d$/.test(e.code))ks=[e.code.slice(5)];
