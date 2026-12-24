@@ -16,7 +16,7 @@ export class TrainDef extends Phaser.Scene {
   cars: { x: number; hp: number; frozen: number; lurk: boolean; turret: number; tcd: number; tt?: string[]; scd?: number; tlv?: number }[] = []; steamOn = false; gifts = [100, 100]; ammo = 30; maxAmmo = 30; gArmor = 1; parts = 0; wave = 0; spawnQ: string[] = []; spawnT = 0; busy = true; scroll = 0; fireG = 0; hud: any = {}; dreamGrab: Foe | null = null; boss: Foe | null = null; prevHeld: Record<string, boolean> = {}; aimMouse = false; mx = 0; my = 0; done = false; tips = new Set<string>();
 
   create() {
-    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '跳', shoot: '射击', dash: 'Dream 火', act: '互动', throw: null, finisher: '炮台', tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>←→</b> 走 · <b>空格</b> 跳 · <b>J</b> 射击（<b>↑↓</b> 调角度）· 按住 <b>E</b> 修理/补给 · <b>K</b> Dream 的火 · <b>Q</b> 炮台'); this.tok = bt.tok(); makeTownTextures(this);
+    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '跳', shoot: '射击', dash: null, act: '修理', throw: '炮台', finisher: 'Dream 火', tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>←→</b> 走 · <b>空格</b> 跳 · <b>J</b> 射击（<b>↑↓</b> 调角度）· 按住 <b>E</b> 修理/补给 · <b>Q</b> Dream 的火 · <b>L</b> 炮台'); this.tok = bt.tok(); makeTownTextures(this);
     Object.assign(this, { foes: [], shots: [], eshots: [], gifts: [100, 100], ammo: 30, parts: 2, wave: 0, spawnQ: [], busy: true, fireG: .3, dreamGrab: null, boss: null, done: false }); this.tips.clear();
     this.cars = CARS.map((_, i) => ({ x: 100 + i * (CAR + GAP), hp: 100, frozen: 0, lurk: false, turret: 0, tcd: 0 }));
     this.cameras.main.setBounds(0, 0, WORLD, H);
@@ -24,11 +24,16 @@ export class TrainDef extends Phaser.Scene {
     this.p = { x: 100 + 3 * (CAR + GAP) + 300, y: ROOF, vx: 0, vy: 0, g: true, face: -1, hp: 5, inv: 0, cd: 0, rep: 0, spr: this.add.image(0, 0, bt.G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .95).setDepth(50) };
     this.d = { x: 100 + 300, y: ROOF, face: 1, cd: 0, spr: this.add.image(0, 0, 'tDream').setOrigin(.5, .95).setDepth(49), grabbed: false };
     this.cameras.main.startFollow(this.p.spr, true, .1, .05);
-    const kb = this.input.keyboard!; this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,J,K,E,SPACE,Q,R,ONE,TWO', false);
+    const kb = this.input.keyboard!; this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,J,K,L,E,SPACE,Q,R,ONE,TWO', false);
     this.input.on('pointermove', (pt: any) => { this.aimMouse = true; this.mx = pt.worldX; this.my = pt.worldY; });
     this.input.on('pointerdown', () => { this.aimMouse = true; this.fire(); });
     const st = (s: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: '#101830', strokeThickness: 6 });
-    this.hud.t = this.add.text(30, 24, '', st(28)).setScrollFactor(0).setDepth(100); this.hud.c = this.add.text(1890, 24, '', st(26, '#ffe7b0')).setOrigin(1, 0).setScrollFactor(0).setDepth(100);
+    this.hud.t = this.add.text(30, 24, '', st(28)).setScrollFactor(0).setDepth(100); this.hud.c = this.add.text(1890, 1050, '', st(26, '#ffe7b0')).setOrigin(1, 1).setScrollFactor(0).setDepth(100);
+    this.hud.goal = this.add.text(960, 196, '', st(26, '#ffffff')).setOrigin(.5, 0).setScrollFactor(0).setDepth(100).setAlign('center');
+    this.hud.ctx = this.add.text(960, 980, '', st(32, '#ffd47a')).setOrigin(.5, 1).setScrollFactor(0).setDepth(100);
+    this.hud.arrL = this.add.text(30, 560, '', st(30, '#ff9a8a')).setOrigin(0, .5).setScrollFactor(0).setDepth(100); this.hud.arrR = this.add.text(1890, 560, '', st(30, '#ff9a8a')).setOrigin(1, .5).setScrollFactor(0).setDepth(100);
+    const SIGN = ['车头 · Dream 守这里', '礼物车厢 A · 守住它！', '礼物车厢 B · 守住它！', '补给车厢 · 按住 E 补子弹'];
+    this.cars.forEach((c, i) => this.add.text(c.x + CAR / 2, ROOF - 150, SIGN[i], st(30, i === 1 || i === 2 ? '#9affb0' : i === 3 ? '#9fd8ff' : '#ffc8c8')).setOrigin(.5).setDepth(5));
     this.hud.g = this.add.graphics().setScrollFactor(0).setDepth(99); this.hud.w = this.add.text(960, 120, '', st(44, '#ffd47a')).setOrigin(.5).setScrollFactor(0).setDepth(100);
     { const n = new Night(this, 'snow'); n.rt.fillColor = 0x7a86c8; for (const c of this.cars) for (let w = 0; w < 5; w++) n.add(c.x + 110 + w * 160, ROOF + 85, 110, 0xffd890, .2); n.add(this.cars[0].x - 40, ROOF + 120, 420, 0xfff4c8, 0); n.add(1600, 160, 260, 0xdfe8ff, 0, true); }
     bt.AU.play('train', .8); bt.AU.wind(.4); this.intro();
@@ -39,8 +44,8 @@ export class TrainDef extends Phaser.Scene {
     await bt.say(['|你们穿过停摆的城市，在 Castlefield 的高架桥下跳上了一列货运列车。', '|中间两节车厢里，是今晚要送去 Piccadilly 的全部圣诞礼物。', 'yao|它们来了。这次不能只站着射——', 'yao|礼物车厢被打坏了就按住 E 修，没子弹了去最后一节补给车厢拿。拆下来的零件可以在车顶装炮台。', 'yao|我守车头。……要是我被抓走了，你得来救我。', 'me|知道了，指挥官。']);
     if (!bt.alive(tok)) return;
     { const ch = bt.G.cho || {}; this.gArmor = 1; this.maxAmmo = 30; if (ch.wish === 2) { this.gArmor = .7; this.maxAmmo = this.ammo = 40; await bt.say(['me|我刚才查过这趟车的货单——礼物箱外面有一层泡沫衬板，中间那节还有备用弹药。', 'yao|……你烟花底下问我飞机怎么办，原来是真的在想这些。', '|【你的选择】礼物受到的伤害 -30% · 弹药上限 40']); if (!bt.alive(tok)) return; } }
-    await ruleCard('train', ['你的子弹是冰，Dream 的火球是火。', '同一个敌人中你 3 枪会被冻住：冻住的敌人不能动，盔甲也挡不住。', '冻住以后：你再开枪 = 碎冰（×1.8）；Dream 的火（K）= 融化（×2.5）。', '用零件装炮台（Q）：默认是冰炮台；Dream 站在同一节车厢时装，就是火炮台。一节车厢装满两座后，再按 Q（3 个零件）升级，最高 3 级。', '冰炮台和火炮台放在相邻车厢，中间会定时喷出蒸汽，烫伤附近所有敌人。']); if (!bt.alive(tok)) return;
-    bt.hint('<kbd>←→</kbd> 移动 · <kbd>空格</kbd> 跳（跨车厢）· 鼠标或 <kbd>↑↓</kbd> 瞄准，<kbd>J</kbd>/点击 射击 · 按住 <kbd>E</kbd> 修理/补给/赶走潜伏者 · <kbd>Q</kbd> 用 2 个零件装炮台 · <kbd>K</kbd> Dream 的火', 12);
+    await ruleCard('train', ['你的子弹是冰，Dream 的火球是火。', '同一个敌人中你 3 枪会被冻住：冻住的敌人不能动，盔甲也挡不住。', '冻住以后：你再开枪 = 碎冰（×1.8）；Dream 的火（Q）= 融化（×2.5）。', '用零件装炮台（L）：默认是冰炮台；Dream 站在同一节车厢时装，就是火炮台。一节车厢装满两座后，再按 L（3 个零件）升级，最高 3 级。', '冰炮台和火炮台放在相邻车厢，中间会定时喷出蒸汽，烫伤附近所有敌人。']); if (!bt.alive(tok)) return;
+    bt.hint('<kbd>←→</kbd> 移动 · <kbd>空格</kbd> 跳（跨车厢）· 鼠标或 <kbd>↑↓</kbd> 瞄准，<kbd>J</kbd>/点击 射击 · 按住 <kbd>E</kbd> 修理/补给/赶走潜伏者 · <kbd>L</kbd> 用 2 个零件装炮台 · <kbd>Q</kbd> Dream 的火', 12);
     this.busy = false; this.nextWave();
   }
   nextWave() {
@@ -61,6 +66,8 @@ export class TrainDef extends Phaser.Scene {
     const y = ['flyer', 'mage', 'grabber'].includes(kind) ? Phaser.Math.Between(240, 420) : ROOF;
     const hp = ({ walker: 3, flyer: 2, armor: 6, bomber: 3, mage: 5, lurker: 4, grabber: 4, boss: 60 } as any)[kind];
     const c = this.add.container(x, y).setDepth(40); this.drawFoe(c, kind);
+    { const TAG: Record<string, string> = { walker: '雪魇 · 打掉它', flyer: '飞行雪魇 · 往前方打', armor: '装甲 · 打背后 / 让 Dream 烧', bomber: '自爆！先打它', mage: '法师 · 蓄力时打断', lurker: '', grabber: '抓人的 · 会抓走 Dream', boss: '' };
+      if (TAG[kind]) c.add(this.add.text(0, kind === 'boss' ? -260 : -150, TAG[kind], { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '24px', color: '#ffb0a0', stroke: '#101830', strokeThickness: 6 }).setOrigin(.5)); }
     const f: Foe = { kind, x, y, vx: 0, vy: 0, hp, max: hp, face: fromLeft ? 1 : -1, t: Math.random() * 6, cd: Phaser.Math.FloatBetween(1, 2.5), charge: 0, car, armor: kind === 'armor' ? 1 : 0, spr: c };
     if (kind === 'lurker') { this.cars[this.carOf(x)].lurk = true; c.setVisible(false); f.car = this.carOf(x); }
     this.foes.push(f); return f;
@@ -109,9 +116,9 @@ export class TrainDef extends Phaser.Scene {
       else if (CARS[ci].kind === 'supply' && this.ammo < this.maxAmmo) { if (p.rep > .5) { p.rep = 0; this.ammo = Math.min(this.maxAmmo, this.ammo + 6); bt.AU.sfx('gate', .3); } }
       else if (car.hp < 100) { car.hp = Math.min(100, car.hp + dt * 14); if (CARS[ci].kind === 'gift') this.gifts[ci - 1] = Math.min(100, this.gifts[ci - 1] + dt * 6); }
     } else p.rep = 0;
-    if ((JD(k.Q) || this.edge('finisher')) && car.turret >= 2 && (car.tlv || 1) < 3 && this.parts >= 3) { this.parts -= 3; car.tlv = (car.tlv || 1) + 1; bt.AU.sfx('gate'); bt.bark('炮台升到 ' + car.tlv + ' 级了！射得更快、更痛。'); }
-    else if ((JD(k.Q) || this.edge('finisher')) && this.parts >= 2 && car.turret < 2) { this.parts -= 2; car.turret++; const hot = !this.d.grabbed && this.carOf(this.d.x) === ci; car.tt = car.tt || []; car.tt.push(hot ? 'fire' : 'ice'); bt.AU.sfx('gate'); bt.bark(hot ? '我往里面塞了一团火——火炮台！' : '冰炮台装好了！打中的会慢慢冻住。'); this.checkSteam(); }
-    if ((JD(k.K) || this.edge('dash')) && this.fireG >= 1 && !this.d.grabbed) this.dreamFire();
+    if ((JD(k.L) || this.edge('throw')) && car.turret >= 2 && (car.tlv || 1) < 3 && this.parts >= 3) { this.parts -= 3; car.tlv = (car.tlv || 1) + 1; bt.AU.sfx('gate'); bt.bark('炮台升到 ' + car.tlv + ' 级了！射得更快、更痛。'); }
+    else if ((JD(k.L) || this.edge('throw')) && this.parts >= 2 && car.turret < 2) { this.parts -= 2; car.turret++; const hot = !this.d.grabbed && this.carOf(this.d.x) === ci; car.tt = car.tt || []; car.tt.push(hot ? 'fire' : 'ice'); bt.AU.sfx('gate'); bt.bark(hot ? '我往里面塞了一团火——火炮台！' : '冰炮台装好了！打中的会慢慢冻住。'); this.checkSteam(); }
+    if ((JD(k.Q) || this.edge('finisher')) && this.fireG >= 1 && !this.d.grabbed) this.dreamFire();
   }
   aim(): [number, number] {
     const p = this.p, k = this.keys, bt = BT(); const ox = p.x, oy = p.y - 70;
@@ -141,7 +148,7 @@ export class TrainDef extends Phaser.Scene {
     if (f.armor > 0 && !fire && !((f.frz || 0) > 0)) { const front = fromX !== undefined && Math.sign(fromX - f.x) === f.face; if (front || f.kind === 'boss') { bt.AU.sfx('block', .4); if (!this.tips.has('armor')) { this.tips.add('armor'); this.pop(f.x, f.y - 100, '正面打不穿——绕到背后！', '#bfe8ff'); } if (f.kind === 'boss') { f.charge = Math.max(0, f.charge - .05); f.armor = Math.max(0, f.armor - .08); } return; } }
     // 冰火反应: your shots build frost; frozen foes take 碎冰 from ice or 融化 from fire, and their armour no longer protects them
     if ((f.frz || 0) > 0) { if (fire) { dmg *= 2.5; f.frz = 0; f.frost = 0; if (f.armor > 0) f.armor = 0; reaction(this, f.x, f.y - 120, '融化', '#ffb060'); this.fireG = Math.min(1, this.fireG + .05); } else { dmg *= 1.8; f.frz = 0; f.frost = 0; reaction(this, f.x, f.y - 120, '碎冰', '#bfe8ff'); } }
-    else if (!fire) { f.frost = (f.frost || 0) + 1; if (f.frost >= (f.kind === 'boss' ? 14 : 3)) { f.frost = 0; f.frz = f.kind === 'boss' ? 1.5 : 2.4; reaction(this, f.x, f.y - 120, '冻结', '#9fd8ff', 38); if (!this.tips.has('frzTip')) { this.tips.add('frzTip'); bt.bark('冻住了！现在让我烧它（K）——融化伤害翻倍，连盔甲都没用了！'); } } }
+    else if (!fire) { f.frost = (f.frost || 0) + 1; if (f.frost >= (f.kind === 'boss' ? 14 : 3)) { f.frost = 0; f.frz = f.kind === 'boss' ? 1.5 : 2.4; reaction(this, f.x, f.y - 120, '冻结', '#9fd8ff', 38); if (!this.tips.has('frzTip')) { this.tips.add('frzTip'); bt.bark('冻住了！现在让我烧它（Q）——融化伤害翻倍，连盔甲都没用了！'); } } }
     if (f.kind === 'mage' && f.charge > 0) { f.charge = 0; this.pop(f.x, f.y - 110, '打断！', '#d8b8ff'); bt.AU.sfx('perfect', .4); }
     f.hp -= dmg / bt.diff().foe; bt.AU.sfx('hit', .3);
     if (f.hp <= 0) { f.dead = true; f.spr.destroy(); bt.addKill(160, 40, f.kind === 'boss' ? 2000 : 100); this.fireG = Math.min(1, this.fireG + .08); if (Math.random() < .45 || f.kind === 'armor' || f.kind === 'mage') { this.parts++; this.pop(f.x, f.y - 60, '+1 零件', '#ffd47a'); }
@@ -159,7 +166,7 @@ export class TrainDef extends Phaser.Scene {
       if (f.kind === 'mage') { const tx = tgtCar.x + CAR / 2; f.x += (tx - f.x) * dt * .5; f.y = 300 + Math.sin(f.t) * 30; if (f.charge > 0) { f.charge += dt / 3; if (f.charge >= 1) { f.charge = 0; f.cd = 4; const ci = this.carOf(f.x); this.cars[ci].frozen = 6; this.cars[ci].hp -= 10; bt.AU.sfx('crash', .5); this.pop(f.x, ROOF - 140, CARS[ci].name + ' 被冻住了！', '#bfe8ff'); } } else if (f.cd <= 0) { f.charge = .01; if (!this.tips.has('mage')) { this.tips.add('mage'); bt.bark('法师在蓄力——打断它！'); } } }
       if (f.kind === 'lurker') { if (!f.spr.visible) { f.cd -= 0; if (f.cd <= 0) { f.cd = 2; this.gifts[Math.max(0, f.car - 1)] -= 3 * this.gArmor; } } else { f.vy += 2400 * dt; f.y = Math.min(ROOF, f.y + f.vy * dt); f.face = Math.sign(p.x - f.x) || 1; f.x += f.face * 200 * dt; if (Math.abs(p.x - f.x) < 60 && Math.abs(p.y - f.y) < 80) this.hurtP(f.x); } }
       if (f.kind === 'grabber') { if (!this.d.grabbed && !this.dreamGrab) { f.x += (this.d.x - f.x) * dt * 1.2; f.y += (ROOF - 150 - f.y) * dt * 1.2; if (Math.abs(f.x - this.d.x) < 50) { this.dreamGrab = f; this.d.grabbed = true; bt.AU.sfx('hurt'); bt.bark('啊——它抓住我了！快来——！'); } } else if (f === this.dreamGrab) { f.x -= 160 * dt; f.y -= 40 * dt; this.d.x = f.x; this.d.y = f.y + 120; if (f.y < -50) { f.dead = true; f.spr.destroy(); this.dreamGrab = null; this.d.grabbed = false; this.d.x = this.cars[0].x + 300; this.d.y = ROOF; this.gifts[0] -= 15 * this.gArmor; this.gifts[1] -= 15 * this.gArmor; bt.bark('……我自己挣脱了。礼物被它们趁机抢了好多。'); } } else f.x += f.face * 200 * dt; }
-      if (f.kind === 'boss') { f.x += ((p.x + 500 * f.face) - f.x) * dt * .3; f.y = 280 + Math.sin(f.t * .8) * 60; if (f.cd <= 0) { f.cd = 2.2; for (let i = -3; i <= 3; i++) { const a = Math.atan2(p.y - 70 - f.y, p.x - f.x) + i * .14; this.eshots.push({ x: f.x, y: f.y, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480, life: 4 }); } if (Math.random() < .5) this.spawn(Phaser.Utils.Array.GetRandom(['bomber', 'flyer', 'walker'])); } if (f.armor <= 0 && !this.tips.has('bossBreak')) { this.tips.add('bossBreak'); bt.bark('甲碎了！现在——按 K，我们一起！'); this.fireG = 1; } }
+      if (f.kind === 'boss') { f.x += ((p.x + 500 * f.face) - f.x) * dt * .3; f.y = 280 + Math.sin(f.t * .8) * 60; if (f.cd <= 0) { f.cd = 2.2; for (let i = -3; i <= 3; i++) { const a = Math.atan2(p.y - 70 - f.y, p.x - f.x) + i * .14; this.eshots.push({ x: f.x, y: f.y, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480, life: 4 }); } if (Math.random() < .5) this.spawn(Phaser.Utils.Array.GetRandom(['bomber', 'flyer', 'walker'])); } if (f.armor <= 0 && !this.tips.has('bossBreak')) { this.tips.add('bossBreak'); bt.bark('甲碎了！现在——按 Q，我们一起！'); this.fireG = 1; } }
       f.spr.setPosition(f.x, f.y).setScale(f.face < 0 ? -1 : 1, 1); if (f.kind === 'mage') f.spr.setAlpha(f.charge > 0 ? .6 + .4 * Math.sin(f.t * 20) : 1);
     }
     this.foes = this.foes.filter(f => !f.dead);
@@ -226,7 +233,19 @@ export class TrainDef extends Phaser.Scene {
     for (let i = 0; i < 2; i++) { h.fillStyle(0x2a2a3a, 1).fillRect(40, 100 + i * 34, 300, 18); h.fillStyle(this.gifts[i] > 40 ? 0x5aff9a : 0xff5a4a, 1).fillRect(40, 100 + i * 34, 300 * Math.max(0, this.gifts[i]) / 100, 18); }
     h.fillStyle(0x2a1810, 1).fillRect(40, 176, 300, 14); h.fillStyle(this.fireG >= 1 ? 0xffd47a : 0xff8a3a, 1).fillRect(40, 176, 300 * this.fireG, 14);
     if (this.boss && !this.boss.dead) { h.fillStyle(0x1a1020, 1).fillRect(560, 40, 800, 20); h.fillStyle(0xff7a6a, 1).fillRect(560, 40, 800 * this.boss.hp / this.boss.max, 20); for (let i = 0; i < Math.ceil(this.boss.armor); i++) h.fillStyle(0xbfe8ff, 1).fillRect(560 + i * 30, 66, 24, 10); }
-    this.hud.t.setText(`礼物 A / B${'　'.repeat(10)}生命 ${'♥'.repeat(Math.max(0, p.hp))}\n\n\nDream 的火 ${this.fireG >= 1 ? '· 按 K' : ''}${this.d.grabbed ? '  ⚠ Dream 被抓走了！' : ''}`);
-    this.hud.c.setText(`子弹 ${this.ammo}/${this.maxAmmo}   零件 ${this.parts}（Q 装炮台）   第 ${Math.min(this.wave, 4)}/4 波${this.boss ? ' · 首领' : ''}   当前：${CARS[this.carOf(p.x)].name}`);
+    this.hud.t.setText(`礼物 A / B${'　'.repeat(10)}生命 ${'♥'.repeat(Math.max(0, p.hp))}\n\n\nDream 的火 ${this.fireG >= 1 ? '· 按 Q' : ''}${this.d.grabbed ? '  ⚠ Dream 被抓走了！' : ''}`);
+    { const alive = this.foes.filter(f => !f.dead), cx = this.cameras.main.scrollX; const L = alive.filter(f => f.spr.visible && f.x < cx).length, R = alive.filter(f => f.spr.visible && f.x > cx + W).length;
+      this.hud.arrL.setText(L ? '◀ 敌人 ×' + L : ''); this.hud.arrR.setText(R ? '敌人 ×' + R + ' ▶' : '');
+      const left = alive.length + this.spawnQ.length;
+      this.hud.goal.setText(this.busy ? '' : '目标：打掉飞来的雪魇，别让它们抢走礼物车厢 A / B 的礼物\n' + (this.boss ? '打倒首领！' : '第 ' + Math.min(this.wave, 4) + ' / 4 波 · 这一波还剩 ' + left + ' 个'));
+      const ci = this.carOf(p.x), car = this.cars[ci]; let tip = '';
+      if (this.cars.some(c => c.lurk) ) tip = '有车厢的窗户在闪——走过去按住 E 把藏着的雪魇赶出来';
+      if (this.d.grabbed) tip = 'Dream 被抓走了！靠近她打掉抓她的雪魇';
+      else if (this.ammo <= 5) tip = ci === 3 ? '按住 E 补子弹' : '子弹快没了 → 往右走到「补给车厢」按住 E';
+      else if (car && car.hp < 70 && CARS[ci].kind !== 'supply') tip = '这节车厢受损了：按住 E 修理';
+      else if (this.fireG >= 1) tip = 'Dream 的火满了：按 Q 放大招';
+      else if (this.parts >= 2 && !car.turret) tip = '零件够了：按 L 在这节车厢装炮台（会自动打）';
+      this.hud.ctx.setText(this.busy ? '' : tip); }
+    this.hud.c.setText(`子弹 ${this.ammo}/${this.maxAmmo}   零件 ${this.parts}（L 装炮台）   第 ${Math.min(this.wave, 4)}/4 波${this.boss ? ' · 首领' : ''}   当前：${CARS[this.carOf(p.x)].name}`);
   }
 }

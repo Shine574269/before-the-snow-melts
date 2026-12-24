@@ -54,7 +54,15 @@ function tickTimers(dt){if(!timers.length)return;for(const t of timers)t.t-=dt;c
 const TLDEF={};document.querySelectorAll('#touch [data-a]').forEach(b=>TLDEF[b.dataset.a]=b.innerHTML);
 function touchLabels(m){document.querySelectorAll('#touch .acts [data-a]').forEach(b=>{const a=b.dataset.a,v=m?m[a]:undefined;if(v===null){b.style.display='none';return}b.style.display='';if(v===undefined){b.innerHTML=TLDEF[a];return}const big=b.classList.contains('c');b.innerHTML='';b.append(v);if(big){const s=document.createElement('small');s.textContent=(TLDEF[a].match(/<small>(.*?)<\/small>/)||[])[1]||'';b.append(s)}})}
 // the key legend in the header can be rewritten by a chapter (its own controls); go() puts the default back
-let KHDEF=null;function keyLegend(html){const el=document.getElementById('keyhint');if(!el)return;if(KHDEF===null)KHDEF=el.innerHTML;el.innerHTML=html||KHDEF;if(typeof keycaps==='function')keycaps(el);const e2=document.getElementById('keyhint2');if(e2){e2.innerHTML=el.innerHTML}}
+// in-chapter legend (top right): one slot per action; pressing a key lights up the action it does, so keys and skills line up
+function keyTokens(t){t=t.replace(/<[^>]+>/g,'').trim();const out=[];for(const p of t.split(/[\/\s·,，]+/)){if(!p)continue;if(/^[↑↓←→]+$/.test(p))out.push(...p);else if(/^[A-Z0-9]-[A-Z0-9]$/.test(p)){for(let c=p.charCodeAt(0);c<=p.charCodeAt(2);c++)out.push(String.fromCharCode(c))}else out.push(p.toUpperCase())}return out}
+function keySlots(html){const e2=document.getElementById('keyhint2');if(!e2)return;e2.textContent='';
+ for(const seg of String(html||'').split(/\s·\s/)){const ks=[];seg.replace(/<(b|kbd)>(.*?)<\/\1>/g,(m,_,k)=>{ks.push(...keyTokens(k));return m});const sp=document.createElement('span');sp.className='slot';sp.innerHTML=seg;sp.dataset.k='|'+ks.join('|')+'|';e2.appendChild(sp)}
+ if(typeof keycaps==='function')keycaps(e2)}
+const CODE2K={Space:['空格','SPACE'],Enter:['回车','ENTER'],ShiftLeft:['SHIFT'],ShiftRight:['SHIFT'],ArrowUp:['↑','W'],ArrowDown:['↓','S'],ArrowLeft:['←','A'],ArrowRight:['→','D'],Tab:['TAB']};
+addEventListener('keydown',e=>{const e2=document.getElementById('keyhint2');if(!e2||e2.hidden)return;let ks=CODE2K[e.code]||[];if(/^Key[A-Z]$/.test(e.code))ks=[e.code.slice(3)].concat({KeyW:['↑'],KeyS:['↓'],KeyA:['←'],KeyD:['→']}[e.code]||[]);else if(/^Digit\d$/.test(e.code))ks=[e.code.slice(5)];
+ for(const sp of e2.querySelectorAll('.slot'))if(ks.some(k=>sp.dataset.k.includes('|'+k+'|'))){sp.classList.remove('hit');void sp.offsetWidth;sp.classList.add('hit')}});
+let KHDEF=null;function keyLegend(html){const el=document.getElementById('keyhint');if(!el)return;if(KHDEF===null)KHDEF=el.innerHTML;el.innerHTML=html||KHDEF;if(typeof keycaps==='function')keycaps(el);keySlots(html||KHDEF)}
 function go(make){touchLabels(null);if(KHDEF!==null)keyLegend(null);if(S&&S.leave)try{S.leave()}catch(e){}sceneTok++;timers=[];timeScale=1;UI.reset();cam.x=0;cam.y=0;cam.shake=0;fxs.length=0;S=make();if(S.start)S.start()}
 const alive=tok=>tok===sceneTok;
 
