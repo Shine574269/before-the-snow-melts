@@ -47,8 +47,9 @@ export class Town extends Phaser.Scene {
     this.add.text(1120, 460, '唐 人 街', { fontFamily: '"Wenkai",serif', fontSize: '28px', color: '#8a1010' }).setOrigin(.5).setDepth(704);
     // Christmas market
     this.add.image(2840, 760, 'tXmas').setOrigin(.5, 1).setDepth(760); this.lightQ.push([2840, 560, 520, 0xffc870, .3], [2780, 480, 160, 0xff5a7a, 1], [2900, 600, 160, 0x5ac8ff, 1], [2840, 300, 180, 0xffe08a, .5]); this.solid.push({ x: 2730, y: 660, w: 220, h: 100 });
-    const stalls: [string, number, number, string][] = [['stRing', 2300, 520, 'ring'], ['stFood', 3380, 520, 'food'], ['stGift', 3380, 980, 'gift']];
+    const stalls: [string, number, number, string][] = [['stRing', 2300, 520, 'ring'], ['stFood', 3380, 520, 'food'], ['stGift', 3380, 980, 'gift'], ['stFood', 2300, 980, 'cracker']];
     for (const [k, x, y, id] of stalls) { this.add.image(x, y, k).setOrigin(.5, 1).setDepth(y); this.lightQ.push([x, y - 140, 360, 0xffb868, .4]); this.solid.push({ x: x - 120, y: y - 110, w: 240, h: 100 }); this.props.push({ x, y: y + 40, r: 120, k: id }); }
+    this.add.text(2300, 700, '拉炮摊 · Christmas Crackers', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffe7b0', stroke: '#3a1a1a', strokeThickness: 7 }).setOrigin(.5).setDepth(2000);
     this.add.text(2840, 220, '圣诞市集 · Christmas Markets', { fontFamily: '"Wenkai",serif', fontSize: '44px', color: '#d8202a', stroke: '#ffffff', strokeThickness: 10 }).setOrigin(.5).setDepth(5);
     // street furniture
     const R = new Phaser.Math.RandomDataGenerator(['manc']);
@@ -131,7 +132,7 @@ export class Town extends Phaser.Scene {
     const bt = BT(), p = this.p; let near: any = null, label = '';
     if (this.state === 'arrive' && Math.hypot(p.x - this.d.x, p.y - this.d.y) < 220) { this.meet(); return; }
     for (const n of this.npcs) if (Math.hypot(n.x - p.x, n.y - p.y) < 130) { near = n; label = '和' + n.name + '说话'; }
-    for (const q of this.props) { if (q.done) continue; if ((q.k === 'cat' && quest('gran') !== 'asked') || (q.k === 'notebook' && quest('guard') !== 'asked')) continue; if (Math.hypot(q.x - p.x, q.y - p.y) < q.r) { if (q.k === 'bee') { this.getBee(q); return; } near = q; label = ({ board: '看告示栏', ring: '捞小鸭摊', shoot: '射击摊', food: '热饮摊', gift: '礼品摊 · 商店', cat: '抱起那只猫', notebook: '捡起笔记本', secret: '……这条小巷里有光？' } as any)[q.k]; } }
+    for (const q of this.props) { if (q.done) continue; if ((q.k === 'cat' && quest('gran') !== 'asked') || (q.k === 'notebook' && quest('guard') !== 'asked')) continue; if (Math.hypot(q.x - p.x, q.y - p.y) < q.r) { if (q.k === 'bee') { this.getBee(q); return; } near = q; label = ({ board: '看告示栏', ring: '捞小鸭摊', cracker: '拉炮摊（英式冷笑话）', shoot: '射击摊', food: '热饮摊', gift: '礼品摊 · 商店', cat: '抱起那只猫', notebook: '捡起笔记本', secret: '……这条小巷里有光？' } as any)[q.k]; } }
     this.prompt.setVisible(!!near).setText(label + '  ·  E');
     if (near && (Phaser.Input.Keyboard.JustDown(this.keys.E) || this.edge('act'))) this.use(near);
   }
@@ -146,6 +147,7 @@ export class Town extends Phaser.Scene {
     else if (t.k === 'cat') { t.done = true; t.spr.setVisible(false); quest('gran', 'cat'); await bt.say(['|一只橘猫缩在雪堆里，项圈上写着 Biscuit。', 'yao|找到了！快抱回去给奶奶。']); }
     else if (t.k === 'notebook') { t.done = true; t.spr.setVisible(false); quest('guard', 'found'); await bt.say(['|一本被雪埋了一半的皮面笔记本。封面写着：钟楼值夜记录。']); }
     else if (t.k === 'shoot') { if (!bt.alive(tok)) return; this.busy = false; this.startMini(new Gallery(this)); return; }
+    else if (t.k === 'cracker') { if (this.state === 'arrive') await bt.say(['|摊位还没开张。']); else { if (!bt.alive(tok)) return; this.busy = false; this.startMini(new Crackers(this)); return; } }
     else if (t.k === 'ring') { if (this.state === 'arrive') await bt.say(['|摊位上的老板在打瞌睡。']); else { if (!bt.alive(tok)) return; this.busy = false; this.startMini(new RingToss(this)); return; } }
     if (!bt.alive(tok)) return; this.busy = false;
   }
@@ -259,6 +261,79 @@ class RingToss {
     if (this.mode === 'swing' && !this.done && this.tries > 0) { g.lineStyle(3, 0xffe066, .5); for (let r = 140; r < 700; r += 40) g.lineBetween(this.ox + sn * r, this.oy + cs * r, this.ox + sn * (r + 18), this.oy + cs * (r + 18)); }
     for (let i = 0; i < 8; i++) { g.fillStyle(i < this.tries ? 0xffe066 : 0x4a3a6a, 1).fillCircle(80 + i * 46, 990, 16); }
     this.info.setText(this.done ? '' : `剩余 ${this.tries} 次    得分 ${this.score}    已捞到 ${this.won.length}`);
+  }
+}
+
+// ================= Christmas crackers: pull one with Dream, then guess the punchline of the terrible joke inside =================
+const JOKES: [string, string, string, string, string][] = [
+  ['What do you call a snowman with a six-pack?', 'An abdominal snowman.', 'A cold athlete.', 'Frosty the gym bro.', 'abdominal（腹肌的）和 abominable snowman（传说里的雪怪）读起来几乎一样。'],
+  ['What do you call an old snowman?', 'Water.', 'Grandpa Frost.', 'A retired snowman.', '雪人老了就化了——变成水。就这。英式冷笑话就是这么冷。'],
+  ['Why did the turkey join the band?', 'Because it had the drumsticks.', 'Because it could carry a tune.', 'Because Christmas needed music.', 'drumstick 既是鼓槌，也是火鸡腿。'],
+  ['What do you get if you cross a snowman with a vampire?', 'Frostbite.', 'A very pale snowman.', 'A cold-blooded monster.', 'frostbite（冻伤）= frost（霜）+ bite（咬）。吸血鬼会咬人嘛。'],
+  ['Why is it getting harder to buy Advent calendars?', 'Their days are numbered.', 'They sell out in November.', 'The chocolate keeps vanishing.', 'their days are numbered 本来是"好日子不多了"；降临节日历上的日子又真的编了号。'],
+  ['Why are Christmas trees so bad at knitting?', 'They always drop their needles.', "They haven't got any hands.", 'They are too busy being decorated.', 'needles 既是织毛衣的针，也是松针。drop a needle = 织漏一针 / 掉松针。'],
+  ['What do elves learn at school?', 'The elf-abet.', 'How to wrap presents.', 'Toy engineering.', 'elf-abet 读起来就是 alphabet（字母表）。'],
+  ['What do you call a cat on the beach at Christmas?', 'Sandy Claws.', 'A summer kitten.', "Santa's holiday pet.", 'Sandy Claws（沙滩上的爪子）读起来就是 Santa Claus。'],
+  ['Why was the robot so tired after Christmas?', 'It had a hard drive.', 'Its battery was flat.', 'It wrapped too many presents.', 'hard drive 是硬盘，也可以是"一趟很累的车程"——圣诞回家的路上堵死了。'],
+  ["Why don't robots ever panic?", 'They have nerves of steel.', 'They were never told how.', 'Their code has no fear.', 'nerves of steel 形容人很镇定——机器人的"神经"是真的钢做的。'],
+  ["Riddle: what has keys but can't open a single lock?", 'A keyboard.', 'A broken door.', 'A lost caretaker.', '谜语：key 既是钥匙，也是键盘上的键。'],
+  ['Riddle: what gets wetter the more it dries?', 'A towel.', 'The rain.', 'Manchester.', '谜语：毛巾帮别人擦干，自己越来越湿。（选 Manchester 也情有可原。）'],
+];
+class Crackers {
+  s: Town; c: Phaser.GameObjects.Container; g: Phaser.GameObjects.Graphics; q: Phaser.GameObjects.Text; opts: Phaser.GameObjects.Text[] = []; info: Phaser.GameObjects.Text; ex: Phaser.GameObjects.Text;
+  list: typeof JOKES = []; round = 0; mode: 'pull' | 'bang' | 'ask' | 'reveal' | 'end' = 'pull'; bar = 0; tm = 0; sel = 0; order: number[] = []; right = 0; hats = 0; won = false; wait = 0; hatCol = [0xff4a5a, 0x4ac0ff, 0xffd23a, 0x6ad86a, 0xc87aff];
+  constructor(s: Town) {
+    this.s = s; const W = 1920, H = 1080; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(20000);
+    this.c.add(s.add.rectangle(0, 0, W, H, 0x241436).setOrigin(0)); this.g = s.add.graphics(); this.c.add(this.g);
+    const F = (size: number, color: string, extra: any = {}) => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: size + 'px', color, stroke: '#140a20', strokeThickness: 5, ...extra });
+    this.c.add(s.add.image(560, 540, BT().G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, 1).setScale(1.3));
+    this.c.add(s.add.image(1360, 540, 'tDream').setOrigin(.5, 1).setScale(1.3).setFlipX(true));
+    this.q = s.add.text(W / 2, 590, '', F(40, '#ffffff', { align: 'center', wordWrap: { width: 1500 } })).setOrigin(.5, 0); this.c.add(this.q);
+    for (let i = 0; i < 3; i++) { const t = s.add.text(W / 2, 670 + i * 60, '', F(32, '#ffe7b0')).setOrigin(.5, 0); this.opts.push(t); this.c.add(t); }
+    this.ex = s.add.text(W / 2, 860, '', F(28, '#bfe8ff', { align: 'center', wordWrap: { width: 1600 } })).setOrigin(.5, 0); this.c.add(this.ex);
+    this.info = s.add.text(W / 2, 40, '', F(30, '#ffe7b0')).setOrigin(.5, 0); this.c.add(this.info);
+    this.list = Phaser.Utils.Array.Shuffle(JOKES.slice()).slice(0, 5);
+    BT().keyLegend && BT().keyLegend('<b>J</b> / <b>空格</b> 拉 · 确认 · <b>↑↓</b> 选答案');
+    BT().bark('英国圣诞传统：两个人各拉一头，「啪」一声，抢到大半边的人拿纸皇冠和里面那个冷笑话。黄条走到中间绿色那格时按 J！');
+  }
+  update(dt: number) {
+    const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown, bt = BT(); this.tm += dt; this.wait -= dt;
+    const go = JD(k.J) || JD(k.SPACE) || this.s.edge('shoot') || this.s.edge('jump'), up = JD(k.UP) || JD(k.W) || this.s.edge('up'), down = JD(k.DOWN) || JD(k.S) || this.s.edge('down');
+    const J = this.list[this.round];
+    if (this.mode === 'pull') { this.bar = Math.sin(this.tm * 2.6) ; if (go) { this.won = Math.abs(this.bar) < .28; this.mode = 'bang'; this.wait = 1; bt.AU.sfx('boom', .5); this.s.cameras.main.shake(150, .006); if (this.won) this.hats++; } }
+    else if (this.mode === 'bang') { if (this.wait <= 0) { this.mode = 'ask'; this.sel = 0; this.order = Phaser.Utils.Array.Shuffle([1, 2, 3]); bt.bark(this.won ? '大半边是你的！纸皇冠戴上，笑话你来念。' : '大半边被 Dream 抢走了——她戴着皇冠，清了清嗓子给你念笑话。'); } }
+    else if (this.mode === 'ask') { if (up) this.sel = (this.sel + 2) % 3; if (down) this.sel = (this.sel + 1) % 3;
+      const kb = this.s.input.keyboard as any; for (let i = 0; i < 3; i++) { const key = kb.addKey(49 + i, false); if (JD(key)) { this.sel = i; this.pick(); } }
+      if (go) this.pick(); }
+    else if (this.mode === 'reveal') { if (go && this.wait <= 0) { this.round++; if (this.round >= this.list.length) this.end(); else { this.mode = 'pull'; this.tm = 0; this.ex.setText(''); } } }
+    this.draw(J);
+  }
+  pick() { const bt = BT(), J = this.list[this.round], ok = this.order[this.sel] === 1; this.mode = 'reveal'; this.wait = .5;
+    if (ok) { this.right++; bt.AU.sfx('perfect', .5); bt.coins(3); bt.bark(Phaser.Utils.Array.GetRandom(['……哈。哈哈。这个好冷。（但我笑了。）', '答对了。我们都输了。', '你怎么连这个都猜得到？你是英国人吗？', '对……我宣布这是今晚最烂的笑话。'])); }
+    else { bt.AU.sfx('miss', .5); bt.bark('答案是「' + J[1] + '」。……不好笑对吧？这就对了。'); }
+    this.ex.setText(J[4]); }
+  async end() { const bt = BT(); this.mode = 'end'; bt.addKill && bt.addKill(160, 40, this.right * 80); if (bt.addAch && this.right >= 4) bt.addAch('cracker');
+    await bt.say(['|五个拉炮拉完。你头上戴着 ' + this.hats + ' 顶纸皇冠，猜中了 ' + this.right + ' 个冷笑话。', 'yao|英国人每年圣诞都要听一遍这些笑话，然后一起翻白眼。这才是传统。', 'yao|……明年再来拉，好不好？']);
+    if (!bt.alive(this.s.tok)) return; this.c.destroy(); this.s.endMini(); this.s.legend(); }
+  draw(J: any) { const g = this.g; g.clear(); const W = 1920;
+    this.info.setText(`第 ${Math.min(this.round + 1, 5)} / 5 个拉炮    猜中 ${this.right}    纸皇冠 ${this.hats}`);
+    // string lights
+    for (let i = 0; i < 24; i++) { const x = 40 + i * 80, y = 110 + Math.sin(i * .8) * 12; g.fillStyle(this.hatCol[i % 5], .6 + .4 * Math.sin(this.tm * 3 + i)).fillCircle(x, y, 9); }
+    // the cracker between you
+    const cy = 380, open = this.mode !== 'pull';
+    const piece = (x0: number, x1: number, col: number) => { g.fillStyle(col, 1).fillRoundedRect(x0, cy - 34, x1 - x0, 68, 16); g.fillStyle(0xffd23a, 1).fillRect(x0 + (x1 - x0) * .3, cy - 34, 10, 68).fillRect(x0 + (x1 - x0) * .7, cy - 34, 10, 68); };
+    const col = this.hatCol[this.round % 5];
+    if (!open) { piece(700, 1220, col); g.fillStyle(0xffffff, .9).fillTriangle(690, cy - 50, 690, cy + 50, 650, cy).fillTriangle(1230, cy - 50, 1230, cy + 50, 1270, cy);
+      // timing bar
+      const bx = 660, bw = 600, by = 290; g.fillStyle(0x140a20, 1).fillRoundedRect(bx, by, bw, 26, 13); g.fillStyle(0x6ad86a, 1).fillRect(bx + bw / 2 - bw * .14, by, bw * .28, 26); g.fillStyle(0xffd23a, 1).fillCircle(bx + bw / 2 + this.bar * bw / 2, by + 13, 18);
+      this.q.setText('黄点走到中间绿色那格时按 J——抢到大半边！'); this.opts.forEach(o => o.setText('')); }
+    else { const big = this.won ? 0 : 1; piece(this.won ? 600 : 760, this.won ? 1010 : 900, col); piece(this.won ? 1060 : 910, this.won ? 1200 : 1320, col);
+      if (this.mode === 'bang') { for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, r = 60 + (1 - Math.max(0, this.wait)) * 160; g.fillStyle(this.hatCol[i % 5], 1).fillCircle(1035 + Math.cos(a) * r, cy + Math.sin(a) * r, 8); } }
+      const hx = this.won ? 560 : 1360; g.fillStyle(col, 1); for (let i = 0; i < 5; i++) g.fillTriangle(hx - 60 + i * 24, 236, hx - 48 + i * 24, 196, hx - 36 + i * 24, 236); g.fillRect(hx - 62, 234, 124, 18); void big;
+      this.q.setText(J ? J[0] : '');
+      this.opts.forEach((o, i) => { const idx = this.order[i]; const txt = J ? J[idx] : ''; const ok = idx === 1; let c = i === this.sel ? '#ffd47a' : '#c8d4f0';
+        if (this.mode === 'reveal') c = ok ? '#8affb0' : i === this.sel ? '#ff8a8a' : '#6a7a9a'; o.setText((i === this.sel && this.mode === 'ask' ? '▶ ' : '   ') + (i + 1) + '. ' + txt).setColor(c); });
+      if (this.mode === 'reveal' && this.wait <= 0) this.info.setText(this.info.text + '    （按 J 拉下一个）'); }
   }
 }
 
