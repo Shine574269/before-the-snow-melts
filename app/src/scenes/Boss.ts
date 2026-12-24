@@ -12,7 +12,7 @@ interface Shot { x: number; y: number; vx: number; vy: number; r: number; mine?:
 
 export class Boss extends Phaser.Scene {
   constructor() { super('Boss'); }
-  tok = 0; g!: Phaser.GameObjects.Graphics; ui!: Phaser.GameObjects.Graphics; t!: Phaser.GameObjects.Text; big!: Phaser.GameObjects.Text; keys: any; ps!: Phaser.GameObjects.Image; ds!: Phaser.GameObjects.Image; bell!: Phaser.GameObjects.Image; styleB = 'tacit'; syncNeed = 8; tether = 420; night: any; dGlow: any; pGlow: any;
+  tok = 0; goalT!: Phaser.GameObjects.Text; legPh = -1; g!: Phaser.GameObjects.Graphics; ui!: Phaser.GameObjects.Graphics; t!: Phaser.GameObjects.Text; big!: Phaser.GameObjects.Text; keys: any; ps!: Phaser.GameObjects.Image; ds!: Phaser.GameObjects.Image; bell!: Phaser.GameObjects.Image; styleB = 'tacit'; syncNeed = 8; tether = 420; night: any; dGlow: any; pGlow: any;
   phase = 0; hp = MAXHP; p = { x: 960, y: 860, fx: 0, fy: -1, hp: 6, inv: 0, dash: 0, dcd: 0, parry: 0, pcd: 0, hold: 0, acd: 0 }; d = { x: 700, y: 900, frozen: false, ice: 0, hp: 6, cd: 0 };
   shared = 0; sharedMax = 12; shots: Shot[] = []; adds: any[] = []; cd = 2; ang = 0; slow = 0; invert = 0; tiles: { x: number; y: number; gone: number }[] = []; hooks = [{ x: 380, y: 620 }, { x: 1540, y: 620 }, { x: 960, y: 560 }]; zip: any = null;
   beatT = 0; period = .86; nextBeat = 0; syncHits = 0; lit = 0; fireG = 0; jointG = 0; busy = true; core = 0; rewound = false; embered = false; glove = 0; flash = 0; prev: Record<string, boolean> = {}; perfect = 0; done = false; tips = new Set<string>();
@@ -30,6 +30,7 @@ export class Boss extends Phaser.Scene {
     this.ps = this.add.image(0, 0, bt.G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .9).setDepth(20); this.ds = this.add.image(0, 0, 'tDream').setOrigin(.5, .9).setDepth(19);
     { const n = this.night = new Night(this, 'night', 30); n.rt.fillColor = 0x9494dc; n.add(BX, BY, 430, 0xffd27a, .3); this.dGlow = n.add(700, 900, 170, 0xff9a4a, .7); this.pGlow = n.add(960, 860, 130, 0x9fd8ff, .2); for (const x of [160, 1760]) n.add(x, 300, 260, 0xffc880, .4); }
     this.ui = this.add.graphics().setDepth(50); this.t = this.add.text(40, 30, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#ffe7b0', stroke: '#0a0618', strokeThickness: 6 }).setDepth(51);
+    this.goalT = this.add.text(110, 340, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '26px', color: '#ffffff', stroke: '#0a0618', strokeThickness: 6, wordWrap: { width: 820 }, lineSpacing: 6 }).setDepth(52);
     this.big = this.add.text(960, 470, '', { fontFamily: '"Wenkai",serif', fontSize: '64px', color: '#ffe7b0', stroke: '#0a0618', strokeThickness: 8 }).setOrigin(.5).setDepth(52).setAlpha(0);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,J,K,L,E,Q,SPACE', false);
     bt.AU.play(null); this.intro();
@@ -56,7 +57,12 @@ export class Boss extends Phaser.Scene {
     bt.hint('<kbd>WASD</kbd> 移动 · <kbd>J</kbd> 冰霜剑（按住蓄力）· <kbd>L</kbd> 雪球 · <kbd>K</kbd> 冲刺（擦弹慢动作）· <kbd>空格</kbd> 弹反', 8);
   }
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prev[a]; this.prev[a] = v; return v && !w; }
+  // each phase uses different keys: the legend and a goal line change with it
+  phaseUI() { const ph = this.phase; const L: any = {1:['<b>↑↓←→</b> 走 · <b>J</b> 冰霜剑（按住蓄力）· <b>L</b> 雪球 · <b>K</b> 冲刺 · <b>空格</b> 弹反','目标：把它打到 75%。靠近按 J 砍，远一点按住 L 扔雪球；红光攻击要来时按空格弹反，或按 K 冲刺躲开。'],2:['<b>↑↓←→</b> 走（空间翻转时会反）· <b>K</b> 靠近铁钩 = 钩索荡过去 · <b>J</b> 冰霜剑 · <b>L</b> 雪球 · <b>空格</b> 弹反','目标：别站在裂开的地砖上。靠近发光的铁钩按 K 荡过去；继续打它到 55%。'],3:['<b>↑↓←→</b> 走 · <b>J</b> 冰霜剑 · <b>L</b> 雪球 · <b>K</b> 冲刺 · <b>空格</b> 弹反','目标：走到被冻住的 Dream 旁边，按 J 把冰敲碎（还要 {ice} 下）；先打掉冲向她的小怪。'],4:['<b>↑↓←→</b> 走 · <b>J</b> 冰霜剑 · <b>L</b> 雪球 · <b>Q</b> 合击（心跳时）· <b>E</b> 凤凰（火满了）· <b>K</b> 冲刺','目标：两人共用一条命，别离 Dream 太远。心跳亮起时按 Q 一起打；火条满了按 E。打到 10%。'],5:['<b>↑↓←→</b> 走（躲弹幕）· <b>空格</b> 跟着心跳按','目标：躲开弹幕，心跳响的时候按空格（还要 {sync} 下）。']};
+    if (ph !== this.legPh) { this.legPh = ph; const bt = BT(); if (L[ph] && bt.keyLegend) bt.keyLegend(L[ph][0]); }
+    this.goalT.setText(this.busy || !L[ph] ? '' : L[ph][1].replace('{ice}', String(Math.max(0, this.d.ice))).replace('{sync}', String(Math.max(0, this.syncNeed - this.syncHits)))); }
   update(_t: number, dms: number) {
+    this.phaseUI && this.goalT && this.phaseUI();
     const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .04);
     if (!bt.paused() && bt.eqv() !== this.eqv) this.computeGear(false);
     if (!bt.paused() && !this.done) this.elapsed += dt;

@@ -47,7 +47,10 @@ export class Lab extends Phaser.Scene {
   }
   tick() { const m = this.minute; this.clock.setText(`23:${String(m).padStart(2, '0')}`); }
   async intro() {
-    const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;
+    const bt = BT(), tok = this.tok;
+    { const saved = (bt.sub && bt.sub.get('labDone')) || {}; this.done = new Proxy({ ...saved }, { set: (o: any, k: any, v: any) => { o[k] = v; const b = BT(); if (b.sub) b.sub.set('labDone', { ...o }); return true; } });
+      if (Object.keys(saved).length) { await bt.fade(0, .8); if (!bt.alive(tok)) return; await bt.say(['|你回到实验室，上次做到的都还在。']); if (!bt.alive(tok)) return; this.busy = false; this.setObj(this.done.pid ? '23:48 的末班车！去门口（有时间的话可以四处看看）' : '去周三实验课常坐的那张桌子，把 PID 调好'); return; } }
+    await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('PROLOGUE', '实验室的最后一夜', 'Last Night in the Lab', 2.8); if (!bt.alive(tok)) return;
     await bt.say(['|平安夜，晚上十一点零五分。工程楼的机器人实验室。', '|窗外的雪越下越大。这学期最后一份 coursework 的 demo 在一月，可你的机械臂还在抖。', 'me|……再调最后一次参数就走。', '|这句话你三个小时前就说过了。']); if (!bt.alive(tok)) return;
     this.busy = false; this.setObj('去周三实验课常坐的那张桌子，把 PID 调好');
@@ -192,10 +195,10 @@ class PidGame implements Mini {
     ['Kp  比例', 'Ki  积分', 'Kd  微分'].forEach((n, i) => { this.names.push(P.text(1180, 480 + i * 82, n, 26, '#dfe8ff')); this.vals.push(P.text(1720, 480 + i * 82, '', 28, '#ffffff').setOrigin(1, 0)); });
     this.met = P.text(1180, 730, '', 24, '#b8c6e8', { lineSpacing: 8 }); this.tip = P.text(200, 868, '', 22, '#ffd0b0');
     for (let i = 0; i < 3; i++) this.ann.push(P.text(0, 0, '', 20, '#ffffff', { backgroundColor: '#0c1734cc', padding: { x: 6, y: 2 } }).setVisible(false));
-    this.setStep(0); }
+    this.setStep(Math.min(PID_STEPS.length - 1, (BT().sub && BT().sub.get('pidStep')) | 0)); }
   get S() { return PID_STEPS[this.step]; }
   unlocked(i: number) { return PID_STEPS.slice(0, this.step + 1).some(s => s.unlock.includes(i)); }
-  setStep(s: number) { this.step = s; this.sel = this.S.unlock[0]; this.run = null; this.m = null; this.title.setText(this.S.t); this.why.setText(this.S.why.join('\n')); this.goal.setText(this.S.goal); this.fx.setText(this.S.fx.join('\n')); this.met.setText('按 J 运行，看机械臂实际怎么动').setColor('#b8c6e8'); this.tip.setText(''); this.ghost = this.sim(); this.draw(); }
+  setStep(s: number) { this.step = s; { const b = BT(); if (b.sub) b.sub.set('pidStep', s); } this.sel = this.S.unlock[0]; this.run = null; this.m = null; this.title.setText(this.S.t); this.why.setText(this.S.why.join('\n')); this.goal.setText(this.S.goal); this.fx.setText(this.S.fx.join('\n')); this.met.setText('按 J 运行，看机械臂实际怎么动').setColor('#b8c6e8'); this.tip.setText(''); this.ghost = this.sim(); this.draw(); }
   // try the unlocked knob(s) on the real plant and say which value passes this step
   hint() { const S = PID_STEPS[this.step]; const keep = this.k.slice(); const tryK = (k: number[]) => { this.k = k; const m = this.metrics(this.sim()); this.k = keep; return S.pass(m); };
     const R = PidGame.RANGE, N = ['Kp', 'Ki', 'Kd']; const vals = (i: number) => { const out: number[] = []; for (let v = R[i][0]; v <= R[i][1] + 1e-9; v += R[i][2]) out.push(+v.toFixed(2)); return out; };
@@ -268,7 +271,7 @@ class BotGame implements Mini {
   constructor(sc: Lab) { this.sc = sc; this.P = new Panel(sc, 'TurtleBot · 圣诞快递（Path Planning · Week 11）', '↑ 前进 · ← → 转向 · ↓ 删除 · F 调用 P · C 切换行 · J / 空格 运行 · E 离开');
     this.title = this.P.text(1180, 186, '', 30, '#ffe7b0'); this.info = this.P.text(1180, 236, '', 24, '#dfe8ff', { lineSpacing: 10 });
     BT().touchLabels && BT().touchLabels({ jump: '运行', act: '离开', dash: '删除', throw: '调用 P', tactic: '切换行', shoot: null, finisher: null, swap: null, swappos: null });
-    this.stars = (this.sc as any).botStars || BLVS.map(() => 0); this.load(); }
+    this.stars = (this.sc as any).botStars || BLVS.map(() => 0); this.lv = Math.min(BLVS.length - 1, (BT().sub && BT().sub.get('botLv')) | 0); this.load(); }
   get L() { return BLVS[this.lv]; }
   cell(x: number, y: number) { const m = this.L.m; return y < 0 || y >= m.length || x < 0 || x >= m[0].length ? '#' : m[y][x]; }
   load() { const m = this.L.m; for (let y = 0; y < m.length; y++) for (let x = 0; x < m[y].length; x++) if (m[y][x] === 'S') Object.assign(this.bot, { x, y, d: 0, ax: x, ay: y, ad: 0 }); this.ri = -1; this.got.clear(); this.trail = []; this.say(); }
@@ -313,7 +316,7 @@ class BotGame implements Mini {
     this.say(`✔ 到站！${'★'.repeat(st)}${'☆'.repeat(3 - st)}` + (st < 3 ? (all ? `（三星要 ≤ ${L.par} 条指令，你用了 ${n} 条）` : '（还有礼物没捡）') : '') + '\nJ 下一关 · ↓ 留在这关再试');
     await new Promise<void>(res => { const ev = sc.time.addEvent({ delay: 30, loop: true, callback: () => { const I = inp(sc); if (I.run) { ev.remove(); res(); } else if (I.down || I.del) { ev.remove(); this.won = false; this.load(); res(); } else if (I.exit) { ev.remove(); res(); } } }); });
     if (!bt.alive(sc.tok) || sc.mini !== this) return; if (!this.won) return; this.won = false;
-    if (this.lv < BLVS.length - 1) { this.lv++; this.main = []; this.sub = []; this.row = 0; this.load(); return; }
+    if (this.lv < BLVS.length - 1) { this.lv++; { const b = BT(); if (b.sub) b.sub.set('botLv', this.lv); } this.main = []; this.sub = []; this.row = 0; this.load(); return; }
     const total = this.stars.reduce((a, b) => a + b, 0); (sc as any).botStars = this.stars;
     if (!sc.done.bot) { sc.done.bot = true; bt.addAch('turtle'); sc.advance(4); } bt.coins(total * 2); this.onDone?.();
     await bt.say(['|四台 TurtleBot 背着礼物排队回到了充电桩，绿灯一盏一盏亮起来。', `|总共 ${total} / ${BLVS.length * 3} 颗星。` + (total >= 11 ? '——干净利落，像真的会写 ROS 的人。' : ' 回头还可以再来刷三星。'), 'me|晚安，小家伙们。']); }

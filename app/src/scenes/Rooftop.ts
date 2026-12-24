@@ -63,7 +63,9 @@ export class Rooftop extends Phaser.Scene {
     for (const w of this.winds) for (let x = w.x0; x < w.x1; x += 160) g.lineStyle(3, 0xffffff, .25).lineBetween(x, 300 + (x % 300), x - 80, 300 + (x % 300));
   }
   async intro() {
-    const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;
+    const bt = BT(), tok = this.tok;
+    { const c0 = bt.sub ? (bt.sub.get('roofCp') | 0) : 0; if (c0 > 0) { this.cp = c0; this.respawn(); this.bw = this.p.x - 1400; if (c0 >= 8) { this.tips.add('attic'); this.attic = true; } await bt.fade(0, .8); if (!bt.alive(tok)) return; bt.bark('从上次的检查点继续！'); this.busy = false; return; } }
+    await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('CHAPTER 02', '屋顶狂奔', 'Run Through the Night', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|你们翻上了市集背后的屋顶。身后，一堵白色的暴风雪墙正吞掉一条又一条街。', 'yao|老板没追上来……但那个追上来了！', 'yao|跑！跑得越漂亮，它追得越紧——跑得磕磕绊绊，它也不会放过我们！', '|你伸手扶住屋檐，指尖碰到的雪一下子凝成了冰。', '|Dream 拉住你的手——她的手心烫得吓人。', 'yao|……你的手好冰。我的怎么这么烫？', 'me|先别管了。冰和火——也许正好够用。']); if (!bt.alive(tok)) return;
     await ruleCard('roof', ['你的冰能在脚下造路，Dream 的火能融冰、能把你托上高处。', '这一章会自动往前跑：你只管按 空格 跳，空中再按一次，Dream 会托你二段跳。看到低垂的招牌：跳不过去，在它前面按 ↓ 或 K 滑铲钻过去（空中按 K 是向前冲刺）。', '按 Q 在脚下凝出冰桥（冰上跑得更快），按住 J 用钩索荡过去——都是可选的捷径。冰墙 Dream 会自己烧开。', '冰桥 + 火焰 = 蒸汽：在冰桥上按 E，蒸汽会把你托得比平时更高。', '屋顶上藏着 5 块星星碎片，有的只有冰火一起用才够得着。']); if (!bt.alive(tok)) return;
@@ -158,7 +160,7 @@ export class Rooftop extends Phaser.Scene {
     if (gap < 40) this.caught();
     if (p.y > H + 300) this.fall();
     // checkpoints & events
-    for (let i = this.cps.length - 1; i >= 0; i--) if (p.x > this.cps[i] && this.cp < i) { this.cp = i; bt.AU.note && bt.AU.note('bell', 76, .05); }
+    for (let i = this.cps.length - 1; i >= 0; i--) if (p.x > this.cps[i] && this.cp < i) { this.cp = i; if (bt.sub) bt.sub.set('roofCp', i); bt.AU.note && bt.AU.note('bell', 76, .05); }
     if (p.x > 2450) this.tip('dj1', '前面这道缝太宽：起跳后在空中再按一次 空格，让 Dream 托你一把！');
     if (p.x > 4000) this.tip('dj2', '台阶太高，一次跳不上去——跳起来后再按一次 空格（Dream 托举）。');
     if (p.x > 10700 && !this.tips.has('attic')) { this.tips.add('attic'); this.atticScene(); }

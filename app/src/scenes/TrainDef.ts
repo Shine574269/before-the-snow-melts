@@ -46,10 +46,11 @@ export class TrainDef extends Phaser.Scene {
     { const ch = bt.G.cho || {}; this.gArmor = 1; this.maxAmmo = 30; if (ch.wish === 2) { this.gArmor = .7; this.maxAmmo = this.ammo = 40; await bt.say(['me|我刚才查过这趟车的货单——礼物箱外面有一层泡沫衬板，中间那节还有备用弹药。', 'yao|……你烟花底下问我飞机怎么办，原来是真的在想这些。', '|【你的选择】礼物受到的伤害 -30% · 弹药上限 40']); if (!bt.alive(tok)) return; } }
     await ruleCard('train', ['你的子弹是冰，Dream 的火球是火。', '同一个敌人中你 3 枪会被冻住：冻住的敌人不能动，盔甲也挡不住。', '冻住以后：你再开枪 = 碎冰（×1.8）；Dream 的火（Q）= 融化（×2.5）。', '用零件装炮台（L）：默认是冰炮台；Dream 站在同一节车厢时装，就是火炮台。一节车厢装满两座后，再按 L（3 个零件）升级，最高 3 级。', '冰炮台和火炮台放在相邻车厢，中间会定时喷出蒸汽，烫伤附近所有敌人。']); if (!bt.alive(tok)) return;
     bt.hint('<kbd>←→</kbd> 移动 · <kbd>空格</kbd> 跳（跨车厢）· 鼠标或 <kbd>↑↓</kbd> 瞄准，<kbd>J</kbd>/点击 射击 · 按住 <kbd>E</kbd> 修理/补给/赶走潜伏者 · <kbd>L</kbd> 用 2 个零件装炮台 · <kbd>Q</kbd> Dream 的火', 12);
+    { const w0 = bt.sub ? (bt.sub.get('wave') | 0) : 0; if (w0 > 1) { this.wave = w0 - 1; this.parts += w0 - 1; bt.bark('从第 ' + (w0 >= 4 ? 3 : w0) + ' 波接着守！'); } }
     this.busy = false; this.nextWave();
   }
   nextWave() {
-    const bt = BT(); this.wave++;
+    const bt = BT(); this.wave++; if (bt.sub) bt.sub.set('wave', this.wave);
     const W: Record<number, [string, string[], string]> = {
       1: ['第 1 波 · 试探', ['walker', 'walker', 'flyer', 'walker', 'flyer', 'flyer', 'walker', 'flyer'], '飞的那种会绕弧线——往它要去的地方打，不是它现在在的地方！'],
       2: ['第 2 波 · 破甲', ['armor', 'bomber', 'walker', 'armor', 'bomber', 'flyer', 'bomber', 'armor'], '橙色的会自爆——先打它！装甲的正面打不动，绕到背后，或者让我烧！'],
