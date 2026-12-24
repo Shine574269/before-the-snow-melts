@@ -76,7 +76,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;realT+=dt;
  }catch(e){console.error(e)}
  IN.hit={};requestAnimationFrame(frame)}
 function setPause(on){PAUSED=on;$('#pause').hidden=!on;if(on){const ht=$('#pHintT');if(ht)ht.hidden=true}if(on)AU.sfx('page',.6);{const t=$('#touch');if(t)t.style.visibility=on?'hidden':''}if(on){const j=$('#pJournal');j.textContent='';j.appendChild(diffHTML());j.appendChild(eqHTML());j.appendChild(choicesHTML());j.appendChild(journalHTML())}try{if(AU.c){on?AU.c.suspend():AU.c.resume()}}catch(e){}if(on)AU.ext.pause()}
-$('#pResume').onclick=()=>setPause(false);$('#pRestart').onclick=()=>{setPause(false);startCh(G.last)};$('#pTitle').onclick=()=>{setPause(false);toTitle()};$('#pauseBtn').onclick=e=>{e.stopPropagation();if(S&&S.isCh)setPause(!PAUSED)};
+$('#pResume').onclick=()=>setPause(false);$('#pRestart').onclick=()=>{setPause(false);G.sub=null;save();startCh(G.last)};$('#pTitle').onclick=()=>{setPause(false);toTitle()};$('#pauseBtn').onclick=e=>{e.stopPropagation();if(S&&S.isCh)setPause(!PAUSED)};
 function boot(d){load(d);buildBG();buildManc();toTitle();boardInit();mdbLoad().then(()=>{if(MUSIC.slot==='title'&&MUSIC.urls.title)AU.useCustom('title')});requestAnimationFrame(t=>{last=t;frame(t)})}
 window.claude?.hot?.snapshot?.(()=>({G:JSON.parse(JSON.stringify(G))}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});

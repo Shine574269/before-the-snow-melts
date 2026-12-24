@@ -3073,5 +3073,9 @@
 "……四月的某一天。四位数，月份在前。": "…A day in April. Four digits, month first.",
 "|守夜人：九月有个凌晨，钟停过一下。三点十七分。我记在本子上了。": "|Watchman: One early morning in September, the clock stopped for a moment. 3:17. I wrote it in my notebook.",
 "|守夜人翻开本子，指着九月的一页：「9 月 20 日 03:17，钟停一秒。旁边有个拖着行李箱的女孩，看着像刚下飞机的新生。」": "|The watchman opens the notebook at a page from September: \"20 Sept, 03:17 — clock stopped for one second. A girl with a suitcase nearby, looked like a fresher just off the plane.\"",
-"|她从口袋里摸出一块怀表看了一眼。表针停在 03:17。": "|She takes a pocket watch out of her pocket and glances at it. The hands are stopped at 03:17."
+"|她从口袋里摸出一块怀表看了一眼。表针停在 03:17。": "|She takes a pocket watch out of her pocket and glances at it. The hands are stopped at 03:17.",
+"|窗外的雪越下越大。你借了实验室的机械臂，想在放假前亲手把 Week 9 讲的 PID 调一遍。": "|The snow outside keeps getting heavier. You've borrowed the lab's robot arm to try the PID from the Week 9 lecture yourself before the break.",
+"me|……再试最后一次就走。": "me|…One last try and I'll go.",
+"「致所有一起熬夜装环境、debug 的人：辛苦了。」": "\"To everyone who stayed up setting up environments and debugging: well done.\"",
+"从第一次装 ROS 2，到这学期的最后一节课，辛苦了。": "from installing ROS 2 for the first time to the last lecture of the semester: thank you."
 }
