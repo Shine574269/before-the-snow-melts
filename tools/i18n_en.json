@@ -2844,5 +2844,20 @@
 "剩余 {0} 秒 · 出餐 {1} / {2} · 糊锅 {3}{4} · E 拿 / 放 / 出餐 · 按住 E 切 / 洗 / 补货 / 灭火 · 炉前 ↑↓ 调火": "{0} s left · served {1} / {2} · burnt {3}{4} · E grab / put down / serve · hold E chop / wash / restock / put out fire · at the stove ↑↓ heat",
 "像胡闹厨房那样：左上拿食材 → 砧板切 → 下锅 → 拿盘子到锅前盛 → 送出餐口。右上角能看到我在干嘛，按 1/2/3 换我的分工！": "Just like Overcooked: grab ingredients top-left → chop on the board → into the pot → bring a plate to the pot → take it to the pass. Top right shows what I'm doing — press 1/2/3 to change my job!",
 "语言 · Language：English / 中文 —— 点这里或「⚙ 设置」切换": "Language · 语言: English / 中文 — tap here or ⚙ Settings to switch",
-"⚙ 设置 · 声音 / 语言 Language（English / 中文）": "⚙ Settings · sound / language 语言 (English / 中文)"
+"⚙ 设置 · 声音 / 语言 Language（English / 中文）": "⚙ Settings · sound / language 语言 (English / 中文)",
+"入口": "Entrance",
+"战斗": "Fight",
+"精英 · 必得能力": "Elite · guaranteed ability",
+"宝箱": "Chest",
+"守卫（Boss）": "Guardian (boss)",
+"（走过了）": " (cleared)",
+"\\n去守卫的路 · 还有 ": "\\nway to the guardian · rooms left: ",
+" 间": "",
+"路线：走带 ★ 的门，一路走到守卫房（红色）。路上的精英房（紫色）一定给能力。": "Route: take the ★ door each time until the guardian room (red). Elite rooms (purple) always give an ability.",
+"路线：先清掉这间的敌人，门才会打开。": "Route: clear the enemies in this room and the doors will open.",
+"地图：黄 = 你 · 红 = 守卫 · 紫 = 精英 · 金 = 宝箱": "Map: yellow = you · red = guardian · purple = elite · gold = chest",
+"已有能力：\\n": "Abilities:\\n",
+"清完房间可以选能力": "Clear a room to pick an ability",
+"打法：先用冰霜剑 / 雪球把敌人冻住，再按 E 让 Dream 烧——「融化」伤害最高。按键都在右上角。": "How to fight: freeze enemies with the frost sword / snowballs, then press E for Dream's fire — \"melt\" does the most damage. Keys are at the top right.",
+"地图：黄 = 你 · 红 = 守卫\\n紫 = 精英 · 金 = 宝箱": "Map: yellow = you · red = guardian\\npurple = elite · gold = chest"
 }

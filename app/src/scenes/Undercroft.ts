@@ -4,7 +4,7 @@
 import Phaser from 'phaser';
 import { punch, impact, edgeFlash, slowmo } from '../fx';
 import { vfx, vfxFor } from '../vfx';
-import { offer, SIDE_COL, SIDE_NAME, Skill } from '../skills';
+import { offer, SIDE_COL, SIDE_NAME, Skill, SKILLS } from '../skills';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080, WL = 112, WT = 150, DOOR = 220;
@@ -74,7 +74,7 @@ export class Undercroft extends Phaser.Scene {
     await bt.card('CHAPTER 07', '钟楼地下', 'The Frozen Undercroft', 2.8); if (!bt.alive(tok)) return;
     await bt.say(['|市政厅地下的检修隧道。砖墙上结满了霜，空气里有齿轮转动的回声。', 'yao|这里以前是维多利亚时代的锅炉房……现在全冻住了。', 'yao|我提灯，你开路。别离我太远——灯照不到的地方，什么都可能有。', 'me|你手心那团火，还在吗？', 'yao|在。好像……比刚才更热了。']);
     if (!bt.alive(tok)) return;
-    bt.hint('<kbd>WASD</kbd> 移动 · <kbd>J</kbd> 冰霜剑（按住蓄力重击）· <kbd>L</kbd> 雪球 · <kbd>K</kbd> 冲刺 · <kbd>空格</kbd> 弹反 · <kbd>E</kbd> Dream 的火 · <kbd>Q</kbd> 联合终结技 · <kbd>C</kbd> 换人操作 Dream · <kbd>V</kbd> 和 Dream 换位 · <kbd>1</kbd>-<kbd>4</kbd> Dream 战术（进攻/防守/配合/救援）', 12);
+    bt.hint('打法：先用冰霜剑 / 雪球把敌人冻住，再按 E 让 Dream 烧——「融化」伤害最高。按键都在右上角。', 12);
     this.busy = false;
   }
 
@@ -97,6 +97,7 @@ export class Undercroft extends Phaser.Scene {
 
   // ---------- rooms ----------
   enterRoom(r: Room, from: Dir | null) {
+    (r as any).visited = true;
     this.cur = r; this.puddingUsed = false; this.careUsed = false; this.pending = 0; this.time.removeAllEvents(); this.layer.removeAll(true); this.foes.forEach(f => { f.spr.destroy(); f.tag?.destroy(); }); this.foes = []; this.shots.forEach(s => s.spr.destroy()); this.shots = []; this.obst = []; this.torches = []; this.frostZones.forEach(z => z.g.destroy()); this.frostZones = []; this.rewindUsed = false; this.rescueUsed = false; this.hist = []; this.bossFoe = null;
     const L = this.layer;
     // walls with door gaps
@@ -121,11 +122,16 @@ export class Undercroft extends Phaser.Scene {
     }
     // closed doors (ice) until the room is cleared
     this.doorsOpen = r.cleared;
-    this.hud.doors = [];
+    this.hud.doors = []; this.hud.doorLabels = [];
     for (const d of Object.keys(r.doors) as Dir[]) {
       const [x, y, rot] = d === 'n' ? [W / 2, WT - 32, 0] : d === 's' ? [W / 2, H - WL + 32, 0] : d === 'w' ? [WL - 32, H / 2, Math.PI / 2] : [W - WL + 32, H / 2, Math.PI / 2];
       const s = this.add.image(x, y, 'door').setRotation(rot).setScale(1.38, 1).setVisible(!r.cleared); L.add(s); this.hud.doors.push(s);
+      const nb = this.rooms.get((r.gx + DV[d][0]) + ',' + (r.gy + DV[d][1]));
+      const [lx, ly] = d === 'n' ? [W / 2, WT + 46] : d === 's' ? [W / 2, H - WL - 46] : d === 'w' ? [WL + 110, H / 2 - 60] : [W - WL - 110, H / 2 - 60];
+      const lt = this.add.text(lx, ly, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '26px', color: '#ffe7b0', stroke: '#05070f', strokeThickness: 6, align: 'center' }).setOrigin(.5).setDepth(6500); L.add(lt);
+      (lt as any).dir = d; (lt as any).nb = nb; this.hud.doorLabels.push(lt);
     }
+    this.labelDoors();
     // place player
     if (from) { const [dx, dy] = DV[OPP[from]]; this.p.x = W / 2 + dx * (W / 2 - WL - 90); this.p.y = H / 2 + 30 + dy * (H / 2 - WL - 90); this.d.x = this.p.x - dx * 70; this.d.y = this.p.y - dy * 70; }
     if (r.kind === 'treasure' && !r['looted' as any]) this.spawnTreasure(r);
@@ -186,7 +192,7 @@ export class Undercroft extends Phaser.Scene {
   roomCleared() {
     const r = this.cur, bt = BT(); if (r.cleared) return; r.cleared = true; this.doorsOpen = true;
     this.hud.doors.forEach((s: any) => this.tweens.add({ targets: s, alpha: 0, duration: 400, onComplete: () => s.setVisible(false) }));
-    bt.AU.sfx('gate'); this.drawMap();
+    bt.AU.sfx('gate'); this.drawMap(); this.labelDoors();
     if (r.kind === 'boss') { this.bossDown(); return; }
     this.bond(r.kind === 'elite' ? 4 : 2);
     this.time.delayedCall(600, () => this.offerCards(r.kind === 'elite'));
@@ -719,10 +725,14 @@ export class Undercroft extends Phaser.Scene {
     this.hud.boss = this.add.rectangle(W / 2 - 400, 60, 800, 20, 0xff7a6a).setOrigin(0, .5).setDepth(7001).setVisible(false); this.hud.bossBg = this.add.rectangle(W / 2 - 400, 60, 800, 20, 0x1a1020).setOrigin(0, .5).setDepth(7000).setVisible(false);
     this.hud.bossT = this.add.text(W / 2, 96, '齿轮守卫', st(28, '#ffb0a0')).setOrigin(.5, 0).setDepth(7000).setVisible(false);
     this.hud.map = this.add.graphics().setDepth(7000);
+    this.hud.mapT = this.add.text(W - 220, H - 170, '地图：黄 = 你 · 红 = 守卫\n紫 = 精英 · 金 = 宝箱', st(18, '#c8d0e8')).setOrigin(.5, 0).setDepth(7000);
+    this.hud.route = this.add.text(W / 2, H - 40, '', st(22, '#ffe7b0')).setOrigin(.5, 1).setDepth(7000);
+    this.hud.sk = this.add.text(40, 150, '', st(20, '#bfe8ff')).setDepth(7000).setLineSpacing(4);
     this.hud.bond = this.add.text(40, 108, '', st(22, '#ffc8d8')).setDepth(7000);
   }
   refreshHud() {
     const h = this.hud; if (!h.hearts) return;
+    if (h.sk) { const names = [...this.skills.keys()].map(id => { const sk = SKILLS.find(q => q.id === id); const n = this.skills.get(id) || 1; return sk ? '· ' + sk.name + (n > 1 ? ' ×' + n : '') : ''; }).filter(Boolean); h.sk.setText(names.length ? '已有能力：\n' + names.join('\n') : '清完房间可以选能力'); }
     h.hearts.forEach((im: any, i: number) => { im.setVisible(i < this.maxHp).setTexture(i < this.hp ? 'heart' : 'heartE'); });
     h.shield.setText(this.shield > 0 ? '余温护盾' : '');
     h.fire.width = 360 * this.fireG; h.fireT.setText(this.fireG >= 1 ? 'Dream 的火 · 按 E！' : 'Dream 的火'); h.fire.fillColor = this.fireG >= 1 ? 0xffd47a : 0xff8a3a;
@@ -731,9 +741,19 @@ export class Undercroft extends Phaser.Scene {
     const b = this.bossFoe; const showB = !!b && !b.dead; h.boss.setVisible(showB); h.bossBg.setVisible(showB); h.bossT.setVisible(showB); if (showB) h.boss.width = 800 * Math.max(0, b!.hp / b!.max);
     const bond = BT().G.bond || 0; const tier = bond >= 100 ? '共享心跳' : bond >= 75 ? '并肩作战' : bond >= 50 ? '默契搭档' : bond >= 25 ? '逐渐熟悉' : '临时队友'; h.bond.setText('默契 ' + Math.round(bond) + ' · ' + tier + '      Dream 战术：' + ['进攻', '防守', '配合', '救援'][this.tactic] + '（1-4 切换）');
   }
+  // shortest way (in rooms) from here to the guardian, and the first door to take
+  route() { const start = this.cur.gx + ',' + this.cur.gy; const prev = new Map<string, string | null>([[start, null]]); const q = [start]; let goal = '';
+    while (q.length) { const k = q.shift()!; const r = this.rooms.get(k)!; if (r.kind === 'boss') { goal = k; break; } for (const d of Object.keys(r.doors) as Dir[]) { const nk = (r.gx + DV[d][0]) + ',' + (r.gy + DV[d][1]); if (!prev.has(nk) && this.rooms.has(nk)) { prev.set(nk, k); q.push(nk); } } }
+    if (!goal) return { n: 0, dir: null as Dir | null }; let n = 0, k = goal, first = goal; while (prev.get(k)) { first = k; k = prev.get(k)!; n++; }
+    const fr = this.rooms.get(first)!; const dir = (['n', 's', 'e', 'w'] as Dir[]).find(d => this.cur.gx + DV[d][0] === fr.gx && this.cur.gy + DV[d][1] === fr.gy) || null; return { n, dir }; }
+  labelDoors() { const KN: Record<string, string> = { start: '入口', fight: '战斗', elite: '精英 · 必得能力', treasure: '宝箱', boss: '守卫（Boss）' };
+    const rt = this.route(); const open = this.cur.cleared;
+    for (const lt of (this.hud.doorLabels || []) as any[]) { const nb = lt.nb as Room | undefined; if (!nb) continue; const onRoute = rt.dir === lt.dir && this.cur.kind !== 'boss';
+      lt.setText((onRoute ? '★ ' : '') + KN[nb.kind] + ((nb as any).visited && nb.kind !== 'boss' ? '（走过了）' : '') + (onRoute ? '\n去守卫的路 · 还有 ' + rt.n + ' 间' : '')).setColor(onRoute ? '#ffd47a' : nb.kind === 'boss' ? '#ff9a8a' : nb.kind === 'elite' ? '#d8b0ff' : '#c8d0e8').setAlpha(open ? 1 : .45); }
+    if (this.hud.route) this.hud.route.setText(this.cur.kind === 'boss' ? '' : open ? '路线：走带 ★ 的门，一路走到守卫房（红色）。路上的精英房（紫色）一定给能力。' : '路线：先清掉这间的敌人，门才会打开。'); }
   drawMap() {
-    const g = this.hud.map; if (!g) return; g.clear(); const cx = W - 160, cy = 70, s = 26;
-    for (const r of this.rooms.values()) { const vis = r === this.cur || r.cleared || [...this.rooms.values()].some(o => o.cleared && Math.abs(o.gx - r.gx) + Math.abs(o.gy - r.gy) === 1); if (!vis) continue;
+    const g = this.hud.map; if (!g) return; g.clear(); const cx = W - 220, cy = H - 300, s = 26;
+    for (const r of this.rooms.values()) { const vis = r === this.cur || r.cleared || r.kind === 'boss' || [...this.rooms.values()].some(o => o.cleared && Math.abs(o.gx - r.gx) + Math.abs(o.gy - r.gy) === 1); if (!vis) continue;
       g.fillStyle(r === this.cur ? 0xffe7b0 : r.kind === 'boss' ? 0xff6a5a : r.kind === 'treasure' ? 0xffd47a : r.kind === 'elite' ? 0xc08aff : r.cleared ? 0x6a7aa8 : 0x2a3450, 1); g.fillRect(cx + r.gx * s - 10, cy + r.gy * s - 8, 20, 16); }
   }
 }
