@@ -102,7 +102,7 @@ export class Festival extends Phaser.Scene {
     const bt = BT(), tok = this.tok; const c = this.code; this.code = '';
     if (c === '0408') { this.lockOn = false; this.prompt.setVisible(false); this.done.lock = true; bt.AU.sfx('gate'); bt.addAch('p0408'); this.busy = true; await bt.say(['|咔哒。锁开了。', '|盒子里是一张手写的卡片：「被你猜到了。04.08 是我的生日。——那我就勉强承认，你是很懂我的朋友了。」', 'yao|……那张卡我是随手放的，真的。不许笑。']); if (bt.alive(tok)) this.busy = false; }
     else { bt.AU.sfx('miss'); (this as any).tries = ((this as any).tries || 0) + 1; const t = (this as any).tries; const near: Record<string, string> = { '1225': '圣诞节？标签上都写了「不是今天」。', '2348': '那是我们错过末班车的时间……这个我也记得。不过不是。', '0920': '……九月二十号？你怎么会知道这个日子。不是它。', '0101': '新年？太普通了吧。', '0321': '白羊座没错……但不是第一天。', '0419': '白羊座没错……但不是最后一天。' };
-      bt.bark(near[c] || (t === 1 ? '不对哦。' : t === 2 ? '提示：我是白羊座。' : t === 3 ? '再提示：有样东西从九月起就停在一个时间，再没动过。' : '……怀表上那两个数字，换个读法？')); }
+      bt.bark(near[c] || (t === 1 ? '不对哦。' : t === 2 ? '提示：我是白羊座。' : t === 3 ? '再提示：白羊座是春天出生的。' : '……四月的某一天。四位数，月份在前。')); }
   }
   // ---------- fireworks: design six shells, then perform them on the beat, Dream on the right ----------
   async fireworks() {
