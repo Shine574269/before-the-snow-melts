@@ -56,6 +56,17 @@ export class Lab extends Phaser.Scene {
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
   jd(k: string) { return Phaser.Input.Keyboard.JustDown(this.keys[k]); }
 
+  // H: a hint for exactly where you are now (the mini-game you are in, or what is left to do)
+  hintNow(): string | null {
+    const m: any = this.mini;
+    if (m instanceof PidGame) return m.hint();
+    if (m instanceof BotGame) { const SOL = [['FFFFFF', ''], ['FFLFFRFFRFFLF', ''], ['PPPPF', 'FLFR'], ['PRFRRPLF', 'FRFF']][m.lv] || ['', ''];
+      const nm = (q: string) => [...q].map(c => ({ F: '↑', L: '←', R: '→', P: 'F（调用 P）' } as any)[c]).join(' ');
+      return '这一关的一种三星解法：' + (SOL[1] ? '先按 C 切到 P 那一行，输入 ' + nm(SOL[1]) + '；再切回主程序输入 ' + nm(SOL[0]) : '输入 ' + nm(SOL[0])) + '，然后按 J 运行。（按 R 可以清空当前这一行）'; }
+    if (m instanceof ArmGame) return m.ik ? '用方向键把夹爪移到发光的东西上面按 J 夹住，再移到树上的发光圈里按 J 放下。绕开树枝：先往上抬，再横着过去。' : '先按 C 打开 IK（逆运动学）：之后方向键直接移动夹爪，不用一个个转关节。再把夹爪移到发光的东西上按 J。';
+    if (!this.done.pid) return '去左边那张有显示器的桌子按 E，把 PID 调好——这是离开实验室的唯一条件。';
+    return '已经可以走了：去右上角的门口按 E 出发。';
+  }
   update(_t: number, dms: number) {
     const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .05);
     if (bt.paused()) return;
@@ -185,6 +196,14 @@ class PidGame implements Mini {
   get S() { return PID_STEPS[this.step]; }
   unlocked(i: number) { return PID_STEPS.slice(0, this.step + 1).some(s => s.unlock.includes(i)); }
   setStep(s: number) { this.step = s; this.sel = this.S.unlock[0]; this.run = null; this.m = null; this.title.setText(this.S.t); this.why.setText(this.S.why.join('\n')); this.goal.setText(this.S.goal); this.fx.setText(this.S.fx.join('\n')); this.met.setText('按 J 运行，看机械臂实际怎么动').setColor('#b8c6e8'); this.tip.setText(''); this.ghost = this.sim(); this.draw(); }
+  // try the unlocked knob(s) on the real plant and say which value passes this step
+  hint() { const S = PID_STEPS[this.step]; const keep = this.k.slice(); const tryK = (k: number[]) => { this.k = k; const m = this.metrics(this.sim()); this.k = keep; return S.pass(m); };
+    const R = PidGame.RANGE, N = ['Kp', 'Ki', 'Kd']; const vals = (i: number) => { const out: number[] = []; for (let v = R[i][0]; v <= R[i][1] + 1e-9; v += R[i][2]) out.push(+v.toFixed(2)); return out; };
+    const i = this.S.unlock[0];
+    for (const v of vals(i)) { const k = keep.slice(); k[i] = v; if (tryK(k)) return '把 ' + N[i] + ' 调到 ' + v + '（现在是 ' + keep[i] + '），然后按 J 运行。';
+    }
+    for (const a of [0, 2, 1].filter(j => this.unlocked(j))) for (const b of [0, 2, 1].filter(j => this.unlocked(j) && j !== a)) for (const va of vals(a)) for (const vb of vals(b)) { const k = keep.slice(); k[a] = va; k[b] = vb; if (tryK(k)) return '试试 ' + N[a] + ' = ' + va + ((window as any).__EN ? ', ' : '、') + N[b] + ' = ' + vb + '，然后按 J 运行。'; }
+    return '先把 Kp 调回 10 左右，再按这一步的提示调。'; }
   sim(T = 5, dt = .002) { const [Kp, Ki, Kd] = this.k; let th = 0, w = 0, I = 0; const ys: number[] = []; for (let i = 0; i < T / dt; i++) { const e = 1 - th; I = Phaser.Math.Clamp(I + e * dt, -3, 3); const u = Phaser.Math.Clamp(Kp * e + Ki * I - Kd * w, -60, 60); w += (u - 3 * w - 1.5) * dt; th += w * dt; if (i % 5 === 0) ys.push(th); } return ys; }
   metrics(ys: number[]) { const dt = .01, pk = Math.max(...ys), pi = ys.indexOf(pk); const os = Math.max(0, pk - 1) * 100; const tail = ys.slice(-20); const fin = tail.reduce((a, b) => a + b, 0) / tail.length; const ess = Math.abs(1 - fin) * 100; let ts = 99; for (let i = ys.length - 1; i >= 0; i--) if (Math.abs(ys[i] - 1) > .03) { ts = i === ys.length - 1 ? 99 : (i + 1) * dt; break; } if (ts === 99 && ys.every(y => Math.abs(y - 1) <= .03)) ts = 0; return { os, ts, ess, fin, pk, pi }; }
   update(dt: number) {

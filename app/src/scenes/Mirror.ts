@@ -1,7 +1,9 @@
 // CHAPTER 08 — 钟楼镜廊 · a five-layer mirror puzzle: two agents, one controller.
 // Layers: sync · mirrored · take turns · frictionless gravity with portals · a time echo of yourself.
 import Phaser from 'phaser';
-import LEVELS from '../mirror_levels.json';
+import ALL_LEVELS from '../mirror_levels.json';
+// four layers keep the chapter short: sync, take turns, ice & fire, echo
+const KEEP = [0, 2, 4, 5]; const LEVELS = KEEP.map(i => (ALL_LEVELS as any)[i]);
 import { makeTownTextures } from '../townArt';
 
 const BT = () => (window as any).BT;
@@ -46,7 +48,7 @@ export class Mirror extends Phaser.Scene {
     this.p = this.find(this.gl, 'P'); this.d = this.find(this.gr, 'P'); this.ctrl = 0; this.moves = 0; this.hist = []; this.echo = null; this.rec = { on: false, start: null, moves: [] }; this.latched = false; this.es.setVisible(false);
     this.busy = true; this.place(true);
     await bt.card('LAYER ' + (i + 1), this.L.name, '', 1.6); if (!bt.alive(tok)) return;
-    await bt.say(LINES[i]); if (!bt.alive(tok)) return;
+    await bt.say(LINES[KEEP[i]]); if (!bt.alive(tok)) return;
     bt.hint(this.L.tip + '<br><kbd>方向键</kbd> 移动 · <kbd>Z</kbd> 撤销 · <kbd>R</kbd> 重来（触屏：冲刺 = 撤销，雪球 = 重来）' + (this.L.rule === 'switch' || this.L.rule === 'elem' ? ' · <kbd>空格</kbd> 切换' : '') + (this.L.rule === 'echo' ? ' · <kbd>E</kbd> 录制 / 回溯' : ''), 12);
     this.busy = false;
   }
@@ -64,21 +66,21 @@ export class Mirror extends Phaser.Scene {
     if (this.L.rule === 'slide') { while (!this.blocked(side, x + d[0], y + d[1])) { x += d[0]; y += d[1]; if (g[y][x] === 'O') { const o = this.all(g, 'O').find(q => q[0] !== x || q[1] !== y); if (o) { [x, y] = o; } break; } } return [x, y]; }
     return this.blocked(side, x + d[0], y + d[1]) ? [x, y] : [x + d[0], y + d[1]];
   }
-  act(dir: string) {
-    const bt = BT(); const d = DIR[dir]; this.hist.push({ gl: this.gl.slice(), gr: this.gr.slice(), p: [...this.p], d: [...this.d], ctrl: this.ctrl, echo: this.echo ? { ...this.echo, pos: [...this.echo.pos] } : null, rec: { ...this.rec, moves: [...this.rec.moves] }, latched: this.latched });
+  act(dir: string, quiet = false) {
+    const bt = quiet ? null : BT(); const d = DIR[dir]; if (!quiet) this.hist.push({ gl: this.gl.slice(), gr: this.gr.slice(), p: [...this.p], d: [...this.d], ctrl: this.ctrl, echo: this.echo ? { ...this.echo, pos: [...this.echo.pos] } : null, rec: { ...this.rec, moves: [...this.rec.moves] }, latched: this.latched });
     const r = this.L.rule;
     if (r === 'switch' || r === 'elem') { const p0 = this.p, d0 = this.d; if (this.ctrl === 0) this.p = this.step('L', this.p, d); else this.d = this.step('R', this.d, d);
       if (r === 'elem') { const sw = (g: string[], a: string, b: string) => g.map(row => row.split(a).join(b));
-        if (!this.at(p0, this.p) && this.gl[this.p[1]][this.p[0]] === 'c') { this.gr = sw(this.gr, 'W', 'i'); this.cameras.main.flash(160, 160, 220, 255); bt.AU.sfx('block', .6); bt.bark('冻住了！我这边的水变成路了。'); }
-        if (!this.at(d0, this.d) && this.gr[this.d[1]][this.d[0]] === 'h') { this.gl = sw(this.gl, 'F', 'f'); const had = this.gr.some(row => row.includes('i')); this.gr = sw(this.gr, 'i', 'W'); this.cameras.main.flash(160, 255, 170, 90); bt.AU.sfx('boom', .5); bt.bark(had ? '你那边的冰墙烧开了！……可我这边的冰路也化了。' : '你那边的冰墙烧开了！'); } } }
+        if (!this.at(p0, this.p) && this.gl[this.p[1]][this.p[0]] === 'c') { this.gr = sw(this.gr, 'W', 'i'); if (bt) { this.cameras.main.flash(160, 160, 220, 255); bt.AU.sfx('block', .6); bt.bark('冻住了！我这边的水变成路了。'); } }
+        if (!this.at(d0, this.d) && this.gr[this.d[1]][this.d[0]] === 'h') { this.gl = sw(this.gl, 'F', 'f'); const had = this.gr.some(row => row.includes('i')); this.gr = sw(this.gr, 'i', 'W'); if (bt) { this.cameras.main.flash(160, 255, 170, 90); bt.AU.sfx('boom', .5); bt.bark(had ? '你那边的冰墙烧开了！……可我这边的冰路也化了。' : '你那边的冰墙烧开了！'); } } } }
     else { this.p = this.step('L', this.p, d); this.d = this.step('R', this.d, r === 'mirror' ? [-d[0], d[1]] : d); }
-    if (r === 'echo') { if (this.rec.on) this.rec.moves.push(dir); if (this.echo && this.echo.i < this.echo.moves.length) { this.echo.pos = this.step('L', this.echo.pos, DIR[this.echo.moves[this.echo.i]]); this.echo.i++; } this.checkPlates(); }
-    this.moves++; bt.AU.sfx('blip', 700 + (this.moves % 5) * 80); this.place(false); this.check();
+    if (r === 'echo') { if (this.rec.on) this.rec.moves.push(dir); if (this.echo && this.echo.i < this.echo.moves.length) { this.echo.pos = this.step('L', this.echo.pos, DIR[this.echo.moves[this.echo.i]]); this.echo.i++; } this.checkPlates(quiet); }
+    this.moves++; if (quiet) return; bt.AU.sfx('blip', 700 + (this.moves % 5) * 80); this.place(false); this.check();
   }
-  checkPlates() {
+  checkPlates(quiet = false) {
     if (this.latched) return; const pl = this.all(this.gl, 'x'), pr = this.all(this.gr, 'x')[0]; const e = this.echo?.pos;
     const onL = pl.filter(q => this.at(q, this.p) || (e && this.at(q, e))).length; const sameSpot = e && this.at(e, this.p);
-    if (onL === 2 && !sameSpot && this.at(pr, this.d)) { this.latched = true; BT().AU.sfx('gate'); this.cameras.main.flash(300, 255, 230, 160); BT().bark('三块一起——门开了！'); }
+    if (onL === 2 && !sameSpot && this.at(pr, this.d)) { this.latched = true; if (quiet) return; BT().AU.sfx('gate'); this.cameras.main.flash(300, 255, 230, 160); BT().bark('三块一起——门开了！'); }
   }
   async check() {
     const bt = BT(), tok = this.tok;
@@ -86,7 +88,7 @@ export class Mirror extends Phaser.Scene {
       this.busy = true; bt.AU.sfx('perfect'); this.cameras.main.flash(400, 255, 240, 200); bt.bond(2);
       await new Promise(r => this.time.delayedCall(700, r)); if (!bt.alive(tok)) return;
       const praise = ['可以啊，有点东西。', '完美同步！', '我们配合得越来越好了。', '……这都能想到？', '冰和火，顺序对了就都是路。', '过去的你，现在的你，还有我。'];
-      await bt.say(['yao|' + praise[this.lv] + '（' + this.moves + ' 步）']); if (!bt.alive(tok)) return;
+      await bt.say(['yao|' + praise[KEEP[this.lv]] + '（' + this.moves + ' 步）']); if (!bt.alive(tok)) return;
       if (this.lv < (LEVELS as any).length - 1) this.loadLayer(this.lv + 1); else this.finish();
     }
   }
@@ -95,10 +97,52 @@ export class Mirror extends Phaser.Scene {
     await bt.say(['|最后一面镜子碎开，Dream 从镜子那一边跌了出来，正好撞在你身上。', 'yao|……哎哟。', 'yao|你刚才，连我那边的路都替我看了。', 'me|你也一直跟着我的节奏走。', 'yao|这就叫——默契？']); if (!bt.alive(tok)) return;
     this.scene.start('Archive');
   }
-  toggleRecord() {
+  toggleRecord(quiet = false) {
     const bt = BT(); if (this.L.rule !== 'echo') return;
+    if (quiet) { if (!this.rec.on) { this.rec = { on: true, start: { p: [...this.p], d: [...this.d] }, moves: [] }; this.echo = null; } else { const m = this.rec.moves.slice(); this.p = [...this.rec.start.p] as V; this.d = [...this.rec.start.d] as V; this.echo = { pos: [...this.rec.start.p] as V, moves: m, i: 0 }; this.rec = { on: false, start: null, moves: [] }; } return; }
     if (!this.rec.on) { this.rec = { on: true, start: { p: [...this.p], d: [...this.d] }, moves: [] }; this.echo = null; this.es.setVisible(false); bt.bark('开始录了——走吧。'); bt.AU.sfx('shield'); }
     else { const m = this.rec.moves.slice(); this.p = this.rec.start.p; this.d = this.rec.start.d; this.echo = { pos: [...this.rec.start.p] as V, moves: m, i: 0 }; this.rec.on = false; this.es.setVisible(true); this.cameras.main.flash(250, 160, 220, 255); bt.AU.sfx('toll', .6); bt.bark('时间倒回去了。过去的你会把刚才那 ' + m.length + ' 步再走一遍。'); this.place(false); }
+  }
+  // ---------- hint: solve the layer from where the player is now (breadth-first over the real move rules) ----------
+  snap() { return { gl: this.gl.slice(), gr: this.gr.slice(), p: [...this.p] as V, d: [...this.d] as V, ctrl: this.ctrl, echo: this.echo ? { ...this.echo, pos: [...this.echo.pos] as V, moves: this.echo.moves.slice() } : null, rec: { ...this.rec, moves: this.rec.moves.slice() }, latched: this.latched, moves: this.moves }; }
+  restore(o: any) { this.gl = o.gl.slice(); this.gr = o.gr.slice(); this.p = [...o.p] as V; this.d = [...o.d] as V; this.ctrl = o.ctrl; this.echo = o.echo ? { ...o.echo, pos: [...o.echo.pos], moves: o.echo.moves.slice() } : null; this.rec = { ...o.rec, moves: o.rec.moves.slice() }; this.latched = o.latched; this.moves = o.moves; }
+  solve(): string[] | null {
+    const r = this.L.rule, acts = ['up', 'down', 'left', 'right'].concat(r === 'switch' || r === 'elem' ? ['swap'] : []).concat(r === 'echo' ? ['rec'] : []);
+    const gL = this.find(this.L.L, 'G'), gR = this.find(this.L.R, 'G'); const start = this.snap();
+    const key = () => (r === 'elem' ? this.gl.join('') + this.gr.join('') : '') + this.p + '|' + this.d + '|' + this.ctrl + '|' + (this.echo ? this.echo.pos + ':' + this.echo.moves.slice(this.echo.i).join('') : '') + '|' + (this.rec.on ? this.rec.start.p + '>' + this.rec.moves.join('') : '') + '|' + this.latched;
+    const seen = new Set([key()]); let frontier: [any, string[]][] = [[start, []]]; let found: string[] | null = null; let n = 0;
+    while (frontier.length && !found && n < 120000) { const next: [any, string[]][] = [];
+      for (const [st, path] of frontier) { for (const a of acts) { this.restore(st);
+          if (a === 'swap') this.ctrl = 1 - this.ctrl; else if (a === 'rec') { if (this.rec.on && !this.rec.moves.length) continue; this.toggleRecord(true); } else this.act(a, true);
+          if (r === 'echo' && this.rec.on && this.rec.moves.length > 14) continue;
+          const k = key(); if (seen.has(k)) continue; seen.add(k); n++;
+          if (this.at(this.p, gL) && this.at(this.d, gR)) { found = path.concat(a); break; }
+          next.push([this.snap(), path.concat(a)]); }
+        if (found) break; }
+      frontier = next; }
+    this.restore(start); return found;
+  }
+  hintNow() { return this.busy ? null : this.hintMoves(); }
+  // echo layer: record a walk to one plate, rewind, then walk to the other plate while the echo stands on the first
+  solveEcho(): string[] | null {
+    const start = this.snap(); this.load2(); const s0 = this.snap(); const X = this.all(this.L.L, 'x'), gL = this.find(this.L.L, 'G'), gR = this.find(this.L.R, 'G');
+    const bfs = (from: any, key: () => string, done: () => boolean, cap = 40000): string[] | null => { this.restore(from); const seen = new Set([key()]); let fr: [any, string[]][] = [[from, []]]; let n = 0;
+      while (fr.length && n < cap) { const nx: [any, string[]][] = []; for (const [st, path] of fr) for (const a of ['up', 'down', 'left', 'right']) { this.restore(st); this.act(a, true); const k = key(); if (seen.has(k)) continue; seen.add(k); n++; if (done()) return path.concat(a); nx.push([this.snap(), path.concat(a)]); } fr = nx; } return null; };
+    let best: string[] | null = null;
+    for (const x1 of X) { this.restore(s0); this.toggleRecord(true); const rec0 = this.snap();
+      const A = bfs(rec0, () => this.p + '|' + this.d, () => this.at(this.p, x1)); if (!A) continue;
+      this.restore(rec0); for (const m of A) this.act(m, true); this.toggleRecord(true); const ech = this.snap();
+      const B = bfs(ech, () => this.p + '|' + this.d + '|' + Math.min(this.echo ? this.echo.i : 0, 99) + '|' + this.latched, () => this.latched); if (!B) continue;
+      this.restore(ech); for (const m of B) this.act(m, true); const lat = this.snap();
+      const C = bfs(lat, () => this.p + '|' + this.d, () => this.at(this.p, gL) && this.at(this.d, gR)); if (!C) continue;
+      const sol = ['rec', ...A, 'rec', ...B, ...C]; if (!best || sol.length < best.length) best = sol; }
+    this.restore(start); return best;
+  }
+  hintMoves() { const echo = this.L.rule === 'echo'; const sol = echo ? this.solveEcho() : this.solve(); if (echo && sol) { const NAME: Record<string, string> = { up: '↑', down: '↓', left: '←', right: '→', rec: 'E' }; const out: string[] = []; for (let i = 0; i < sol.length;) { let j = i; while (j < sol.length && sol[j] === sol[i]) j++; out.push(NAME[sol[i]] + (j - i > 1 ? ' ×' + (j - i) : '')); i = j; } return '先按 R 把这一层重来，然后这样按：' + out.join('  ') + '（第一个 E 开始录，第二个 E 时间倒回）'; }
+ if (!sol) return '从这里好像走不通了——按 R 重来这一层，再按一次 H。';
+    const NAME: Record<string, string> = { up: '↑', down: '↓', left: '←', right: '→', swap: '空格（切换角色）', rec: 'E（录制 / 回溯）' };
+    const out: string[] = []; for (let i = 0; i < sol.length;) { let j = i; while (j < sol.length && sol[j] === sol[i]) j++; out.push(NAME[sol[i]] + (j - i > 1 ? ' ×' + (j - i) : '')); i = j; }
+    return '从现在这样走就能过（共 ' + sol.length + ' 步）：' + out.join('  ');
   }
   undo() { const h = this.hist.pop(); if (!h) return; if (h.gl) { this.gl = h.gl; this.gr = h.gr; } this.p = h.p; this.d = h.d; this.ctrl = h.ctrl; this.echo = h.echo; this.rec = h.rec; this.latched = h.latched; this.es.setVisible(!!this.echo); this.moves = Math.max(0, this.moves - 1); this.place(false); }
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }

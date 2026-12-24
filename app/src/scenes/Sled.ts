@@ -84,7 +84,7 @@ export class Sled extends Phaser.Scene {
     await bt.card('CHAPTER 03', '失控的雪橇', 'Faster Than the Wind', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|Deansgate 的尽头，路边的热汤摊没人看着，炉子冻得点不着火。', 'yao|我来。', '|Dream 拢起双手凑到炉口。她的手心里亮起一小团橘色的火——炉子「噗」地一声着了。', 'me|……你刚才是怎么做到的？', 'yao|我外婆说，心里有火的人不会被冻住。', 'yao|……别问。我自己也不知道。今晚之前它从来没这样过。', 'yao|既然炉子着了——做碗汤再走。酸甜苦辣都要有，不放香菜。']); if (!bt.alive(tok)) return;
     bt.addClue('fire');
-    await new Promise<void>(res => { this.mini = new Kitchen(this, bt.G.gender, () => { this.mini = null; res(); }, true); }); if (!bt.alive(tok)) return;
+    await bt.say(['|你们用摊子上剩下的东西煮了一锅汤：辣椒是她倒的，糖是你加的，醋是不小心碰翻的。']); if (!bt.alive(tok)) return;
     bt.addMem('soup');
     await bt.say(['yao|酸是我想家，甜是今晚，苦是赶不上车，辣是——我就是爱吃辣。', 'yao|好了，吃饱了。……那边停着一架雪橇。就是它！', 'me|这东西有刹车吗？', 'yao|设计图上应该是有的。放心，我们俩加起来学过一整学期的控制理论。', 'yao|出发前，先把转向的控制参数调一下。']); if (!bt.alive(tok)) return;
     bt.AU.play('sled', 1); bt.AU.wind(.35); Object.assign(this.pid, { kp: 2.6, ki: .4, kd: 1 }); this.go();

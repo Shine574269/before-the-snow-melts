@@ -138,6 +138,14 @@ export class Rooftop extends Phaser.Scene {
       else { p.vy = Math.min(p.vy, -1250); p.g = false; this.dash = 1; reaction(this, p.x, p.y - 60, '火焰托举', '#ffb060', 40); bt.AU.sfx('dash', .6); }
       duo.use(duo.fire); this.mom = Math.min(1.7, this.mom + .04); }
   }
+  hintNow(): string | null { const p = this.p; if (!p) return null;
+    const sign = this.pipes.find(q => q.x > p.x && q.x - p.x < 1400);
+    const here = this.plats.find(q => !q.broken && p.x >= q.x - 10 && p.x <= q.x + q.w + 10), nxt = this.plats.filter(q => !q.broken && q.x > p.x + 20).sort((a, b) => a.x - b.x)[0];
+    const far = here && nxt && (nxt.x - (here.x + here.w) > 330 || here.y - nxt.y > 160);
+    const fail = this.fails >= 2 ? '（再失败 ' + Math.max(1, 3 - this.fails) + ' 次就能选「让 Dream 拉我跳过这一段」）' : '';
+    if (sign && (!nxt || sign.x < nxt.x)) return '前面是一块跳不过去的招牌：跑到离它大约一个身位时按 ↓ 或 K 滑铲，从下面钻过去。' + fail;
+    if (far) return '前面这一段一次跳不过去：在平台边缘按空格起跳，升到最高点时再按一次空格（Dream 托举）。' + fail;
+    return '前面只要正常跳：在平台边缘按空格。按住 → 会跑得快一点、跳得更远。' + fail; }
   tip(id: string, s: string) { if (this.tips.has(id)) return; this.tips.add(id); BT().bark(s); }
   after(dt: number) {
     const p = this.p, bt = BT();
@@ -173,14 +181,7 @@ export class Rooftop extends Phaser.Scene {
     BT().AU.sfx('creak');
     const bt = BT(), tok = this.tok; this.attic = true;
     await bt.say(['|一扇半开的天窗。你们钻进了一间堆满旧物的阁楼，暴风雪被关在了外面。', 'yao|……先喘口气。', '|角落里有个落满灰的八音盒，发条断了一半。', 'yao|我来上发条，你帮我按着节拍——它的齿轮卡住了。']); if (!bt.alive(tok)) return;
-    // music box: one key, eight beats — the first lesson in keeping time together
-    const c = this.add.container(0, 0).setScrollFactor(0).setDepth(200); const gg = this.add.graphics(); c.add([this.add.rectangle(0, 0, 1920, 1080, 0x2a1810, .92).setOrigin(0), gg]); const tx = this.add.text(960, 160, '光点碰到圆圈时按 空格 / J', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '36px', color: '#ffe7b0' }).setOrigin(.5); c.add(tx);
-    let hits = 0; const beats = [1.2, 1.9, 2.6, 3.3, 3.65, 4.4, 5.1, 5.8]; let t = 0; const done: boolean[] = beats.map(() => false); const k = this.keys, JD = Phaser.Input.Keyboard.JustDown;
-    await new Promise<void>(res => { const ev = this.time.addEvent({ delay: 16, loop: true, callback: () => { t += .016; gg.clear(); gg.fillStyle(0x7a5038, 1).fillRoundedRect(760, 640, 400, 160, 20).fillStyle(0xc9903c, 1).fillRoundedRect(800, 560, 320, 90, 16); gg.lineStyle(6, 0xffe7b0, 1).strokeCircle(960, 420, 60);
-      beats.forEach((b, i) => { if (done[i]) return; const d = b - t; if (d > 1.5 || d < -.3) return; gg.fillStyle(0xffd47a, 1).fillCircle(960 + d * 500, 420, 22); if (d < -.2) { done[i] = true; } });
-      if (JD(k.SPACE) || JD(k.J) || this.edge('jump')) { const i = beats.findIndex((b, j) => !done[j] && Math.abs(b - t) < .15); if (i >= 0) { done[i] = true; hits++; const AU = bt.AU; if (AU.ok && AU.ok()) bt.INS.box(AU.c.currentTime + .01, bt.mf([79, 76, 72, 76, 79, 84, 79, 76][i]), .14); } }
-      if (t > 6.6) { ev.remove(); res(); } } }); });
-    c.destroy(); if (!bt.alive(tok)) return;
+    const hits = 8; await bt.say(['|她拧着发条，你扶着八音盒，一下、一下。']); if (!bt.alive(tok)) return;
     await bt.say([hits >= 6 ? 'yao|……响了。是《平安夜》。' : 'yao|有点走调……不过它还是响了。', 'yao|今天是冬至吧。在我们那儿要吃饺子——「冬至不端饺子碗，冻掉耳朵没人管」。', 'yao|九月来了以后就没回过家。', '|阁楼角落有一本旧书，书签夹在一页插图上：两座摆钟挂在同一根木梁上。', 'yao|惠更斯，1665 年。挂在同一根梁上的两座钟，过一夜会自己对上节拍。耦合振子。', 'me|那一座钟自己走呢？', 'yao|有一点扰动就会越走越偏……最后停下来。', '|她把一只红手套塞给你。「借你的。到站再还。」']); if (!bt.alive(tok)) return;
     // only time for one thing before the storm catches up — and each one changes a later lock / fight
     await bt.say(['|窗外的风声越来越近。', 'yao|它快追上来了。走之前……只来得及再做一件事。']); if (!bt.alive(tok)) return;

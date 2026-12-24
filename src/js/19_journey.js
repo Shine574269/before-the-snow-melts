@@ -32,10 +32,10 @@ function jrNew(){return{t:0,warm:80,bat:70,grades:{},log:[],minWarm:80}}
 function jrClock(t){const m=(23*60+48+Math.round(t))%(24*60);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
 function jrOn(){return !(typeof MODE!=='undefined'&&MODE)}
 // called from startCh: remember how this chapter began so it can be graded
-function jrBegin(n){if(!G.jr)G.jr=jrNew();G.jrStart={n,at:Date.now(),fails:G.fails||0,ach:(G.ach||[]).slice(),bond:G.bond||0,coins:G.coins||0}}
+function jrBegin(n){if(!G.jr)G.jr=jrNew();G.jrStart={n,at:Date.now(),fails:G.fails||0,ach:(G.ach||[]).slice(),bond:G.bond||0,coins:G.coins||0,hints:G.hintN||0}}
 function jrGrade(n){const s=G.jrStart;if(!s||s.n!==n)return null;const c=JR_CH[n]||{par:10};const mins=(Date.now()-s.at)/60000,fails=Math.max(0,(G.fails||0)-s.fails);
  const goal=((CHGOAL[n]||[0,[]])[1]||[]),got=goal.filter(id=>(G.ach||[]).includes(id)&&!s.ach.includes(id)).length,had=goal.filter(id=>s.ach.includes(id)).length;
- let sc=66+12*got+5*had-7*Math.min(fails,6)+(mins<c.par?8:mins>c.par*2.2?-6:0)+((G.bond||0)-s.bond>=8?6:0);
+ let sc=66+12*got+5*had-7*Math.min(fails,6)-10*Math.max(0,(G.hintN||0)-(s.hints||0))+(mins<c.par?8:mins>c.par*2.2?-6:0)+((G.bond||0)-s.bond>=8?6:0);
  const gi=sc>=92?3:sc>=78?2:sc>=58?1:0;return{g:gi,mins,fails,got,sc}}
 // chapter n finished: grade it, spend the night's time and warmth
 function jrFinish(n){if(!G.jr)G.jr=jrNew();const J=G.jr,c=JR_CH[n];if(!c)return null;const r=jrGrade(n)||{g:1,mins:0,fails:0,got:0};

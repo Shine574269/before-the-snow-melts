@@ -47,7 +47,7 @@ export class Town extends Phaser.Scene {
     this.add.text(1120, 460, '唐 人 街', { fontFamily: '"Wenkai",serif', fontSize: '28px', color: '#8a1010' }).setOrigin(.5).setDepth(704);
     // Christmas market
     this.add.image(2840, 760, 'tXmas').setOrigin(.5, 1).setDepth(760); this.lightQ.push([2840, 560, 520, 0xffc870, .3], [2780, 480, 160, 0xff5a7a, 1], [2900, 600, 160, 0x5ac8ff, 1], [2840, 300, 180, 0xffe08a, .5]); this.solid.push({ x: 2730, y: 660, w: 220, h: 100 });
-    const stalls: [string, number, number, string][] = [['stRing', 2300, 520, 'ring'], ['stShoot', 2300, 980, 'shoot'], ['stFood', 3380, 520, 'food'], ['stGift', 3380, 980, 'gift']];
+    const stalls: [string, number, number, string][] = [['stRing', 2300, 520, 'ring'], ['stFood', 3380, 520, 'food'], ['stGift', 3380, 980, 'gift']];
     for (const [k, x, y, id] of stalls) { this.add.image(x, y, k).setOrigin(.5, 1).setDepth(y); this.lightQ.push([x, y - 140, 360, 0xffb868, .4]); this.solid.push({ x: x - 120, y: y - 110, w: 240, h: 100 }); this.props.push({ x, y: y + 40, r: 120, k: id }); }
     this.add.text(2840, 220, '圣诞市集 · Christmas Markets', { fontFamily: '"Wenkai",serif', fontSize: '44px', color: '#d8202a', stroke: '#ffffff', strokeThickness: 10 }).setOrigin(.5).setDepth(5);
     // street furniture
