@@ -97,4 +97,4 @@ function nextHint(){const sc=hintScene0();if(!sc)return null;
  {const t=sc.hintNow();if(t)return (window.__EN?'Hint: ':'\u63d0\u793a\uff1a')+t+pen}
  const k=sc.scene.key;if(!HINTS[k]){G.hintN--;save();return null}G.hintLv=G.hintLv||{};const L=HINTS[k],i=Math.min(G.hintLv[k]||0,L.length-1);G.hintLv[k]=((G.hintLv[k]||0)+1)%L.length;save();return '提示 '+(i+1)+' / '+L.length+(window.__EN?': ':'：')+L[i]+pen}
 addEventListener('keydown',e=>{if(e.code!=='KeyH'||!S||!S.isCh||PAUSED)return;const t=nextHint();if(t){hint(t,14);AU.sfx('page',.5)}});
-document.addEventListener('click',e=>{if(!e.target||!e.target.closest||!e.target.closest('#pHint'))return;const t=nextHint();$('#pHintT').textContent=t||'这里没有提示。';$('#pHintT').hidden=false});
+document.addEventListener('click',e=>{if(!e.target||!e.target.closest||!e.target.closest('#pHint'))return;const t=nextHint();$('#pHintT').textContent=t||'这里没有提示。';$('#pHintT').hidden=false;if(window.__typeset)window.__typeset($('#pHintT'))});

@@ -2,6 +2,7 @@
 // A small top-down room rendered in 3D (assets/cg/labBg + labFront, tools/cg.html) with robotics mini-games:
 // PID tuning (required), TurtleBot route programming, a 2-link arm pick-and-place, a whiteboard quiz.
 import Phaser from 'phaser';
+import { texTexture } from '../math';
 import { makeTownTextures, autoWalk } from '../townArt';
 
 const BT = () => (window as any).BT;
@@ -181,107 +182,111 @@ const inp = (sc: Lab) => { const k = sc.keys, h = BT().held; const j = sc.jd('J'
 // ---------- PID tuning, taught the way people actually tune by hand: P first, then D, then I ----------
 // Plant: shoulder joint, J·θ'' = u − b·θ' − g (constant gravity load). The ghost curve updates live while you
 // turn a knob, so cause and effect are visible before you press Run. Each step unlocks one gain.
-// ===== PID: three worked calculations from Week 9, each checked on the simulated arm (θ'' = u − b·θ' − g) =====
+// ===== PID: three short puzzles from Week 9 — pick the gain, read the curves, fill in the code — each checked on the simulated arm (θ'' = u − b·θ' − g) =====
 const PID_G: [number, number][] = [[1.6, 8], [1.2, 8], [1.5, 10], [1.8, 12], [2.4, 12], [2.0, 10]];
 const PID_B = [1.6, 2.0, 2.4, 2.8];
+const PID_COLS = [0xff8a6a, 0x8affc0, 0x9fb8ff];
 class PidGame implements Mini {
-  sc: Lab; P: Panel; step = 0; onDone?: () => void; run: number[] | null = null; ghost: number[] = []; anim = -1; arm = 0; rep = 0; m: any = null;
-  g: number; E: number; b: number; q3: { Kp: number; Ki: number; Kd: number; dt: number; e: number[] }; val = [0, 0, 0]; typed = ''; tries = 0; total = 0; solved = false;
-  title!: Phaser.GameObjects.Text; ask!: Phaser.GameObjects.Text; form!: Phaser.GameObjects.Text; big!: Phaser.GameObjects.Text; unit!: Phaser.GameObjects.Text; met!: Phaser.GameObjects.Text; tip!: Phaser.GameObjects.Text; ann: Phaser.GameObjects.Text[] = []; kh: any;
+  sc: Lab; P: Panel; step = 0; onDone?: () => void; run: number[] | null = null; ghost: number[] = []; curves: number[][] = []; anim = -1; arm = 0; m: any = null;
+  g: number; E: number; b: number; sel = 0; opts: string[] = []; correct = 0; order: number[] = []; miss = 0; total = 0; solved = false; reveal = false; ftok = 0;
+  title!: Phaser.GameObjects.Text; ask!: Phaser.GameObjects.Text; met!: Phaser.GameObjects.Text; tip!: Phaser.GameObjects.Text; code!: Phaser.GameObjects.Text; optT: Phaser.GameObjects.Text[] = []; ann: Phaser.GameObjects.Text[] = []; fimg: Phaser.GameObjects.GameObject[] = [];
   constructor(sc: Lab) {
-    this.sc = sc; this.P = new Panel(sc, '周三实验课的桌子 · 算 PID（Robotic Systems · Week 9）', '直接打数字 / ←→ 微调 · Backspace 删除 · J / 回车 提交 · E 离开'); const P = this.P;
+    this.sc = sc; this.P = new Panel(sc, '周三实验课的桌子 · PID（Robotic Systems · Week 9）', '↑↓ 或 1–4 选择 · J / 回车 确认 · E 离开'); const P = this.P;
     const pg = PID_G[Math.floor(Math.random() * PID_G.length)]; this.g = pg[0]; this.E = pg[1]; this.b = PID_B[Math.floor(Math.random() * PID_B.length)];
-    const r = (a: number[]) => a[Math.floor(Math.random() * a.length)];
-    this.q3 = { Kp: r([2, 3, 4]), Ki: r([0.5, 1, 2]), Kd: r([0.1, 0.2]), dt: 0.1, e: [r([0.9, 0.8, 0.7]), 0, 0] }; this.q3.e[1] = +(this.q3.e[0] - r([0.2, 0.3])).toFixed(1); this.q3.e[2] = +(this.q3.e[1] - r([0.1, 0.2])).toFixed(1);
     this.title = P.text(200, 186, '', 28, '#ffe7b0');
     this.ask = P.text(1180, 186, '', 22, '#dfe8ff', { lineSpacing: 8, wordWrap: { width: 550, useAdvancedWrap: true } });
-    this.form = P.text(1180, 470, '', 22, '#9fd8ff', { lineSpacing: 8, wordWrap: { width: 550, useAdvancedWrap: true }, backgroundColor: '#0a1430', padding: { x: 10, y: 8 } });
-    this.big = P.text(1180, 640, '', 64, '#ffd47a'); this.unit = P.text(1180, 612, '', 22, '#b8c6e8');
-    this.met = P.text(1180, 740, '', 22, '#b8c6e8', { lineSpacing: 6 }); this.tip = P.text(200, 868, '', 22, '#ffd0b0', { wordWrap: { width: 1500 } });
-    for (let i = 0; i < 3; i++) this.ann.push(P.text(0, 0, '', 20, '#ffffff', { backgroundColor: '#0c1734cc', padding: { x: 6, y: 2 } }).setVisible(false));
-    this.kh = (ev: KeyboardEvent) => { if (this.anim >= 0) return; if (/^[0-9]$/.test(ev.key) || (ev.key === '.' && !this.typed.includes('.'))) { if (this.typed.length < 6) this.typed += ev.key; this.fromTyped(); BT().AU.sfx('uiHover', .4); } else if (ev.key === 'Backspace') { this.typed = this.typed.slice(0, -1); this.fromTyped(); } else if (ev.key === 'Enter') this.submit(); };
-    sc.input.keyboard!.on('keydown', this.kh); try { (document.activeElement as any)?.blur?.(); } catch (e) { } // so Enter doesn't press a focused page button
+    for (let i = 0; i < 4; i++) this.optT.push(P.text(1210, 0, '', 26, '#dfe8ff'));
+    this.code = P.text(240, 300, '', 26, '#dfe8ff', { fontFamily: 'Menlo, Consolas, monospace', lineSpacing: 12 }).setVisible(false);
+    this.met = P.text(1180, 846, '', 20, '#b8c6e8'); this.tip = P.text(200, 868, '', 22, '#ffd0b0', { wordWrap: { width: 940 } });
+    for (let i = 0; i < 6; i++) this.ann.push(P.text(0, 0, '', 20, '#ffffff', { backgroundColor: '#0c1734cc', padding: { x: 6, y: 2 } }).setVisible(false));
+    (this as any).kh = (ev: KeyboardEvent) => { if (this.anim >= 0) return; const n = parseInt(ev.key, 10); if (n >= 1 && n <= this.opts.length) { this.sel = n - 1; this.choose(); } else if (ev.key === 'Enter') this.choose(); };
+    sc.input.keyboard!.on('keydown', (this as any).kh); try { (document.activeElement as any)?.blur?.(); } catch (e) { }
     this.setStep(Math.min(2, (BT().sub && BT().sub.get('pidStep')) | 0));
   }
-  get ans() { return this.step === 0 ? Math.ceil(this.g / (this.E / 100) - 1e-9) : this.step === 1 ? +(2 * .7 * 5 - this.b).toFixed(2) : this.u3(); }
-  u3() { const q = this.q3, P = q.Kp * q.e[2], I = q.Ki * q.dt * (q.e[0] + q.e[1] + q.e[2]), D = q.Kd * (q.e[2] - q.e[1]) / q.dt; return +(P + I + D).toFixed(3); }
-  fromTyped() { const v = parseFloat(this.typed); this.val[this.step] = isNaN(v) ? 0 : v; }
+  get A() { return Math.ceil(this.g / (this.E / 100) - 1e-9); }
+  get KdOk() { return +(7 - this.b).toFixed(1); }
+  // LaTeX lines under the question, typeset by MathJax (plain text if it isn't available)
+  async formulas(lines: string[], y0 = 330) { const tok = ++this.ftok; this.fimg.forEach(o => o.destroy()); this.fimg = []; const sc = this.sc;
+    let y = y0; for (const L of lines) { const key = await texTexture(sc, L, '#bfe4ff', 30); if (tok !== this.ftok || !sc.sys.isActive() || !this.P) return;
+      let o: any; if (key) { o = sc.add.image(1180, y, key).setOrigin(0, 0).setScale(.5).setDepth(9403); if (o.displayWidth > 560) o.setScale(.5 * 560 / o.displayWidth); y += o.displayHeight + 14; }
+      else { o = this.P.text(1180, y, L.replace(/\\(dfrac|frac)\{([^}]*)\}\{([^}]*)\}/g, '($2)/($3)').replace(/\\[a-zA-Z]+/g, m => ({ '\\zeta': 'ζ', '\\theta': 'θ', '\\pi': 'π', '\\Delta': 'Δ', '\\sqrt': '√', '\\Rightarrow': '⇒', '\\approx': '≈', '\\sum': 'Σ', '\\int': '∫', '\\tau': 'τ' } as any)[m] || '').replace(/[{}_^]/g, ''), 22, '#bfe4ff'); y += 34; }
+      this.fimg.push(o); }
+    this.optY = Math.max(y + 16, 600); }
+  optY = 600;
   setStep(s: number) {
-    this.step = s; const b = BT(); if (b.sub) b.sub.set('pidStep', s); this.run = null; this.ghost = []; this.typed = ''; this.val[s] = 0; this.tries = 0; this.tip.setText('');
-    const q = this.q3;
-    if (s === 0) { this.title.setText('第 1 步 · 只用 P：稳态误差要多小？');
-      this.ask.setText(`机械臂要从 0 转到 1（目标）。它一直被重力往下拉，重力相当于 g = ${this.g}。\n只用 P 控制：u = Kp × e。\n要求：最后停下来时误差 e ≤ ${this.E}%（也就是 ${this.E / 100}）。\nKp 最小要多大？（Kp 太大电机会很猛，所以要最小的那个整数）`);
-      this.form.setText('停下来时 θ′ = θ″ = 0，所以 P 的力刚好顶住重力：\nKp × e = g   →   e = g / Kp'); this.unit.setText('Kp ='); }
-    else if (s === 1) { this.title.setText('第 2 步 · 加上 D：算出不冲过头的 Kd');
-      this.ask.setText(`导师说先把 Kp 固定成 25。现在它会冲过头再晃回来。\n这台机械臂自己的阻尼 b = ${this.b}。\n加上 D 以后：θ″ + (b + Kd)·θ′ + Kp·θ = …\n要求阻尼比 ζ = 0.7（超调大约 4.6%）。Kd 要多少？（保留一位小数）`);
-      this.form.setText('二阶系统：ωn = √Kp，ζ = (b + Kd) / (2·√Kp)\n超调 = e^(−πζ/√(1−ζ²))，ζ = 0.7 → 约 4.6%'); this.unit.setText('Kd ='); }
-    else { this.title.setText('第 3 步 · 单片机上的 PID：手算一步输出');
-      this.ask.setText(`真正的控制器每 Δt = ${q.dt} s 算一次。Kp = ${q.Kp}，Ki = ${q.Ki}，Kd = ${q.Kd}。\n最近三次的误差是：e[0] = ${q.e[0]}，e[1] = ${q.e[1]}，e[2] = ${q.e[2]}。\n算出这一次（k = 2）的输出 u[2]。（保留两位小数）`);
-      this.form.setText('u[k] = Kp·e[k] + Ki·Δt·(e[0]+…+e[k]) + Kd·(e[k] − e[k−1]) / Δt'); this.unit.setText('u[2] ='); }
-    this.met.setText('');
+    this.step = s; const bt = BT(); if (bt.sub) bt.sub.set('pidStep', s); this.run = null; this.ghost = []; this.curves = []; this.reveal = false; this.sel = 0; this.tip.setText(''); this.met.setText(''); this.code.setVisible(false);
+    if (s === 0) { this.title.setText('第 1 步 · 只用 P：选一个 Kp');
+      this.ask.setText('只用 P 控制。重力一直往下拉，所以机械臂永远差一点点到不了目标。下面哪个 Kp 是「误差刚好达标、而且最小」的？');
+      const A = this.A; this.opts = [String(Math.round(A / 4)), String(A / 2), String(A), String(A * 2)].map(v => 'K_p = ' + v); this.correct = 2;
+      this.formulas([`g = ${this.g},\\qquad e_{\\max} = ${this.E}\\% = ${this.E / 100}`, 'u = K_p\\,e', '\\dot\\theta = \\ddot\\theta = 0 \\;\\Rightarrow\\; K_p\\,e = g \\;\\Rightarrow\\; e = \\dfrac{g}{K_p}']); }
+    else if (s === 1) { this.title.setText('第 2 步 · 加上 D：认出对的那条曲线');
+      this.ask.setText('导师把 Kp 固定成 25，然后试了三个不同的 Kd，画出了左边三条曲线。哪一条超调大约 5%，又不会慢吞吞？');
+      const kd = [Math.max(0, +(this.KdOk - 3.6).toFixed(1)), this.KdOk, +(this.KdOk + 10).toFixed(1)]; this.order = Phaser.Utils.Array.Shuffle([0, 1, 2]);
+      this.curves = this.order.map(i => this.sim([25, 0, kd[i]])); (this as any).kd = kd; this.opts = ['A', 'B', 'C'].map(x => x); this.correct = this.order.indexOf(1);
+      this.formulas([`K_p = 25,\\qquad b = ${this.b}`, '\\zeta = \\dfrac{b + K_d}{2\\sqrt{K_p}}', 'M_p = e^{-\\pi\\zeta/\\sqrt{1-\\zeta^2}},\\qquad \\zeta = 0.7 \\Rightarrow M_p \\approx 4.6\\%']); }
+    else { this.title.setText('第 3 步 · 加上 I：把它写进单片机');
+      this.ask.setText('积分就是把误差一小块一小块地加起来。下面这段控制代码每隔 dt 秒运行一次——空格里应该填哪个？');
+      this.code.setText('// 每隔 dt 秒调用一次\nfloat pid(float error) {\n    integral += ________ ;\n    float derivative = (error - prev_error) / dt;\n    prev_error = error;\n    return Kp*error + Ki*integral + Kd*derivative;\n}').setVisible(true);
+      this.opts = ['error * dt', 'error / dt', 'error - prev_error']; this.correct = 0;
+      this.formulas(['I(t) = \\int_0^t e(\\tau)\\,d\\tau \\;\\approx\\; \\sum_k e[k]\\,\\Delta t', 'u = K_p\\,e + K_i\\,I + K_d\\,\\dfrac{de}{dt}']); }
   }
-  // the H hint: the next concrete number to work out
-  hint() { const q = this.q3;
-    if (this.step === 0) return `e 要等于 ${this.E / 100}：Kp = g / e = ${this.g} / ${this.E / 100} = ${+(this.g / (this.E / 100)).toFixed(2)}，再取整数。`;
-    if (this.step === 1) return `√Kp = √25 = 5。ζ = 0.7 时 b + Kd = 2 × 0.7 × 5 = 7，所以 Kd = 7 − ${this.b}。`;
-    const S = +(q.e[0] + q.e[1] + q.e[2]).toFixed(2); return `分三项算：P = ${q.Kp} × ${q.e[2]} = ${+(q.Kp * q.e[2]).toFixed(3)}；I = ${q.Ki} × ${q.dt} × ${S}；D = ${q.Kd} × (${q.e[2]} − ${q.e[1]}) / ${q.dt}。最后三项加起来。`; }
+  hint() {
+    if (this.step === 0) return `把选项代进去：$K_p = ${this.A}$ 时 $e = \\dfrac{${this.g}}{${this.A}} = ${this.E / 100}$，刚好达标；比它小的误差都超了，比它大的又不是最小。`;
+    if (this.step === 1) return '超调约 5% 的那条：只冲过目标线一点点，然后很快稳住。冲得很高、来回晃的是 Kd 太小；慢慢爬、一直到不了的是 Kd 太大。';
+    return '积分 $\\approx \\sum e\\,\\Delta t$：每次把「这一小段时间的误差 × 这段时间」加进去。';
+  }
   sim(K: number[], load = false, T = 5, dt = .002) { const [Kp, Ki, Kd] = K; let th = 0, w = 0, I = 0; const ys: number[] = []; for (let i = 0; i < T / dt; i++) { const e = 1 - th; I = Phaser.Math.Clamp(I + e * dt, -3, 3); const u = Phaser.Math.Clamp(Kp * e + Ki * I - Kd * w, -60, 60); w += (u - this.b * w - this.g - (load && i * dt >= 2.5 ? 1.2 : 0)) * dt; th += w * dt; if (i % 5 === 0) ys.push(th); } return ys; }
-  metrics(ys: number[]) { const pk = Math.max(...ys), pi = ys.indexOf(pk), os = Math.max(0, pk - 1) * 100, tail = ys.slice(-20), fin = tail.reduce((a, b) => a + b, 0) / tail.length; return { os, ess: Math.abs(1 - fin) * 100, fin, pk, pi }; }
-  submit() {
-    if (this.anim >= 0) return; const bt = BT(), v = this.val[this.step], A = this.ans; this.tries++; this.total++;
-    const ok = this.step === 0 ? (v >= A && v <= A) : this.step === 1 ? Math.abs(v - A) <= .1 + 1e-9 : Math.abs(v - A) <= .011;
-    // steps 1–2: run the arm with your number so you can see what it does, right or wrong
-    if (this.step < 2) { if (this.run) this.ghost = this.run; const K = this.step === 0 ? [v, 0, 0] : [25, 0, v]; this.run = this.sim(K); this.m = this.metrics(this.run); this.anim = 0; this.pendingOk = ok; bt.AU.sfx('uiSelect'); return; }
+  metrics(ys: number[]) { const pk = Math.max(...ys), pi = ys.indexOf(pk), tail = ys.slice(-20), fin = tail.reduce((a, b) => a + b, 0) / tail.length, os = Math.max(0, pk - fin) / Math.max(fin, .01) * 100; return { os, ess: Math.abs(1 - fin) * 100, fin, pk, pi }; } // overshoot measured against where it settles, as in the lectures
+  choose() {
+    if (this.anim >= 0 || this.reveal) return; const bt = BT(), ok = this.sel === this.correct; this.total++; if (!ok) this.miss++;
+    if (this.step === 0) { const Kp = parseFloat(this.opts[this.sel].split('=')[1]); if (this.run) this.ghost = this.run; this.run = this.sim([Kp, 0, 0]); this.m = this.metrics(this.run); this.anim = 0; (this as any).ok = ok; bt.AU.sfx('uiSelect'); return; }
     this.judge(ok);
   }
-  pendingOk = false;
-  judge(ok: boolean) { const bt = BT(), v = this.val[this.step], A = this.ans, m = this.m;
-    if (this.step < 2) this.met.setText(`误差 ${m.ess.toFixed(1)}% · 超调 ${m.os.toFixed(1)}%\n本步提交 ${this.tries} 次 · 总共 ${this.total} 次`);
+  judge(ok: boolean) { const bt = BT(), m = this.m;
+    if (this.step === 0) this.met.setText(`误差 ${m.ess.toFixed(1)}%（要求 ≤ ${this.E}%）`);
     if (!ok) { bt.AU.sfx('uiErr');
-      if (this.step === 0) this.tip.setText(v < A ? `误差 ${m.ess.toFixed(1)}%，比 ${this.E}% 大——Kp 还不够。用 e = g / Kp 反过来算。` : `误差够小了，但这不是最小的 Kp。用 Kp = g / e 算出来再取整。`);
-      else if (this.step === 1) this.tip.setText(m.os > 6 ? `超调 ${m.os.toFixed(1)}%：阻尼不够，Kd 偏小。用 ζ = (b + Kd) / (2√Kp) 解出 Kd。` : `超调没了，但响应变慢了（阻尼比太大）。ζ 要正好 0.7，再算一次。`);
-      else this.tip.setText(`不对。u[2] 不是 ${v}——注意 I 项要把三次误差都加起来，D 项除以 Δt 以后可能是负数。`);
+      if (this.step === 0) { const Kp = parseFloat(this.opts[this.sel].split('=')[1]); this.tip.setText(Kp < this.A ? `误差 ${m.ess.toFixed(1)}%，比 ${this.E}% 大——这个 Kp 太小，重力把它压住了。` : `误差够小了，但这不是最小的那个——Kp 太大，电机会很猛。再看看有没有更小的也能达标。`); }
+      else if (this.step === 1) { const i = this.order[this.sel]; this.tip.setText(i === 0 ? '这条冲得太高、来回晃——阻尼不够，Kd 太小了。' : '这条一点都不超调，但爬得太慢——阻尼太大，Kd 太大了。'); }
+      else this.tip.setText(this.opts[this.sel] === 'error / dt' ? '除以 dt 是在算「变化有多快」——那是 D 做的事，不是 I。' : 'error - prev_error 是误差的变化量，也是 D 用的。I 要的是「误差 × 时间」累加起来。');
       return; }
     bt.AU.sfx('perfect');
-    if (this.step === 0) { this.tip.setText(`✔ Kp = ${A}：误差 ${m.ess.toFixed(1)}%。可是你看——它先冲过头 ${m.os.toFixed(0)}% 再晃回来。下一步用 D 压住。`); this.sc.time.delayedCall(2200, () => this.setStep(1)); return; }
-    if (this.step === 1) { this.tip.setText(`✔ Kd = ${v}：ζ = 0.7，超调 ${m.os.toFixed(1)}%。最后一步：把它写进单片机。`); this.sc.time.delayedCall(2200, () => this.setStep(2)); return; }
-    // all three done: show the full PID holding the arm even when a gift drops into the gripper
-    this.solved = true; this.ghost = []; this.run = this.sim([25, 20, +(7 - this.b).toFixed(1)], true); this.m = this.metrics(this.run); this.anim = 0; this.tip.setText(`✔ u[2] = ${A.toFixed(2)}。现在用完整的 PID（Kp 25 · Ki 20 · Kd ${(7 - this.b).toFixed(1)}）跑一次——2.5 秒时往爪子里放个礼物。`);
+    if (this.step === 0) { this.tip.setText(`✔ 误差 ${m.ess.toFixed(1)}%，刚好达标。可是你看——它先冲过头 ${m.os.toFixed(0)}% 再晃回来。下一步用 D 压住。`); this.reveal = true; this.sc.time.delayedCall(2600, () => this.setStep(1)); return; }
+    if (this.step === 1) { this.reveal = true; this.tip.setText(`✔ 就是它：Kd = ${this.KdOk}，ζ = 0.7，超调 ${this.metrics(this.curves[this.correct]).os.toFixed(1)}%。可是最后还是差一点点——下一步用 I 消掉。`); this.sc.time.delayedCall(3000, () => this.setStep(2)); return; }
+    this.solved = true; this.reveal = true; this.code.setVisible(false); this.run = this.sim([25, 20, this.KdOk], true); this.m = this.metrics(this.run); this.anim = 0;
+    this.tip.setText(`✔ integral += error * dt。现在用完整的 PID（Kp 25 · Ki 20 · Kd ${this.KdOk}）跑一次——2.5 秒时往爪子里放个礼物。`);
   }
-  async finish() { const bt = BT(), sc = this.sc; sc.done.pid = true; sc.advance(14); bt.addAch('pid'); const stars = this.total <= 3 ? 3 : this.total <= 6 ? 2 : 1; bt.coins(5 + stars * 5);
-    bt.UI.toast('PID 算对了', '★'.repeat(stars) + '☆'.repeat(3 - stars) + ' · 一共提交 ' + this.total + ' 次（3 次全对三星）');
+  async finish() { const bt = BT(), sc = this.sc; sc.done.pid = true; sc.advance(14); bt.addAch('pid'); const stars = this.miss === 0 ? 3 : this.miss <= 2 ? 2 : 1; bt.coins(5 + stars * 5);
+    bt.UI.toast('PID 调好了', '★'.repeat(stars) + '☆'.repeat(3 - stars) + ' · 选错 ' + this.miss + ' 次（全对三星）');
     await new Promise(res => sc.time.delayedCall(1200, res)); this.onDone?.();
     await bt.say(['|曲线一次上冲，然后稳稳停在了目标线上。礼物落进爪子的那一下，它只晃了晃，又回到了原位。', '|先用 P 把它拉过去，用 D 压住晃动，最后用 I 吃掉重力留下的那一点误差。', '|机械臂转到位，安安静静地停住了。不抖了。', 'me|……好。走了。']);
     if (!bt.alive(sc.tok)) return; sc.setObj('23:48 的末班车！去门口（还有时间的话，可以再逛逛）'); }
   update(dt: number) {
-    const sc = this.sc, I = inp(sc), bt = BT();
-    if (this.anim < 0) {
-      const step = this.step === 0 ? 1 : this.step === 1 ? .1 : .01, dir = (I.hr ? 1 : 0) - (I.hl ? 1 : 0);
-      if (dir) { this.rep -= dt; if (I.left || I.right || this.rep <= 0) { this.val[this.step] = Math.max(0, +(this.val[this.step] + dir * step).toFixed(3)); this.typed = String(this.val[this.step]); this.rep = I.left || I.right ? .35 : .05; bt.AU.sfx('uiHover', .3); } } else this.rep = 0;
-      if (I.run) this.submit();
-      if (I.exit) { this.onDone?.(); return; }
-    } else { this.anim += dt * 1.8; const ys = this.run!; this.arm = ys[Math.min(ys.length - 1, Math.floor(this.anim / 5 * ys.length))]; if (this.anim >= 5) { this.anim = -1; if (this.solved) { this.finish(); this.solved = false; } else this.judge(this.pendingOk); } }
+    const sc = this.sc, I = inp(sc);
+    if (this.anim < 0) { const n = this.opts.length; if (I.up) { this.sel = (this.sel + n - 1) % n; BT().AU.sfx('uiHover'); } if (I.down) { this.sel = (this.sel + 1) % n; BT().AU.sfx('uiHover'); } if (I.run) this.choose(); if (I.exit) { this.onDone?.(); return; } }
+    else { this.anim += dt * 1.8; const ys = this.run!; this.arm = ys[Math.min(ys.length - 1, Math.floor(this.anim / 5 * ys.length))]; if (this.anim >= 5) { this.anim = -1; if (this.solved) { this.solved = false; this.finish(); } else this.judge((this as any).ok); } }
     this.draw();
   }
   draw() { const g = this.P.g; g.clear(); const gx = 200, gy = 240, gw = 940, gh = 600; this.ann.forEach(a => a.setVisible(false));
-    g.fillStyle(0x08102a, 1).fillRect(gx, gy, gw, gh); g.lineStyle(1, 0x2a3a6a, 1); for (let i = 1; i < 5; i++) g.lineBetween(gx + i * gw / 5, gy, gx + i * gw / 5, gy + gh);
+    g.fillStyle(0x08102a, 1).fillRect(gx, gy, gw, gh);
     const Y = (v: number) => gy + gh - 50 - v * (gh - 190), X = (i: number, n: number) => gx + i / n * gw;
-    if (this.step === 0) { const lo = 1 - this.E / 100; g.fillStyle(0x8affc0, .1).fillRect(gx, Y(1), gw, Y(lo) - Y(1)); this.ann[0].setPosition(gx + gw - 210, Y(lo) + 4).setText('误差 ≤ ' + this.E + '% 的范围').setColor('#8affc0').setVisible(true); }
-    g.lineStyle(2, 0x8affc0, .9); for (let x = gx; x < gx + gw; x += 18) g.lineBetween(x, Y(1), x + 9, Y(1));
-    g.lineStyle(1, 0x5a6a9a, 1).lineBetween(gx, Y(0), gx + gw, Y(0));
+    if (!this.code.visible || this.run) { g.lineStyle(1, 0x2a3a6a, 1); for (let i = 1; i < 5; i++) g.lineBetween(gx + i * gw / 5, gy, gx + i * gw / 5, gy + gh);
+      if (this.step === 0) { const lo = 1 - this.E / 100; g.fillStyle(0x8affc0, .1).fillRect(gx, Y(1), gw, Y(lo) - Y(1)); this.ann[0].setPosition(gx + gw - 230, Y(lo) + 4).setText('误差 ≤ ' + this.E + '% 的范围').setColor('#8affc0').setVisible(true); }
+      g.lineStyle(2, 0x8affc0, .9); for (let x = gx; x < gx + gw; x += 18) g.lineBetween(x, Y(1), x + 9, Y(1)); g.lineStyle(1, 0x5a6a9a, 1).lineBetween(gx, Y(0), gx + gw, Y(0));
+      this.ann[1].setPosition(gx + 10, Y(1) - 34).setText('目标').setColor('#8affc0').setVisible(true); }
     const curve = (ys: number[], n: number, w: number, col: number, a: number) => { g.lineStyle(w, col, a); g.beginPath(); for (let i = 0; i < n; i++) { const x = X(i, ys.length), y = Phaser.Math.Clamp(Y(ys[i]), gy, gy + gh); if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.strokePath(); };
-    if (this.ghost.length) { curve(this.ghost, this.ghost.length, 3, 0xbfd0ff, .35); this.ann[1].setPosition(gx + gw - 170, gy + 12).setText('淡线 = 上一次').setColor('#bfd0ff').setVisible(true); }
-    if (this.run) { const n = this.anim >= 0 ? Math.floor(this.anim / 5 * this.run.length) : this.run.length; curve(this.run, n, 4, 0xffd86a, 1); }
-    else if (this.step === 2) { const q = this.q3; q.e.forEach((e, i) => { const x = gx + 160 + i * 300, y = Y(1 - e); g.fillStyle(0xff8a6a, 1).fillCircle(x, y, 10); g.lineStyle(3, 0xff8a6a, .8).lineBetween(x, y, x, Y(1)); }); this.ann[0].setPosition(gx + 20, gy + 12).setText('红点 = 三次采样时的位置，到目标线的距离就是误差 e').setColor('#ffb0a0').setVisible(true); }
-    this.ann[2].setPosition(gx + 10, Y(1) - 34).setText('目标').setColor('#8affc0').setVisible(true);
-    // the arm on the right
-    const ax = 1620, ay = 880, a = -this.arm * Math.PI / 2; g.fillStyle(0x2a3a5a, 1).fillRect(ax - 40, ay, 80, 16); g.lineStyle(14, 0x9ab0c8, 1).lineBetween(ax, ay, ax + Math.cos(a) * 120, ay + Math.sin(a) * 120); g.fillStyle(0xffd86a, 1).fillCircle(ax, ay, 12);
-    const ex = ax + Math.cos(a) * 120, ey = ay + Math.sin(a) * 120; g.fillStyle(0xffffff, 1).fillRoundedRect(ex - 14, ey - 34, 28, 30, 6); g.fillStyle(0x6a3a1a, 1).fillEllipse(ex, ey - 32, 22, 6);
-    // the answer box
-    g.fillStyle(0x1a2648, 1).fillRoundedRect(1300, 630, 300, 90, 14); g.lineStyle(3, this.anim < 0 ? 0xffd47a : 0x5a6a9a, 1).strokeRoundedRect(1300, 630, 300, 90, 14);
-    const shown = this.typed !== '' ? this.typed : String(this.val[this.step]); this.big.setPosition(1320, 636).setText(shown + (this.anim < 0 && Math.floor(this.sc.time.now / 500) % 2 ? '|' : '')); this.unit.setPosition(1180, 660);
+    if (this.step === 1 && !this.run) this.curves.forEach((ys, i) => { curve(ys, ys.length, i === this.sel ? 5 : 3, PID_COLS[i], i === this.sel || this.reveal ? 1 : .55); const L = 'ABC'[i], j = Math.floor(ys.length * (.12 + i * .1)), lab = this.ann[2 + i];
+      lab.setPosition(X(j, ys.length) + 8, Phaser.Math.Clamp(Y(ys[j]), gy, gy + gh) - 30).setText(this.reveal ? L + '  Kd = ' + (this as any).kd[this.order[i]] : L).setColor('#' + PID_COLS[i].toString(16)).setVisible(true); });
+    if (this.ghost.length) curve(this.ghost, this.ghost.length, 3, 0xbfd0ff, .3);
+    if (this.run) { const n = this.anim >= 0 ? Math.floor(this.anim / 5 * this.run.length) : this.run.length; curve(this.run, n, 4, 0xffd86a, 1); if (this.step === 2) { const lx = gx + gw / 2; g.lineStyle(2, 0xff8ad8, .8); for (let y = gy; y < gy + gh; y += 16) g.lineBetween(lx, y, lx, y + 8); this.ann[5].setPosition(lx + 8, gy + 12).setText('礼物落进爪子').setColor('#ff8ad8').setVisible(true); } }
+    if (this.code.visible && !this.run) { g.fillStyle(0xffd47a, .18).fillRect(236, 300 + 2 * 38 - 4, 900, 40); }
+    // options
+    this.optT.forEach((t, i) => { const o = this.opts[i]; if (o === undefined) { t.setVisible(false); return; } const y = this.optY + i * 58, on = i === this.sel; g.fillStyle(on ? 0x2a3a6a : 0x141e3e, 1).fillRoundedRect(1180, y, 540, 48, 10); if (on) g.lineStyle(3, 0xffd47a, 1).strokeRoundedRect(1180, y, 540, 48, 10);
+      if (this.step === 1) g.fillStyle(PID_COLS[i], 1).fillCircle(1700, y + 24, 9);
+      t.setPosition(1200, y + 9).setText((i + 1) + '.  ' + o.replace(/_p/, 'p').replace(/ = /, ' = ')).setColor(on ? '#ffd47a' : '#dfe8ff').setFontFamily(this.step === 2 ? 'Menlo, Consolas, monospace' : FONT).setVisible(true); });
+    // the arm
+    const ax = 1070, ay = 800, a = -this.arm * Math.PI / 2; g.fillStyle(0x2a3a5a, 1).fillRect(ax - 34, ay, 68, 14); g.lineStyle(12, 0x9ab0c8, 1).lineBetween(ax, ay, ax + Math.cos(a) * 80, ay + Math.sin(a) * 80); g.fillStyle(0xffd86a, 1).fillCircle(ax, ay, 12);
   }
-  destroy() { this.sc.input.keyboard!.off('keydown', this.kh); this.P.destroy(); }
+  destroy() { this.sc.input.keyboard!.off('keydown', (this as any).kh); this.fimg.forEach(o => o.destroy()); this.ftok++; this.P.destroy(); }
 }
 
 // ---------- TurtleBot · Christmas delivery: a little programming puzzle (Lightbot style) ----------
