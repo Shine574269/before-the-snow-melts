@@ -42,8 +42,9 @@ $('#stage').addEventListener('pointerdown',()=>AU.init());
 
 // ---- save ----
 const G={run:{play:0,perf:0,joints:0,full:false},gender:'m',unlocked:1,mem:[],fails:0,snowman:false,last:1};
-function save(){try{localStorage.setItem('btsm1',JSON.stringify(G))}catch(e){}}
-function load(d){try{const s=d&&d.G?d.G:JSON.parse(localStorage.getItem('btsm1')||'null');if(s)Object.assign(G,s)}catch(e){}}
+const SAVEK=window.__DEV?'btsm1-dev':'btsm1';
+function save(){try{localStorage.setItem(SAVEK,JSON.stringify(G))}catch(e){}}
+function load(d){try{const s=d&&d.G?d.G:JSON.parse(localStorage.getItem(SAVEK)||'null');if(s)Object.assign(G,s)}catch(e){}}
 
 // ---- timers & scene ----
 let timers=[],S=null,sceneTok=0,timeScale=1,realT=0;

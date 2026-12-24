@@ -15,4 +15,10 @@ python3 tools/i18n.py tree app/src app/src_i18n
 (cd app && npx vite build --logLevel warn)
 rm -rf app/src_i18n
 cp app/dist/index.html index.html
+# test build: same game plus a chapter-jump panel (own save, no shared leaderboard)
+python3 - <<'PY'
+s=open('index.html',encoding='utf-8').read()
+i=s.index('<head>')+6
+open('test.html','w',encoding='utf-8').write(s[:i]+'<script>window.__DEV=true</script>'+s[i:])
+PY
 echo "built index.html ($(wc -c < index.html) bytes)"
