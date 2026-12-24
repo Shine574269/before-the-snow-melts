@@ -70,7 +70,7 @@ function journalHTML(){const box=document.createElement('div');box.className='jr
  return box}
 // ===== one difficulty setting for every chapter =====
 const DIFF={story:{n:'故事',d:'生命 +2 · 敌人更脆 · 暴雪不那么冷',hp:2,foe:.7,temp:.6},normal:{n:'标准',d:'推荐',hp:0,foe:1,temp:1},hard:{n:'挑战',d:'生命 -1 · 敌人更硬 · 暴雪更冷',hp:-1,foe:1.35,temp:1.3}};
-function diff(){const d=DIFF[G.diff]||DIFF.normal,n=G.ngp||0,e=(typeof MODE!=='undefined'&&MODE==='endless')?(MODEDATA.floor||1)-1:0;return (n||e)?Object.assign({},d,{foe:d.foe*(1+.3*n)*(1+.25*e)}):d}
+function diff(){const d=DIFF[G.diff]||DIFF.normal,n=G.ngp||0,e=(typeof MODE!=='undefined'&&MODE==='endless')?(MODEDATA.floor||1)-1:0;const j=(typeof jrMods==='function')?jrMods():{hp:0,temp:1};return Object.assign({},d,{foe:d.foe*(1+.3*n)*(1+.25*e),hp:d.hp+j.hp,temp:d.temp*j.temp})}
 function diffHTML(){const box=document.createElement('div');box.className='dif';const l=document.createElement('span');l.textContent='难度';box.appendChild(l);
  for(const k in DIFF){const b=document.createElement('button');b.className='btn'+((G.diff||'normal')===k?' main':'');b.textContent=DIFF[k].n;b.title=DIFF[k].d;b.onclick=e=>{e.stopPropagation();G.diff=k;save();noteDiff();box.replaceWith(diffHTML());UI.toast('难度：'+DIFF[k].n,DIFF[k].d+'（继续游戏后立即生效，敌人血量从下一波起 · 本局按玩过的最低难度计入排行榜）')};box.appendChild(b)}return box}
 // ===== equipment: six slots, trade-offs, and three schools (冰 / 火 / 双生) — the build is the player's choice =====

@@ -1,13 +1,15 @@
 // ===== title, flow, loop =====
 const CHS={1:Ch1,2:Ch2,3:Ch3,4:ChFest,5:ChTrain,6:Ch4,7:ChMirror,8:Ch6};// 7 is replaced by the Phaser chapter in 99z_bridge.js
 const CHN=['','末班车','屋顶狂奔','失控的雪橇','圣诞庆典','列车保卫战','失散','共享心跳','在雪融化之前'];
-async function nextCh(n){G.unlocked=Math.max(G.unlocked,n);G.last=n;save();const tok=sceneTok;await fade(1,.8);if(!alive(tok))return;startCh(n)}
+async function nextCh(n){const prev=G.last;G.unlocked=Math.max(G.unlocked,n);G.last=n;save();const tok=sceneTok;await fade(1,.8);if(!alive(tok))return;
+ if(jrRoute(prev,n)){if(prev>=1)jrFinish(prev);else if(!G.jr)G.jr=jrNew();G.jrNext=n;save();go(CHS.journey);S.isCh=true;$('#pauseBtn').hidden=true;return}
+ startCh(n)}
 // chapter checkpoint: what you had when the chapter began. Restarting or continuing a chapter puts it back,
 // so coins, items and choices from an abandoned attempt don't pile up (achievements and best times are kept).
-const SNAPK=['coins','items','eq','food','q','cho','mem','clues','testimony','skills','skillLv','bond','harmony','duets'];
+const SNAPK=['coins','items','eq','food','q','cho','mem','clues','testimony','skills','skillLv','bond','harmony','duets','jr'];
 function chapterCheckpoint(n){const c=G.chSnap;if(c&&c.n===n){for(const k of SNAPK){if(c.d[k]===undefined)delete G[k];else G[k]=JSON.parse(JSON.stringify(c.d[k]))}G.eqv=(G.eqv||0)+1}
  else{const d={};for(const k of SNAPK)if(G[k]!==undefined)d[k]=JSON.parse(JSON.stringify(G[k]));G.chSnap={n,d}}save()}
-function startCh(n){chapterCheckpoint(n);AU.init();AU.useCustom('c'+n);$('#fade').style.transition='none';$('#fade').style.opacity=1;$('#menu').hidden=true;G.last=n;save();go(CHS[n]);S.isCh=true;$('#pauseBtn').hidden=false}
+function startCh(n){chapterCheckpoint(n);jrBegin(n);AU.init();AU.useCustom('c'+n);$('#fade').style.transition='none';$('#fade').style.opacity=1;$('#menu').hidden=true;G.last=n;save();go(CHS[n]);S.isCh=true;$('#pauseBtn').hidden=false}
 window.__go=startCh;window.__dbg={get S(){return S},HB,AU,G,UI};
 let TITLEIMG=null;{const src=(window.K_CG||{}).title;if(src){const i=new Image();i.onload=()=>TITLEIMG=i;i.src=src}}
 function Title(){const S={t:0};
@@ -37,7 +39,7 @@ const CHICON={0:'hGiftB',1:'hTree',2:'hCabin',3:'hSled',4:'hGiftA',5:'hLoco',6:'
 function openChapters(){const grid=$('#chpanel .chgrid');grid.textContent='';const ach=G.ach||[],IMG=window.K_IMG||{};
  for(let i=0;i<=9;i++){const b=document.createElement('button');b.className='chcard'+(i===G.last&&!G.done?' cur':'');const lock=i>(G.unlocked||1);b.disabled=lock;
   const im=document.createElement('img');im.alt='';if(IMG[CHICON[i]])im.src=IMG[CHICON[i]];const sm=document.createElement('small');sm.textContent=i?'第 '+i+' 章':'序章';const t=document.createElement('b');t.textContent=lock?'？？？':CHN[i];
-  const d=document.createElement('span');const g=CHGOAL[i];d.textContent=lock?'还没走到这里':(g?g[0]:'');b.append(im,sm,t,d);
+  const d=document.createElement('span');const g=CHGOAL[i];d.textContent=lock?'还没走到这里':(g?g[0]:'');b.append(im,sm,t,d);{const bg=(G.bestGrade||{})[i];if(!lock&&bg!=null&&bg>=0){const gr=document.createElement('em');gr.className='grade g'+GRADES[bg];gr.textContent=GRADES[bg];gr.title='最好评价';b.append(gr)}}
   if(!lock&&g&&g[1].length){const n=g[1].filter(x=>ach.includes(x)).length;const pr=document.createElement('i');pr.className='pr';pr.textContent='挑战 '+n+'/'+g[1].length;b.appendChild(pr)}
   b.onclick=()=>{$('#chpanel').hidden=true;if(G.run)G.run.full=false;startCh(i)};grid.appendChild(b)}
  $('#chpanel').hidden=false}

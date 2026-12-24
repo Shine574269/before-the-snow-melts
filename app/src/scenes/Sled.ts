@@ -27,7 +27,7 @@ export class Sled extends Phaser.Scene {
   slushN = 0; frozeIds = new Set<number>(); duo: any; pid = { kp: 2.4, ki: .4, kd: .9 }; yaw = 0; eInt = 0; ePrev = 0; integ = 1; drift = 0; driftOn = false; boost = 0; boostT = 0; air = 0; airMax = 0; pitch = 0; raceT = 0; stage = 0; avaZ = 0; meltG = 1; busy = true; tuning = false; cp = 0; rescue: any = null; shake = 0; nearN = 0; landN = 0; crashT = 0; sled!: Phaser.GameObjects.Image; sky!: Phaser.GameObjects.Image; mtn!: Phaser.GameObjects.TileSprite; flash = 0; said = new Set<string>(); stageStart: number[] = [];
 
   create() {
-    const bt = BT(); this.tok = bt.tok(); makeSledTextures(this); makeTownTextures(this);
+    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: null, shoot: null, dash: '漂移', act: '融冰', throw: '冰路', finisher: null, tactic: null, swap: null, swappos: null }); this.tok = bt.tok(); makeSledTextures(this); makeTownTextures(this);
     Object.assign(this, { crashes: 0, pos: 0, speed: 0, px: 0, yaw: 0, eInt: 0, integ: 1, drift: 0, boost: 0, air: 0, raceT: 0, stage: 0, meltG: 1, busy: true, cp: 0, rescue: null, nearN: 0, landN: 0 });
     this.said.clear(); this.pool = [];
     if (bt.G.pid) Object.assign(this.pid, bt.G.pid);
@@ -94,11 +94,14 @@ export class Sled extends Phaser.Scene {
     cont.add(this.add.rectangle(0, 0, W, H, 0x050a18, .9).setOrigin(0));
     const T = (x: number, y: number, s: string, size: number, col = '#ffe7b0') => this.add.text(x, y, s, { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: size + 'px', color: col });
     cont.add(T(W / 2, 90, '出发前：调一下雪橇的转向控制器', 52).setOrigin(.5));
-    cont.add(T(W / 2, 160, '方向键 ↑↓ 选择 · ←→ 调整 · 回车出发      右边是阶跃响应：蓝线越快贴住目标、越少来回晃，转向越好用', 26, '#b8c6e8').setOrigin(.5));
+    cont.add(T(W / 2, 160, '↑↓ 选择 · ←→ 调整 · 回车 / 跳 出发    右边是转向的阶跃响应：和实验室里一样，Kp 管快慢，Kd 管晃不晃，Ki 管冰面上慢慢偏掉的那一点', 26, '#b8c6e8').setOrigin(.5));
     const names = [['Kp', '比例 · 转向灵敏度', 'kp', .4, 6], ['Ki', '积分 · 修正偏移（冰面更稳）', 'ki', 0, 2], ['Kd', '微分 · 阻尼，防止来回摆', 'kd', 0, 3]] as const;
     const rows = names.map((n, i) => { const y = 320 + i * 150; const t = T(160, y, '', 34, '#ffffff'); const bar = this.add.rectangle(160, y + 70, 560, 14, 0x2a3450).setOrigin(0, .5); const fill = this.add.rectangle(160, y + 70, 0, 14, 0xffd47a).setOrigin(0, .5); cont.add([t, bar, fill]); return { t, fill }; });
     const plot = this.add.graphics(); cont.add(plot); const note = T(1000, 860, '', 28, '#ffe7b0'); cont.add(note);
-    const presets = T(160, 800, '1 稳健   2 灵敏   3 Dream 推荐', 28, '#9fd8ff'); cont.add(presets);
+    const presets = T(160, 800, '预设（按 1 / 2 / 3，或直接点）：', 26, '#9fd8ff'); cont.add(presets);
+    const PRE = [['稳健', { kp: 1.6, ki: .5, kd: 1.4 }], ['灵敏', { kp: 4.2, ki: .2, kd: .7 }], ['Dream 推荐', { kp: 2.6, ki: .4, kd: 1 }]] as const;
+    PRE.forEach(([n, v], i) => { const b = T(160 + i * 200, 850, n, 30, '#ffffff').setPadding(14, 6, 14, 6).setBackgroundColor('#22314e').setInteractive({ useHandCursor: true }); b.on('pointerdown', () => { Object.assign(this.pid, v); bt.AU.sfx('uiSelect'); draw(); }); cont.add(b); });
+    const goBtn = T(W / 2, 980, '出发 ▶', 36, '#3a2008').setOrigin(.5).setPadding(30, 10, 30, 10).setBackgroundColor('#ffd47a').setInteractive({ useHandCursor: true }); cont.add(goBtn);
     const draw = () => {
       names.forEach((n, i) => { const v = (this.pid as any)[n[2]]; rows[i].t.setText((i === sel ? '▶ ' : '   ') + n[0] + ' = ' + v.toFixed(2) + '    ' + n[1]).setColor(i === sel ? '#ffe7b0' : '#c8d0e8'); rows[i].fill.width = 560 * (v - n[3]) / (n[4] - n[3]); });
       // simulate the same plant the sled uses
@@ -121,6 +124,10 @@ export class Sled extends Phaser.Scene {
       draw();
     };
     kb.on('keydown', onKey);
+    goBtn.on('pointerdown', () => onKey({ code: 'Enter' } as any));
+    // touch: the joystick and the action buttons drive the same controls (it used to be keyboard-only, so phones got stuck here)
+    const map: [string, string][] = [['up', 'ArrowUp'], ['down', 'ArrowDown'], ['left', 'ArrowLeft'], ['right', 'ArrowRight'], ['jump', 'Enter'], ['act', 'Enter'], ['tactic', 'Digit3']]; let rep = 0;
+    const poll = this.time.addEvent({ delay: 30, loop: true, callback: () => { if (!this.tuning) { poll.remove(); return; } for (const [a, code] of map) { if (this.edge(a)) { onKey({ code } as any); if (!this.tuning) { poll.remove(); return; } rep = .35; } } const h = BT().held('left') ? 'ArrowLeft' : BT().held('right') ? 'ArrowRight' : ''; if (h) { rep -= .03; if (rep <= 0) { rep = .08; onKey({ code: h } as any); } } } });
   }
   up = { v: 1, g: 1, c: 1 };
   async garage() {

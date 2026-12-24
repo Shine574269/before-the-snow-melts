@@ -20,7 +20,7 @@ export class Boss extends Phaser.Scene {
   lv(k: string) { const G = BT().G; return (G.skillLv || {})[k] || ((G.skills || []).includes(k) ? 1 : 0); }
 
   create() {
-    const bt = BT(); this.tok = bt.tok(); makeTextures(this); makeTownTextures(this);
+    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '弹反', shoot: '攻击', dash: '冲刺', act: '凤凰', throw: '射击', finisher: '合击', tactic: null, swap: null, swappos: null }); this.tok = bt.tok(); makeTextures(this); makeTownTextures(this);
     Object.assign(this, { rewindsUsed: 0, phase: 0, hp: MAXHP, shots: [], adds: [], cd: 2, busy: true, syncHits: 0, lit: 0, rewound: false, embered: false, done: false, perfect: 0, usedBeat: {}, shared: 0, glove: 0, core: 0, flash: 0, fireG: 0, jointG: 0, beatT: 0, ang: 0, prev: {}, slamAt: null, drain: 0, pMax: 6, eqv: '' }); this.tips.clear();
     this.p = { x: 960, y: 860, fx: 0, fy: -1, hp: 6, inv: 0, dash: 0, dcd: 0, parry: 0, pcd: 0, hold: 0, acd: 0 }; this.d = { x: 700, y: 900, frozen: false, ice: 0, hp: 6, cd: 0 };
     this.computeGear(true);

@@ -10,11 +10,12 @@ interface Mon { frz?: number; kind: 'shade' | 'moth' | 'tall'; x: number; y: num
 
 export class Survival extends Phaser.Scene {
   constructor() { super('Survival'); }
-  tok = 0; duo: any; p: any; keys: any; solid: { x: number; y: number; w: number; h: number }[] = []; temp = 100; fuel = 70; hp = 5; lamp = true; shelters: any[] = []; shops: any[] = []; lamps: any[] = []; mons: Mon[] = []; prints: any[] = []; dark!: Phaser.GameObjects.RenderTexture; light!: Phaser.GameObjects.Image; hud: any = {}; busy = true; phase = 0; wind = 0; snow!: Phaser.GameObjects.Graphics; flakes: any[] = []; prevHeld: Record<string, boolean> = {}; inv = 0; panel: Phaser.GameObjects.Container | null = null; ended = false; tips = new Set<string>();
+  tok = 0; duo: any; p: any; keys: any; solid: { x: number; y: number; w: number; h: number }[] = []; temp = 100; fuel = 70; hp = 5; lightK = 1; lamp = true; shelters: any[] = []; shops: any[] = []; lamps: any[] = []; mons: Mon[] = []; prints: any[] = []; dark!: Phaser.GameObjects.RenderTexture; light!: Phaser.GameObjects.Image; hud: any = {}; busy = true; phase = 0; wind = 0; snow!: Phaser.GameObjects.Graphics; flakes: any[] = []; prevHeld: Record<string, boolean> = {}; inv = 0; panel: Phaser.GameObjects.Container | null = null; ended = false; tips = new Set<string>();
 
   create() {
-    const bt = BT(); this.tok = bt.tok(); makeTownTextures(this);
+    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: null, shoot: '冰', dash: '火', act: '互动', throw: '开关灯', finisher: null, tactic: '技能', swap: null, swappos: '制作台' }); this.tok = bt.tok(); makeTownTextures(this);
     Object.assign(this, { temp: 100, fuel: 70, hp: 5, lamp: true, solid: [], shelters: [], shops: [], lamps: [], mons: [], prints: [], busy: true, phase: 0, panel: null, ended: false }); this.tips.clear();
+    { const jm = BT().jr ? BT().jr.mods() : { warm: 80, hp: 0, light: 1 }; this.temp = Math.round(45 + jm.warm * .55); this.hp = Math.max(2, 5 + jm.hp); this.lightK = jm.light; } // the night so far: how warm you arrived, how much battery is left
     this.cameras.main.setBounds(0, 0, WW, WH).setBackgroundColor('#c8d4ee');
     this.add.tileSprite(0, 0, WW, WH, 'tSnow').setOrigin(0).setDepth(-100).setTint(0xb8c4e8);
     for (let i = 0; i < 5; i++) { this.add.tileSprite(0, 700 + i * 800, WW, 220, 'tRoad').setOrigin(0).setDepth(-90).setTint(0x9aa4c8); this.add.tileSprite(500 + i * 850, 0, 220, WH, 'tRoad').setOrigin(0).setDepth(-90).setTint(0x9aa4c8); }
@@ -82,7 +83,7 @@ export class Survival extends Phaser.Scene {
     if ((ax || ay) && (p.pt -= dt) <= 0) { p.pt = .22; const pr = this.add.ellipse(p.x + (Math.random() - .5) * 14, p.y, 16, 9, 0x6a7ab0, .5).setDepth(-50); this.prints.push({ s: pr, t: 9 }); }
     for (const q of this.prints) { q.t -= dt * (1 + this.wind); q.s.setAlpha(Math.max(0, q.t / 9) * .5); } this.prints = this.prints.filter(q => { if (q.t <= 0) { q.s.destroy(); return false; } return true; });
     if (JD(k.F) || this.edge('throw')) { this.lamp = !this.lamp && this.fuel > 0; bt.AU.sfx('blip', this.lamp ? 1200 : 600); if (this.lamp) this.tip('moth', '……那些发着白光的东西在往灯这边飞？'); else this.tip('dark', '关了灯，那些黑影就会靠近。'); }
-    if (JD(k.C) || this.edge('tactic')) this.skillPanel();
+    if ((JD(k.C) || this.edge('tactic')) && !this.panel) this.skillPanel();
     if (!this.side && (JD(k.V) || this.edge('swappos'))) this.toggleBench(); if (this.bench) { [k.ONE, k.TWO, k.THREE].forEach((q: any, i: number) => { if (JD(q)) this.craft(i); }); }
     this.duo.update(dt);
     if (this.side) { this.sideStep(JD(k.E) || this.edge('act'), JD(k.K) || this.edge('dash'), JD(k.J) || this.edge('shoot')); }
@@ -147,8 +148,9 @@ export class Survival extends Phaser.Scene {
     const DREAM = ['烈焰辣椒', '凤凰突袭', '余温手套', '永冬提灯', 'Dream 的火（E）', '联合终结技（Q）', '冰火风暴', '时空共振', '极限救援'];
     DREAM.forEach((n, i) => c.add(this.add.text(560 + (i % 3) * 400, 320 + Math.floor(i / 3) * 120, n, { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '34px', color: '#5a5a6a', backgroundColor: '#1a1a24', padding: { x: 18, y: 12 } }).setOrigin(.5)));
     c.add(this.add.text(960, 760, 'Dream 不在身边。这些能力都用不了了。' + (sk.length ? '\n你只剩下冰霜和机械：' + sk.filter(s => ['parry', 'frost', 'hook', 'rewind'].includes(s)).length + ' 项。' : ''), { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '34px', color: '#c8d0e8', align: 'center' }).setOrigin(.5));
-    c.add(this.add.text(960, 940, '按 C 关闭', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#8a9ac8' }).setOrigin(.5));
-    const close = (e: KeyboardEvent) => { if (e.code === 'KeyC' || e.code === 'Escape') { this.input.keyboard!.off('keydown', close); c.destroy(); this.panel = null; } }; this.input.keyboard!.on('keydown', close);
+    c.add(this.add.text(960, 940, '按 C 关闭（或点一下屏幕）', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#8a9ac8' }).setOrigin(.5));
+    const shut = () => { this.input.keyboard!.off('keydown', close); c.destroy(); this.panel = null; }; const close = (e: KeyboardEvent) => { if (e.code === 'KeyC' || e.code === 'Escape') shut(); }; this.input.keyboard!.on('keydown', close);
+    (c.list[0] as any).setInteractive().on('pointerdown', shut);
   }
   side = false; litN = 0; mat: Record<string, number> = { wood: 1, cloth: 1, oil: 0 }; bench: any = null; torches: any[] = [];
   // 制作: scarce materials, three recipes, each one a different trade (a permanent light on the map / heat now / fuel later)
@@ -190,7 +192,7 @@ export class Survival extends Phaser.Scene {
     autoWalk(p, p.spr, this.side ? 'tDream' : BT().G.gender === 'f' ? 'tMeF' : 'tMe', this.time.now / 1000); p.lan.setPosition(p.x + 34 * (p.fx < 0 ? -1 : 1), p.y - 70).setDepth(p.y + 1).setVisible(true).setTint(this.lamp ? 0xffffff : 0x5a5a6a);
     const rt = this.dark, L = this.light; rt.clear(); rt.fill(0x05070f, .78 + this.wind * .1);
     const stamp = (x: number, y: number, s: number) => { L.setScale(s); rt.erase(L, x - cam.scrollX, y - cam.scrollY); };
-    stamp(p.x, p.y - 60, this.lamp ? 3.4 * (BT().equipped('lantern2') ? 1.3 : 1) * (.6 + .4 * this.fuel / 100) : 1.1);
+    stamp(p.x, p.y - 60, (this.lamp ? 3.4 * (BT().equipped('lantern2') ? 1.3 : 1) * (.6 + .4 * this.fuel / 100) : 1.1) * this.lightK);
     for (const q of this.lamps) if (q.on) stamp(q.x, q.y, 2.2 + Math.sin(this.time.now / 200 + q.i) * .1);
     for (const s of this.shelters) stamp(s.x, s.y - 40, 2.6);
     const g = this.hud.g; g.clear(); const bar = (y: number, v: number, c: number) => { g.fillStyle(0x10141f, .8).fillRect(40, y, 360, 18); g.fillStyle(c, 1).fillRect(40, y, 360 * v, 18); };

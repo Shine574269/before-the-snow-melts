@@ -10,9 +10,10 @@ const SHAPES = ['圆', '心', '星', '环', '柳', '0408'], COLS = [0xff4a6a, 0x
 
 export class Festival extends Phaser.Scene {
   constructor() { super('Festival'); }
+  digit: (d: string) => void = () => {}; pad: Phaser.GameObjects.Container | null = null;
   tok = 0; p: any; d: any; keys: any; solid: { x: number; y: number; w: number; h: number }[] = []; spots: any[] = []; done: Record<string, any> = {}; busy = true; mg: Game | null = null; prompt!: Phaser.GameObjects.Text; obj!: Phaser.GameObjects.Text; bulbs: Phaser.GameObjects.Arc[] = []; crowd: Phaser.GameObjects.Image[] = []; code = ''; lockOn = false; prevHeld: Record<string, boolean> = {}; clockHand!: Phaser.GameObjects.Rectangle; stopped = false;
 
-  create() {
+  create() { { const b = BT(); b.touchLabels && b.touchLabels({ jump: '跳', shoot: '引爆', dash: null, act: '互动', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); }
     const bt = BT(); this.tok = bt.tok(); makeTownTextures(this);
     Object.assign(this, { done: {}, busy: true, mg: null, code: '', lockOn: false, stopped: false, solid: [], spots: [], bulbs: [], crowd: [] });
     this.cameras.main.setBounds(0, 0, WW, WH).setBackgroundColor('#f4f8ff');
@@ -37,7 +38,8 @@ export class Festival extends Phaser.Scene {
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,J,K,L,Q,SPACE,ENTER,ONE,TWO,THREE,R', false);
     const sty = { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#2a2a5a', backgroundColor: '#ffffffd8', padding: { x: 16, y: 10 } };
     this.obj = this.add.text(40, 40, '', sty).setScrollFactor(0).setDepth(9000).setVisible(false); this.prompt = this.add.text(960, 980, '', { ...sty, color: '#ffffff', backgroundColor: '#2a2a5ad8' }).setOrigin(.5).setScrollFactor(0).setDepth(9000).setVisible(false);
-    this.input.keyboard!.on('keydown', (e: KeyboardEvent) => { if (!this.lockOn) return; if (/^(Digit|Numpad)\d$/.test(e.code)) { this.code += e.code.slice(-1); BT().AU.sfx('blip', 700 + this.code.length * 100); if (this.code.length === 4) this.tryCode(); this.prompt.setText('🔒  ' + (this.code + '····').slice(0, 4).split('').join(' ') + '   （数字键输入 · E 放弃）'); } });
+    this.input.keyboard!.on('keydown', (e: KeyboardEvent) => { if (!this.lockOn) return; if (/^(Digit|Numpad)\d$/.test(e.code)) this.digit(e.code.slice(-1)); });
+    this.digit = (dg: string) => { if (!this.lockOn) return; { this.code += dg; BT().AU.sfx('blip', 700 + this.code.length * 100); if (this.code.length === 4) this.tryCode(); this.prompt.setText('🔒  ' + (this.code + '····').slice(0, 4).split('').join(' ') + '   （数字键输入 · E 放弃）'); } };
     { const n = (this as any).night = new Night(this, 'snow'); for (const [x, y] of [[700, 820], [1300, 860], [2500, 820]]) n.add(x, y, 380, 0xffb868, .4); n.add(1900, 800, 560, 0xffc870, .3); n.add(1840, 640, 180, 0xff5a7a, 1); n.add(1960, 760, 180, 0x5ac8ff, 1);
       for (let x = 860; x < 2380; x += 110) for (const y of [330, 450]) if ((x + y) % 3) n.add(x, y, 70, 0xffc070, .3); n.add(1600, 40, 220, 0xfff0c0, 0); n.add(1600, 1580, 300, 0xffb060, .5);
       this.bulbs.forEach((b, i) => { if (i % 6 === 0) n.add(b.x, b.y, 120, [0xff4a5a, 0xffd23a, 0x3ac8ff, 0x9aff7a][i % 4], .8); }); }
@@ -61,6 +63,9 @@ export class Festival extends Phaser.Scene {
     this.p.spr.setPosition(this.p.x, this.p.y).setDepth(this.p.y).setFlipX(this.p.fx < 0); this.d.spr.setPosition(this.d.x, this.d.y).setDepth(this.d.y);
     { const t = this.time.now / 1000; autoWalk(this.p, this.p.spr, BT().G.gender === 'f' ? 'tMeF' : 'tMe', t); autoWalk(this.d, this.d.spr, 'tDream', t); }
     if (!busy && !this.lockOn) this.interact();
+    // on-screen keypad for the gift-box lock (number keys alone left phones with no way to type)
+    if (this.lockOn && !this.pad) { const c = this.pad = this.add.container(0, 0).setScrollFactor(0).setDepth(9500); c.add(this.add.rectangle(1500, 620, 420, 560, 0x0c1734, .94).setStrokeStyle(4, 0xffd47a)); for (let i = 0; i < 10; i++) { const n = i === 9 ? 0 : i + 1, x = 1380 + (i === 9 ? 1 : i % 3) * 120, y = 440 + (i === 9 ? 3 : Math.floor(i / 3)) * 120; const b = this.add.text(x, y, String(n), { fontFamily: '"Fredoka",sans-serif', fontSize: '48px', color: '#ffffff', backgroundColor: '#22314e', padding: { x: 30, y: 14 } }).setOrigin(.5).setInteractive({ useHandCursor: true }); b.on('pointerdown', () => this.digit(String(n))); c.add(b); } }
+    if (!this.lockOn && this.pad) { this.pad.destroy(); this.pad = null; }
     if (this.lockOn && (Phaser.Input.Keyboard.JustDown(this.keys.E) || this.edge('act'))) { this.lockOn = false; this.prompt.setVisible(false); bt.bark('想不出来就算啦。'); }
   }
   move(dt: number) {
@@ -107,12 +112,12 @@ export class Festival extends Phaser.Scene {
     const c = this.add.container(0, 0).setScrollFactor(0).setDepth(30000); const gg = this.add.graphics(); const tx = this.add.text(960, 60, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '32px', color: '#ffe7b0', align: 'center' }).setOrigin(.5, 0);
     c.add([this.add.rectangle(0, 0, 1920, 1080, 0x0a0a28).setOrigin(0), gg, tx]);
     let slot = 0, field = 0; const k = this.keys, JD = Phaser.Input.Keyboard.JustDown;
-    const drawD = () => { gg.clear(); plan.forEach((p, i) => { const x = 360 + i * 300; gg.fillStyle(i === slot ? 0x3a3a7a : 0x1a1a4a, 1).fillRoundedRect(x - 130, 300, 260, 420, 20); this.preview(gg, x, 480, p, 1); }); dreamPlan.forEach((p, i) => this.preview(gg, 1320 + i * 200, 480, p, .7)); tx.setText(`设计你的三发烟花（←→ 选择烟花 · ↑↓ 选择项目 · J/空格 修改 · 回车 完成）\n\n第 ${slot + 1} 发：${['形状', '颜色', '高度'][field]} ▶  形状 ${SHAPES[plan[slot].shape]} · 颜色 ${CNAME[plan[slot].col]} · 高度 ${Math.round(plan[slot].h * 100)}%            右边三发是 Dream 设计的`); };
+    const drawD = () => { gg.clear(); plan.forEach((p, i) => { const x = 360 + i * 300; gg.fillStyle(i === slot ? 0x3a3a7a : 0x1a1a4a, 1).fillRoundedRect(x - 130, 300, 260, 420, 20); this.preview(gg, x, 480, p, 1); }); dreamPlan.forEach((p, i) => this.preview(gg, 1320 + i * 200, 480, p, .7)); tx.setText(`设计你的三发烟花（←→ 选择烟花 · ↑↓ 选择项目 · J/空格 修改 · 回车 完成 · 触屏：跳 = 修改，互动 = 完成）\n\n第 ${slot + 1} 发：${['形状', '颜色', '高度'][field]} ▶  形状 ${SHAPES[plan[slot].shape]} · 颜色 ${CNAME[plan[slot].col]} · 高度 ${Math.round(plan[slot].h * 100)}%            右边三发是 Dream 设计的`); };
     drawD();
     await new Promise<void>(res => { const ev = this.time.addEvent({ delay: 30, loop: true, callback: () => {
-      if (JD(k.LEFT) || JD(k.A)) slot = (slot + 2) % 3; if (JD(k.RIGHT) || JD(k.D)) slot = (slot + 1) % 3; if (JD(k.UP) || JD(k.W)) field = (field + 2) % 3; if (JD(k.DOWN) || JD(k.S)) field = (field + 1) % 3;
-      if (JD(k.J) || JD(k.SPACE)) { const p = plan[slot]; if (field === 0) p.shape = (p.shape + 1) % SHAPES.length; if (field === 1) p.col = (p.col + 1) % COLS.length; if (field === 2) p.h = p.h >= .8 ? .3 : p.h + .1; BT().AU.sfx('blip', 900); }
-      drawD(); if (JD(k.ENTER)) { ev.remove(); res(); } } }); });
+      if (JD(k.LEFT) || JD(k.A) || this.edge('left')) slot = (slot + 2) % 3; if (JD(k.RIGHT) || JD(k.D) || this.edge('right')) slot = (slot + 1) % 3; if (JD(k.UP) || JD(k.W) || this.edge('up')) field = (field + 2) % 3; if (JD(k.DOWN) || JD(k.S) || this.edge('down')) field = (field + 1) % 3;
+      if (JD(k.J) || JD(k.SPACE) || this.edge('jump') || this.edge('shoot')) { const p = plan[slot]; if (field === 0) p.shape = (p.shape + 1) % SHAPES.length; if (field === 1) p.col = (p.col + 1) % COLS.length; if (field === 2) p.h = p.h >= .8 ? .3 : p.h + .1; BT().AU.sfx('blip', 900); }
+      drawD(); if (JD(k.ENTER) || this.edge('act')) { ev.remove(); res(); } } }); });
     if (!bt.alive(tok)) return;
     bt.G.fireworks = [...plan, ...dreamPlan]; bt.save();
     // performance: shells rise on a beat; press J when yours reach their height; Dream's go off by themselves

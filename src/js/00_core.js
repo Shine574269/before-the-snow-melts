@@ -47,7 +47,10 @@ function load(d){try{const s=d&&d.G?d.G:JSON.parse(localStorage.getItem('btsm1')
 let timers=[],S=null,sceneTok=0,timeScale=1,realT=0;
 const wait=s=>new Promise(r=>timers.push({t:s,r,tok:sceneTok}));
 function tickTimers(dt){if(!timers.length)return;for(const t of timers)t.t-=dt;const d=timers.filter(t=>t.t<=0);timers=timers.filter(t=>t.t>0);d.forEach(t=>{if(t.tok===sceneTok)t.r()})}
-function go(make){if(S&&S.leave)try{S.leave()}catch(e){}sceneTok++;timers=[];timeScale=1;UI.reset();cam.x=0;cam.y=0;cam.shake=0;fxs.length=0;S=make();if(S.start)S.start()}
+// per-scene touch labels: each chapter names what the on-screen buttons do there (null hides one); go() resets them
+const TLDEF={};document.querySelectorAll('#touch [data-a]').forEach(b=>TLDEF[b.dataset.a]=b.innerHTML);
+function touchLabels(m){document.querySelectorAll('#touch .acts [data-a]').forEach(b=>{const a=b.dataset.a,v=m?m[a]:undefined;if(v===null){b.style.display='none';return}b.style.display='';if(v===undefined){b.innerHTML=TLDEF[a];return}const big=b.classList.contains('c');b.innerHTML='';b.append(v);if(big){const s=document.createElement('small');s.textContent=(TLDEF[a].match(/<small>(.*?)<\/small>/)||[])[1]||'';b.append(s)}})}
+function go(make){touchLabels(null);if(S&&S.leave)try{S.leave()}catch(e){}sceneTok++;timers=[];timeScale=1;UI.reset();cam.x=0;cam.y=0;cam.shake=0;fxs.length=0;S=make();if(S.start)S.start()}
 const alive=tok=>tok===sceneTok;
 
 // ---- camera / particles ----

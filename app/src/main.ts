@@ -20,6 +20,7 @@ import { Archive } from './scenes/Archive';
 import { Boss } from './scenes/Boss';
 import { Dawn } from './scenes/Dawn';
 import { Lab } from './scenes/Lab';
+import { Journey } from './scenes/Journey';
 
 const s = document.createElement('script');
 s.textContent = legacySrc;
@@ -49,7 +50,7 @@ function freshOnStart(C: any) {
     if (orig) orig.call(this, data);
   };
 }
-[Undercroft, Sled, Town, Mirror, TrainDef, Festival, Survival, Rooftop, Archive, Boss, Dawn, Lab].forEach(freshOnStart);
+[Undercroft, Sled, Town, Mirror, TrainDef, Festival, Survival, Rooftop, Archive, Boss, Dawn, Lab, Journey].forEach(freshOnStart);
 
 function ensureGame() {
   if (game) return game;
@@ -62,7 +63,7 @@ function ensureGame() {
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     physics: { default: 'arcade', arcade: { debug: false } },
     render: { antialias: true, roundPixels: false },
-    scene: [Boot, Undercroft, Sled, Town, Mirror, TrainDef, Festival, Survival, Rooftop, Archive, Boss, Dawn, Lab],
+    scene: [Boot, Undercroft, Sled, Town, Mirror, TrainDef, Festival, Survival, Rooftop, Archive, Boss, Dawn, Lab, Journey],
   });
   (window as any).__ph = game;
   return game;
