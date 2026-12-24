@@ -17,7 +17,7 @@ $('#dlg').addEventListener('pointerdown',e=>{e.stopPropagation();AU.init();UI.ad
 UI.skipAll=function(){if(!UI.lines)return;UI.i=UI.lines.length-1;UI.shown=0;UI.full='';UI.adv(true)};
 $('#dlg .skip').addEventListener('pointerdown',e=>{e.stopPropagation();UI.skipAll()});
 UI.update=function(dt){
- if(UI.lines&&UI.shown<UI.full.length){const prev=UI.shown|0;UI.shown=Math.min(UI.full.length,UI.shown+dt*70);if((UI.shown|0)>prev){$('#dlg .tx').textContent=UI.full.slice(0,UI.shown|0);if((UI.blipN++)%2===0){const w=UI.lines[UI.i].w;AU.sfx('blip',w==='yao'?980:w==='me'?620:780)}}}
+ if(UI.lines&&UI.shown<UI.full.length){const prev=UI.shown|0;UI.shown=Math.min(UI.full.length,UI.shown+dt*(window.__EN?130:70));if((UI.shown|0)>prev){$('#dlg .tx').textContent=UI.full.slice(0,UI.shown|0);if((UI.blipN++)%2===0){const w=UI.lines[UI.i].w;AU.sfx('blip',w==='yao'?980:w==='me'?620:780)}}}
  $('#dlg .more').style.visibility=UI.lines&&UI.shown>=UI.full.length?'visible':'hidden';
  if(UI.lines&&hit('skip'))UI.skipAll();
  if(UI.lines&&(hit('act')||hit('jump')))UI.adv();

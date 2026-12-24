@@ -100,7 +100,7 @@ function Ch1(){
   for(let i=0;i<60&&alive(tok);i++){p.vx=RUN;p.face=1;await wait(1/60)}
   S.control=false;
   await wait(.8);if(!alive(tok))return;
-  await say(['|Oxford Road 站，23:58，408 次末班车。你在实验室调参数调到了最后一刻——','|然后眼看着末班车的车门在面前合上。','me|等一下——','|列车没有等。','me|……','|站台的电子屏闪了两下：「暴风雪预警 · 今夜全线停运」','me|……曼彻斯特居然会下这么大的雪。']);
+  await say(['|Oxford Road 站，23:48，末班车。你在实验室调参数调到了最后一刻——','|然后眼看着末班车的车门在面前合上。','me|等一下——','|列车没有等。','me|……','|站台的电子屏闪了两下：「暴风雪预警 · 今夜全线停运」','me|……曼彻斯特居然会下这么大的雪。']);
   S.locked=false;S.control=true;hint('<kbd>←→</kbd> 移动 · <kbd>空格</kbd> 跳跃 · <kbd>E</kbd> 互动',6)};
  return S;
 }

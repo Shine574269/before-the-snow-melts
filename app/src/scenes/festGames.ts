@@ -9,14 +9,14 @@ const font = (s: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sa
 export interface Game { update(dt: number): void; }
 type Done = (res: any) => void;
 const FEST_TL = { jump: '跳', shoot: null, dash: null, act: '互动', throw: null, finisher: null, tactic: null, swap: null, swappos: null };
-const TL = (m: any) => { const bt = BT(); if (bt && bt.touchLabels) bt.touchLabels(m); };
+const TL = (m: any, leg?: string) => { const bt = BT(); if (bt && bt.touchLabels) bt.touchLabels(m); if (bt && bt.keyLegend) bt.keyLegend(leg || '<b>↑↓←→</b> 走 · <b>E</b> 互动 · <b>空格</b> 确认'); };
 const edgeOf = (store: Record<string, boolean>) => (a: string) => { const v = !!BT().held(a); const w = !!store[a]; store[a] = v; return v && !w; };
 
 // =============== SNOWBALL MATCH: best of three, charge / lob / spread, walls, ammo, adaptive Dream ===============
 export class Snowball implements Game {
   s: Phaser.Scene; done: Done; c: Phaser.GameObjects.Container; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; me: any; dr: any; balls: any[] = []; walls: any[] = []; piles: any[] = []; round = 1; wins = [0, 0]; hits = [0, 0]; hold = 0; slow = 0; pause = 0; usage = { quick: 0, charge: 0, lob: 0, spread: 0, wall: 0 }; finished = false; ps: Phaser.GameObjects.Image; ds: Phaser.GameObjects.Image; prev: Record<string, boolean> = {}; edge = edgeOf(this.prev); ice = false;
   constructor(s: Phaser.Scene, gender: string, done: Done) {
-    TL({ shoot: '扔雪球', dash: '翻滚', throw: '高抛', finisher: '散射', act: null, tactic: null, swap: null, swappos: null }); this.s = s; this.done = done; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(30000);
+    TL({ shoot: '扔雪球', dash: '翻滚', throw: '高抛', finisher: '散射', act: null, tactic: null, swap: null, swappos: null }, '<b>↑↓←→</b> 走 · <b>J</b> 扔雪球（按住蓄力）· <b>K</b> 翻滚 · <b>L</b> 高抛 · <b>Q</b> 散射 · 按住 <b>E</b> 补雪球'); this.s = s; this.done = done; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(30000);
     this.c.add(s.add.rectangle(0, 0, W, H, 0xeef4ff).setOrigin(0)); this.g = s.add.graphics(); this.c.add(this.g);
     this.ps = s.add.image(0, 0, gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .9).setScale(1.4); this.ds = s.add.image(0, 0, 'tDream').setOrigin(.5, .9).setScale(1.4); this.c.add([this.ps, this.ds]);
     this.t = s.add.text(W / 2, 20, '', font(30, '#2a2a5a')).setOrigin(.5, 0).setStroke('#ffffff', 8); this.c.add(this.t);
@@ -127,7 +127,7 @@ export class Kitchen implements Game {
   tut = false;
   constructor(s: Phaser.Scene, gender: string, done: Done, tutorial = false) {
     this.tut = tutorial; if (tutorial) { this.time = 70; this.evNext = 9999; this.stock = { noodle: 4, meat: 2, veg: 4, chili: 4, broth: 6 }; }
-    TL({ act: '拿 / 切 / 出餐', tactic: '指挥 Dream', jump: null, shoot: null, dash: null, throw: null, finisher: null, swap: null, swappos: null }); this.s = s; this.done = done; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(30000);
+    TL({ act: '拿 / 切 / 出餐', tactic: '指挥 Dream', jump: null, shoot: null, dash: null, throw: null, finisher: null, swap: null, swappos: null }, '<b>↑↓←→</b> 走 · <b>E</b> 拿 / 放 / 出餐 · 按住 <b>E</b> 切 / 洗 / 补货 / 灭火 · 炉前 <b>↑↓</b> 调火 · <b>1/2/3</b> 指挥 Dream'); this.s = s; this.done = done; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(30000);
     this.c.add(s.add.rectangle(0, 0, W, H, 0xfff2dc).setOrigin(0)); this.g = s.add.graphics(); this.c.add(this.g);
     for (let i = 0; i < 16; i++) { const tx = s.add.text(0, 0, '', font(24)).setOrigin(.5); this.tl.push(tx); this.c.add(tx); }
     this.ps = s.add.image(0, 0, gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .9).setScale(1.4); this.ds = s.add.image(0, 0, 'tDream').setOrigin(.5, .9).setScale(1.4); this.c.add([this.ps, this.ds]);
@@ -195,7 +195,7 @@ export class Kitchen implements Game {
   }
   finish() { this.finished = true; TL(FEST_TL); this.s.time.delayedCall(600, () => { this.c.destroy(); this.done({ served: this.served, burnt: this.burnt, failed: this.failed, score: this.served * 150 - this.failed * 50 }); }); }
   draw() {
-    const g = this.g, S = this.ST; g.clear(); let ti = 0; const T = (x: number, y: number, s: string, c = '#ffffff') => { const tx = this.tl[ti++]; if (tx) tx.setPosition(x, y).setText(s).setColor(c).setVisible(true); };
+    const g = this.g, S = this.ST; g.clear(); let ti = 0; const T = (x: number, y: number, s: string, c = '#ffffff') => { const tx = this.tl[ti++]; if (tx) { const dark = lum(c) < .45; tx.setPosition(x, y).setText(s).setColor(c).setStroke(dark ? '#fffaf0' : '#1a1a3a', dark ? 5 : 6).setVisible(true); } };
     g.fillStyle(0xe8d0a8, 1); for (let y = 200; y < 1020; y += 80) for (let x = (y / 80 % 2) * 80; x < W; x += 160) g.fillRect(x, y, 80, 80);
     g.fillStyle(0x8a5a3a, 1).fillRoundedRect(120, 220, 460, 130, 14); Object.keys(ING).forEach((k, i) => { g.fillStyle(ING[k].c, 1).fillRoundedRect(150 + i * 84, 245, 66, 66, 10); T(183 + i * 84, 330, ING[k].n + '×' + this.stock[k], '#fff2c0'); });
     g.fillStyle(0xd8b07a, 1).fillRoundedRect(S.board.x - 90, S.board.y - 60, 180, 120, 16); if (this.board) { g.fillStyle(ING[this.board.ing].c, 1).fillRoundedRect(S.board.x - 30, S.board.y - 30, 60, 60, 10); g.fillStyle(0x3a2a1a, 1).fillRect(S.board.x - 60, S.board.y + 44, 120, 8); g.fillStyle(0x5aff9a, 1).fillRect(S.board.x - 60, S.board.y + 44, 120 * Math.min(1, this.board.prog / 1.2), 8); }
@@ -227,7 +227,7 @@ export class Concert implements Game {
   // two voices: the left pair is your cool part (冰), the right pair is Dream's warm part (火); chords always need both
   mprev: Record<string, boolean> = {}; medge = edgeOf(this.mprev); LANE = ['left', 'down', 'up', 'right']; COL = [0x9fd8ff, 0x6aa8ff, 0xffb070, 0xff7a5a]; duet = 0; duetT = -9;
   constructor(s: Phaser.Scene, done: Done) {
-    TL({ act: '冰 1', shoot: '冰 2', dash: '火 1', jump: '火 2', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); this.s = s; this.done = done; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(30000);
+    TL({ act: '冰 1', shoot: '冰 2', dash: '火 1', jump: '火 2', throw: null, finisher: null, tactic: null, swap: null, swappos: null }, '四条轨道：<b>←</b> <b>↓</b> <b>↑</b> <b>→</b>（或 <b>A S W D</b>）· 音符落到线上时按'); this.s = s; this.done = done; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(30000);
     this.c.add(s.add.rectangle(0, 0, W, H, 0x1a1040).setOrigin(0)); this.g = s.add.graphics(); this.c.add(this.g);
     this.t = s.add.text(W / 2, 30, '', font(30, '#ffe7b0')).setOrigin(.5, 0); this.j = s.add.text(W / 2, 520, '', font(64, '#fff2c0')).setOrigin(.5); this.c.add([this.t, this.j]);
     this.menu = s.add.text(W / 2, 520, '', font(40, '#ffffff')).setOrigin(.5).setAlign('center'); this.c.add(this.menu); this.drawMenu();

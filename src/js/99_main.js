@@ -10,7 +10,9 @@ const SNAPK=['coins','items','eq','food','q','cho','mem','clues','testimony','sk
 function chapterCheckpoint(n){const c=G.chSnap;if(c&&c.n===n){for(const k of SNAPK){if(c.d[k]===undefined)delete G[k];else G[k]=JSON.parse(JSON.stringify(c.d[k]))}G.eqv=(G.eqv||0)+1}
  else{const d={};for(const k of SNAPK)if(G[k]!==undefined)d[k]=JSON.parse(JSON.stringify(G[k]));G.chSnap={n,d}}save()}
 // volume sliders (title + pause): one setting, saved with the game
-function syncVol(){const v=G.vol||{m:1,s:1};document.querySelectorAll('.volM').forEach(i=>i.value=Math.round(v.m*100));document.querySelectorAll('.volS').forEach(i=>i.value=Math.round(v.s*100))}
+function syncVol(){const v=G.vol||{m:1,s:1};document.querySelectorAll('.volM').forEach(i=>i.value=Math.round(v.m*100));document.querySelectorAll('.volS').forEach(i=>i.value=Math.round(v.s*100));document.querySelectorAll('.volMv').forEach(e=>e.textContent=Math.round(v.m*100));document.querySelectorAll('.volSv').forEach(e=>e.textContent=Math.round(v.s*100));document.querySelectorAll('#setPanel .lang').forEach(b=>b.classList.toggle('on',(b.dataset.l==='en')===!!window.__EN))}
+function openSettings(){syncVol();$('#setPanel').hidden=false;AU.sfx('page',.6)}
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;if(t.closest('#bSet')||t.closest('#pSet'))openSettings();else if(t.closest('#setClose'))$('#setPanel').hidden=true;else{const b=t.closest('#setPanel .lang');if(b){const en=b.dataset.l==='en';if(en===!!window.__EN)return;try{localStorage.setItem('snowLang',en?'en':'zh')}catch(_){};save();location.reload()}}});
 document.addEventListener('input',e=>{const t=e.target;if(!t.classList)return;if(t.classList.contains('volM')){AU.init();AU.setVol('m',t.value/100);syncVol()}else if(t.classList.contains('volS')){AU.init();AU.setVol('s',t.value/100);syncVol();AU.sfx&&AU.sfx('uiHover')}});setTimeout(syncVol,0);
 // ===== the whole run is a two-hour game (pausing stops the clock); when it runs out we go straight to the ending =====
 const RUN_LIMIT=7200;let rcT=0;

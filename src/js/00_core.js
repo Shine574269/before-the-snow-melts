@@ -1,3 +1,5 @@
+// static HTML text in English: swap text nodes / labels using the dictionary embedded at build time
+(()=>{const D=window.__I18N_SHELL;if(!window.__EN||!D)return;const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);for(const n of ns){const t=n.nodeValue.trim();if(t&&D[t])n.nodeValue=n.nodeValue.replace(t,D[t])}for(const e of document.querySelectorAll('[aria-label],[title],[placeholder],[data-tip]'))for(const a of ['aria-label','title','placeholder','data-tip']){const v=e.getAttribute(a);if(v&&D[v])e.setAttribute(a,D[v])}document.title=window.__EN?'Before the Snow Melts':document.title;for(const e of document.querySelectorAll('header h1 small, .en'))if(e.textContent.trim()==='Before the Snow Melts')e.textContent='\u5728\u96ea\u878d\u5316\u4e4b\u524d'})();
 // ===== core =====
 const W=320,H=180,TS=16;
 const $=s=>document.querySelector(s);
@@ -79,7 +81,7 @@ const MEM={
  soup:{n:'酸甜苦辣汤',f:'酸甜苦辣',d:'仓库里煮的一锅汤：辣椒是她倒的，糖是你加的，醋是不小心碰翻的。什么味都有，就像今晚。'},
  promise:{n:'一张便签约定',f:'甜',d:'「下次比赛一起看。输了的人请吃辣椒炒肉——不放香菜。」Dream 写的字有点歪。'},
  booth:{n:'最后一张合照',f:'甜',d:'Piccadilly 站的老式拍照机。四格照片里，有一格两个人都没看镜头。'},
- ticket:{f:'酸',n:'两张作废的车票',d:'Oxford Road，23:58 的末班车。我们都没赶上——却因此遇见了彼此。'},
+ ticket:{f:'酸',n:'两张作废的车票',d:'Oxford Road，23:48 的末班车。我们都没赶上——却因此遇见了彼此。'},
  snowman:{f:'甜',n:'雪人 v2.0',d:'你站着发呆的时候，Dream在旁边堆了一个雪人，还用两根树枝给它装了"激光雷达"。它到现在应该还在等车。'},
  bell:{f:'辣',n:'屋顶上的小铃铛',d:'暴风雪追在身后。Dream替你打开了铁门，你在屋檐边拉住了Dream。从那一刻起，不再是"临时"队友。'},
  firework:{f:'酸甜苦辣',n:'没放完的那支烟花',d:'Albert Square 的圣诞庆典：雪球、热汤、音乐会、心形的烟花。Dream 说「要是时间能停在这一刻就好了」——下一秒，钟真的停了。'},
