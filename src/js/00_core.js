@@ -53,7 +53,7 @@ function tickTimers(dt){if(!timers.length)return;for(const t of timers)t.t-=dt;c
 const TLDEF={};document.querySelectorAll('#touch [data-a]').forEach(b=>TLDEF[b.dataset.a]=b.innerHTML);
 function touchLabels(m){document.querySelectorAll('#touch .acts [data-a]').forEach(b=>{const a=b.dataset.a,v=m?m[a]:undefined;if(v===null){b.style.display='none';return}b.style.display='';if(v===undefined){b.innerHTML=TLDEF[a];return}const big=b.classList.contains('c');b.innerHTML='';b.append(v);if(big){const s=document.createElement('small');s.textContent=(TLDEF[a].match(/<small>(.*?)<\/small>/)||[])[1]||'';b.append(s)}})}
 // the key legend in the header can be rewritten by a chapter (its own controls); go() puts the default back
-let KHDEF=null;function keyLegend(html){const el=document.getElementById('keyhint');if(!el)return;if(KHDEF===null)KHDEF=el.innerHTML;el.innerHTML=html||KHDEF;if(typeof keycaps==='function')keycaps(el)}
+let KHDEF=null;function keyLegend(html){const el=document.getElementById('keyhint');if(!el)return;if(KHDEF===null)KHDEF=el.innerHTML;el.innerHTML=html||KHDEF;if(typeof keycaps==='function')keycaps(el);const e2=document.getElementById('keyhint2');if(e2){e2.innerHTML=el.innerHTML}}
 function go(make){touchLabels(null);if(KHDEF!==null)keyLegend(null);if(S&&S.leave)try{S.leave()}catch(e){}sceneTok++;timers=[];timeScale=1;UI.reset();cam.x=0;cam.y=0;cam.shake=0;fxs.length=0;S=make();if(S.start)S.start()}
 const alive=tok=>tok===sceneTok;
 

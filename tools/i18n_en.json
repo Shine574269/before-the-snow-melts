@@ -2811,5 +2811,18 @@
 "洗碗": "washing up",
 "（冰面）": "(ice)",
 "看锅": "watching pots",
-"自由": "free"
+"自由": "free",
+"实验课坐你旁边的同学": "Your lab-session neighbour",
+"去周三实验课常坐的那张桌子，把 PID 调好": "Go to your usual Wednesday lab bench and tune the PID",
+"周三实验课的桌子": "Your Wednesday lab bench",
+"周三实验课的桌子 · 调 PID": "Your Wednesday lab bench · Tune the PID",
+"|我们专业没有固定工位，可每周三的实验课，你总坐在这张桌子前。现在闭着眼都能找到它。": "|Our course has no assigned desks, but at every Wednesday lab session you sit at this same bench. Now you could find it with your eyes closed.",
+"|你回头看了一眼桌上还在抖的机械臂。": "|You glance back at the arm, still shaking on the bench.",
+"|黄色便利贴：「Gazebo 今天崩了七次。我回家了。—— 周三 3 号桌」": "|Yellow note: \"Gazebo crashed seven times today. I'm going home. — Wednesday bench 3\"",
+"周三实验课的桌子 · 调 PID（Robotic Systems · Week 9）": "Your Wednesday lab bench · Tune the PID (Robotic Systems · Week 9)",
+"躲开石头和雪人——撞上会被挡住停下 · 擦边而过能加速 · 左边岔路是近道": "Dodge rocks and snowmen — hit one and you stop dead · near misses give a boost · the left fork is a shortcut",
+"冰面很滑，转弯会往外甩 · 转弯时按住 K 漂移，松开就加速 · Dream 落水时用 ↑↓ 把绳子保持在绿色区": "The ice is slippery and you slide wide on turns · hold K while turning to drift, let go to boost · if Dream falls in, use ↑↓ to keep the rope in the green",
+"洞里有整面的冰墙 · 屏幕提示时按 E，让 Dream 提前把墙烧开": "The cave has solid ice walls · press E when prompted so Dream melts them in time",
+"雪崩从后面追来 · 别松 ↑ · 按 J 把灰色泥雪冻成冰路": "The avalanche is right behind · keep holding ↑ · press J to freeze grey slush into an ice road",
+"冲上跳台飞过峡谷 · 空中用 ↑↓ 让雪橇保持水平再落地": "Hit the ramps to fly over the canyons · use ↑↓ in the air to land level"
 }
