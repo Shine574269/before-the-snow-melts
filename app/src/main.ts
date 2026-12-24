@@ -4,6 +4,7 @@ import Phaser from 'phaser';
 import { K_SFX, K_IMG, K_CG } from './kassets';
 import { FONT_CSS, FONT_CSS_EN } from './kfonts';
 import { mathReady, typesetEl } from './math';
+import './cjkwrap';
 (window as any).__typeset = typesetEl; setTimeout(() => { mathReady(); }, 2500);
 { const st = document.createElement('style'); st.textContent = FONT_CSS + ((window as any).__EN ? FONT_CSS_EN : ''); document.head.appendChild(st); for (const f of ['400 16px Wenkai', '600 16px Wenkai', '16px Kuaile', '400 16px Fredoka', '600 16px Fredoka']) document.fonts?.load(f).catch(() => {}); }
 (window as any).K_SFX = K_SFX; (window as any).K_IMG = K_IMG; (window as any).K_CG = K_CG;

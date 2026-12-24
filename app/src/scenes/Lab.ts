@@ -182,111 +182,99 @@ const inp = (sc: Lab) => { const k = sc.keys, h = BT().held; const j = sc.jd('J'
 // ---------- PID tuning, taught the way people actually tune by hand: P first, then D, then I ----------
 // Plant: shoulder joint, J·θ'' = u − b·θ' − g (constant gravity load). The ghost curve updates live while you
 // turn a knob, so cause and effect are visible before you press Run. Each step unlocks one gain.
-// ===== PID: three short puzzles from Week 9 — pick the gain, read the curves, fill in the code — each checked on the simulated arm (θ'' = u − b·θ' − g) =====
-const PID_G: [number, number][] = [[1.6, 8], [1.2, 8], [1.5, 10], [1.8, 12], [2.4, 12], [2.0, 10]];
-const PID_B = [1.6, 2.0, 2.4, 2.8];
-const PID_COLS = [0xff8a6a, 0x8affc0, 0x9fb8ff];
+// ===== PID claw machine: the claw rides a rail under PID control and drops when the timer runs out — tune it to land on the prize =====
+// x'' = u − b·x' + F,  u = Kp·e + Ki·∫e − Kd·x'. Round 1: P only. Round 2: drops early, needs D. Round 3: a draught pushes back, needs I.
+const CLAW_KP = [1, 2, 4, 8, 16, 32], CLAW_KD = [0, 1, 2, 4, 6, 8], CLAW_KI = [0, 1, 2, 4, 8, 16];
+const CLAW_R = [
+  { b: 1.5, F: 0, T: 3, un: 1, prize: '小雪人玩偶', col: 0xf4f8ff, t: '第 1 关 · 只有 P', ask: '爪子会自己滑向礼物，3 秒后自动落下。Kp 越大推得越猛——太小来不及，太大会冲过头晃来晃去。' },
+  { b: 1, F: 0, T: 1.2, un: 2, prize: '红色礼物盒', col: 0xe84a5a, t: '第 2 关 · 加上 D（只给 1.2 秒）', ask: '这台机子只给 1.2 秒就落爪。要快就得把 Kp 调大，可是一大就晃——用 D 把晃动压住。' },
+  { b: 1, F: -3, T: 3, un: 3, prize: '白羊座毛绒公仔', col: 0xffd890, t: '第 3 关 · 加上 I（有风）', ask: '窗缝里漏风，一直把爪子往回吹。P 和 D 都会被风顶住、停在差一点的地方——I 会把这点误差慢慢累加起来，顶回去。' },
+];
 class PidGame implements Mini {
-  sc: Lab; P: Panel; step = 0; onDone?: () => void; run: number[] | null = null; ghost: number[] = []; curves: number[][] = []; anim = -1; arm = 0; m: any = null;
-  g: number; E: number; b: number; sel = 0; opts: string[] = []; correct = 0; order: number[] = []; miss = 0; total = 0; solved = false; reveal = false; ftok = 0;
-  title!: Phaser.GameObjects.Text; ask!: Phaser.GameObjects.Text; met!: Phaser.GameObjects.Text; tip!: Phaser.GameObjects.Text; code!: Phaser.GameObjects.Text; optT: Phaser.GameObjects.Text[] = []; ann: Phaser.GameObjects.Text[] = []; fimg: Phaser.GameObjects.GameObject[] = [];
+  sc: Lab; P: Panel; step = 0; onDone?: () => void; lv = [0, 0, 0]; lock = false; sel = 0; tokens = 5; miss = 0; total = 0; ftok = 0; fimg: Phaser.GameObjects.GameObject[] = [];
+  anim = -1; path: { x: number; v: number }[] = []; res: any = null; phase: 'idle' | 'move' | 'drop' | 'lift' = 'idle'; pt = 0; caught = false; won: number[] = []; last: number[] = []; arm = 0;
+  title!: Phaser.GameObjects.Text; ask!: Phaser.GameObjects.Text; tip!: Phaser.GameObjects.Text; info!: Phaser.GameObjects.Text; names: Phaser.GameObjects.Text[] = []; vals: Phaser.GameObjects.Text[] = []; ann: Phaser.GameObjects.Text[] = [];
   constructor(sc: Lab) {
-    this.sc = sc; this.P = new Panel(sc, '周三实验课的桌子 · PID（Robotic Systems · Week 9）', '↑↓ 或 1–4 选择 · J / 回车 确认 · E 离开'); const P = this.P;
-    const pg = PID_G[Math.floor(Math.random() * PID_G.length)]; this.g = pg[0]; this.E = pg[1]; this.b = PID_B[Math.floor(Math.random() * PID_B.length)];
+    this.sc = sc; this.P = new Panel(sc, '周三实验课 · PID 娃娃机（Robotic Systems · Week 9）', '↑↓ 选旋钮 · ←→ 调档位 · J / 空格 投币开始 · E 离开'); const P = this.P;
     this.title = P.text(200, 186, '', 28, '#ffe7b0');
-    this.ask = P.text(1180, 186, '', 22, '#dfe8ff', { lineSpacing: 8, wordWrap: { width: 550, useAdvancedWrap: true } });
-    for (let i = 0; i < 4; i++) this.optT.push(P.text(1210, 0, '', 26, '#dfe8ff'));
-    this.code = P.text(240, 300, '', 26, '#dfe8ff', { fontFamily: 'Menlo, Consolas, monospace', lineSpacing: 12 }).setVisible(false);
-    this.met = P.text(1180, 846, '', 20, '#b8c6e8'); this.tip = P.text(200, 868, '', 22, '#ffd0b0', { wordWrap: { width: 940 } });
-    for (let i = 0; i < 6; i++) this.ann.push(P.text(0, 0, '', 20, '#ffffff', { backgroundColor: '#0c1734cc', padding: { x: 6, y: 2 } }).setVisible(false));
-    (this as any).kh = (ev: KeyboardEvent) => { if (this.anim >= 0) return; const n = parseInt(ev.key, 10); if (n >= 1 && n <= this.opts.length) { this.sel = n - 1; this.choose(); } else if (ev.key === 'Enter') this.choose(); };
-    sc.input.keyboard!.on('keydown', (this as any).kh); try { (document.activeElement as any)?.blur?.(); } catch (e) { }
+    this.ask = P.text(1180, 186, '', 22, '#dfe8ff', { lineSpacing: 8, wordWrap: { width: 550 } });
+    ['Kp  比例', 'Kd  微分', 'Ki  积分'].forEach((n, i) => { this.names.push(P.text(1180, 440 + i * 64, n, 24, '#dfe8ff')); this.vals.push(P.text(1720, 440 + i * 64, '', 24, '#ffffff').setOrigin(1, 0)); });
+    this.info = P.text(1180, 640, '', 22, '#ffe7b0'); this.tip = P.text(200, 868, '', 22, '#ffd0b0', { wordWrap: { width: 1500 } });
+    for (let i = 0; i < 3; i++) this.ann.push(P.text(0, 0, '', 18, '#ffffff').setVisible(false));
     this.setStep(Math.min(2, (BT().sub && BT().sub.get('pidStep')) | 0));
   }
-  get A() { return Math.ceil(this.g / (this.E / 100) - 1e-9); }
-  get KdOk() { return +(7 - this.b).toFixed(1); }
-  // LaTeX lines under the question, typeset by MathJax (plain text if it isn't available)
-  async formulas(lines: string[], y0 = 330) { const tok = ++this.ftok; this.fimg.forEach(o => o.destroy()); this.fimg = []; const sc = this.sc;
-    let y = y0; for (const L of lines) { const key = await texTexture(sc, L, '#bfe4ff', 30); if (tok !== this.ftok || !sc.sys.isActive() || !this.P) return;
-      let o: any; if (key) { o = sc.add.image(1180, y, key).setOrigin(0, 0).setScale(.5).setDepth(9403); if (o.displayWidth > 560) o.setScale(.5 * 560 / o.displayWidth); y += o.displayHeight + 14; }
-      else { o = this.P.text(1180, y, L.replace(/\\(dfrac|frac)\{([^}]*)\}\{([^}]*)\}/g, '($2)/($3)').replace(/\\[a-zA-Z]+/g, m => ({ '\\zeta': 'ζ', '\\theta': 'θ', '\\pi': 'π', '\\Delta': 'Δ', '\\sqrt': '√', '\\Rightarrow': '⇒', '\\approx': '≈', '\\sum': 'Σ', '\\int': '∫', '\\tau': 'τ' } as any)[m] || '').replace(/[{}_^]/g, ''), 22, '#bfe4ff'); y += 34; }
-      this.fimg.push(o); }
-    this.optY = Math.max(y + 16, 600); }
-  optY = 600;
-  setStep(s: number) {
-    this.step = s; const bt = BT(); if (bt.sub) bt.sub.set('pidStep', s); this.run = null; this.ghost = []; this.curves = []; this.reveal = false; this.sel = 0; this.tip.setText(''); this.met.setText(''); this.code.setVisible(false);
-    if (s === 0) { this.title.setText('第 1 步 · 只用 P：选一个 Kp');
-      this.ask.setText('只用 P 控制。重力一直往下拉，所以机械臂永远差一点点到不了目标。下面哪个 Kp 是「误差刚好达标、而且最小」的？');
-      const A = this.A; this.opts = [String(Math.round(A / 4)), String(A / 2), String(A), String(A * 2)].map(v => 'K_p = ' + v); this.correct = 2;
-      this.formulas([`g = ${this.g},\\qquad e_{\\max} = ${this.E}\\% = ${this.E / 100}`, 'u = K_p\\,e', '\\dot\\theta = \\ddot\\theta = 0 \\;\\Rightarrow\\; K_p\\,e = g \\;\\Rightarrow\\; e = \\dfrac{g}{K_p}']); }
-    else if (s === 1) { this.title.setText('第 2 步 · 加上 D：认出对的那条曲线');
-      this.ask.setText('导师把 Kp 固定成 25，然后试了三个不同的 Kd，画出了左边三条曲线。哪一条超调大约 5%，又不会慢吞吞？');
-      const kd = [Math.max(0, +(this.KdOk - 3.6).toFixed(1)), this.KdOk, +(this.KdOk + 10).toFixed(1)]; this.order = Phaser.Utils.Array.Shuffle([0, 1, 2]);
-      this.curves = this.order.map(i => this.sim([25, 0, kd[i]])); (this as any).kd = kd; this.opts = ['A', 'B', 'C'].map(x => x); this.correct = this.order.indexOf(1);
-      this.formulas([`K_p = 25,\\qquad b = ${this.b}`, '\\zeta = \\dfrac{b + K_d}{2\\sqrt{K_p}}', 'M_p = e^{-\\pi\\zeta/\\sqrt{1-\\zeta^2}},\\qquad \\zeta = 0.7 \\Rightarrow M_p \\approx 4.6\\%']); }
-    else { this.title.setText('第 3 步 · 加上 I：把它写进单片机');
-      this.ask.setText('积分就是把误差一小块一小块地加起来。下面这段控制代码每隔 dt 秒运行一次——空格里应该填哪个？');
-      this.code.setText('// 每隔 dt 秒调用一次\nfloat pid(float error) {\n    integral += ________ ;\n    float derivative = (error - prev_error) / dt;\n    prev_error = error;\n    return Kp*error + Ki*integral + Kd*derivative;\n}').setVisible(true);
-      this.opts = ['error * dt', 'error / dt', 'error - prev_error']; this.correct = 0;
-      this.formulas(['I(t) = \\int_0^t e(\\tau)\\,d\\tau \\;\\approx\\; \\sum_k e[k]\\,\\Delta t', 'u = K_p\\,e + K_i\\,I + K_d\\,\\dfrac{de}{dt}']); }
-  }
-  hint() {
-    if (this.step === 0) return `把选项代进去：$K_p = ${this.A}$ 时 $e = \\dfrac{${this.g}}{${this.A}} = ${this.E / 100}$，刚好达标；比它小的误差都超了，比它大的又不是最小。`;
-    if (this.step === 1) return '超调约 5% 的那条：只冲过目标线一点点，然后很快稳住。冲得很高、来回晃的是 Kd 太小；慢慢爬、一直到不了的是 Kd 太大。';
-    return '积分 $\\approx \\sum e\\,\\Delta t$：每次把「这一小段时间的误差 × 这段时间」加进去。';
-  }
-  sim(K: number[], load = false, T = 5, dt = .002) { const [Kp, Ki, Kd] = K; let th = 0, w = 0, I = 0; const ys: number[] = []; for (let i = 0; i < T / dt; i++) { const e = 1 - th; I = Phaser.Math.Clamp(I + e * dt, -3, 3); const u = Phaser.Math.Clamp(Kp * e + Ki * I - Kd * w, -60, 60); w += (u - this.b * w - this.g - (load && i * dt >= 2.5 ? 1.2 : 0)) * dt; th += w * dt; if (i % 5 === 0) ys.push(th); } return ys; }
-  metrics(ys: number[]) { const pk = Math.max(...ys), pi = ys.indexOf(pk), tail = ys.slice(-20), fin = tail.reduce((a, b) => a + b, 0) / tail.length, os = Math.max(0, pk - fin) / Math.max(fin, .01) * 100; return { os, ess: Math.abs(1 - fin) * 100, fin, pk, pi }; } // overshoot measured against where it settles, as in the lectures
-  choose() {
-    if (this.anim >= 0 || this.reveal) return; const bt = BT(), ok = this.sel === this.correct; this.total++; if (!ok) this.miss++;
-    if (this.step === 0) { const Kp = parseFloat(this.opts[this.sel].split('=')[1]); if (this.run) this.ghost = this.run; this.run = this.sim([Kp, 0, 0]); this.m = this.metrics(this.run); this.anim = 0; (this as any).ok = ok; bt.AU.sfx('uiSelect'); return; }
-    this.judge(ok);
-  }
-  judge(ok: boolean) { const bt = BT(), m = this.m;
-    if (this.step === 0) this.met.setText(`误差 ${m.ess.toFixed(1)}%（要求 ≤ ${this.E}%）`);
-    if (!ok) { bt.AU.sfx('uiErr');
-      if (this.step === 0) { const Kp = parseFloat(this.opts[this.sel].split('=')[1]); this.tip.setText(Kp < this.A ? `误差 ${m.ess.toFixed(1)}%，比 ${this.E}% 大——这个 Kp 太小，重力把它压住了。` : `误差够小了，但这不是最小的那个——Kp 太大，电机会很猛。再看看有没有更小的也能达标。`); }
-      else if (this.step === 1) { const i = this.order[this.sel]; this.tip.setText(i === 0 ? '这条冲得太高、来回晃——阻尼不够，Kd 太小了。' : '这条一点都不超调，但爬得太慢——阻尼太大，Kd 太大了。'); }
-      else this.tip.setText(this.opts[this.sel] === 'error / dt' ? '除以 dt 是在算「变化有多快」——那是 D 做的事，不是 I。' : 'error - prev_error 是误差的变化量，也是 D 用的。I 要的是「误差 × 时间」累加起来。');
-      return; }
-    bt.AU.sfx('perfect');
-    if (this.step === 0) { this.tip.setText(`✔ 误差 ${m.ess.toFixed(1)}%，刚好达标。可是你看——它先冲过头 ${m.os.toFixed(0)}% 再晃回来。下一步用 D 压住。`); this.reveal = true; this.sc.time.delayedCall(2600, () => this.setStep(1)); return; }
-    if (this.step === 1) { this.reveal = true; this.tip.setText(`✔ 就是它：Kd = ${this.KdOk}，ζ = 0.7，超调 ${this.metrics(this.curves[this.correct]).os.toFixed(1)}%。可是最后还是差一点点——下一步用 I 消掉。`); this.sc.time.delayedCall(3000, () => this.setStep(2)); return; }
-    this.solved = true; this.reveal = true; this.code.setVisible(false); this.run = this.sim([25, 20, this.KdOk], true); this.m = this.metrics(this.run); this.anim = 0;
-    this.tip.setText(`✔ integral += error * dt。现在用完整的 PID（Kp 25 · Ki 20 · Kd ${this.KdOk}）跑一次——2.5 秒时往爪子里放个礼物。`);
-  }
-  async finish() { const bt = BT(), sc = this.sc; sc.done.pid = true; sc.advance(14); bt.addAch('pid'); const stars = this.miss === 0 ? 3 : this.miss <= 2 ? 2 : 1; bt.coins(5 + stars * 5);
-    bt.UI.toast('PID 调好了', '★'.repeat(stars) + '☆'.repeat(3 - stars) + ' · 选错 ' + this.miss + ' 次（全对三星）');
-    await new Promise(res => sc.time.delayedCall(1200, res)); this.onDone?.();
-    await bt.say(['|曲线一次上冲，然后稳稳停在了目标线上。礼物落进爪子的那一下，它只晃了晃，又回到了原位。', '|先用 P 把它拉过去，用 D 压住晃动，最后用 I 吃掉重力留下的那一点误差。', '|机械臂转到位，安安静静地停住了。不抖了。', 'me|……好。走了。']);
+  get R() { return CLAW_R[this.step]; }
+  K() { return [CLAW_KP[this.lv[0]], CLAW_KI[this.lv[2]], CLAW_KD[this.lv[1]]]; }
+  async formulas(lines: string[], y0: number) { const tok = ++this.ftok; this.fimg.forEach(o => o.destroy()); this.fimg = []; let y = y0;
+    for (const L of lines) { const key = await texTexture(this.sc, L, '#bfe4ff', 28); if (tok !== this.ftok || !this.sc.sys.isActive()) return; if (!key) continue; const o = this.sc.add.image(1180, y, key).setOrigin(0, 0).setScale(.5).setDepth(9403); if (o.displayWidth > 550) o.setScale(.5 * 550 / o.displayWidth); y += o.displayHeight + 10; this.fimg.push(o); } }
+  setStep(s: number) { this.step = s; const bt = BT(); if (bt.sub) bt.sub.set('pidStep', s); this.tokens = 5; this.sel = 0; this.phase = 'idle'; this.lock = false; this.path = []; this.res = null; this.tip.setText(''); this.last = [];
+    if (s < 1) this.lv[1] = 0; if (s < 2) this.lv[2] = 0;
+    this.title.setText(this.R.t + ' · 目标：' + this.R.prize); this.ask.setText(this.R.ask);
+    this.formulas([['u = K_p\\,e', 'u = K_p\\,e - K_d\\,\\dot x', 'u = K_p\\,e + K_i\\!\\int e\\,dt - K_d\\,\\dot x'][s], 'e = x_{\\text{prize}} - x'], 330); }
+  sim(K: number[], T = this.R.T, dt = .002) { const [Kp, Ki, Kd] = K, { b, F } = this.R; let x = 0, v = 0, I = 0; const out: { x: number; v: number }[] = []; for (let i = 0; i <= T / dt; i++) { const e = 1 - x; I += e * dt; const u = Phaser.Math.Clamp(Kp * e + Ki * I - Kd * v, -80, 80); v += (u - b * v + F) * dt; x += v * dt; if (i % 5 === 0) out.push({ x, v }); } return out; }
+  ok(r: { x: number; v: number }) { return Math.abs(r.x - 1) < .06 && Math.abs(r.v) < .35; }
+  hint() { const keep = this.lv.slice(); let best: number[] | null = null, bd = 99;
+    for (let a = 0; a < 6; a++) for (let d = 0; d < (this.step >= 1 ? 6 : 1); d++) for (let i = 0; i < (this.step >= 2 ? 6 : 1); i++) { this.lv = [a, d, i]; const p = this.sim(this.K()); if (this.ok(p[p.length - 1])) { const dist = Math.abs(a - keep[0]) + Math.abs(d - keep[1]) + Math.abs(i - keep[2]); if (dist < bd) { bd = dist; best = [a, d, i]; } } }
+    this.lv = keep; if (!best) return '先把 Kp 放到中间档。'; const N = ['Kp', 'Kd', 'Ki'], V = [CLAW_KP, CLAW_KD, CLAW_KI]; const ch = [0, 1, 2].filter(j => best![j] !== keep[j]);
+    if (!ch.length) return '现在这组就能抓到，按 J 投币！'; return ch.map(j => '把 ' + N[j] + ' 调到 ' + V[j][best![j]]).join('，') + '，然后按 J。'; }
+  go() { if (this.phase !== 'idle' || this.lock) return; const bt = BT(); this.total++; this.tokens--; this.path = this.sim(this.K()); this.res = this.path[this.path.length - 1]; this.caught = this.ok(this.res); this.phase = 'move'; this.pt = 0; this.tip.setText(''); bt.AU.sfx('uiSelect'); }
+  judge() { const bt = BT(), r = this.res, mx = Math.max(...this.path.map(p => p.x)); this.last = this.path.map(p => p.x);
+    if (this.caught) { bt.AU.sfx('perfect'); this.won.push(this.step); this.phase = 'idle'; this.lock = true; this.tip.setText(['✔ 抓到了！P 一个人就够把它推过去——前提是不太猛。', '✔ 抓到了！Kp 大、跑得快，D 像刹车一样把晃动压住。', '✔ 抓到了！风一直在吹，是 I 把那点误差攒起来，顶了回去。'][this.step]);
+      this.sc.time.delayedCall(2200, () => { if (this.step < 2) this.setStep(this.step + 1); else this.finish(); }); return; }
+    this.miss++; bt.AU.sfx('uiErr');
+    let why = Math.abs(r.v) >= .35 || mx > 1.12 ? '爪子还在晃就落下去了——冲过头了。' + (this.step === 0 ? 'Kp 小一点。' : 'Kp 小一点，或者 Kd 大一点。') : r.x < .94 ? (this.R.F < 0 && this.lv[2] === 0 ? '被风顶住了，停在差一点的地方——这正是 I 的活，调大 Ki。' : this.R.F < 0 ? '还是被风顶住了一点——Ki 再大一档。' : '太慢了，落爪的时候还没到——Kp 大一点。') : '停在礼物旁边了——再微调一档。';
+    if (this.tokens <= 0) { this.tokens = 5; why += '（Dream 又往机子里塞了 5 个币。）'; }
+    this.tip.setText(why); this.phase = 'idle'; }
+  async finish() { const bt = BT(), sc = this.sc; sc.done.pid = true; sc.advance(14); bt.addAch('pid'); const stars = this.miss <= 1 ? 3 : this.miss <= 4 ? 2 : 1; bt.coins(5 + stars * 5);
+    bt.UI.toast('PID 娃娃机通关', '★'.repeat(stars) + '☆'.repeat(3 - stars) + ' · 投了 ' + this.total + ' 个币');
+    await new Promise(res => sc.time.delayedCall(800, res)); this.onDone?.();
+    await bt.say(['|爪子稳稳停在公仔正上方，一抓就中。', '|先用 P 把它推过去，用 D 压住晃动，最后用 I 顶住那股风。', 'yao|三个娃娃都归你了？……这个白羊座的给我。', 'me|……好。走了。']);
     if (!bt.alive(sc.tok)) return; sc.setObj('23:48 的末班车！去门口（还有时间的话，可以再逛逛）'); }
   update(dt: number) {
-    const sc = this.sc, I = inp(sc);
-    if (this.anim < 0) { const n = this.opts.length; if (I.up) { this.sel = (this.sel + n - 1) % n; BT().AU.sfx('uiHover'); } if (I.down) { this.sel = (this.sel + 1) % n; BT().AU.sfx('uiHover'); } if (I.run) this.choose(); if (I.exit) { this.onDone?.(); return; } }
-    else { this.anim += dt * 1.8; const ys = this.run!; this.arm = ys[Math.min(ys.length - 1, Math.floor(this.anim / 5 * ys.length))]; if (this.anim >= 5) { this.anim = -1; if (this.solved) { this.solved = false; this.finish(); } else this.judge((this as any).ok); } }
+    const sc = this.sc, I = inp(sc), bt = BT();
+    if (this.phase === 'idle') { const un = this.R.un; if (I.up) { this.sel = (this.sel + un - 1) % un; bt.AU.sfx('uiHover'); } if (I.down) { this.sel = (this.sel + 1) % un; bt.AU.sfx('uiHover'); }
+      if (I.left) { this.lv[this.sel] = Math.max(0, this.lv[this.sel] - 1); bt.AU.sfx('uiHover', .4); } if (I.right) { this.lv[this.sel] = Math.min(5, this.lv[this.sel] + 1); bt.AU.sfx('uiHover', .4); }
+      if (I.run) this.go(); if (I.exit) { this.onDone?.(); return; } }
+    else { this.pt += dt; if (this.phase === 'move' && this.pt >= this.R.T) { this.phase = 'drop'; this.pt = 0; bt.AU.sfx('dash', .5); } else if (this.phase === 'drop' && this.pt >= .7) { this.phase = 'lift'; this.pt = 0; bt.AU.sfx(this.caught ? 'pickup' : 'miss', .6); } else if (this.phase === 'lift' && this.pt >= .8) { this.judge(); } }
     this.draw();
   }
-  draw() { const g = this.P.g; g.clear(); const gx = 200, gy = 240, gw = 940, gh = 600; this.ann.forEach(a => a.setVisible(false));
-    g.fillStyle(0x08102a, 1).fillRect(gx, gy, gw, gh);
-    const Y = (v: number) => gy + gh - 50 - v * (gh - 190), X = (i: number, n: number) => gx + i / n * gw;
-    if (!this.code.visible || this.run) { g.lineStyle(1, 0x2a3a6a, 1); for (let i = 1; i < 5; i++) g.lineBetween(gx + i * gw / 5, gy, gx + i * gw / 5, gy + gh);
-      if (this.step === 0) { const lo = 1 - this.E / 100; g.fillStyle(0x8affc0, .1).fillRect(gx, Y(1), gw, Y(lo) - Y(1)); this.ann[0].setPosition(gx + gw - 230, Y(lo) + 4).setText('误差 ≤ ' + this.E + '% 的范围').setColor('#8affc0').setVisible(true); }
-      g.lineStyle(2, 0x8affc0, .9); for (let x = gx; x < gx + gw; x += 18) g.lineBetween(x, Y(1), x + 9, Y(1)); g.lineStyle(1, 0x5a6a9a, 1).lineBetween(gx, Y(0), gx + gw, Y(0));
-      this.ann[1].setPosition(gx + 10, Y(1) - 34).setText('目标').setColor('#8affc0').setVisible(true); }
-    const curve = (ys: number[], n: number, w: number, col: number, a: number) => { g.lineStyle(w, col, a); g.beginPath(); for (let i = 0; i < n; i++) { const x = X(i, ys.length), y = Phaser.Math.Clamp(Y(ys[i]), gy, gy + gh); if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.strokePath(); };
-    if (this.step === 1 && !this.run) this.curves.forEach((ys, i) => { curve(ys, ys.length, i === this.sel ? 5 : 3, PID_COLS[i], i === this.sel || this.reveal ? 1 : .55); const L = 'ABC'[i], j = Math.floor(ys.length * (.12 + i * .1)), lab = this.ann[2 + i];
-      lab.setPosition(X(j, ys.length) + 8, Phaser.Math.Clamp(Y(ys[j]), gy, gy + gh) - 30).setText(this.reveal ? L + '  Kd = ' + (this as any).kd[this.order[i]] : L).setColor('#' + PID_COLS[i].toString(16)).setVisible(true); });
-    if (this.ghost.length) curve(this.ghost, this.ghost.length, 3, 0xbfd0ff, .3);
-    if (this.run) { const n = this.anim >= 0 ? Math.floor(this.anim / 5 * this.run.length) : this.run.length; curve(this.run, n, 4, 0xffd86a, 1); if (this.step === 2) { const lx = gx + gw / 2; g.lineStyle(2, 0xff8ad8, .8); for (let y = gy; y < gy + gh; y += 16) g.lineBetween(lx, y, lx, y + 8); this.ann[5].setPosition(lx + 8, gy + 12).setText('礼物落进爪子').setColor('#ff8ad8').setVisible(true); } }
-    if (this.code.visible && !this.run) { g.fillStyle(0xffd47a, .18).fillRect(236, 300 + 2 * 38 - 4, 900, 40); }
-    // options
-    this.optT.forEach((t, i) => { const o = this.opts[i]; if (o === undefined) { t.setVisible(false); return; } const y = this.optY + i * 58, on = i === this.sel; g.fillStyle(on ? 0x2a3a6a : 0x141e3e, 1).fillRoundedRect(1180, y, 540, 48, 10); if (on) g.lineStyle(3, 0xffd47a, 1).strokeRoundedRect(1180, y, 540, 48, 10);
-      if (this.step === 1) g.fillStyle(PID_COLS[i], 1).fillCircle(1700, y + 24, 9);
-      t.setPosition(1200, y + 9).setText((i + 1) + '.  ' + o.replace(/_p/, 'p').replace(/ = /, ' = ')).setColor(on ? '#ffd47a' : '#dfe8ff').setFontFamily(this.step === 2 ? 'Menlo, Consolas, monospace' : FONT).setVisible(true); });
-    // the arm
-    const ax = 1070, ay = 800, a = -this.arm * Math.PI / 2; g.fillStyle(0x2a3a5a, 1).fillRect(ax - 34, ay, 68, 14); g.lineStyle(12, 0x9ab0c8, 1).lineBetween(ax, ay, ax + Math.cos(a) * 80, ay + Math.sin(a) * 80); g.fillStyle(0xffd86a, 1).fillCircle(ax, ay, 12);
+  draw() { const g = this.P.g; g.clear(); this.ann.forEach(a => a.setVisible(false)); const t = this.sc.time.now / 1000;
+    // the cabinet
+    const L = 220, Rr = 1120, top = 240, bot = 840, x0 = 320, xT = 900, X = (x: number) => Phaser.Math.Clamp(x0 + x * (xT - x0), L + 30, Rr - 30);
+    g.fillStyle(0xd84a6a, 1).fillRoundedRect(L - 20, top - 20, Rr - L + 40, bot - top + 40, 24); g.fillStyle(0x0a1430, 1).fillRect(L, top, Rr - L, bot - top); g.fillStyle(0x1a2a5a, .5).fillRect(L, top, 60, bot - top);
+    for (let i = 0; i < 12; i++) g.fillStyle([0xffd23a, 0x8affc0, 0xff8ad8][i % 3], .5 + .5 * Math.sin(t * 4 + i)).fillCircle(L + 20 + i * 76, top - 10, 6);
+    g.fillStyle(0x8a9ab8, 1).fillRect(L, top + 40, Rr - L, 10);
+    // prize pile, the target prize glowing
+    for (let i = 0; i < 9; i++) { const px = L + 60 + i * 100, py = bot - 40 - (i % 2) * 20; g.fillStyle([0x6ad86a, 0x4ac0ff, 0xc87aff, 0xffd23a][i % 4], .7).fillCircle(px, py, 34); }
+    const prizeY = bot - 90, held = this.phase === 'lift' && this.caught; if (!held && !this.won.includes(this.step)) { g.fillStyle(0xffe7b0, .25 + .15 * Math.sin(t * 5)).fillCircle(xT, prizeY, 70); this.prize(g, xT, prizeY, this.step); }
+    g.lineStyle(2, 0xffe7b0, .5); for (let y = top + 60; y < prizeY - 60; y += 22) g.lineBetween(xT, y, xT, y + 10);
+    // the claw
+    let cx = x0, cy = top + 90; if (this.phase === 'move') { const i = Math.min(this.path.length - 1, Math.floor(this.pt / this.R.T * (this.path.length - 1))); cx = X(this.path[i].x); }
+    else if (this.phase !== 'idle') { cx = X(this.res.x); const k = this.phase === 'drop' ? Math.min(1, this.pt / .6) : 1 - Math.min(1, this.pt / .7); cy = top + 90 + k * (prizeY - 40 - top - 90); }
+    g.fillStyle(0xbfc8e0, 1).fillRect(cx - 40, top + 30, 80, 30); g.lineStyle(4, 0xdfe8ff, 1).lineBetween(cx, top + 60, cx, cy); const open = this.phase === 'drop' && this.pt < .6 ? 1 : .35;
+    g.lineStyle(8, 0xdfe8ff, 1).lineBetween(cx, cy, cx - 34 * open - 10, cy + 40).lineBetween(cx, cy, cx + 34 * open + 10, cy + 40).lineBetween(cx - 34 * open - 10, cy + 40, cx - 20 * open - 4, cy + 56).lineBetween(cx + 34 * open + 10, cy + 40, cx + 20 * open + 4, cy + 56);
+    if (held) this.prize(g, cx, cy + 70, this.step);
+    // timer bar
+    const tl = this.phase === 'move' ? 1 - this.pt / this.R.T : this.phase === 'idle' ? 1 : 0; g.fillStyle(0x1a2648, 1).fillRoundedRect(L, bot + 30, Rr - L, 14, 7); g.fillStyle(tl < .3 ? 0xff6a6a : 0x8affc0, 1).fillRoundedRect(L, bot + 30, (Rr - L) * tl, 14, 7);
+    this.ann[0].setPosition(L + 70, top + 60).setText('落爪倒计时 ' + (this.phase === 'move' ? Math.max(0, this.R.T - this.pt).toFixed(1) : this.R.T.toFixed(1)) + ' s').setColor('#bfe4ff').setVisible(true);
+    if (this.R.F < 0) { for (let i = 0; i < 5; i++) { const y = top + 120 + i * 90, x = Rr - 40 - ((t * 300 + i * 120) % 500); g.lineStyle(3, 0xbfe4ff, .5).lineBetween(x, y, x - 60, y); } this.ann[1].setPosition(Rr - 140, top + 70).setText('← 风').setColor('#bfe4ff').setVisible(true); }
+    // knobs
+    const V = [CLAW_KP, CLAW_KD, CLAW_KI];
+    for (let i = 0; i < 3; i++) { const y = 474 + i * 64, un = i < this.R.un, on = i === this.sel && this.phase === 'idle'; for (let j = 0; j < 6; j++) { g.fillStyle(!un ? 0x1a2240 : j <= this.lv[i] ? (on ? 0xffd47a : 0x6a8ad8) : 0x1a2648, 1).fillRoundedRect(1180 + j * 70, y, 60, 14, 7); }
+      this.names[i].setColor(un ? (on ? '#ffd47a' : '#dfe8ff') : '#4a5a8a'); this.vals[i].setText(un ? String(V[i][this.lv[i]]) : '下一关解锁').setColor(un ? (on ? '#ffd47a' : '#ffffff') : '#4a5a8a').setFontSize(un ? 24 : 18); }
+    this.info.setText('剩余游戏币 ' + '●'.repeat(this.tokens) + '○'.repeat(5 - this.tokens) + '    已抓到 ' + this.won.length + ' / 3');
+    // little response plot of the last try
+    const gx = 1180, gy = 690, gw = 550, gh = 150; g.fillStyle(0x08102a, 1).fillRect(gx, gy, gw, gh); const Y = (v: number) => gy + gh - 16 - v * (gh - 50); g.lineStyle(2, 0x8affc0, .8); for (let x = gx; x < gx + gw; x += 14) g.lineBetween(x, Y(1), x + 7, Y(1));
+    const curve = this.phase === 'move' ? this.path.slice(0, Math.floor(this.pt / this.R.T * this.path.length)).map(p => p.x) : this.last;
+    if (curve.length > 1) { g.lineStyle(3, 0xffd86a, 1); g.beginPath(); const n = this.path.length || curve.length; curve.forEach((v, i) => { const x = gx + i / (n - 1) * gw, y = Phaser.Math.Clamp(Y(v), gy, gy + gh); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.strokePath(); }
+    this.ann[2].setPosition(gx + 8, gy + 6).setText('上一次：爪子位置随时间（虚线 = 礼物）').setColor('#9fb0d8').setVisible(true);
   }
-  destroy() { this.sc.input.keyboard!.off('keydown', (this as any).kh); this.fimg.forEach(o => o.destroy()); this.ftok++; this.P.destroy(); }
+  prize(g: Phaser.GameObjects.Graphics, x: number, y: number, k: number) {
+    if (k === 0) { g.fillStyle(0xf4f8ff, 1).fillCircle(x, y + 14, 30).fillCircle(x, y - 24, 22); g.fillStyle(0x1a1a2a, 1).fillCircle(x - 7, y - 28, 3).fillCircle(x + 7, y - 28, 3); g.fillStyle(0xff8a1a, 1).fillTriangle(x, y - 22, x + 14, y - 20, x, y - 17); g.fillStyle(0xd8202a, 1).fillRect(x - 22, y - 8, 44, 8); }
+    else if (k === 1) { g.fillStyle(0xe84a5a, 1).fillRoundedRect(x - 32, y - 26, 64, 56, 6); g.fillStyle(0xffd23a, 1).fillRect(x - 6, y - 26, 12, 56).fillRect(x - 32, y - 4, 64, 10); g.fillCircle(x - 12, y - 32, 10).fillCircle(x + 12, y - 32, 10); }
+    else { g.fillStyle(0xfff4e0, 1).fillCircle(x, y + 6, 34); for (let i = 0; i < 8; i++) g.fillCircle(x + Math.cos(i * .8) * 30, y + 6 + Math.sin(i * .8) * 30, 12); g.fillStyle(0xd8a868, 1).fillCircle(x, y, 20); g.lineStyle(6, 0xb88a48, 1); g.beginPath(); g.arc(x - 22, y - 16, 12, Math.PI * .2, Math.PI * 1.6); g.strokePath(); g.beginPath(); g.arc(x + 22, y - 16, 12, Math.PI * 1.4, Math.PI * 2.8); g.strokePath(); g.fillStyle(0x1a1a2a, 1).fillCircle(x - 7, y - 2, 3).fillCircle(x + 7, y - 2, 3); }
+  }
+  destroy() { this.fimg.forEach(o => o.destroy()); this.ftok++; this.P.destroy(); }
 }
 
 // ---------- TurtleBot · Christmas delivery: a little programming puzzle (Lightbot style) ----------
