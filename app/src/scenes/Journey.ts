@@ -1,4 +1,4 @@
-// Between chapters: the map of the night. Grade of the last chapter, the clock against Dream's 04:08 train,
+// Between chapters: the map of the night. Grade of the last chapter, the clock against Dream's 04:36 train,
 // warmth / battery / bond, and one detour to choose. The choice and the state carry into the next chapter.
 import Phaser from 'phaser';
 import { makeTownTextures, autoWalk } from '../townArt';
@@ -18,7 +18,7 @@ export class Journey extends Phaser.Scene {
 
   preload() { const K = (window as any).K_CG || {}; if (K.mapNight && !this.textures.exists('mapNight')) this.load.image('mapNight', K.mapNight); }
   create() {
-    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '确定', shoot: null, dash: null, act: '确定', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); this.tok = bt.tok(); makeTownTextures(this); this.cards = []; this.pick = -1; this.resolve = null; this.txt = {};
+    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '确定', shoot: null, dash: null, act: '确定', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>←→</b> 选择 · <b>E</b>/<b>空格</b> 确定'); this.tok = bt.tok(); makeTownTextures(this); this.cards = []; this.pick = -1; this.resolve = null; this.txt = {};
     this.n = bt.jr.next() || 1; const J = bt.jr.state();
     this.shown = { t: J.t, warm: J.warm, bat: J.bat, bond: bt.G.bond || 0, coins: bt.G.coins || 0 };
     if (J.last && this.n > 1) { const l = J.last; this.shown.t = J.t - l.dt; this.shown.warm = Math.min(100, J.warm + l.cold); this.shown.bat = Math.min(100, J.bat + l.bat); this.shown.coins = (bt.G.coins || 0) - l.coins; }
@@ -37,7 +37,9 @@ export class Journey extends Phaser.Scene {
     this.txt.coins = this.add.text(HX, 396, '', st(24, '#ffd86a')).setDepth(51);
     this.txt.fc = this.add.text(HX, 432, '', st(22, '#8affc0')).setDepth(51);
     this.keys = this.input.keyboard!.addKeys('LEFT,RIGHT,A,D,E,J,SPACE,ENTER', false);
-    bt.AU.play('meet', 1.5); bt.AU.wind(.03); this.run();
+    bt.AU.play('meet', 1.5); bt.AU.wind(.03);
+    // if anything in the map goes wrong, never leave the player on a black screen: go straight on to the chapter
+    this.run().catch((e: any) => { console.error('journey', e); try { bt.fade(0, .3); bt.jr.go(this.n); } catch (_) { } });
   }
   forecast(t: number) { const bt = BT(); let f = t; for (let k = this.n; k <= 8; k++) f += bt.jr.CH[k].base + 6; return f; }
   wait(s: number) { return new Promise(r => this.time.delayedCall(s * 1000, r)); }
@@ -45,7 +47,7 @@ export class Journey extends Phaser.Scene {
     const bt = BT(), tok = this.tok, ok = () => bt.alive(tok), J = bt.jr.state(), n = this.n;
     await bt.fade(0, .7); if (!ok()) return;
     if (n === 1) {
-      await bt.say(['|23:48，Oxford Road 站。末班车的尾灯消失在雪里。', '|这是今晚的地图。右下角是 Piccadilly——同学说，她要赶 04:08 去机场的夜车。', '|（每一章结束会打 S / A / B / C 的评价：打得越好，花的时间越少。）', '|（章与章之间可以绕路：吃点热的、给手机充电、帮帮路人……但都要花时间。）', '|（体温、电量和你们的默契会带进下一章。冻僵了生命会少，手机没电了手电照不远。）']); if (!ok()) return;
+      await bt.say(['|23:48，Oxford Road 站。末班车的尾灯消失在雪里。', '|这是今晚的地图。右下角是 Piccadilly——同学说，她要赶 04:36 去机场的夜车。', '|（每一章结束会打 S / A / B / C 的评价：打得越好，花的时间越少。）', '|（章与章之间可以绕路：吃点热的、给手机充电、帮帮路人……但都要花时间。）', '|（体温、电量和你们的默契会带进下一章。冻僵了生命会少，手机没电了手电照不远。）', '|（整局限时 2 小时，暂停时不计时；时间用完会直接进入结局。）', '|（完整通关能上排行榜：第 1 名 Dream 请吃一顿牛排，第 2–3 名请喝一杯饮料，所有通关的人都有一份圣诞祝福。标题页「排行榜」里能看到。）']); if (!ok()) return;
       return this.depart();
     }
     if (J.last) await this.gradeCard(J.last); if (!ok()) return;
@@ -98,7 +100,7 @@ export class Journey extends Phaser.Scene {
     await this.wait(Math.max(.9, dist * .0032) + .2); if (!ok()) return; this.walking = false;
     const mods = bt.jr.mods(); const late = J.t > bt.jr.DEADLINE;
     const lines: string[] = [`|下一站：${bt.jr.NODES[n][0]} · 第 ${n} 章「${bt.jr.NODES[n][1]}」`];
-    if (n === 9) lines.splice(0, 1, late ? `|${bt.jr.clock(J.t)}。你们冲进 Piccadilly 的时候，04:08 已经过去了。` : `|${bt.jr.clock(J.t)}。Piccadilly 的灯就在眼前——比 04:08 早了 ${bt.jr.DEADLINE - J.t} 分钟。`);
+    if (n === 9) lines.splice(0, 1, late ? `|${bt.jr.clock(J.t)}。你们冲进 Piccadilly 的时候，04:36 已经过去了。` : `|${bt.jr.clock(J.t)}。Piccadilly 的灯就在眼前——比 04:36 早了 ${bt.jr.DEADLINE - J.t} 分钟。`);
     else if (mods.tags.length) lines.push('|（' + mods.tags.join('；') + '）');
     await bt.say(lines); if (!ok()) return;
     await bt.fade(1, .6); if (!ok()) return; bt.jr.go(n);
@@ -114,7 +116,7 @@ export class Journey extends Phaser.Scene {
     for (let k = 1; k <= 9; k++) { const [x, y] = P[k]; const past = k < this.n, cur = k === this.n; const r = cur ? 20 + Math.sin(this.pulse * 4) * 4 : 14; g.fillStyle(0x0a1230, .8).fillCircle(x, y, r + 6); g.fillStyle(past ? 0xffd47a : cur ? 0xffffff : 0x6a7ab0, 1).fillCircle(x, y, r); if (cur) { g.lineStyle(4, 0xffffff, .5).strokeCircle(x, y, r + 14 + Math.sin(this.pulse * 4) * 6); } const gr = (bt.jr.state().grades || {})[k]; if (gr != null && past) { const G = bt.jr.GR[gr]; g.fillStyle(GCOL[G], 1).fillCircle(x + 22, y - 22, 16); } }
     // hud
     const s = this.shown, h = this.hud; h.clear(); h.fillStyle(0x0a1230, .88).fillRoundedRect(HX - 32, 30, 540, 450, 22); h.lineStyle(3, 0xffd47a, .7).strokeRoundedRect(HX - 32, 30, 540, 450, 22);
-    const left = bt.jr.DEADLINE - s.t; this.txt.clock.setText(bt.jr.clock(s.t)); this.txt.goal.setText('Dream 的机场夜车 · Piccadilly 04:08');
+    const left = bt.jr.DEADLINE - s.t; this.txt.clock.setText(bt.jr.clock(s.t)); this.txt.goal.setText('Dream 的机场夜车 · Piccadilly 04:36');
     this.txt.left.setText(left >= 0 ? `还剩 ${Math.floor(left / 60)} 小时 ${Math.round(left % 60)} 分` : `已经晚了 ${Math.round(-left)} 分钟`).setColor(left >= 30 ? '#ffe7b0' : left >= 0 ? '#ffb08a' : '#ff8a8a');
     h.fillStyle(0x1a2648, 1).fillRoundedRect(HX, 222, 476, 10, 5); h.fillStyle(left >= 30 ? 0xffd47a : 0xff8a6a, 1).fillRoundedRect(HX, 222, 476 * Phaser.Math.Clamp(s.t / bt.jr.DEADLINE, 0, 1), 10, 5);
     const bar = (i: number, v: number, col: number) => { const y = 252 + i * 50; h.fillStyle(0x1a2648, 1).fillRoundedRect(HX + 96, y, 380, 18, 9); h.fillStyle(col, 1).fillRoundedRect(HX + 96, y, Math.max(0, 380 * v / 100), 18, 9); };

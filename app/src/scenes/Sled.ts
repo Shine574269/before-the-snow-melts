@@ -27,7 +27,7 @@ export class Sled extends Phaser.Scene {
   slushN = 0; frozeIds = new Set<number>(); duo: any; pid = { kp: 2.4, ki: .4, kd: .9 }; yaw = 0; eInt = 0; ePrev = 0; integ = 1; drift = 0; driftOn = false; boost = 0; boostT = 0; air = 0; airMax = 0; pitch = 0; raceT = 0; stage = 0; avaZ = 0; meltG = 1; busy = true; tuning = false; cp = 0; rescue: any = null; shake = 0; nearN = 0; landN = 0; crashT = 0; sled!: Phaser.GameObjects.Image; sky!: Phaser.GameObjects.Image; mtn!: Phaser.GameObjects.TileSprite; flash = 0; said = new Set<string>(); stageStart: number[] = [];
 
   create() {
-    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: null, shoot: null, dash: '漂移', act: '融冰', throw: '冰路', finisher: null, tactic: null, swap: null, swappos: null }); this.tok = bt.tok(); makeSledTextures(this); makeTownTextures(this);
+    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: null, shoot: null, dash: '漂移', act: '融冰', throw: '冰路', finisher: null, tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>←→</b> 转向 · <b>↑</b> 加速 · <b>↓</b> 刹车 · <b>K</b> 漂移 · <b>J</b> 冰路 · <b>E</b> 融冰'); this.tok = bt.tok(); makeSledTextures(this); makeTownTextures(this);
     Object.assign(this, { crashes: 0, pos: 0, speed: 0, px: 0, yaw: 0, eInt: 0, integ: 1, drift: 0, boost: 0, air: 0, raceT: 0, stage: 0, meltG: 1, busy: true, cp: 0, rescue: null, nearN: 0, landN: 0 });
     this.said.clear(); this.pool = [];
     if (bt.G.pid) Object.assign(this.pid, bt.G.pid);

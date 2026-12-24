@@ -9,7 +9,7 @@ export class Dawn extends Phaser.Scene {
   constructor() { super('Dawn'); }
   tok = 0; g!: Phaser.GameObjects.Graphics; fx!: Phaser.GameObjects.Graphics; me!: Phaser.GameObjects.Image; yao!: Phaser.GameObjects.Image; train = { x: 2400, tx: 2400, v: 0, out: false }; flash = 0; stay = false; stayT = 0; lineT = 14; sun = 0; flakes: any[] = [];
   create() {
-    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: null, shoot: null, dash: null, act: '相册', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); this.tok = bt.tok(); makeTownTextures(this); Object.assign(this, { train: { x: 2400, tx: 2400, v: 0, out: false }, flash: 0, stay: false, sun: 0 });
+    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: null, shoot: null, dash: null, act: '相册', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>E</b> 翻看相册'); this.tok = bt.tok(); makeTownTextures(this); Object.assign(this, { train: { x: 2400, tx: 2400, v: 0, out: false }, flash: 0, stay: false, sun: 0 });
     this.g = this.add.graphics(); this.fx = this.add.graphics().setDepth(40);
     this.me = this.add.image(-120, GY, bt.G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .92).setScale(1.5).setDepth(20);
     this.yao = this.add.image(-260, GY, 'tDream').setOrigin(.5, .92).setScale(1.5).setDepth(20);
@@ -25,8 +25,9 @@ export class Dawn extends Phaser.Scene {
     this.tweens.add({ targets: this.me, x: 980, duration: 4200 }); this.tweens.add({ targets: this.yao, x: 1080, duration: 4400 }); await this.wait(4.6); if (!ok()) return;
     this.me.y = GY - 18; this.yao.y = GY - 18;
     await bt.say(['|Piccadilly 站。危机解除了，雪变得很轻，像是不舍得落地。', 'yao|调度员说，列车二十分钟后重新发车。', 'yao|我们终于有时间坐下来了。', 'me|今晚好长。', 'yao|嗯。跑过了屋顶，坐过了雪橇，还把市政厅的大钟敲醒了。', 'yao|这些写进 CPD 报告里，老师会信吗？', 'yao|要看看吗？我们一路留下的东西。']);
+    if (bt.G.run && bt.G.run.timeout) { await bt.say(['|两个小时到了。雪也停了。', 'yao|……我们没能把每一段路都走完。', 'yao|不过，到这里也很好。']); if (!ok()) return; }
     { const J = bt.jr ? bt.jr.state() : null; if (J && J.log && J.log.length) { const late = J.t - bt.jr.DEADLINE, L: string[] = [];
-      if (late <= 0) L.push(`yao|现在是 ${bt.jr.clock(J.t)}。……我们真的赶上了。`, 'me|还早了 ' + (-late) + ' 分钟。', 'yao|04:08。你知道吗，四月八号是我的生日。', 'yao|今晚的终点线，刚好是我的生日。……好像是故意的一样。');
+      if (late <= 0) L.push(`yao|现在是 ${bt.jr.clock(J.t)}。……我们真的赶上了。`, 'me|还早了 ' + (-late) + ' 分钟。', 'yao|一整晚都在跟时间赛跑。', 'yao|……下次能不能换个不用跑的活动？');
       else if (late <= 40) L.push(`yao|${bt.jr.clock(J.t)}……晚了一点点。`, 'yao|幸好今晚所有的车都晚点了。这大概是曼彻斯特唯一一次准点地晚点。');
       else L.push('yao|我的那班车，早就开走了吧。', 'me|……对不起。路上耽误太久了。', 'yao|道什么歉。调度员说雪天会加开一班。', 'yao|而且，比起准点到站，我更想要今晚这样的一路。');
       const gs = Object.values(J.grades || {}) as number[]; if (gs.length >= 6 && gs.every(g => g >= 2)) L.push('yao|说起来，今晚每一关我们都打得很漂亮。', 'me|搭档好。'); if ((J.minWarm ?? 80) < 20) L.push('yao|你的手还是冰的。……来，暖宝宝分你一个。');
@@ -64,7 +65,7 @@ export class Dawn extends Phaser.Scene {
     await bt.say(['yao|天快亮了。', 'yao|等太阳出来，雪就会化。曼彻斯特又会变回平常那个下雨的曼彻斯特。', 'yao|不过——今晚还挺好玩的，对吧？']); if (!ok()) return;
     if ((bt.G.mem || []).includes('glove')) { const gl = (bt.G.cho || {}).glove;
       await bt.say(gl === 1 ? ['yao|手套我收好了。……另一只，你留着吧。', 'me|你不是说到站再还？', 'yao|你已经当面还过一次了。这次是送的。'] : gl === 0 ? ['me|到站了。手套还你——被我戴了一路，有点旧了。', 'yao|旧了才好。一只留着吧。', 'yao|下学期在实验室看到它，就会想起今晚。'] : ['me|到站了。手套，还你。', 'yao|……一只留着吧。', 'yao|下学期在实验室看到它，就会想起今晚。']); if (!ok()) return; }
-    await bt.say(['yao|对了，这个给你。', '|她撕下一张便签，在上面写了几行字。', ['yao|「下次比赛一起看。输了的人请吃超辣拉面——不放香菜。」', 'yao|「下次比赛一起看。输了的人请客——这次说好了，你请。（不放香菜）」', 'yao|「下次比赛一起看。套圈我教你，拉面你请——不放香菜。」'][(bt.G.cho || {}).meet ?? 0] || 'yao|「下次比赛一起看。输了的人请吃超辣拉面——不放香菜。」', 'yao|别弄丢了，这是约定。']); if (!ok()) return; bt.addMem('promise');
+    await bt.say(['yao|对了，这个给你。', '|她撕下一张便签，在上面写了几行字。', ['yao|「下次比赛一起看。输了的人请吃辣椒炒肉——不放香菜。」', 'yao|「下次比赛一起看。输了的人请客——这次说好了，你请。（不放香菜）」', 'yao|「下次比赛一起看。套圈我教你，辣椒炒肉你请——不放香菜。」'][(bt.G.cho || {}).meet ?? 0] || 'yao|「下次比赛一起看。输了的人请吃辣椒炒肉——不放香菜。」', 'yao|别弄丢了，这是约定。']); if (!ok()) return; bt.addMem('promise');
     await bt.say(['yao|那——就到这里吧。', 'yao|梦结束了，也不代表发生过的事情就不存在了。', 'yao|下次有机会，再一起冒险吧。', 'yao|一路顺风，队友。', 'yao|下学期实验室见。别再把小车撞墙了。', 'me|……你也是。']); if (!ok()) return;
     this.me.y = GY; this.tweens.add({ targets: this.me, x: 420, duration: 2600 }); await this.wait(2.8); if (!ok()) return; this.me.setVisible(false);
     bt.AU.sfx('horn'); this.train.out = true; await this.wait(1.5); if (!ok()) return;
@@ -76,7 +77,7 @@ export class Dawn extends Phaser.Scene {
     const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .05), t = this.time.now / 1000;
     autoWalk(this, this.me, bt.G.gender === 'f' ? 'tMeF' : 'tMe', t); autoWalk(this.yao, this.yao, 'tDream', t); this.sun = Math.min(1, this.sun + dt / 120);
     if (this.train.out) { this.train.v += dt * 300; this.train.x -= this.train.v * dt; } else this.train.x += (this.train.tx - this.train.x) * Math.min(1, dt * 1.1);
-    if (this.stay) { this.stayT += dt; this.lineT -= dt; if (this.lineT <= 0) { this.lineT = Phaser.Math.FloatBetween(16, 26); bt.bark(Phaser.Utils.Array.GetRandom(['雪好像小了。', '听，钟声。', '下学期的设计项目，我们一组吧？', '下次一起打瓦吧，我带你上分。', '冠军赛那天，一起看比赛？', '回国第一件事：吃一碗超辣的拉面。不放香菜。', '春节的时候，唐人街有舞龙。一起去看？', '英国人圣诞节吃百果馅饼，我还是更想吃饺子。'])); } if (this.stayT > 8) bt.showStay(); if (!bt.UI.album && (bt.hit('act') || Phaser.Input.Keyboard.JustDown(this.input.keyboard!.addKey('E', false)))) bt.openAlbum(); }
+    if (this.stay) { this.stayT += dt; this.lineT -= dt; if (this.lineT <= 0) { this.lineT = Phaser.Math.FloatBetween(16, 26); bt.bark(Phaser.Utils.Array.GetRandom(['雪好像小了。', '听，钟声。', '下学期的设计项目，我们一组吧？', '下次一起打瓦吧，我带你上分。', '冠军赛那天，一起看比赛？', '回国第一件事：吃一盘白菜炒年糕，再来个韭菜炒蛋。', '春节的时候，唐人街有舞龙。一起去看？', '英国人圣诞节吃百果馅饼，我还是更想吃饺子。'])); } if (this.stayT > 8) bt.showStay(); if (!bt.UI.album && (bt.hit('act') || Phaser.Input.Keyboard.JustDown(this.input.keyboard!.addKey('E', false)))) bt.openAlbum(); }
     const g = this.g; g.clear();
     // sunrise sky over Piccadilly
     const top = Phaser.Display.Color.Interpolate.ColorWithColor(Phaser.Display.Color.ValueToColor(0x3a4a9a), Phaser.Display.Color.ValueToColor(0x6a9ae8), 100, this.sun * 100);

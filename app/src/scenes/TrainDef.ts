@@ -16,7 +16,7 @@ export class TrainDef extends Phaser.Scene {
   cars: { x: number; hp: number; frozen: number; lurk: boolean; turret: number; tcd: number; tt?: string[]; scd?: number; tlv?: number }[] = []; steamOn = false; gifts = [100, 100]; ammo = 30; maxAmmo = 30; gArmor = 1; parts = 0; wave = 0; spawnQ: string[] = []; spawnT = 0; busy = true; scroll = 0; fireG = 0; hud: any = {}; dreamGrab: Foe | null = null; boss: Foe | null = null; prevHeld: Record<string, boolean> = {}; aimMouse = false; mx = 0; my = 0; done = false; tips = new Set<string>();
 
   create() {
-    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '跳', shoot: '射击', dash: 'Dream 火', act: '互动', throw: null, finisher: '炮台', tactic: null, swap: null, swappos: null }); this.tok = bt.tok(); makeTownTextures(this);
+    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '跳', shoot: '射击', dash: 'Dream 火', act: '互动', throw: null, finisher: '炮台', tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>←→</b> 走 · <b>空格</b> 跳 · <b>J</b> 射击（<b>↑↓</b> 调角度）· 按住 <b>E</b> 修理/补给 · <b>K</b> Dream 的火 · <b>Q</b> 炮台'); this.tok = bt.tok(); makeTownTextures(this);
     Object.assign(this, { foes: [], shots: [], eshots: [], gifts: [100, 100], ammo: 30, parts: 2, wave: 0, spawnQ: [], busy: true, fireG: .3, dreamGrab: null, boss: null, done: false }); this.tips.clear();
     this.cars = CARS.map((_, i) => ({ x: 100 + i * (CAR + GAP), hp: 100, frozen: 0, lurk: false, turret: 0, tcd: 0 }));
     this.cameras.main.setBounds(0, 0, WORLD, H);

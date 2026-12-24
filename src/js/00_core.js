@@ -50,7 +50,9 @@ function tickTimers(dt){if(!timers.length)return;for(const t of timers)t.t-=dt;c
 // per-scene touch labels: each chapter names what the on-screen buttons do there (null hides one); go() resets them
 const TLDEF={};document.querySelectorAll('#touch [data-a]').forEach(b=>TLDEF[b.dataset.a]=b.innerHTML);
 function touchLabels(m){document.querySelectorAll('#touch .acts [data-a]').forEach(b=>{const a=b.dataset.a,v=m?m[a]:undefined;if(v===null){b.style.display='none';return}b.style.display='';if(v===undefined){b.innerHTML=TLDEF[a];return}const big=b.classList.contains('c');b.innerHTML='';b.append(v);if(big){const s=document.createElement('small');s.textContent=(TLDEF[a].match(/<small>(.*?)<\/small>/)||[])[1]||'';b.append(s)}})}
-function go(make){touchLabels(null);if(S&&S.leave)try{S.leave()}catch(e){}sceneTok++;timers=[];timeScale=1;UI.reset();cam.x=0;cam.y=0;cam.shake=0;fxs.length=0;S=make();if(S.start)S.start()}
+// the key legend in the header can be rewritten by a chapter (its own controls); go() puts the default back
+let KHDEF=null;function keyLegend(html){const el=document.getElementById('keyhint');if(!el)return;if(KHDEF===null)KHDEF=el.innerHTML;el.innerHTML=html||KHDEF;if(typeof keycaps==='function')keycaps(el)}
+function go(make){touchLabels(null);if(KHDEF!==null)keyLegend(null);if(S&&S.leave)try{S.leave()}catch(e){}sceneTok++;timers=[];timeScale=1;UI.reset();cam.x=0;cam.y=0;cam.shake=0;fxs.length=0;S=make();if(S.start)S.start()}
 const alive=tok=>tok===sceneTok;
 
 // ---- camera / particles ----
@@ -75,7 +77,7 @@ const MEM={
  ring:{n:'套圈的竹圈',f:'辣',d:'圣诞集市的套圈摊。你负责扔，Dream负责问摊主「曼城还是曼联」。赢了两杯热可可，然后被追了半条街。'},
  musicbox:{n:'修好的八音盒',f:'苦',d:'躲进阁楼避风时一起修好的。它放的那段旋律，Dream说像她小时候家楼下的声音。'},
  soup:{n:'酸甜苦辣汤',f:'酸甜苦辣',d:'仓库里煮的一锅汤：辣椒是她倒的，糖是你加的，醋是不小心碰翻的。什么味都有，就像今晚。'},
- promise:{n:'一张便签约定',f:'甜',d:'「下次比赛一起看。输了的人请吃超辣拉面——不放香菜。」Dream 写的字有点歪。'},
+ promise:{n:'一张便签约定',f:'甜',d:'「下次比赛一起看。输了的人请吃辣椒炒肉——不放香菜。」Dream 写的字有点歪。'},
  booth:{n:'最后一张合照',f:'甜',d:'Piccadilly 站的老式拍照机。四格照片里，有一格两个人都没看镜头。'},
  ticket:{f:'酸',n:'两张作废的车票',d:'Oxford Road，23:58 的末班车。我们都没赶上——却因此遇见了彼此。'},
  snowman:{f:'甜',n:'雪人 v2.0',d:'你站着发呆的时候，Dream在旁边堆了一个雪人，还用两根树枝给它装了"激光雷达"。它到现在应该还在等车。'},

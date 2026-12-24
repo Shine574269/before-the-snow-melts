@@ -20,7 +20,7 @@ export class Boss extends Phaser.Scene {
   lv(k: string) { const G = BT().G; return (G.skillLv || {})[k] || ((G.skills || []).includes(k) ? 1 : 0); }
 
   create() {
-    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '弹反', shoot: '攻击', dash: '冲刺', act: '凤凰', throw: '射击', finisher: '合击', tactic: null, swap: null, swappos: null }); this.tok = bt.tok(); makeTextures(this); makeTownTextures(this);
+    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '弹反', shoot: '攻击', dash: '冲刺', act: '凤凰', throw: '射击', finisher: '合击', tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 走 · <b>J</b> 冰霜剑 · <b>K</b> 冲刺 · <b>空格</b> 弹反 · <b>L</b> 雪球 · <b>E</b> 凤凰 · <b>Q</b> 合击'); this.tok = bt.tok(); makeTextures(this); makeTownTextures(this);
     Object.assign(this, { rewindsUsed: 0, phase: 0, hp: MAXHP, shots: [], adds: [], cd: 2, busy: true, syncHits: 0, lit: 0, rewound: false, embered: false, done: false, perfect: 0, usedBeat: {}, shared: 0, glove: 0, core: 0, flash: 0, fireG: 0, jointG: 0, beatT: 0, ang: 0, prev: {}, slamAt: null, drain: 0, pMax: 6, eqv: '' }); this.tips.clear();
     this.p = { x: 960, y: 860, fx: 0, fy: -1, hp: 6, inv: 0, dash: 0, dcd: 0, parry: 0, pcd: 0, hold: 0, acd: 0 }; this.d = { x: 700, y: 900, frozen: false, ice: 0, hp: 6, cd: 0 };
     this.computeGear(true);
@@ -191,7 +191,7 @@ export class Boss extends Phaser.Scene {
     await bt.cg('relight', '钟声重新响起。整座曼彻斯特的灯，一片一片亮了回来。', 7); if (!bt.alive(tok)) return;
     this.night?.setWeather('dawn');
     if (bt.G.run) { bt.G.run.perf = (bt.G.run.perf || 0) + this.perfect + this.syncHits; }
-    await bt.say(['|钟声重新响了起来。一下，又一下，和心跳一样的节奏。', '|窗外，整座曼彻斯特的灯，一片一片地亮了回来。', 'yao|……我们，还活着？', 'me|嗯。两个人都在。', '|Dream 口袋里那块停在 04:08 的怀表，滴答一声，重新走了起来。', 'yao|……它动了。', 'yao|谢谢你今晚陪我把时间修好，搭档。']); if (!bt.alive(tok)) return;
+    await bt.say(['|钟声重新响了起来。一下，又一下，和心跳一样的节奏。', '|窗外，整座曼彻斯特的灯，一片一片地亮了回来。', 'yao|……我们，还活着？', 'me|嗯。两个人都在。', '|Dream 口袋里那块停住的怀表，滴答一声，重新走了起来。', 'yao|……它动了。', 'yao|谢谢你今晚陪我把时间修好，搭档。']); if (!bt.alive(tok)) return;
     if (bt.mode() === 'boss') { await bt.fade(1, 1.2); bt.modeDone('boss', { t: this.elapsed }); return; }
     bt.addMem('heart'); bt.bond(10); await bt.fade(1, 1.2); bt.nextCh(9);
   }

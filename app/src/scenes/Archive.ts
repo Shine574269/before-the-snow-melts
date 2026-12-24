@@ -9,13 +9,13 @@ const ORDER = ['ticket', 'ring', 'musicbox', 'bell', 'soup', 'photo', 'firework'
 const NAME: Record<string, string> = { ticket: '两张作废的车票', ring: '套中的竹圈', musicbox: '修好的八音盒', bell: '屋顶的小铃铛', soup: '酸甜苦辣汤', photo: '失焦的极光照片', firework: '没放完的烟花', glove: '一只手套' };
 // evidence: clue/testimony ids and the true links between them
 const EV: Record<string, { n: string; d: string }> = {
-  legend: { n: '钟楼传说', d: '若钟停止跳动，城市将被大雪掩埋' }, watch: { n: '停在 04:08 的怀表', d: '九月刚到曼城的那个凌晨停住的' }, huygens: { n: '惠更斯的两座钟', d: '同一根梁上的钟会自己同步' },
+  legend: { n: '钟楼传说', d: '若钟停止跳动，城市将被大雪掩埋' }, watch: { n: '停住的怀表', d: '表针停在凌晨四点零八分' }, huygens: { n: '惠更斯的两座钟', d: '同一根梁上的钟会自己同步' },
   fire: { n: 'Dream 手心的火', d: '今晚之前从没这样过' }, wish: { n: '烟花下的愿望', d: '「要是时间能停在这一刻」' }, gear: { n: '刻蜜蜂的齿轮', d: '从钟楼里掉出来的' },
   lastyear: { n: '九月的纸条', d: '「凌晨对着钟楼说了一句话」' }, blueprint: { n: '钟楼设计图', d: 'Two beats keep time.' },
-  guard: { n: '守夜人的证词', d: '九月有个凌晨 4:08，钟停过一下' }, notebook: { n: '值夜记录本', d: '「9 月 20 日 04:08，钟停一秒，旁边有个拖着行李箱的女孩」' }, gran: { n: '奶奶的证词', d: '秋天开始钟总是慢，九月某个凌晨停过' }, busk: { n: '街头艺人的证词', d: '昨晚所有人突然不动了一秒' },
+  guard: { n: '守夜人的证词', d: '九月有个凌晨四点多，钟停过一下' }, notebook: { n: '值夜记录本', d: '「9 月 20 日 04:08，钟停一秒，旁边有个拖着行李箱的女孩」' }, gran: { n: '奶奶的证词', d: '秋天开始钟总是慢，九月某个凌晨停过' }, busk: { n: '街头艺人的证词', d: '昨晚所有人突然不动了一秒' },
 };
 const LINKS: [string, string, string][] = [
-  ['watch', 'guard', '怀表停住的时刻，就是九月那晚钟楼停下的时刻：凌晨 4:08。'], ['lastyear', 'guard', '她说「那天钟好像停了一下，还是我记错了」——守夜人的本子证明她没记错。'],
+  ['watch', 'guard', '怀表停住的那一分钟，就是九月那晚钟楼停下的那一分钟。'], ['lastyear', 'guard', '她说「那天钟好像停了一下，还是我记错了」——守夜人的本子证明她没记错。'],
   ['wish', 'lastyear', '今晚的愿望和九月那晚那句话是同一句：让时间停下。'], ['huygens', 'blueprint', '一座钟单独走会停下；设计上它本来就需要两个节拍。'],
   ['legend', 'wish', '传说说的「钟停」，其实是被一个愿望按住了。'], ['notebook', 'lastyear', '记录本里那个拖着行李箱的女孩，就是写纸条的人。'], ['notebook', 'watch', '本子上的时间和怀表停下的时间一模一样。'], ['fire', 'wish', '她的火是从今晚开始出现的——和愿望同一个晚上。'],
 ];
@@ -23,7 +23,7 @@ const LINKS: [string, string, string][] = [
 export class Archive extends Phaser.Scene {
   constructor() { super('Archive'); }
   tok = 0; c!: Phaser.GameObjects.Container; keys: any; prevHeld: Record<string, boolean> = {}; q: string | null = null;
-  create() { const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '确定', shoot: null, dash: null, act: '确定', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); this.tok = bt.tok(); this.keys = this.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,J,E,SPACE,ENTER,ONE,TWO,THREE,FOUR', false); this.add.rectangle(0, 0, W, H, 0x2a1a24).setOrigin(0); this.run(); }
+  create() { const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '确定', shoot: null, dash: null, act: '确定', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选择 · <b>J</b>/<b>E</b> 确定'); this.tok = bt.tok(); this.keys = this.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,J,E,SPACE,ENTER,ONE,TWO,THREE,FOUR', false); this.add.rectangle(0, 0, W, H, 0x2a1a24).setOrigin(0); this.run(); }
   snap(k: string) { const key = 'snap_' + k; if (!this.textures.exists(key)) { const cv = BT().memSnap(k); this.textures.addCanvas(key, cv); } return key; }
   // taps on cards / lanes queue an action, so every lock works on a phone too
   tap(o: any, fn: () => void) { o.setInteractive({ useHandCursor: true }).on('pointerdown', fn); }
@@ -109,7 +109,7 @@ export class Archive extends Phaser.Scene {
       if (a) paint(); return made.length >= 4; });
     if (!bt.alive(tok)) return; if (bt.G.run) bt.G.run.deduce = Math.max(0, 3 - Math.floor(wrong / 2));
     // rebuild the night: order the three events
-    const ev = ['九月刚到曼城的第一个凌晨 4:08，Dream 一个人对钟楼许愿', '钟停了一下，怀表也停在 04:08', '今晚烟花下，她又许了同一个愿，钟彻底停了'];
+    const ev = ['九月刚到曼城的第一个凌晨，Dream 一个人对钟楼许愿', '钟停了一下，她的怀表也跟着停了', '今晚烟花下，她又许了同一个愿，钟彻底停了'];
     const c2 = this.frame('重建事件 · 按发生顺序选出这三件事（←→ · J）'); const sh = Phaser.Utils.Array.Shuffle([0, 1, 2]); let s2 = 0, got: number[] = [];
     const bx = sh.map((e, i) => { const b = this.add.rectangle(400 + i * 560, 540, 500, 220, 0xfff6dc).setStrokeStyle(8, 0xffd47a, 0); c2.add(b); c2.add(this.add.text(400 + i * 560, 540, ev[e], { ...F(30), wordWrap: { width: 440 } }).setOrigin(.5)); return b; });
     const p2 = () => bx.forEach((b, i) => b.setStrokeStyle(8, got.includes(sh[i]) ? 0x5aca7a : 0xffd47a, i === s2 || got.includes(sh[i]) ? 1 : 0)); p2(); bx.forEach((b, i) => this.tap(b, () => { s2 = i; this.q = 'ok'; }));

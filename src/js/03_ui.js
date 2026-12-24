@@ -39,7 +39,9 @@ function choose(opts){return new Promise(res=>{const box=$('#choices');box.inner
 UI.mark=()=>[...$('#choices').children].forEach((b,i)=>b.classList.toggle('sel',i===UI.sel));
 UI.pick=function(i){if(!UI.choice)return;UI.choice=null;$('#choices').hidden=true;IN.hit={};AU.sfx('blip',880);const r=UI.res;UI.res=null;r(i)};
 async function card(no,zh,en,d=3.2){const c=$('#card');c.querySelector('.no').textContent=no;c.querySelector('.zh').textContent=zh;c.querySelector('.en').textContent=en;c.style.opacity=0;c.hidden=false;await wait(.05);c.style.opacity=1;await wait(d);c.style.opacity=0;await wait(1);c.hidden=true}
-async function fade(to,d=.5,col='#000'){const f=$('#fade');f.style.background=col;f.style.transition='opacity '+d+'s';f.style.opacity=to;await wait(d)}
+async function fade(to,d=.5,col='#000'){const f=$('#fade');f.style.background=col;f.style.transition='opacity '+d+'s';f.style.opacity=to;FADET=to>=.95?performance.now():0;await wait(d)}
+// safety net: if the screen has been fully black for 8 s with nothing on it (no dialogue, choice, card or panel), bring it back
+let FADET=0;setInterval(()=>{const f=$('#fade');if(!f||!FADET||+getComputedStyle(f).opacity<.95)return;if(performance.now()-FADET<8000)return;const busy=!$('#dlg').hidden||document.querySelector('#choices:not([hidden]) button')||document.querySelector('#stage .pe:not([hidden]):not(#pauseBtn):not(#dlg)');if(busy){FADET=performance.now();return}console.warn('black screen watchdog: fading back in');FADET=0;f.style.transition='opacity .6s';f.style.opacity=0},1000);
 // HUD labels (DOM, crisp Chinese)
 function hudLab(id,txt,x,y,col,align='left'){let e=document.getElementById('L'+id);if(!e){e=document.createElement('div');e.id='L'+id;e.className='lab';$('#hud').appendChild(e)}if(e.textContent!==txt)e.textContent=txt;e.style.left=(x/W*100)+'%';e.style.top=(y/H*100)+'%';e.style.color=col||'';e.style.transform=align==='center'?'translateX(-50%)':align==='right'?'translateX(-100%)':'';e.hidden=false;return e}
 function hudHide(id){const e=document.getElementById('L'+id);if(e)e.hidden=true}

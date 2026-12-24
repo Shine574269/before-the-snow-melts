@@ -6,14 +6,14 @@ import { Night } from '../night';
 
 const BT = () => (window as any).BT;
 const WW = 3200, WH = 1800;
-const SHAPES = ['圆', '心', '星', '环', '柳', '0408'], COLS = [0xff4a6a, 0xffd23a, 0x4ac8ff, 0x9aff7a, 0xc08aff, 0xffffff], CNAME = ['红', '金', '蓝', '绿', '紫', '白'];
+const SHAPES = ['圆', '心', '星', '环', '柳', '雪花'], COLS = [0xff4a6a, 0xffd23a, 0x4ac8ff, 0x9aff7a, 0xc08aff, 0xffffff], CNAME = ['红', '金', '蓝', '绿', '紫', '白'];
 
 export class Festival extends Phaser.Scene {
   constructor() { super('Festival'); }
   digit: (d: string) => void = () => {}; pad: Phaser.GameObjects.Container | null = null;
   tok = 0; p: any; d: any; keys: any; solid: { x: number; y: number; w: number; h: number }[] = []; spots: any[] = []; done: Record<string, any> = {}; busy = true; mg: Game | null = null; prompt!: Phaser.GameObjects.Text; obj!: Phaser.GameObjects.Text; bulbs: Phaser.GameObjects.Arc[] = []; crowd: Phaser.GameObjects.Image[] = []; code = ''; lockOn = false; prevHeld: Record<string, boolean> = {}; clockHand!: Phaser.GameObjects.Rectangle; stopped = false;
 
-  create() { { const b = BT(); b.touchLabels && b.touchLabels({ jump: '跳', shoot: '引爆', dash: null, act: '互动', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); }
+  create() { { const b = BT(); b.touchLabels && b.touchLabels({ jump: '跳', shoot: '引爆', dash: null, act: '互动', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); b.keyLegend && b.keyLegend('<b>↑↓←→</b> 走 · <b>E</b> 互动 · 小游戏按键看屏幕上方说明'); }
     const bt = BT(); this.tok = bt.tok(); makeTownTextures(this);
     Object.assign(this, { done: {}, busy: true, mg: null, code: '', lockOn: false, stopped: false, solid: [], spots: [], bulbs: [], crowd: [] });
     this.cameras.main.setBounds(0, 0, WW, WH).setBackgroundColor('#f4f8ff');
@@ -86,7 +86,7 @@ export class Festival extends Phaser.Scene {
     if (id === 'snow') { await bt.say(['yao|三局两胜。输了的人请赢的人喝热可可！', 'me|我可是在 lab 里扔过纸团的人。', 'yao|那正好，我在 lab 里躲过纸团。']); if (!bt.alive(tok)) return; this.mg = new Snowball(this, g, r => this.finish('snow', r)); }
     if (id === 'cook') { await bt.say(['yao|热食摊老板腰闪了，问我们能不能顶一会儿。', 'yao|你跑来跑去，我听你指挥——按 1 我切菜，2 我看锅，3 我洗碗。', 'me|收钱谁来？', 'yao|收钱是最需要智商的，当然是我。']); if (!bt.alive(tok)) return; this.mg = new Kitchen(this, g, r => this.finish('cook', r)); }
     if (id === 'music') { await bt.say(['yao|乐队键盘手没来……我会弹一点。你呢？', 'me|我会按方向键。', 'yao|够了。你弹旋律，我来和声。']); if (!bt.alive(tok)) return; this.mg = new Concert(this, r => this.finish('music', r)); }
-    if (id === 'lock') { await bt.say(['|圣诞树下压着一个系红丝带的礼物盒，挂着一把四位数的密码锁。', '|标签上写着：「给猜得出密码的人」。字迹……有点眼熟。', 'yao|别看我。我什么都不知道。']); if (!bt.alive(tok)) return; this.lockOn = true; this.code = ''; this.prompt.setVisible(true).setText('🔒  · · · ·   （数字键输入 · E 放弃）'); this.busy = false; return; }
+    if (id === 'lock') { await bt.say(['|圣诞树下压着一个系红丝带的礼物盒，挂着一把四位数的密码锁。', '|标签上写着：「给猜得出密码的人。提示：不是今天。」字迹……有点眼熟。', 'yao|别看我。我什么都不知道。']); if (!bt.alive(tok)) return; this.lockOn = true; this.code = ''; this.prompt.setVisible(true).setText('🔒  · · · ·   （数字键输入 · E 放弃）'); this.busy = false; return; }
     if (id === 'fire') { this.fireworks(); return; }
     this.obj.setVisible(false);
   }
@@ -101,7 +101,8 @@ export class Festival extends Phaser.Scene {
   async tryCode() {
     const bt = BT(), tok = this.tok; const c = this.code; this.code = '';
     if (c === '0408') { this.lockOn = false; this.prompt.setVisible(false); this.done.lock = true; bt.AU.sfx('gate'); bt.addAch('p0408'); this.busy = true; await bt.say(['|咔哒。锁开了。', '|盒子里是一张手写的卡片：「被你猜到了。04.08 是我的生日。——那我就勉强承认，你是很懂我的朋友了。」', 'yao|……那张卡我是随手放的，真的。不许笑。']); if (bt.alive(tok)) this.busy = false; }
-    else { bt.AU.sfx('miss'); (this as any).tries = ((this as any).tries || 0) + 1; const t = (this as any).tries; bt.bark(t === 1 ? '不对哦。' : t === 2 ? '提示：我是白羊座。' : '再提示：火象星座，春天出生。四月……几号呢？'); }
+    else { bt.AU.sfx('miss'); (this as any).tries = ((this as any).tries || 0) + 1; const t = (this as any).tries; const near: Record<string, string> = { '1225': '圣诞节？标签上都写了「不是今天」。', '2348': '那是我们错过末班车的时间……这个我也记得。不过不是。', '0920': '……九月二十号？你怎么会知道这个日子。不是它。', '0101': '新年？太普通了吧。', '0321': '白羊座没错……但不是第一天。', '0419': '白羊座没错……但不是最后一天。' };
+      bt.bark(near[c] || (t === 1 ? '不对哦。' : t === 2 ? '提示：我是白羊座。' : t === 3 ? '再提示：有样东西从九月起就停在一个时间，再没动过。' : '……怀表上那两个数字，换个读法？')); }
   }
   // ---------- fireworks: design six shells, then perform them on the beat, Dream on the right ----------
   async fireworks() {
@@ -147,7 +148,7 @@ export class Festival extends Phaser.Scene {
   preview(g: Phaser.GameObjects.Graphics, x: number, y: number, p: any, s: number) { const col = COLS[p.col]; const pts = this.shapePts(p.shape, 26); for (const [dx, dy] of pts) g.fillStyle(col, 1).fillCircle(x + dx * 90 * s, y - (p.h - .5) * 200 * s + dy * 90 * s, 5 * s); }
   shapePts(shape: number, n: number): [number, number][] {
     const out: [number, number][] = [];
-    if (SHAPES[shape] === '0408') { const digits: Record<string, number[][]> = { '0': [[0, 0], [1, 0], [1, 1], [1, 2], [0, 2], [0, 1]], '4': [[0, 0], [0, 1], [1, 1], [1, 0], [1, 2]], '8': [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2], [1, 2]] }; '0408'.split('').forEach((d, i) => digits[d].forEach(([a, b]) => out.push([(i - 1.5) * .5 + a * .3 - .15, b * .4 - .4]))); return out; }
+    if (SHAPES[shape] === '雪花') { for (let k = 0; k < 6; k++) { const an = k / 6 * Math.PI * 2; for (let r = .15; r <= .6; r += .15) out.push([Math.cos(an) * r, Math.sin(an) * r]); for (const s2 of [-1, 1]) out.push([Math.cos(an) * .4 + Math.cos(an + s2 * .9) * .15, Math.sin(an) * .4 + Math.sin(an + s2 * .9) * .15]); } return out; }
     for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; let r = 1, x = Math.cos(a), y = Math.sin(a);
       if (SHAPES[shape] === '心') { x = 16 * Math.sin(a) ** 3 / 16; y = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16; }
       if (SHAPES[shape] === '星') { r = i % 2 ? .45 : 1; x *= r; y *= r; }

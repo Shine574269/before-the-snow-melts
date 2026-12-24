@@ -33,7 +33,7 @@ export class Undercroft extends Phaser.Scene {
   keys: any; ctrlD = false; swapCd = 0; ctlMark: any; posCd = 0; chainN = 0; chainT = 0; grabCd = 22; caughtTx: any; tactic = 0; healCd = 0; interceptCd = 0; pending = 0; prevHeld: Record<string, boolean> = {}; dark!: Phaser.GameObjects.RenderTexture; lightImg!: Phaser.GameObjects.Image; hud: any = {}; layer!: Phaser.GameObjects.Container; torches: { x: number; y: number }[] = []; tok = 0; kills = 0; bossFoe: Foe | null = null; deaths = 0;
 
   create() {
-    const bt = BT(); this.tok = bt.tok();
+    const bt = BT(); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 走 · <b>J</b> 冰霜剑 · <b>K</b> 冲刺 · <b>空格</b> 弹反 · <b>L</b> 雪球 · <b>E</b> Dream 的火 · <b>Q</b> 合击 · <b>C</b> 换人 · <b>V</b> 换位'); this.tok = bt.tok();
     this.rooms.clear(); this.skills.clear(); this.foes = []; this.shots = []; this.obst = []; this.frostZones = [];
     Object.assign(this, { hp: 5, maxHp: 5, emberUsed: false, fireG: 0, jointG: 0, style: 0, combo: 0, busy: true, picking: false, kills: 0, deaths: 0, bossFoe: null, _fg: undefined, _jg: undefined });
     const lv = bt.G.skillLv || {}; (bt.G.skills || []).forEach((k: string) => this.skills.set(k, lv[k] || 1)); // skills learned earlier carry over, with their levels
