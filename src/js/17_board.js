@@ -54,7 +54,7 @@ function rewardsHTML(rank){const box=document.createElement('div');box.className
  const t=document.createElement('div');t.className='rwTeach';TEACHER_NOTE.forEach((x,i)=>{const e=document.createElement(i?'p':'h4');e.textContent=x;t.appendChild(e)});box.appendChild(t);return box}
 function renderRewards(rank){document.querySelectorAll('#lbPanel .rwBox').forEach(b=>{b.innerHTML='';b.appendChild(rewardsHTML(rank))})}
 // ---- "how well do you know Dream?" quiz ----
-const QUIZ=[['Dream 的生日是哪一天？',['4 月 8 日','12 月 24 日','10 月 1 日'],0],['Dream 是什么星座？',['双鱼座','白羊座','天蝎座'],1],['Dream 绝对不吃的是？',['辣椒','香菜','香肠'],1],['Dream 最爱玩、也爱看比赛的游戏是？',['无畏契约','俄罗斯方块','开心消消乐'],0],['Dream 的怀表一直停在几点？',['23:58','04:08','00:00'],1],['这么冷的天，Dream 最想吃什么？',['白菜炒年糕','冰淇淋','沙拉'],0]];
+const QUIZ=[['Dream 的生日是哪一天？',['4 月 8 日','4 月 18 日','3 月 28 日'],0],['Dream 是什么星座？',['双鱼座','白羊座','金牛座'],1],['Dream 绝对不吃的是？',['青椒','香菜','蒜'],1],['Dream 最爱玩、也爱看比赛的游戏是？',['无畏契约','英雄联盟','CS2'],0],['Dream 的怀表一直停在几点？',['04:18','04:08','03:48'],1],['这么冷的天，Dream 最想吃什么？',['白菜炒年糕','麻辣香锅','番茄牛腩'],0]];
 async function runQuiz(forRun){const tok=sceneTok;let ok=0;
  await say(['yao|走之前，来个小测验。','yao|看看你今晚到底有没有认真听我说话。']);
  for(const [q,opts,ans] of QUIZ){if(!alive(tok))return;await say(['yao|'+q]);const c=await choose(opts);if(c===ans){ok++;AU.sfx('pickup',.6);bark(pick(['对！','可以啊，记住了。','没错～']),'yao',1.6)}else{AU.sfx('miss');bark('错啦——是「'+opts[ans]+'」。','yao',2)}await wait(.5)}
