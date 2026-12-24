@@ -43,7 +43,7 @@ export class Lab extends Phaser.Scene {
     this.clock = this.add.text(W - 150, 40, '', { ...st, color: '#ffffff', backgroundColor: '#22314ed8' }).setOrigin(1, 0).setDepth(9000);
     this.prompt = this.add.text(960, 1000, '', { ...st, color: '#ffffff', backgroundColor: '#2a2a5ad8' }).setOrigin(.5).setDepth(9000).setVisible(false);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,J,K,SPACE,ENTER,ESC,BACKSPACE,X,SHIFT,F,C,TAB,R', false);
-    bt.AU.play('meet', 1.2); bt.AU.wind(.02); this.tick(); this.intro();
+    bt.AU.play('lab', 1.2); bt.AU.wind(.02); this.tick(); this.intro();
   }
   tick() { const m = this.minute; this.clock.setText(`23:${String(m).padStart(2, '0')}`); }
   async intro() {

@@ -52,7 +52,7 @@ export class Survival extends Phaser.Scene {
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,F,L,C,J,K,V,ONE,TWO,THREE,SHIFT', false); this.duo = new DuoHud(this, '冰封（耗体温）', '烧灯取暖（耗灯油）', 5, 4); this.duo.t2.setText('K  烧灯取暖（耗灯油）'); this.duo.t1.setX(1500); this.duo.t2.setX(1720);
     const st = (s: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: '#0a0c18', strokeThickness: 6 });
     this.hud.g = this.add.graphics().setScrollFactor(0).setDepth(7000); this.hud.t = this.add.text(40, 40, '', st(26)).setScrollFactor(0).setDepth(7001).setLineSpacing(14); this.hud.p = this.add.text(960, 940, '', st(30, '#ffe7b0')).setOrigin(.5).setScrollFactor(0).setDepth(7001);
-    bt.AU.play(null); bt.AU.wind(.7); this.intro();
+    bt.AU.play('night', 2); bt.AU.wind(.7); this.intro();
   }
   async intro() {
     const bt = BT(), tok = this.tok; await bt.fade(0, 1); if (!bt.alive(tok)) return;

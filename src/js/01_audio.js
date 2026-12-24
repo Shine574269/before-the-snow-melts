@@ -73,6 +73,26 @@ Object.assign(ARR,{
  ending:loveArr({bpm:64,mel:(t,m)=>INS.piano(t,mf(m),.13,2.6),arp:(t,m,b)=>INS.piano(t,mf(m),b%2?.025:.04,1.8),pad:.014,bass:.07}),
  farewell:loveArr({bpm:58,mel:(t,m)=>INS.box(t,mf(m),.15),arp:(t,m,b)=>{if(b%2===0)INS.box(t,mf(m+12),.035)}})
 });
+// one groove per chapter, so each place has its own pulse (same two melodies, different tempo, metre and drums)
+const SN=(t,v)=>nz(t,.09,v,'bandpass',1800,AU.mus), SLEIGH=(t,v)=>nz(t,.04,v,'highpass',9000,AU.mus);
+Object.assign(ARR,{
+ // lab: lo-fi study beat, laid-back 4/4 with a lazy kick and swung hats
+ lab:loveArr({bpm:84,mel:(t,m)=>INS.piano(t,mf(m),.1,1.4),arp:(t,m,b,sd)=>{const sw=b%2?sd*.18:0;INS.hat(t+sw,b%2?.022:.032);if(b===0||b===5)INS.kick(t,.34);if(b===4)SN(t,.05);if(b%2)INS.piano(t+sw,mf(m),.03,.9)},bass:.06}),
+ // Christmas market: a waltz (3/4) — bass on one, chords on two and three
+ town:themeArr({bpm:132,mel:(t,m)=>{INS.box(t,mf(m),.13);INS.bell(t,mf(m+12),.02)},acc:(t,ch,b)=>{if(b===0)INS.piano(t,mf(ch[0]-12),.11,1.2);if(b===2||b===4){INS.piano(t,mf(ch[1]),.04,.5);INS.piano(t,mf(ch[2]),.035,.5)}}}),
+ // festival: jingle-bell swing, sleigh bells on every eighth, backbeat on two and four
+ fest:loveArr({bpm:118,mel:(t,m)=>{INS.box(t,mf(m),.14);INS.bell(t,mf(m+12),.025)},arp:(t,m,b,sd)=>{SLEIGH(t,b%2?.05:.025);if(b===0||b===4)INS.kick(t,.36);if(b===2||b===6)SN(t,.07);if(b===3||b===7)INS.piano(t,mf(m+12),.03,.4)},bass:.07}),
+ // night map: a slow music box in 6/8
+ journey:themeArr({bpm:72,mel:(t,m)=>INS.box(t,mf(m),.14),acc:(t,ch,b)=>{if(b===0)INS.bell(t,mf(ch[0]),.03);if(b===3)INS.box(t,mf(ch[2]),.04)}}),
+ // freight train: driving four-on-the-floor with a rolling bass
+ train:loveArr({bpm:138,mel:(t,m)=>{INS.piano(t,mf(m),.11,.6);INS.lead(t,mf(m-12),.18,.016)},arp:(t,m,b,sd)=>{if(b%2===0)INS.kick(t,.4);else INS.hat(t,.045);if(b===2||b===6)SN(t,.06);INS.bass(t,mf(m-12),sd*.9,.05)}}),
+ // blizzard alone: sparse and low, a tom like footsteps, no melody on the off-beats
+ night:themeArr({bpm:50,mel:(t,m,d,b)=>{if(b===0||b===3)INS.piano(t,mf(m-12),.07,2.6)},acc:(t,ch,b,sd)=>{if(b===0){INS.pad(t,ch.map(f=>mf(f-12)),sd*6,.018);INS.tom(t,.16)}if(b===3)INS.tom(t,.08)}}),
+ // tunnels: a marching 6/8 with toms and a pulsing bass
+ dungeon:themeArr({bpm:112,mel:(t,m)=>{INS.piano(t,mf(m),.11,.9);INS.lead(t,mf(m-12),.2,.014)},acc:(t,ch,b,sd)=>{if(b===0||b===3)INS.kick(t,.38);if(b===5)INS.tom(t,.2);INS.hat(t,b%3?.02:.035);if(b===0)INS.bass(t,mf(ch[0]-12),sd*3,.09)}}),
+ // mirror corridor: 3+3+2 cross-rhythm bells over a pad
+ mirror:loveArr({bpm:64,mel:(t,m)=>INS.bell(t,mf(m),.07),arp:(t,m,b)=>{if(b===0||b===3||b===6)INS.box(t,mf(m+12),.04)},pad:.016})
+});
 // boss: 4/4 synced to the heartbeat (2 beats per heartbeat)
 const BOSSM=[['A4',2],['C5',2],['E5',4],['F5',2],['E5',2],['C5',4],['G5',2],['E5',2],['C5',2],['D5',2],['E5',8]];
 const BOSSMEL={};(()=>{let s=0;BOSSM.forEach(([n,d])=>{BOSSMEL[s]=[nm(n),d];s+=d})})();

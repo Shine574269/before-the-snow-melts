@@ -87,7 +87,7 @@ export class Town extends Phaser.Scene {
     this.obj = this.add.text(40, 40, '', st).setScrollFactor(0).setDepth(9000).setVisible(false);
     this.prompt = this.add.text(960, 980, '', { ...st, color: '#ffffff', backgroundColor: '#2a2a5ad8' }).setOrigin(.5).setScrollFactor(0).setDepth(9000).setVisible(false);
     this.night = new Night(this, 'snow'); for (const [x, y, r, c, f] of this.lightQ) this.night.add(x, y, r, c, f); this.tramLight = this.night.add(-600, 1400, 300, 0xfff0c0, 0);
-    bt.AU.play('meet', 1.2); bt.AU.wind(.06);
+    bt.AU.play('town', 1.2); bt.AU.wind(.06);
     this.intro();
   }
 
