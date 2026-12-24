@@ -31,7 +31,7 @@ export class TrainDef extends Phaser.Scene {
     this.hud.t = this.add.text(30, 24, '', st(28)).setScrollFactor(0).setDepth(100); this.hud.c = this.add.text(1890, 24, '', st(26, '#ffe7b0')).setOrigin(1, 0).setScrollFactor(0).setDepth(100);
     this.hud.g = this.add.graphics().setScrollFactor(0).setDepth(99); this.hud.w = this.add.text(960, 120, '', st(44, '#ffd47a')).setOrigin(.5).setScrollFactor(0).setDepth(100);
     { const n = new Night(this, 'snow'); n.rt.fillColor = 0x7a86c8; for (const c of this.cars) for (let w = 0; w < 5; w++) n.add(c.x + 110 + w * 160, ROOF + 85, 110, 0xffd890, .2); n.add(this.cars[0].x - 40, ROOF + 120, 420, 0xfff4c8, 0); n.add(1600, 160, 260, 0xdfe8ff, 0, true); }
-    bt.AU.play('run', .8); bt.AU.wind(.4); this.intro();
+    bt.AU.play('train', .8); bt.AU.wind(.4); this.intro();
   }
   async intro() {
     const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;

@@ -62,7 +62,7 @@ export class Undercroft extends Phaser.Scene {
     const kb = this.input.keyboard!;
     this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,J,K,L,E,Q,C,V,SPACE,SHIFT,ONE,TWO,THREE,FOUR,ENTER', false); this.ctrlD = false; this.swapCd = 0; this.posCd = 0; this.chainN = 0; this.chainT = 0; this.grabCd = 22; this.d.caught = null; this.caughtTx = this.add.text(0, 0, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffe7b0', stroke: '#0a0618', strokeThickness: 6, align: 'center' }).setOrigin(.5).setDepth(8950); this.ctlMark = this.add.text(0, 0, '▼', { fontSize: '34px', color: '#ffd47a', stroke: '#1a0a20', strokeThickness: 6 }).setOrigin(.5).setDepth(8900);
     kb.removeAllListeners(); // keep legacy keys working too
-    bt.AU.play('run', 1.2); bt.AU.wind(.15);
+    bt.AU.play('dungeon', 1.2); bt.AU.wind(.15);
     this.enterRoom(this.rooms.get('0,0')!, null);
     this.intro();
   }

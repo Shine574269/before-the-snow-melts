@@ -43,7 +43,7 @@ export class Festival extends Phaser.Scene {
     { const n = (this as any).night = new Night(this, 'snow'); for (const [x, y] of [[700, 820], [1300, 860], [2500, 820]]) n.add(x, y, 380, 0xffb868, .4); n.add(1900, 800, 560, 0xffc870, .3); n.add(1840, 640, 180, 0xff5a7a, 1); n.add(1960, 760, 180, 0x5ac8ff, 1);
       for (let x = 860; x < 2380; x += 110) for (const y of [330, 450]) if ((x + y) % 3) n.add(x, y, 70, 0xffc070, .3); n.add(1600, 40, 220, 0xfff0c0, 0); n.add(1600, 1580, 300, 0xffb060, .5);
       this.bulbs.forEach((b, i) => { if (i % 6 === 0) n.add(b.x, b.y, 120, [0xff4a5a, 0xffd23a, 0x3ac8ff, 0x9aff7a][i % 4], .8); }); }
-    bt.AU.play('meet', 1.2); this.intro();
+    bt.AU.play('fest', 1.2); this.intro();
   }
   async intro() {
     const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;

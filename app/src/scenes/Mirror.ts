@@ -33,7 +33,7 @@ export class Mirror extends Phaser.Scene {
     this.es = this.add.image(0, 0, bt.G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .85).setScale(.75).setDepth(9).setAlpha(.45).setTint(0x9fd8ff).setVisible(false);
     this.hud = this.add.text(960, 30, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffe7b0', align: 'center' }).setOrigin(.5, 0).setDepth(20);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,E,Z,R', false);
-    bt.AU.play('meet', 1); this.start();
+    bt.AU.play('mirror', 1); this.start();
   }
   async start() {
     const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;

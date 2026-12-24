@@ -37,7 +37,7 @@ export class Journey extends Phaser.Scene {
     this.txt.coins = this.add.text(HX, 396, '', st(24, '#ffd86a')).setDepth(51);
     this.txt.fc = this.add.text(HX, 432, '', st(22, '#8affc0')).setDepth(51);
     this.keys = this.input.keyboard!.addKeys('LEFT,RIGHT,A,D,E,J,SPACE,ENTER', false);
-    bt.AU.play('meet', 1.5); bt.AU.wind(.03);
+    bt.AU.play('journey', 1.5); bt.AU.wind(.03);
     // if anything in the map goes wrong, never leave the player on a black screen: go straight on to the chapter
     this.run().catch((e: any) => { console.error('journey', e); try { bt.fade(0, .3); bt.jr.go(this.n); } catch (_) { } });
   }

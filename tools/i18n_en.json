@@ -2824,5 +2824,9 @@
 "冰面很滑，转弯会往外甩 · 转弯时按住 K 漂移，松开就加速 · Dream 落水时用 ↑↓ 把绳子保持在绿色区": "The ice is slippery and you slide wide on turns · hold K while turning to drift, let go to boost · if Dream falls in, use ↑↓ to keep the rope in the green",
 "洞里有整面的冰墙 · 屏幕提示时按 E，让 Dream 提前把墙烧开": "The cave has solid ice walls · press E when prompted so Dream melts them in time",
 "雪崩从后面追来 · 别松 ↑ · 按 J 把灰色泥雪冻成冰路": "The avalanche is right behind · keep holding ↑ · press J to freeze grey slush into an ice road",
-"冲上跳台飞过峡谷 · 空中用 ↑↓ 让雪橇保持水平再落地": "Hit the ramps to fly over the canyons · use ↑↓ in the air to land level"
+"冲上跳台飞过峡谷 · 空中用 ↑↓ 让雪橇保持水平再落地": "Hit the ramps to fly over the canyons · use ↑↓ in the air to land level",
+"剩余 {0} 秒 · 出餐 {1} / {2} · 糊锅 {3}{4} · Dream：{5}（1/2/3）· E 拿/放/出餐 · 按住 E 切/洗/补货/灭火 · 在炉前 ↑↓ 调火": "{0} s left · served {1} / {2} · burnt {3}{4} · Dream: {5} (1/2/3) · E grab / put / serve · hold E chop / wash / restock / put out fire · at the stove ↑↓ heat",
+"够了够了——目标完成！收工！": "That's enough — target reached! We're done!",
+"时间到了，可还差 ": "Time's up, but we're still ",
+" 份——老板说再给我们一分钟！": " short — the owner says we get one more minute!"
 }
