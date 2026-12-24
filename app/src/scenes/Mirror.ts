@@ -3,7 +3,9 @@
 import Phaser from 'phaser';
 import ALL_LEVELS from '../mirror_levels.json';
 // four layers keep the chapter short: sync, take turns, ice & fire, echo
-const KEEP = [0, 2, 4, 5]; const LEVELS = KEEP.map(i => (ALL_LEVELS as any)[i]);
+const LSUF: Record<string, string> = { '同步': '同步', '交替': '交替', '冰与火': '冰与火', '回声': '回声' };
+const KEEP = [0, 2, 4, 5]; const LNUM = ['第一层', '第二层', '第三层', '第四层'];
+const LEVELS = KEEP.map((i, j) => ({ ...(ALL_LEVELS as any)[i], name: LNUM[j] + ' · ' + (LSUF[String((ALL_LEVELS as any)[i].name).split(' · ')[1]] || '') }));
 import { makeTownTextures } from '../townArt';
 
 const BT = () => (window as any).BT;
@@ -16,7 +18,7 @@ const LINES = [
   ['yao|这一层可以分开行动了——按空格切换你控制谁。', 'yao|你那边的机关开我这边的门，我这边的机关开你那边的门。分布式协作。'],
   ['yao|地板没有摩擦了……一动就停不下来。', 'yao|紫色的门是空间折叠，进去会从另一扇出来。', 'yao|想清楚再动——一旦启动，系统就停不下来。'],
   ['yao|这一层……镜子两边的地面不一样。你那边有冰墙，我这边是水。', 'yao|你的冰能把我这边的水冻成路，我的火能把你那边的冰墙烧开。', 'yao|可是火也会把冰路烧回水——顺序很重要。按空格切换控制。'],
-  ['yao|最后一层。三块机关要同时踩下。', 'yao|可我们只有两个人……', 'yao|……不对。按 E 录下你的动作，再按 E 时间倒回，过去的你会再走一遍。', 'yao|过去的你也是你。三个智能体，一个目标。'],
+  ['yao|最后一层。你那边两块、我这边一块，三块橙色机关要同时踩住，中间的门才会开。', 'yao|可你一个人只能踩一块……', 'yao|……有办法。按 E 开始录你的动作，走到一块机关上，再按 E——时间倒回，「过去的你」会把那段路再走一遍，然后一直站在那块机关上。', 'yao|然后你去踩另一块，我站我那块。屏幕下面会一步一步告诉你。'],
 ];
 
 export class Mirror extends Phaser.Scene {
@@ -26,7 +28,7 @@ export class Mirror extends Phaser.Scene {
   g!: Phaser.GameObjects.Graphics; ps!: Phaser.GameObjects.Image; ds!: Phaser.GameObjects.Image; es!: Phaser.GameObjects.Image; hud!: Phaser.GameObjects.Text; keys: any;
 
   create() {
-    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '切换', shoot: null, dash: '撤销', act: '录制', throw: '重来', finisher: null, tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 移动 · <b>空格</b> 切换角色 · <b>Z</b> 撤销 · <b>R</b> 重来 · <b>E</b> 录制/回溯'); this.tok = bt.tok(); makeTownTextures(this); this.lv = 0;
+    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '切换', shoot: null, dash: '撤销', act: '录制', throw: '重来', finisher: null, tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 移动 · <b>Z</b> 撤销 · <b>R</b> 重来'); this.tok = bt.tok(); makeTownTextures(this); this.lv = 0;
     this.add.rectangle(0, 0, 1920, 1080, 0x1a1238).setOrigin(0).setDepth(-10);
     for (let i = 0; i < 40; i++) this.add.circle(Phaser.Math.Between(0, 1920), Phaser.Math.Between(0, 1080), Phaser.Math.Between(1, 3), 0xffe7b0, .5).setDepth(-9);
     this.g = this.add.graphics();
@@ -34,6 +36,7 @@ export class Mirror extends Phaser.Scene {
     this.ds = this.add.image(0, 0, 'tDream').setOrigin(.5, .85).setScale(.75).setDepth(10).setFlipX(true);
     this.es = this.add.image(0, 0, bt.G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .85).setScale(.75).setDepth(9).setAlpha(.45).setTint(0x9fd8ff).setVisible(false);
     this.hud = this.add.text(60, 30, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#ffe7b0', align: 'left', wordWrap: { width: 1120 } }).setOrigin(0, 0).setDepth(20);
+    this.guideT = this.add.text(960, 1068, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#bfe8ff', stroke: '#140c2a', strokeThickness: 7, align: 'center' }).setOrigin(.5, 1).setDepth(29);
     this.hintT = this.add.text(960, 1068, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffd47a', stroke: '#140c2a', strokeThickness: 7, align: 'center' }).setOrigin(.5, 1).setDepth(30);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,E,Z,R', false);
     bt.AU.play('mirror', 1); this.start();
@@ -47,6 +50,9 @@ export class Mirror extends Phaser.Scene {
   }
   async loadLayer(i: number) {
     const bt = BT(), tok = this.tok; this.hintOn = false; this.hintSeq = []; if (this.hintT) this.hintT.setText(''); this.lv = i; if (bt.sub) bt.sub.set('mirror', i); this.L = (LEVELS as any)[i]; this.gl = this.L.L.slice(); this.gr = this.L.R.slice();
+    { const r = this.L.rule, sw = r === 'switch' || r === 'elem', ec = r === 'echo';
+      bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 移动' + (sw ? ' · <b>空格</b> 切换角色' : '') + (ec ? ' · <b>E</b> 录制 / 时间倒回' : '') + ' · <b>Z</b> 撤销 · <b>R</b> 重来');
+      bt.touchLabels && bt.touchLabels({ jump: sw ? '切换' : null, shoot: null, dash: '撤销', act: ec ? '录制' : null, throw: '重来', finisher: null, tactic: null, swap: null, swappos: null }); }
     this.p = this.find(this.gl, 'P'); this.d = this.find(this.gr, 'P'); this.ctrl = 0; this.moves = 0; this.hist = []; this.echo = null; this.rec = { on: false, start: null, moves: [] }; this.latched = false; this.es.setVisible(false);
     this.busy = true; this.place(true);
     await bt.card('LAYER ' + (i + 1), this.L.name, '', 1.6); if (!bt.alive(tok)) return;
@@ -125,7 +131,10 @@ export class Mirror extends Phaser.Scene {
     this.restore(start); return found;
   }
   // live hint: once H is pressed, the remaining moves stay on screen and are recomputed after every move you make
-  hintOn = false; hintSeq: string[] = []; hintT!: Phaser.GameObjects.Text;
+  hintOn = false; hintSeq: string[] = []; hintT!: Phaser.GameObjects.Text; guideT!: Phaser.GameObjects.Text;
+  guide() { if (!this.guideT) return; if (this.busy || this.hintOn || this.L.rule !== 'echo') { this.guideT.setText(''); return; }
+    const t = this.latched ? '第 4 步：门开了！两个人都走到圆圈终点。' : this.echo ? '第 3 步：「过去的你」会重走刚才的路，停在那块机关上。现在你去另一块橙色机关，同时让 Dream 也站上她那边的机关——三块一起踩住，门就开了。' : this.rec.on ? '第 2 步：正在录制……走到左边任意一块橙色机关上，站上去以后再按 E，时间会倒回。' : '第 1 步：左边有两块橙色机关，你一个人踩不全。按 E 开始录制你的动作。';
+    this.guideT.setText(t); }
   hintNow() { if (this.busy) return null; this.hintOn = true; this.recalcHint(); return this.hintSeq.length ? '提示已打开：照着屏幕下方的按键走，每走一步都会按你现在的位置重新算。' : '从这里没有算出走法，按 R 重来这一层再试。'; }
   recalcHint() { this.hintSeq = (this.L.rule === 'echo' ? this.solveEchoFrom() : this.solve()) || []; this.showHint(); }
   stepHint(a: string) { if (!this.hintOn) return; if (this.hintSeq[0] === a) { this.hintSeq.shift(); this.showHint(); } else this.recalcHint(); }
@@ -191,6 +200,7 @@ export class Mirror extends Phaser.Scene {
     if (this.echo) { const e = this.px(0, this.echo.pos); if (snap) this.es.setPosition(e.x, e.y + 30); else this.tweens.add({ targets: this.es, x: e.x, y: e.y + 30, duration: dur }); }
   }
   draw() {
+    this.guide();
     const g = this.g; g.clear(); if (!this.L) return; const t = this.time.now / 1000;
     [this.gl, this.gr].forEach((grid, side) => {
       const ox = GX[side], warm = side === 0;
