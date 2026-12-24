@@ -13,6 +13,7 @@ const MAXV = SEG * 60, PLAYER_Z = CAM_H * DEPTH;
 interface Spr { k: string; off: number; w: number; hit?: boolean; near?: boolean; done?: boolean; }
 interface Seg { i: number; y1: number; y2: number; curve: number; stage: number; spr: Spr[]; gap?: boolean; ev?: string; ice?: boolean; slush?: number; frozen?: boolean; }
 interface P { x: number; y: number; z: number; sx: number; sy: number; sw: number; sc: number; }
+const GOALS = ['躲开石头和雪人——撞上会被挡住停下 · 擦边而过能加速 · 左边岔路是近道', '冰面很滑，转弯会往外甩 · 转弯时按住 K 漂移，松开就加速 · Dream 落水时用 ↑↓ 把绳子保持在绿色区', '洞里有整面的冰墙 · 屏幕提示时按 E，让 Dream 提前把墙烧开', '雪崩从后面追来 · 别松 ↑ · 按 J 把灰色泥雪冻成冰路', '冲上跳台飞过峡谷 · 空中用 ↑↓ 让雪橇保持水平再落地'];
 const STAGES = [
   { name: '森林竞速', en: 'Forest Run', snow: [0xe8eefb, 0xd8e2f4], road: [0xc8d4ec, 0xbcc8e2], rumble: [0x8a6a4a, 0xeef4ff], fog: 0x6a7ab0, grip: 1 },
   { name: '冰湖漂移', en: 'Frozen Lake', snow: [0xdff0ff, 0xcfe4fa], road: [0x9fd0f4, 0x92c4ec], rumble: [0xe8f8ff, 0x7ab8e8], fog: 0x5a8ac8, grip: .45 },
@@ -86,7 +87,7 @@ export class Sled extends Phaser.Scene {
     await new Promise<void>(res => { this.mini = new Kitchen(this, bt.G.gender, () => { this.mini = null; res(); }, true); }); if (!bt.alive(tok)) return;
     bt.addMem('soup');
     await bt.say(['yao|酸是我想家，甜是今晚，苦是赶不上车，辣是——我就是爱吃辣。', 'yao|好了，吃饱了。……那边停着一架雪橇。就是它！', 'me|这东西有刹车吗？', 'yao|设计图上应该是有的。放心，我们俩加起来学过一整学期的控制理论。', 'yao|出发前，先把转向的控制参数调一下。']); if (!bt.alive(tok)) return;
-    bt.AU.play('sled', 1); bt.AU.wind(.35); this.tune();
+    bt.AU.play('sled', 1); bt.AU.wind(.35); Object.assign(this.pid, { kp: 2.6, ki: .4, kd: 1 }); this.go();
   }
   // ---------- PID tuning ----------
   tune() {
@@ -137,7 +138,7 @@ export class Sled extends Phaser.Scene {
   }
   async go() {
     const bt = BT(), tok = this.tok; await this.garage(); if (!bt.alive(tok)) return;
-    await bt.card('STAGE 1', STAGES[0].name, STAGES[0].en, 2); if (!bt.alive(tok)) return;
+    await bt.card('STAGE 1', STAGES[0].name, GOALS[0], 3.2); if (!bt.alive(tok)) return;
     await ruleCard('sled', ['雪橇上，你负责路面，Dream 负责障碍。', '灰色的泥雪会把雪橇拖慢。按 J，把前方的泥雪冻成冰路：更快，但转弯更滑。', '冰洞里的冰墙撞上会翻车。按 E，Dream 会提前把它烧开。', '冻哪一段、什么时候让 Dream 出手，就是这条赛道的路线策略。']); if (!bt.alive(tok)) return; this.duo.setVisible(true);
     bt.hint('<kbd>←→</kbd> 转向 · <kbd>↑</kbd> 蹬地加速 · <kbd>↓</kbd> 刹车 · 转弯时按住 <kbd>K</kbd> 漂移攒加速 · 擦过障碍也能加速 · <kbd>J</kbd> 冻住泥雪变冰路 · <kbd>E</kbd> Dream 融冰墙', 9);
     this.busy = false;
@@ -179,25 +180,38 @@ export class Sled extends Phaser.Scene {
       if (this.air > 0) { this.air -= dt; if (U) this.pitch -= dt * 1.6; if (D) this.pitch += dt * 1.6; this.pitch += dt * .5 * Math.sin(this.raceT * 2); if (this.air <= 0) this.land(); }
       if (seg.gap && this.air <= 0) this.fall();
       this.px = Phaser.Math.Clamp(this.px, -2.6, 2.6);
-      this.pos = (this.pos + this.speed * dt);
+      const prevPos = this.pos; this.pos = (this.pos + this.speed * dt);
       this.meltG = Math.min(1, this.meltG + dt / 6);
       if (Phaser.Input.Keyboard.JustDown(k.E) || this.edge('act')) this.melt();
       if (Phaser.Input.Keyboard.JustDown(k.J) || this.edge('throw')) this.freezeRoad();
       this.duo && this.duo.update(dt); if (this.duo) this.duo.fire.cd = (1 - this.meltG) * this.duo.fire.max;
-      this.collide(seg, sp);
+      this.collide(prevPos, sp);
       this.trackEvents(seg);
       if (this.stage === 3) { this.avaZ += MAXV * (.78 + .0035 * (this.raceT - (this as any).avaStart)) * dt; if (this.pos - this.avaZ < SEG * 6) this.caught(); }
       if (this.rescue) this.updRescue(dt);
     }
     this.mtn.tilePositionX += seg.curve * sp * 2.4;
   }
-  collide(seg: Seg, sp: number) {
-    if (this.air > 0 || this.crashT > 0) return; const bt = BT();
-    for (const s of seg.spr) {
-      if (s.k === 'sRamp' && Math.abs(this.px) < .8 && !s.done) { s.done = true; this.launch(); continue; }
-      if (!s.hit || s.done) continue; const half = s.w / ROAD; const d = Math.abs(this.px - s.off);
-      if (d < half * .6 + .1) { s.done = true; this.crash(s.k === 'sIce' && s.w > 2000 ? .35 : .15); }
-      else if (d < half * .6 + .32 && sp > .5 && !s.near) { s.near = true; this.boostT = Math.max(this.boostT, .7); this.nearN++; this.addPop('擦边！', '#ffe7b0'); bt.AU.sfx('blip', 1500); }
+  // OutRun-style solid collisions: check every segment crossed this frame (no tunnelling at low frame rates); an obstacle
+  // stops the sled just in front of it and pushes it aside, so you have to steer round it; damage only once per second
+  collide(prevPos: number, sp: number) {
+    if (this.air > 0) return; const bt = BT(); const N = this.segs.length;
+    const a = Math.floor((prevPos + PLAYER_Z) / SEG), b = Math.floor((this.pos + PLAYER_Z) / SEG);
+    for (let i = a; i <= b; i++) { const seg = this.segs[((i % N) + N) % N];
+      for (const s of seg.spr) {
+        if (s.k === 'sRamp') { if (Math.abs(this.px) < .8 && !s.done) { s.done = true; this.launch(); } continue; }
+        if ((s as any).melted) continue;
+        const solid = s.hit || s.k === 'sPine' || s.k === 'sSign' || s.k === 'sIce';
+        if (!solid) continue;
+        const hw = s.w / ROAD * (s.k === 'sPine' ? .16 : s.k === 'sIce' && s.w > 2000 ? .5 : .36), d = Math.abs(this.px - s.off);
+        if (d < hw + .12) {
+          this.pos = Math.max(0, i * SEG - PLAYER_Z - SEG * 1.2); this.speed = Math.min(this.speed, MAXV * .1);
+          this.px += (this.px >= s.off ? 1 : -1) * .1; this.yaw *= .3; this.shake = Math.max(this.shake, .5);
+          if (this.crashT <= 0) this.crash(s.k === 'sIce' && s.w > 2000 ? .35 : s.k === 'sPine' ? .1 : .15);
+          return;
+        }
+        if (s.hit && !s.near && d < hw + .34 && sp > .5) { s.near = true; this.boostT = Math.max(this.boostT, .7); this.nearN++; this.addPop('擦边！', '#ffe7b0'); bt.AU.sfx('blip', 1500); }
+      }
     }
   }
   crashes = 0;
@@ -231,7 +245,7 @@ export class Sled extends Phaser.Scene {
   async nextStage(n: number) {
     const bt = BT(), tok = this.tok; this.stage = n; this.busy = true; this.integ = Math.min(1, this.integ + .45); bt.AU.sfx('gate');
     const lines = ['', 'yao|雪橇修好一点了。前面是冰湖——地面很滑，漂移会更容易，也更难控制。', 'yao|冰洞里很暗。看到冰墙就按 E，我融开它。', 'yao|后面那是……雪崩！别停！它会越来越快！', 'yao|峡谷！冲上跳台就飞过去，在空中用 ↑↓ 把雪橇放平！'];
-    await bt.card('STAGE ' + (n + 1), STAGES[n].name, STAGES[n].en, 1.6); if (!bt.alive(tok)) return;
+    await bt.card('STAGE ' + (n + 1), STAGES[n].name, GOALS[n], 3.2); if (!bt.alive(tok)) return;
     await bt.say([lines[n]]); if (!bt.alive(tok)) return;
     if (n === 3) { this.avaZ = this.pos - SEG * 120; (this as any).avaStart = this.raceT; }
     this.busy = false;

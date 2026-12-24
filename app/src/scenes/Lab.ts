@@ -30,7 +30,7 @@ export class Lab extends Phaser.Scene {
     const g = bt.G.gender === 'f' ? 'tMeF' : 'tMe';
     this.p = { x: MK.spawn[0], y: MK.spawn[1], fx: 1, fy: 0, spr: this.add.image(MK.spawn[0], MK.spawn[1], g).setOrigin(.5, .92).setScale(1.25) };
     const N = (key: string, x: number, y: number, name: string, lines: () => string[], flip = false) => { const spr = this.add.image(x, y, key).setOrigin(.5, .92).setDepth(y).setScale(1.2).setFlipX(flip); this.tweens.add({ targets: spr, scaleY: 1.23, duration: 900 + Math.random() * 300, yoyo: true, repeat: -1 }); this.npcs.push({ x, y, name, lines, spr, n: 0 }); };
-    N('nMate1', 560, 470, '隔壁工位的同学', () => this.done.pid
+    N('nMate1', 560, 470, '实验课坐你旁边的同学', () => this.done.pid
       ? ['|同学：调好了？给我看看曲线——', '|同学：……超调这么小？你偷偷加了前馈吧。', '|同学：我的 Gazebo 刚刚又崩了。今晚就到这里吧，圣诞快乐！']
       : ['|同学：colcon build，第七次了。', '|同学：每次都是同一个包挂掉，我怀疑它在针对我。', '|同学：对了，你的机械臂还在抖？积分项记得限幅，不然会饱和。']);
     N('nMate2', 1640, 880, '收拾背包的同学', () => ['|同学：我先撤了，明天一早的飞机回家。', '|同学：白板上大家都留了话，你也去写一句吧。', '|同学：Semester 2 见！别熬太晚。'], true);
@@ -50,7 +50,7 @@ export class Lab extends Phaser.Scene {
     const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('PROLOGUE', '实验室的最后一夜', 'Last Night in the Lab', 2.8); if (!bt.alive(tok)) return;
     await bt.say(['|平安夜，晚上十一点零五分。工程楼的机器人实验室。', '|窗外的雪越下越大。这学期最后一份 coursework 的 demo 在一月，可你的机械臂还在抖。', 'me|……再调最后一次参数就走。', '|这句话你三个小时前就说过了。']); if (!bt.alive(tok)) return;
-    this.busy = false; this.setObj('去自己的工位，把 PID 调好');
+    this.busy = false; this.setObj('去周三实验课常坐的那张桌子，把 PID 调好');
   }
   setObj(t: string) { this.obj.setText('◆ ' + t).setVisible(!!t); }
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
@@ -78,7 +78,7 @@ export class Lab extends Phaser.Scene {
   interact() {
     const p = this.p; let near: any = null, label = '';
     for (const n of this.npcs) if (Math.hypot(n.x - p.x, n.y - p.y) < 120) { near = { npc: n }; label = '和' + n.name + '说话'; }
-    const spots: [string, string][] = [['pid', this.done.pid ? '你的工位' : '你的工位 · 调 PID'], ['bot', 'TurtleBot 场地 · 圣诞快递'], ['arm', '机械臂 · 装饰圣诞树'], ['board', '白板'], ['dog', '戴圣诞帽的机器狗'], ['coffee', '咖啡机'], ['tree', '圣诞树'], ['window', '窗外'], ['door', this.done.pid ? '出门 · 去赶末班车' : '门口']];
+    const spots: [string, string][] = [['pid', this.done.pid ? '周三实验课的桌子' : '周三实验课的桌子 · 调 PID'], ['bot', 'TurtleBot 场地 · 圣诞快递'], ['arm', '机械臂 · 装饰圣诞树'], ['board', '白板'], ['dog', '戴圣诞帽的机器狗'], ['coffee', '咖啡机'], ['tree', '圣诞树'], ['window', '窗外'], ['door', this.done.pid ? '出门 · 去赶末班车' : '门口']];
     for (const [k, l] of spots) { const [x, y] = MK[k]; if (Math.hypot(x - p.x, y - p.y) < 120) { near = { k }; label = l; } }
     if (Math.hypot(560 - p.x, 820 - p.y) < 90 && !this.done.duck) { near = { k: 'duck' }; label = '桌上的小黄鸭'; }
     this.prompt.setVisible(!!near).setText(label + '  ·  E');
@@ -96,8 +96,8 @@ export class Lab extends Phaser.Scene {
       case 'dog': await bt.say(this.done.dog ? ['|机器狗歪了一下头。圣诞帽又掉下来一点。'] : ['|一只四足机器狗，有人给它戴了一顶圣诞帽。', '|你摸了摸它的头。它的 IMU 好像以为自己被推了，往旁边踏了两步，站稳了。', 'me|……平衡控制不错嘛。']); this.done.dog = true; break;
       case 'coffee': await bt.say(this.done.coffee ? ['|咖啡机：今日已罢工。'] : ['|咖啡机上贴着一张纸：「圣诞假期暂停服务。去喝热巧克力吧。」', '|你按了一下按钮。它吐出半杯热水，然后熄灭了。', 'me|……谢谢。']); this.done.coffee = true; break;
       case 'tree': await bt.say(['|有人从市集买回来的小圣诞树。树顶还空着，没有星星。', ...(this.done.ik ? ['|现在有了——机械臂放上去的那颗。'] : ['|旁边的机械臂好像够得着。'])]); break;
-      case 'window': await bt.say(['|窗外，Oxford Road 上的路灯被雪包成了一团团暖黄色。', '|今年是第一次在这里过圣诞。九月来的时候，你连去实验室的路都会走错。', '|现在你闭着眼都能找到这张工位。']); break;
-      case 'door': if (!this.done.pid) { await bt.say(['me|……不行，参数还没调好。', '|你回头看了一眼工位上还在抖的机械臂。']); } else { await this.leave(); return; } break;
+      case 'window': await bt.say(['|窗外，Oxford Road 上的路灯被雪包成了一团团暖黄色。', '|今年是第一次在这里过圣诞。九月来的时候，你连去实验室的路都会走错。', '|我们专业没有固定工位，可每周三的实验课，你总坐在这张桌子前。现在闭着眼都能找到它。']); break;
+      case 'door': if (!this.done.pid) { await bt.say(['me|……不行，参数还没调好。', '|你回头看了一眼桌上还在抖的机械臂。']); } else { await this.leave(); return; } break;
     }
     if (!ok()) return; this.busy = false;
   }
@@ -105,7 +105,7 @@ export class Lab extends Phaser.Scene {
   advance(min: number) { this.minute = Math.min(29, this.minute + min); this.tick(); }
   async board() {
     const bt = BT(), tok = this.tok, ok = () => bt.alive(tok);
-    await bt.say(['|白板上写满了公式，角落里贴着几张便利贴。', '|黄色便利贴：「Gazebo 今天崩了七次。我回家了。—— 工位 3」', '|粉色便利贴：「谁拿了我的六角扳手，请放回工具箱。真的。」', '|蓝色便利贴：「Semester 2 见！Merry Christmas!」', '|绿色便利贴：「ROS 2 Jazzy 装好了吗？装好了。colcon build 过了吗？……」', '|白板右下角是老师的字：「祝大家圣诞快乐。记住：先仿真，再上真机；先按急停，再找原因。」', '|下面还有一行小字：「deadline 不会因为下雪延期 :)」']); if (!ok()) return;
+    await bt.say(['|白板上写满了公式，角落里贴着几张便利贴。', '|黄色便利贴：「Gazebo 今天崩了七次。我回家了。—— 周三 3 号桌」', '|粉色便利贴：「谁拿了我的六角扳手，请放回工具箱。真的。」', '|蓝色便利贴：「Semester 2 见！Merry Christmas!」', '|绿色便利贴：「ROS 2 Jazzy 装好了吗？装好了。colcon build 过了吗？……」', '|白板右下角是老师的字：「祝大家圣诞快乐。记住：先仿真，再上真机；先按急停，再找原因。」', '|下面还有一行小字：「deadline 不会因为下雪延期 :)」']); if (!ok()) return;
     const c = await bt.choose(['在白板上留一句话', '做一下角落里的「机器人小测验」', '走开']); if (!ok()) return;
     if (c === 0) { const w = await bt.choose(['「第一个圣诞，在曼城，在实验室。」', '「致所有一起熬夜调参的人：辛苦了。」', '「谢谢老师们，这学期学到好多。」']); if (!ok()) return; await bt.say(['|你在空白的角落写下这句话，画了一个小小的机械臂。', '|它看起来有点像一只长颈鹿。']); (bt.G.cho = bt.G.cho || {}).labNote = w; bt.save(); }
     else if (c === 1) await this.quiz();
@@ -175,7 +175,7 @@ class PidGame implements Mini {
   sc: Lab; P: Panel; k = [0, 0, 0]; step = 0; sel = 0; ghost: number[] = []; run: number[] | null = null; anim = -1; rep = 0; arm = 0; onDone?: () => void;
   vals: Phaser.GameObjects.Text[] = []; names: Phaser.GameObjects.Text[] = []; met!: Phaser.GameObjects.Text; tip!: Phaser.GameObjects.Text; title!: Phaser.GameObjects.Text; why!: Phaser.GameObjects.Text; goal!: Phaser.GameObjects.Text; fx!: Phaser.GameObjects.Text; ann: Phaser.GameObjects.Text[] = []; m: any = null;
   static RANGE = [[0, 30, 1], [0, 30, 1], [0, 6, .5]];
-  constructor(sc: Lab) { this.sc = sc; this.P = new Panel(sc, '你的工位 · 调 PID（Robotic Systems · Week 9）', '↑↓ 选参数 · ←→ 调数值（虚线会跟着变）· J / 空格 运行 · E 离开'); const P = this.P;
+  constructor(sc: Lab) { this.sc = sc; this.P = new Panel(sc, '周三实验课的桌子 · 调 PID（Robotic Systems · Week 9）', '↑↓ 选参数 · ←→ 调数值（虚线会跟着变）· J / 空格 运行 · E 离开'); const P = this.P;
     this.title = P.text(200, 186, '', 28, '#ffe7b0');
     this.why = P.text(1180, 186, '', 22, '#c8d4f0', { lineSpacing: 8 }); this.goal = P.text(1180, 340, '', 22, '#ffe7b0', { wordWrap: { width: 540, useAdvancedWrap: true } }); this.fx = P.text(1180, 400, '', 20, '#9fb0d8', { lineSpacing: 6 });
     ['Kp  比例', 'Ki  积分', 'Kd  微分'].forEach((n, i) => { this.names.push(P.text(1180, 480 + i * 82, n, 26, '#dfe8ff')); this.vals.push(P.text(1720, 480 + i * 82, '', 28, '#ffffff').setOrigin(1, 0)); });
