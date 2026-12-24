@@ -52,7 +52,7 @@ export class Lab extends Phaser.Scene {
       if (Object.keys(saved).length) { await bt.fade(0, .8); if (!bt.alive(tok)) return; await bt.say(['|你回到实验室，上次做到的都还在。']); if (!bt.alive(tok)) return; this.busy = false; this.setObj(this.done.pid ? '23:48 的末班车！去门口（有时间的话可以四处看看）' : '去周三实验课常坐的那张桌子，把 PID 调好'); return; } }
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('PROLOGUE', '实验室的最后一夜', 'Last Night in the Lab', 2.8); if (!bt.alive(tok)) return;
-    await bt.say(['|平安夜，晚上十一点零五分。工程楼的机器人实验室。', '|窗外的雪越下越大。这学期最后一份 coursework 的 demo 在一月，可你的机械臂还在抖。', 'me|……再调最后一次参数就走。', '|这句话你三个小时前就说过了。']); if (!bt.alive(tok)) return;
+    await bt.say(['|平安夜，晚上十一点零五分。工程楼的机器人实验室。', '|窗外的雪越下越大。你借了实验室的机械臂，想在放假前亲手把 Week 9 讲的 PID 调一遍。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。']); if (!bt.alive(tok)) return;
     this.busy = false; this.setObj('去周三实验课常坐的那张桌子，把 PID 调好');
   }
   setObj(t: string) { this.obj.setText('◆ ' + t).setVisible(!!t); }
@@ -121,7 +121,7 @@ export class Lab extends Phaser.Scene {
     const bt = BT(), tok = this.tok, ok = () => bt.alive(tok);
     await bt.say(['|白板上写满了公式，角落里贴着几张便利贴。', '|黄色便利贴：「Gazebo 今天崩了七次。我回家了。—— 周三 3 号桌」', '|粉色便利贴：「谁拿了我的六角扳手，请放回工具箱。真的。」', '|蓝色便利贴：「Semester 2 见！Merry Christmas!」', '|绿色便利贴：「ROS 2 Jazzy 装好了吗？装好了。colcon build 过了吗？……」', '|白板右下角是老师的字：「祝大家圣诞快乐。记住：先仿真，再上真机；先按急停，再找原因。」', '|下面还有一行小字：「deadline 不会因为下雪延期 :)」']); if (!ok()) return;
     const c = await bt.choose(['在白板上留一句话', '做一下角落里的「机器人小测验」', '走开']); if (!ok()) return;
-    if (c === 0) { const w = await bt.choose(['「第一个圣诞，在曼城，在实验室。」', '「致所有一起熬夜调参的人：辛苦了。」', '「谢谢老师们，这学期学到好多。」']); if (!ok()) return; await bt.say(['|你在空白的角落写下这句话，画了一个小小的机械臂。', '|它看起来有点像一只长颈鹿。']); (bt.G.cho = bt.G.cho || {}).labNote = w; bt.save(); }
+    if (c === 0) { const w = await bt.choose(['「第一个圣诞，在曼城，在实验室。」', '「致所有一起熬夜装环境、debug 的人：辛苦了。」', '「谢谢老师们，这学期学到好多。」']); if (!ok()) return; await bt.say(['|你在空白的角落写下这句话，画了一个小小的机械臂。', '|它看起来有点像一只长颈鹿。']); (bt.G.cho = bt.G.cho || {}).labNote = w; bt.save(); }
     else if (c === 1) await this.quiz();
   }
   async quiz() {

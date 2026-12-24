@@ -73,13 +73,13 @@ function ensureGame() {
   start(key: string) {
     const g = ensureGame();
     if (!g.isBooted || !g.scene.isActive('Boot') && !g.textures.exists('floor')) { pending = key; return; }
-    g.scene.getScenes(true).forEach(sc => { if (sc.scene.key !== 'Boot') sc.scene.stop(); });
+    g.scene.getScenes(true).forEach(sc => { if (sc.scene.key !== 'Boot') g.scene.stop(sc.scene.key); });
     g.scene.start(key);
     g.loop.wake();
   },
   stop() {
     if (!game) return;
-    game.scene.getScenes(true).forEach(sc => { if (sc.scene.key !== 'Boot') sc.scene.stop(); });
+    game.scene.getScenes(true).forEach(sc => { if (sc.scene.key !== 'Boot') game.scene.stop(sc.scene.key); });
     game.loop.sleep();
   },
 };

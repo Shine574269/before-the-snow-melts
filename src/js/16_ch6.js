@@ -76,7 +76,7 @@ function Ch6(){
   await fade(1,2.5);G.unlocked=9;G.done=true;save();showEnd()};
  return S;
 }
-async function showEnd(){const e=$('#endtx');e.innerHTML='';const L=['世界上有很多条路。','很高兴有一小段，是我们一起走的。','','谢谢你陪我走完这段小小的旅程。','今年认识你，是一件挺开心的事。','希望以后的日子里，我们也能遇到很多好玩的事情。','','也谢谢这一学期带着我们的老师们——','从连不上 ROS 到调完最后一个参数，辛苦了。'];
+async function showEnd(){const e=$('#endtx');e.innerHTML='';const L=['世界上有很多条路。','很高兴有一小段，是我们一起走的。','','谢谢你陪我走完这段小小的旅程。','今年认识你，是一件挺开心的事。','希望以后的日子里，我们也能遇到很多好玩的事情。','','也谢谢这一学期带着我们的老师们——','从第一次装 ROS 2，到这学期的最后一节课，辛苦了。'];
  const ps=L.map(t=>{const p=document.createElement('p');p.textContent=t;e.appendChild(p);return p});const mc=document.createElement('p');mc.className='mc';mc.textContent='Merry Christmas.';e.appendChild(mc);const dd=document.createElement('p');dd.className='dd';dd.textContent='献给 UoM MSc Robotics 的老师和同学们 —— Dream';e.appendChild(dd);
  
  e.hidden=false;$('#fade').style.opacity=0;const tok=sceneTok;
