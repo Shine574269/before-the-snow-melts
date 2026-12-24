@@ -56,7 +56,7 @@ export class TrainDef extends Phaser.Scene {
       3: ['第 3 波 · 寒潮', ['mage', 'lurker', 'flyer', 'mage', 'walker', 'lurker', 'grabber', 'flyer', 'bomber'], '法师在蓄力的时候打断它！还有……车厢里有东西在动。'],
       4: ['第 4 波 · 总攻', ['armor', 'mage', 'bomber', 'flyer', 'flyer', 'lurker', 'armor', 'bomber', 'mage', 'walker', 'grabber', 'bomber'], '全部一起上了——想清楚先顾哪边！'],
     };
-    if (this.wave > 4) { this.spawnBoss(); return; }
+    if (this.wave === 3) this.wave = 4; if (this.wave > 4) { this.spawnBoss(); return; }
     const [title, q, line] = W[this.wave]; this.spawnQ = q.slice(); this.spawnT = 2; this.hud.w.setText(title).setAlpha(1); this.tweens.add({ targets: this.hud.w, alpha: 0, delay: 2000, duration: 800 }); bt.bark(line);
   }
   // ---------- foes ----------
@@ -193,7 +193,7 @@ export class TrainDef extends Phaser.Scene {
     this.foes.forEach(f => f.spr.destroy()); this.foes = []; this.eshots = []; this.gifts = [100, 100]; this.cars.forEach(c => { c.hp = 100; c.frozen = 0; c.lurk = false; }); this.p.hp = 5; this.ammo = this.maxAmmo; this.d.grabbed = false; this.dreamGrab = null; this.boss = null; this.p.x = this.cars[3].x + 300; this.p.y = ROOF; this.wave = Math.max(0, this.wave - 1); this.busy = false; this.nextWave();
   }
   async win() {
-    const bt = BT(), tok = this.tok; this.done = true; this.busy = true; this.cameras.main.flash(500, 255, 240, 220); bt.bond(5);
+    const bt = BT(), tok = this.tok; if (bt.giveItem && !(bt.hasItem && bt.hasItem('steady'))) bt.giveItem('steady'); this.done = true; this.busy = true; this.cameras.main.flash(500, 255, 240, 220); bt.bond(5);
     await bt.say(['|首领消散的地方，叮当一声掉下一枚黄铜齿轮。上面刻着一只蜜蜂——曼彻斯特的标志。', 'yao|这是……钟楼里的零件？它们是从钟里出来的。', 'yao|礼物还剩 ' + Math.round((this.gifts[0] + this.gifts[1]) / 2) + '%。可以啊，有点东西。', 'yao|列车马上就要过运河上的那座桥了，过了桥就是——']); if (!bt.alive(tok)) return; bt.addClue('gear');
     bt.AU.sfx('rumble'); this.cameras.main.shake(1200, .02); await bt.say(['yao|……那是什么声音？', '|山坡上的积雪整片滑了下来，直直冲向桥面。', 'me|Dream！抓紧——']); if (!bt.alive(tok)) return;
     await bt.fade(1, .4, '#f4f8ff'); bt.nextCh(6);
@@ -237,7 +237,7 @@ export class TrainDef extends Phaser.Scene {
     { const alive = this.foes.filter(f => !f.dead), cx = this.cameras.main.scrollX; const L = alive.filter(f => f.spr.visible && f.x < cx).length, R = alive.filter(f => f.spr.visible && f.x > cx + W).length;
       this.hud.arrL.setText(L ? '◀ 敌人 ×' + L : ''); this.hud.arrR.setText(R ? '敌人 ×' + R + ' ▶' : '');
       const left = alive.length + this.spawnQ.length;
-      this.hud.goal.setText(this.busy ? '' : '目标：打掉飞来的雪魇，别让它们抢走礼物车厢 A / B 的礼物\n' + (this.boss ? '打倒首领！' : '第 ' + Math.min(this.wave, 4) + ' / 4 波 · 这一波还剩 ' + left + ' 个'));
+      this.hud.goal.setText(this.busy ? '' : '目标：打掉飞来的雪魇，别让它们抢走礼物车厢 A / B 的礼物\n' + (this.boss ? '打倒首领！' : '第 ' + (this.wave >= 4 ? 3 : this.wave) + ' / 3 波 · 这一波还剩 ' + left + ' 个'));
       const ci = this.carOf(p.x), car = this.cars[ci]; let tip = '';
       if (this.cars.some(c => c.lurk) ) tip = '有车厢的窗户在闪——走过去按住 E 把藏着的雪魇赶出来';
       if (this.d.grabbed) tip = 'Dream 被抓走了！靠近她打掉抓她的雪魇';
@@ -246,6 +246,6 @@ export class TrainDef extends Phaser.Scene {
       else if (this.fireG >= 1) tip = 'Dream 的火满了：按 Q 放大招';
       else if (this.parts >= 2 && !car.turret) tip = '零件够了：按 L 在这节车厢装炮台（会自动打）';
       this.hud.ctx.setText(this.busy ? '' : tip); }
-    this.hud.c.setText(`子弹 ${this.ammo}/${this.maxAmmo}   零件 ${this.parts}（L 装炮台）   第 ${Math.min(this.wave, 4)}/4 波${this.boss ? ' · 首领' : ''}   当前：${CARS[this.carOf(p.x)].name}`);
+    this.hud.c.setText(`子弹 ${this.ammo}/${this.maxAmmo}   零件 ${this.parts}（L 装炮台）   第 ${this.wave >= 4 ? 3 : this.wave}/3 波${this.boss ? ' · 首领' : ''}   当前：${CARS[this.carOf(p.x)].name}`);
   }
 }

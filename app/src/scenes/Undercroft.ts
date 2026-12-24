@@ -81,7 +81,7 @@ export class Undercroft extends Phaser.Scene {
   // ---------- floor generation ----------
   genFloor() {
     const key = (x: number, y: number) => x + ',' + y; const cells: [number, number][] = [[0, 0]]; const set = new Set(['0,0']);
-    while (cells.length < 10) { const [x, y] = cells[Math.floor(Math.random() * cells.length)]; const d = (['n', 's', 'e', 'w'] as Dir[])[Math.floor(Math.random() * 4)]; const nx = x + DV[d][0], ny = y + DV[d][1]; if (Math.abs(nx) > 3 || Math.abs(ny) > 3 || set.has(key(nx, ny))) continue; const nb = (['n', 's', 'e', 'w'] as Dir[]).filter(q => set.has(key(nx + DV[q][0], ny + DV[q][1]))).length; if (nb > 1 && Math.random() < .7) continue; set.add(key(nx, ny)); cells.push([nx, ny]); }
+    while (cells.length < 8) { const [x, y] = cells[Math.floor(Math.random() * cells.length)]; const d = (['n', 's', 'e', 'w'] as Dir[])[Math.floor(Math.random() * 4)]; const nx = x + DV[d][0], ny = y + DV[d][1]; if (Math.abs(nx) > 3 || Math.abs(ny) > 3 || set.has(key(nx, ny))) continue; const nb = (['n', 's', 'e', 'w'] as Dir[]).filter(q => set.has(key(nx + DV[q][0], ny + DV[q][1]))).length; if (nb > 1 && Math.random() < .7) continue; set.add(key(nx, ny)); cells.push([nx, ny]); }
     // depth via BFS
     const dist = new Map<string, number>([['0,0', 0]]); const q = ['0,0'];
     while (q.length) { const c = q.shift()!; const [x, y] = c.split(',').map(Number); for (const d of ['n', 's', 'e', 'w'] as Dir[]) { const k = key(x + DV[d][0], y + DV[d][1]); if (set.has(k) && !dist.has(k)) { dist.set(k, dist.get(c)! + 1); q.push(k); } } }
@@ -746,6 +746,10 @@ export class Undercroft extends Phaser.Scene {
     while (q.length) { const k = q.shift()!; const r = this.rooms.get(k)!; if (r.kind === 'boss') { goal = k; break; } for (const d of Object.keys(r.doors) as Dir[]) { const nk = (r.gx + DV[d][0]) + ',' + (r.gy + DV[d][1]); if (!prev.has(nk) && this.rooms.has(nk)) { prev.set(nk, k); q.push(nk); } } }
     if (!goal) return { n: 0, dir: null as Dir | null }; let n = 0, k = goal, first = goal; while (prev.get(k)) { first = k; k = prev.get(k)!; n++; }
     const fr = this.rooms.get(first)!; const dir = (['n', 's', 'e', 'w'] as Dir[]).find(d => this.cur.gx + DV[d][0] === fr.gx && this.cur.gy + DV[d][1] === fr.gy) || null; return { n, dir }; }
+  hintNow(): string | null { if (this.busy) return null; const DN: Record<string, string> = { n: '上面', s: '下面', w: '左边', e: '右边' };
+    if (!this.cur.cleared) { const left = this.foes.filter(f => !f.dead).length; return '先打完这间的 ' + left + ' 个敌人。冻住（J / L）再按 E 让 Dream 烧最快；被围了按 K 冲刺出去。'; }
+    if (this.cur.kind === 'boss') return '守卫：先用冰霜剑和雪球把它冻住，再按 E 烧。它转得快的时候别贪刀，按 K 躲开。';
+    const rt = this.route(); return rt.dir ? '走' + DN[rt.dir] + '那扇带 ★ 的门，再走 ' + rt.n + ' 间就到守卫房。' : '去还没走过的门看看。'; }
   labelDoors() { const KN: Record<string, string> = { start: '入口', fight: '战斗', elite: '精英 · 必得能力', treasure: '宝箱', boss: '守卫（Boss）' };
     const rt = this.route(); const open = this.cur.cleared;
     for (const lt of (this.hud.doorLabels || []) as any[]) { const nb = lt.nb as Room | undefined; if (!nb) continue; const onRoute = rt.dir === lt.dir && this.cur.kind !== 'boss';

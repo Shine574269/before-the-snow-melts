@@ -4,7 +4,7 @@ const ITEMS={
  bell:{n:'小铃铛',kind:'饰品',d:'合击伤害 +20%',set:'manc',from:'套圈摊 / 屋顶',slot:'acc',sch:'twin'},
  beehat:{n:'蜜蜂毛线帽',kind:'头部',d:'暴雪中体温下降 -30%',set:'manc',from:'套圈摊 / 礼品摊',slot:'head',sch:''},
  keychain:{n:'白羊座钥匙扣',kind:'饰品',d:'最终战多一次时间倒回',from:'套圈摊',slot:'acc',sch:'twin'},
- steady:{n:'稳定准星',kind:'技巧',d:'所有射击伤害 +30%',from:'射击摊高分',slot:'acc',sch:''},
+ steady:{n:'稳定准星',kind:'技巧',d:'所有射击伤害 +30%',from:'守住列车',slot:'acc',sch:''},
  scarf:{n:'奶奶织的围巾',kind:'颈部',d:'体温下降 -20%，Dream 的火蓄得更快',from:'帮奶奶找到猫',slot:'neck',sch:'fire'},
  coupon:{n:'中餐馆饭票',kind:'凭证',d:'暴雪里老板会给你留灯和灯油',from:'帮老板带话'},
  cocoa:{n:'热可可券',kind:'消耗',d:'地牢开局 Dream 的火满格',from:'套圈摊 / 热饮摊'},

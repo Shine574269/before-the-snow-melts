@@ -123,12 +123,12 @@ export class Festival extends Phaser.Scene {
     bt.G.fireworks = [...plan, ...dreamPlan]; bt.save();
     // performance: shells rise on a beat; press J when yours reach their height; Dream's go off by themselves
     const shells = [...plan.map((p, i) => ({ ...p, beat: 2 + i * 4 })), ...dreamPlan.map((p, i) => ({ ...p, beat: 2 + i * 4 }))];
-    const spb = .6; let t = -1, good = 0, sync = 0; const sparks: any[] = []; tx.setText('烟花秀 · 你的烟花升到虚线时按 J / 空格引爆（左边是你的，右边是 Dream 的）');
+    const spb = .6; let t = -1, good = 0, sync = 0; const sparks: any[] = []; tx.setText('烟花秀 · 左边是你设计的，右边是 Dream 的');
     await new Promise<void>(res => { const ev = this.time.addEvent({ delay: 16, loop: true, callback: () => {
       t += .016; gg.clear(); gg.fillStyle(0x0a0a28, 1).fillRect(0, 0, 1920, 1080); gg.fillStyle(0x3a2a5a, 1).fillRect(0, 980, 1920, 100);
       for (const s of shells) { const st = s.beat * spb; if (t < st || (s as any).boom) continue; const u = (t - st) / (spb * 2); const x = s.side ? 1400 + (s.beat % 3) * 80 : 520 - (s.beat % 3) * 80; const y = 980 - u * 900; const ty = 980 - s.h * 900; (s as any).y = y; gg.lineStyle(2, 0xffffff, .4).lineBetween(x - 60, ty, x + 60, ty); gg.fillStyle(0xffffff, 1).fillCircle(x, y, 8);
         const fire = () => { (s as any).boom = t; const ok = Math.abs(y - ty) < 70; if (s.side === 0 && ok) good++; this.boom(sparks, x, y, s, ok ? 1 : .5); BT().AU.sfx('boom', ok ? .6 : .3); const pair = shells.find(o => o !== s && o.beat === s.beat && (o as any).boom && Math.abs((o as any).boom - t) < .25); if (pair) { sync++; tx.setText('同步引爆！×' + sync); BT().AU.sfx('perfect', .6); } };
-        if (s.side === 1 && y <= ty) fire(); else if (s.side === 0 && (JD(k.J) || JD(k.SPACE) || this.edge('shoot')) && y < 980 - 100) fire(); else if (y < 60) fire(); }
+        if (s.side === 1 && y <= ty) fire(); else if (s.side === 0 && y <= ty) fire(); else if (y < 60) fire(); }
       for (const p of sparks) { p.x += p.vx * .016; p.y += p.vy * .016; p.vy += 60 * .016; p.vx *= .99; p.life -= .016; gg.fillStyle(p.c, Math.max(0, p.life)).fillCircle(p.x, p.y, 4); }
       if (t > (2 + 12) * spb + 3) { ev.remove(); res(); } } }); });
     c.destroy(); if (!bt.alive(tok)) return; bt.addMem('firework'); bt.bond(good + sync >= 4 ? 4 : 2);
