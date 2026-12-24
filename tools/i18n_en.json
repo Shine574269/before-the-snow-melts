@@ -3041,5 +3041,11 @@
 "旋律是：": "The melody is: ",
 "（←最低，→最高）": " (← lowest, → highest)",
 "答案是「": "The answer is \"",
-"」。": "\"."
+"」。": "\".",
+"「下学期 lab 见。我请你吃辣椒炒肉——不放香菜。」Dream 写的字有点歪。": "\"See you in the lab next semester. Chilli pork stir-fry is on me — no coriander.\" Dream's handwriting is a bit wonky.",
+"yao|「下学期 lab 见。我请你吃辣椒炒肉——不放香菜。」": "yao|\"See you in the lab next semester. Chilli pork stir-fry is on me — no coriander.\"",
+"下学期 lab 见。": "See you in the lab next semester.",
+"我请你吃辣椒炒肉": "Chilli pork stir-fry is on me",
+"yao|「下学期 lab 见。说好了，下次换你请。（不放香菜）」": "yao|\"See you in the lab next semester. Next time it's your treat — deal. (No coriander.)\"",
+"yao|「下学期 lab 见。套圈我教你，辣椒炒肉你请——不放香菜。」": "yao|\"See you in the lab next semester. I'll teach you ring toss, you buy the chilli pork stir-fry — no coriander.\""
 }
