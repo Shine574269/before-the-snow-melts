@@ -55,7 +55,7 @@ export class Dawn extends Phaser.Scene {
       if (q('chef') === 'done') L.push('yao|老板说面给我们热着。……下次一定去吃。');
       const ch = bt.G.cho || {};
       if (ch.meet === 1) L.push('yao|你第一句话说「你请客的话」。结果今晚一直是你在付钱。', 'me|……被你发现了。');
-      if (ch.meet === 2) L.push('yao|说自己套圈很菜的人，最后套中了最多。骗子。');
+      if (ch.meet === 2) L.push('yao|说自己捞小鸭很菜的人，最后捞到了最多。骗子。');
       if (ch.wish === 1) L.push('yao|放烟花的时候，你说「我也是」。', 'yao|……所以钟停下来，也有你一半的责任。', 'me|那我们扯平了。');
       if (ch.wish === 2) L.push('yao|你问我时间停了飞机怎么办。……现在我知道答案了：它会等。');
       if (ch.glove === 1) L.push('yao|手套我收好了。下次冷的时候，换我借你。');
@@ -65,7 +65,7 @@ export class Dawn extends Phaser.Scene {
     await bt.say(['yao|天快亮了。', 'yao|等太阳出来，雪就会化。曼彻斯特又会变回平常那个下雨的曼彻斯特。', 'yao|不过——今晚还挺好玩的，对吧？']); if (!ok()) return;
     if ((bt.G.mem || []).includes('glove')) { const gl = (bt.G.cho || {}).glove;
       await bt.say(gl === 1 ? ['yao|手套我收好了。……另一只，你留着吧。', 'me|你不是说到站再还？', 'yao|你已经当面还过一次了。这次是送的。'] : gl === 0 ? ['me|到站了。手套还你——被我戴了一路，有点旧了。', 'yao|旧了才好。一只留着吧。', 'yao|下学期在实验室看到它，就会想起今晚。'] : ['me|到站了。手套，还你。', 'yao|……一只留着吧。', 'yao|下学期在实验室看到它，就会想起今晚。']); if (!ok()) return; }
-    await bt.say(['yao|对了，这个给你。', '|她撕下一张便签，在上面写了几行字。', ['yao|「下学期 lab 见。我请你吃辣椒炒肉——不放香菜。」', 'yao|「下学期 lab 见。说好了，下次换你请。（不放香菜）」', 'yao|「下学期 lab 见。套圈我教你，辣椒炒肉你请——不放香菜。」'][(bt.G.cho || {}).meet ?? 0] || 'yao|「下学期 lab 见。我请你吃辣椒炒肉——不放香菜。」', 'yao|别弄丢了，这是约定。']); if (!ok()) return; bt.addMem('promise');
+    await bt.say(['yao|对了，这个给你。', '|她撕下一张便签，在上面写了几行字。', ['yao|「下学期 lab 见。我请你吃辣椒炒肉——不放香菜。」', 'yao|「下学期 lab 见。说好了，下次换你请。（不放香菜）」', 'yao|「下学期 lab 见。捞小鸭我教你，辣椒炒肉你请——不放香菜。」'][(bt.G.cho || {}).meet ?? 0] || 'yao|「下学期 lab 见。我请你吃辣椒炒肉——不放香菜。」', 'yao|别弄丢了，这是约定。']); if (!ok()) return; bt.addMem('promise');
     await bt.say(['yao|那——就到这里吧。', 'yao|梦结束了，也不代表发生过的事情就不存在了。', 'yao|下次有机会，再一起冒险吧。', 'yao|一路顺风，队友。', 'yao|下学期实验室见。别再把小车撞墙了。', 'me|……你也是。']); if (!ok()) return;
     this.me.y = GY; this.tweens.add({ targets: this.me, x: 420, duration: 2600 }); await this.wait(2.8); if (!ok()) return; this.me.setVisible(false);
     bt.AU.sfx('horn'); this.train.out = true; await this.wait(1.5); if (!ok()) return;

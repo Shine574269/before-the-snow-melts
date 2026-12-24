@@ -16,7 +16,7 @@ export const SKILLS: Skill[] = [
   { id: 'reso', side: 'joint', name: '时空共振', desc: '终结技追加：所有敌人和子弹放慢 5 秒。——惠更斯的两座钟，会自己对上节拍。' },
   { id: 'rescue', side: 'joint', name: '极限救援', desc: '每个房间一次：你只剩 1 颗心时，Dream 立刻把你治好。——「你行不行啊？……接着，糖！」' },
   { id: 'multi', side: 'stat', name: '多发雪球', desc: '每次多扔一颗雪球。', mem: 'bell', memName: '屋顶的小铃铛', memDesc: '想起屋顶上那串铃声——每次多扔一颗雪球。', repeat: true },
-  { id: 'rate', side: 'stat', name: '手速', desc: '射速 +25%。', mem: 'ring', memName: '套圈的手感', memDesc: '套圈时练出来的手感——射速 +25%。', repeat: true },
+  { id: 'rate', side: 'stat', name: '手速', desc: '射速 +25%。', mem: 'ring', memName: '捞小鸭的手感', memDesc: '捞小鸭时练出来的手感——射速 +25%。', repeat: true },
   { id: 'frate', side: 'stat', name: 'Dream 的火力', desc: 'Dream 的火球更快、更大。', mem: 'soup', memName: '酸甜苦辣汤', memDesc: '那锅不放香菜的汤还热着——Dream 的火力 +35%。', repeat: true },
   { id: 'hp', side: 'stat', name: '多一颗心', desc: '最大生命 +1，并回满。', mem: 'snowman', memName: '雪人 v2.0', memDesc: '想起那个歪掉的雪人——最大生命 +1，并回满。', repeat: true },
 ];

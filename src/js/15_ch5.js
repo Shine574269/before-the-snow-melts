@@ -46,7 +46,7 @@ function Ch5(){
   S.phase=1.5;S.merge=0;AU.sfx('shield');for(let i=0;i<60&&alive(tok);i++){S.merge=i/59;await wait(1/50)}
   S.phase=2;ARR.boss.lvl=2;const m=G.mem,buffs=[];
   if(m.includes('soup')){SH.max=12;buffs.push('酸甜苦辣汤：共享生命 +2')}
-  if(m.includes('ring')){S.pushCd=5;buffs.push('竹圈：Dream的援手更快')}
+  if(m.includes('ring')){S.pushCd=5;buffs.push('金色小鸭：Dream的援手更快')}
   if(m.includes('musicbox')){S.bspd=.88;buffs.push('八音盒：弹幕变慢')}
   if(m.includes('bell')){S.jmul=1.2;buffs.push('铃铛：合击更强')}
   if(m.includes('photo')){S.pwin=.095;buffs.push('极光照片：完美判定更宽')}

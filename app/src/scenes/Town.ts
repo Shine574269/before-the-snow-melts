@@ -18,7 +18,7 @@ export class Town extends Phaser.Scene {
   state = 'arrive'; busy = true; obj!: Phaser.GameObjects.Text; prompt!: Phaser.GameObjects.Text; tram: any; bees = 0; mini: any = null; prevHeld: Record<string, boolean> = {};
 
   create() {
-    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '跳', shoot: '射击 / 投', dash: '换弹', act: '互动', throw: null, finisher: null, tactic: '切换', swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 走 · <b>E</b> 互动 · 套圈：<b>J</b> 点两下（方向、力度）· 射击摊：<b>↑↓←→</b> 准星 · <b>J</b> 射击 · <b>K</b> 换弹'); this.tok = bt.tok(); makeTownTextures(this);
+    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '放钩', shoot: '放钩', dash: null, act: '互动', throw: null, finisher: null, tactic: '切换', swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 走 · <b>E</b> 互动 · 捞小鸭：<b>←→</b> 移鱼钩 · <b>J</b> 放钩'); this.tok = bt.tok(); makeTownTextures(this);
     Object.assign(this, { state: 'arrive', busy: true, bees: 0, mini: null, solid: [], npcs: [], props: [] });
     this.lightQ = []; this.cameras.main.setBounds(0, 0, WW, WH).setBackgroundColor('#0b1440');
     this.add.tileSprite(0, 0, WW, WH, 'tSnow').setOrigin(0).setDepth(-100);
@@ -72,7 +72,7 @@ export class Town extends Phaser.Scene {
     N('nGuard', 1650, 220, '市政厅守夜人', [['|守夜人：我在市政厅看了四十年的钟。', '|守夜人：每年平安夜，它都会慢上那么一点点。今年……慢得特别多。', 'yao|……钟会慢？'], ['|守夜人：九月有个凌晨，钟停过一下。三点十七分。我记在本子上了。']], 'guard');
     N('nGran', 1300, 1110, '运河边的奶奶', [['|奶奶：小姑娘，你这顶帽子真好看。', '|奶奶：我年轻时候，平安夜大家都在运河边唱歌，等钟楼敲十二下。', '|奶奶：今年秋天开始，这钟就老是慢。九月有一天凌晨，我听见它停了一下。'], ['|奶奶：快去吧，年轻人。别像我一样，等一个不响的钟。']], 'gran');
     N('nBusk', 2600, 1060, '街头艺人', [['|街头艺人正在弹一首跑调的 Last Christmas。', '|艺人：我每晚都在这儿弹。昨晚弹到一半，所有人突然都不动了——就一秒钟。', '|艺人：像唱片卡住了。你们感觉到了吗？'], ['|艺人：这首歌送给你们俩，祝你们赶上车。']], 'busk');
-    N('nOwner', 2420, 600, '套圈摊老板', [['|老板：套圈！一镑三个！奖品全是好东西！', '|老板：最远那排的竹圈？那可是镇摊之宝，没人套中过。']]);
+    N('nOwner', 2420, 600, '捞小鸭摊老板', [['|老板：捞小鸭！一镑六次！牌子上写什么就送什么！', '|老板：金色那只？那可是镇摊之宝，从来没人捞到过。']]);
     N('nKid', 2700, 840, '小朋友', [['|小朋友：姐姐，你知道曼彻斯特为什么到处都是蜜蜂吗？', '|小朋友：因为以前这里的工厂工人像蜜蜂一样勤快！城里藏着好多蜜蜂，我找到三只了！']]);
     N('nProf', 2360, 2280, '路过的教授', [['|教授：MSc Robotics 的？这么晚还没回宿舍？', '|教授：你们知道吗，1948 年曼大造出了世界上第一台能存储程序的计算机——就在那栋楼里。', '|教授：Turing 也在这儿写过程序。……扯远了，圣诞快乐。']]);
     N('nChef', 700, 1040, '中餐馆老板', [['|老板：要不要来点热的？今晚冷。', 'yao|辣椒炒肉，再来个番茄炒蛋。不要香菜。', '|老板：……小姑娘懂行。'], ['|老板：春节再来，整条街都是舞龙。']]);
@@ -131,7 +131,7 @@ export class Town extends Phaser.Scene {
     const bt = BT(), p = this.p; let near: any = null, label = '';
     if (this.state === 'arrive' && Math.hypot(p.x - this.d.x, p.y - this.d.y) < 220) { this.meet(); return; }
     for (const n of this.npcs) if (Math.hypot(n.x - p.x, n.y - p.y) < 130) { near = n; label = '和' + n.name + '说话'; }
-    for (const q of this.props) { if (q.done) continue; if ((q.k === 'cat' && quest('gran') !== 'asked') || (q.k === 'notebook' && quest('guard') !== 'asked')) continue; if (Math.hypot(q.x - p.x, q.y - p.y) < q.r) { if (q.k === 'bee') { this.getBee(q); return; } near = q; label = ({ board: '看告示栏', ring: '套圈摊', shoot: '射击摊', food: '热饮摊', gift: '礼品摊 · 商店', cat: '抱起那只猫', notebook: '捡起笔记本', secret: '……这条小巷里有光？' } as any)[q.k]; } }
+    for (const q of this.props) { if (q.done) continue; if ((q.k === 'cat' && quest('gran') !== 'asked') || (q.k === 'notebook' && quest('guard') !== 'asked')) continue; if (Math.hypot(q.x - p.x, q.y - p.y) < q.r) { if (q.k === 'bee') { this.getBee(q); return; } near = q; label = ({ board: '看告示栏', ring: '捞小鸭摊', shoot: '射击摊', food: '热饮摊', gift: '礼品摊 · 商店', cat: '抱起那只猫', notebook: '捡起笔记本', secret: '……这条小巷里有光？' } as any)[q.k]; } }
     this.prompt.setVisible(!!near).setText(label + '  ·  E');
     if (near && (Phaser.Input.Keyboard.JustDown(this.keys.E) || this.edge('act'))) this.use(near);
   }
@@ -140,7 +140,7 @@ export class Town extends Phaser.Scene {
     const bt = BT(), tok = this.tok; this.busy = true; this.prompt.setVisible(false);
     if (t.lines) { const n = t as Npc; if (!(await this.questTalk(n))) { await bt.say(n.lines[Math.min(n.i, n.lines.length - 1)]); n.i++; } if (n.testimony) { bt.G.testimony = Array.from(new Set([...(bt.G.testimony || []), n.testimony])); bt.save(); if (n.i === 1) bt.UI.toast('记下了证词', n.name); } }
     else if (t.k === 'board') { await bt.say(['sys|【城市小知识】1830 年，世界上第一条城际客运铁路从曼彻斯特开出，起点就是 Liverpool Road 站。', 'sys|【城市传说】冬至最长的夜里，若市政厅钟楼的大钟停止跳动，曼彻斯特将被大雪永远掩埋。', 'yao|钟也会「跳动」？那它就是一个靠时钟信号运行的系统嘛。']); bt.addClue('legend'); t.done = true; }
-    else if (t.k === 'food') { if (quest('busk') === 'asked' && !bt.hasItem('juice')) { await bt.say(['|热饮摊。', 'me|再要一杯热苹果汁，带走。（5 金币）']); if ((bt.G.coins || 0) >= 5) { bt.coins(-5); bt.giveItem('juice'); } else await bt.say(['|……钱不够。去套圈或者找找蜜蜂吧。']); } else { await bt.say(['|热饮摊（无酒精版）。', 'yao|两杯热苹果汁，谢谢。……我请。', 'me|下次我请。', 'yao|那说好了。']); if (!bt.hasItem('cocoa')) bt.giveItem('cocoa'); } }
+    else if (t.k === 'food') { if (quest('busk') === 'asked' && !bt.hasItem('juice')) { await bt.say(['|热饮摊。', 'me|再要一杯热苹果汁，带走。（5 金币）']); if ((bt.G.coins || 0) >= 5) { bt.coins(-5); bt.giveItem('juice'); } else await bt.say(['|……钱不够。去捞小鸭或者找找蜜蜂吧。']); } else { await bt.say(['|热饮摊（无酒精版）。', 'yao|两杯热苹果汁，谢谢。……我请。', 'me|下次我请。', 'yao|那说好了。']); if (!bt.hasItem('cocoa')) bt.giveItem('cocoa'); } }
     else if (t.k === 'gift') { if (!this.giftTalked) { this.giftTalked = true; await bt.say(['|礼品摊上摆满了蜜蜂图案的毛线帽。', 'yao|曼城的蜜蜂到处都是。你要是能找齐藏在城里的八只，我就……请你吃辣椒炒肉。', 'me|那是奖励还是惩罚？']); } if (!bt.alive(tok)) return; this.busy = false; this.openShop('圣诞礼品摊', '「看看吧，都是保暖的好东西。」', [{ k: 'beehat', price: 60 }, { k: 'warmer', price: 50 }, { k: 'candy', price: 10 }, { k: 'cocoa', price: 15 }, { k: 'twinThread', price: 75 }]); return; }
     else if (t.k === 'secret') { if (!quest('secret')) { quest('secret', 1); bt.addAch('shopper'); await bt.say(['|小巷尽头有一扇挂着红灯笼的小门。', '|老陈：……能找到这儿的，都不是普通客人。', '|老陈：钟停之前，我得把这些东西卖给用得上的人。', 'yao|……我开学就住在唐人街旁边，三个月了都不知道有这家店。']); } if (!bt.alive(tok)) return; this.busy = false; this.openShop('老陈的杂货铺', '「冰、火、灯、时间——这里都有一点。」', [{ k: 'sword2', price: 80 }, { k: 'sword3', price: 160, need: 'sword2' }, { k: 'lantern2', price: 70 }, { k: 'keychain', price: 90 }, { k: 'bell', price: 70 }, { k: 'frostRing', price: 90 }, { k: 'emberCharm', price: 90 }, { k: 'glassHeart', price: 120 }]); return; }
     else if (t.k === 'cat') { t.done = true; t.spr.setVisible(false); quest('gran', 'cat'); await bt.say(['|一只橘猫缩在雪堆里，项圈上写着 Biscuit。', 'yao|找到了！快抱回去给奶奶。']); }
@@ -172,99 +172,85 @@ export class Town extends Phaser.Scene {
   async meet() {
     const bt = BT(), tok = this.tok; this.state = 'met'; this.busy = true; this.prompt.setVisible(false);
     await bt.cg('station', '23:48 · Oxford Road 站。末班车刚刚开走，站台上只剩下两个人。'); if (!bt.alive(tok)) return;
-    await bt.say(['yao|你也是来赶末班车的？', 'me|……我看起来像赶上了吗？', 'yao|不像。像刚跑完马拉松，发现终点线被人搬走了。', 'yao|等等——你是 MSc Robotics 的吧？控制课坐第三排那个。', 'me|……你也是第一年？', 'yao|嗯，九月才到。第一个学期、第一个圣诞、第一次错过末班车——今晚全是第一次。', 'yao|我叫 Dream。别问为什么，我爸妈取的。', 'yao|我明早六点的飞机回家。今晚没车了……打车软件说要排一百四十个人。', '|她从口袋里摸出一块怀表看了一眼。表针停在 03:17。', 'yao|……别看，坏了，懒得修。', 'yao|反正也走不了，陪我逛逛圣诞市集？就在东北边。我请你套圈。']);
+    await bt.say(['yao|你也是来赶末班车的？', 'me|……我看起来像赶上了吗？', 'yao|不像。像刚跑完马拉松，发现终点线被人搬走了。', 'yao|等等——你是 MSc Robotics 的吧？控制课坐第三排那个。', 'me|……你也是第一年？', 'yao|嗯，九月才到。第一个学期、第一个圣诞、第一次错过末班车——今晚全是第一次。', 'yao|我叫 Dream。别问为什么，我爸妈取的。', 'yao|我明早六点的飞机回家。今晚没车了……打车软件说要排一百四十个人。', '|她从口袋里摸出一块怀表看了一眼。表针停在 03:17。', 'yao|……别看，坏了，懒得修。', 'yao|反正也走不了，陪我逛逛圣诞市集？就在东北边。我请你捞小鸭。']);
     if (!bt.alive(tok)) return;
-    { const c = await bt.choose(['好啊，反正也走不了。', '……你请客的话。', '先说好，我套圈很菜。']); if (!bt.alive(tok)) return; bt.G.cho = bt.G.cho || {}; bt.G.cho.meet = c; bt.save();
-      await bt.say([['yao|爽快。走！', 'yao|……你这人，第一句话就谈钱。行，我请。', 'yao|没事，我也很菜。菜鸡互啄，公平。'][c]]); if (!bt.alive(tok)) return; } bt.addClue('watch'); bt.addMem('ticket'); this.d.follow = true; this.busy = false; this.setObj('去东北边的圣诞市集，找套圈摊（路上可以和路人聊聊、找找蜜蜂）');
+    { const c = await bt.choose(['好啊，反正也走不了。', '……你请客的话。', '先说好，我捞小鸭很菜。']); if (!bt.alive(tok)) return; bt.G.cho = bt.G.cho || {}; bt.G.cho.meet = c; bt.save();
+      await bt.say([['yao|爽快。走！', 'yao|……你这人，第一句话就谈钱。行，我请。', 'yao|没事，我也很菜。菜鸡互啄，公平。'][c]]); if (!bt.alive(tok)) return; } bt.addClue('watch'); bt.addMem('ticket'); this.d.follow = true; this.busy = false; this.setObj('去东北边的圣诞市集，找捞小鸭的摊位（路上可以和路人聊聊、找找蜜蜂）');
   }
   startMini(m: any) { this.mini = m; this.prompt.setVisible(false); this.obj.setVisible(false); }
   endMini() { this.mini = null; this.obj.setVisible(true); }
   async afterRing(won: string[]) {
     const bt = BT(), tok = this.tok; this.busy = true;
-    await bt.say(['|老板一回头，正好看见 Dream 把最后一个圈直接「放」在了竹圈上。', '|老板：喂！你们俩——', 'yao|跑！', 'me|是你作弊的！', 'yao|是「我们」！多智能体协作！快跑——']);
+    await bt.say(['|老板一回头，正好看见 Dream 伸手把那只金色小鸭直接「请」出了水槽。', '|老板：喂！你们俩——', 'yao|跑！', 'me|是你作弊的！', 'yao|那也是我们一起赢的！快跑——']);
     if (!bt.alive(tok)) return; bt.addMem('ring'); bt.bond && bt.bond(3);
     await bt.fade(1, .5); if (!bt.alive(tok)) return; bt.nextCh(2);
   }
 }
 
-// ================= ring toss: angle, power, spin, wind, ring size =================
+// ================= hook-a-duck: move the hook, dip it on a duck, win the prize on its tag =================
 class RingToss {
-  s: Town; c: Phaser.GameObjects.Container; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; info: Phaser.GameObjects.Text;
-  pegs: { x: number; d: number; v: number; name: string; item: string; won?: boolean; mv?: number }[] = [];
-  aim = 0; spin = 0; power = 0; charging = false; wind = 0; ringsBig = 6; ringsSmall = 0; big = true; phase: 'aim' | 'power' = 'aim'; tm2 = 0; tapQ = false; fly: any = null; turn = 'me'; score = 0; won: string[] = []; dreamTurn = 0; done = false; tm = 0; cheat = false;
+  s: Town; c: Phaser.GameObjects.Container; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; info: Phaser.GameObjects.Text; tags: Phaser.GameObjects.Text[] = [];
+  ducks: { x: number; v: number; name: string; item: string; gold?: boolean; won?: boolean; bob: number }[] = [];
+  hx = 960; dip = 0; tries = 6; score = 0; won: string[] = []; done = false; tm = 0; tapQ = false; tapX = -1; held: any = null; dodge = 0;
   constructor(s: Town) {
     this.s = s; const W = 1920, H = 1080;
     this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(20000);
     this.c.add(s.add.rectangle(0, 0, W, H, 0x2a1a4a).setOrigin(0));
     this.g = s.add.graphics(); this.c.add(this.g);
-    this.t = s.add.text(W / 2, 40, '套圈 · 第一下：箭头摆到想套的那一排时按 J / 空格（手机点「跳」或点屏幕）· 第二下：力度条到合适位置再按一次', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#ffe7b0' }).setOrigin(.5, 0); this.c.add(this.t);
-    this.info = s.add.text(960, 96, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffffff' }).setOrigin(.5, 0); this.c.add(this.info);
-    const P = (x: number, d: number, v: number, name: string, item: string, mv = 0) => this.pegs.push({ x, d, v, name, item, mv });
-    P(-.35, .3, 50, '糖果', 'candy'); P(.05, .3, 50, '热可可券', 'cocoa'); P(.4, .3, 50, '糖果', 'candy');
-    P(-.25, .58, 120, '暖手宝', 'warmer'); P(.15, .58, 150, '白羊座钥匙扣', 'keychain', 1);
-    P(-.4, .86, 300, '小铃铛', 'bell'); P(.0, .86, 400, '竹圈（镇摊之宝）', 'ringmem'); P(.38, .86, 300, '蜜蜂毛线帽', 'beehat');
-    this.wind = 0; this.c.add(s.add.zone(0, 0, W, H).setOrigin(0).setInteractive().on('pointerdown', () => { this.tapQ = true; })); BT().bark('看准箭头，点一下；再看力度，点一下。你先来！');
+    const F = (size: number, color: string) => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: size + 'px', color, stroke: '#1a1030', strokeThickness: 5 });
+    this.t = s.add.text(W / 2, 925, '捞小鸭 · ←→ 移动鱼钩 · J / 空格 放钩（手机：点哪里就在哪里放钩）· 鸭子身上的牌子写着奖品', F(28, '#ffe7b0')).setOrigin(.5, 0); this.c.add(this.t);
+    this.info = s.add.text(960, 985, '', F(32, '#ffffff')).setOrigin(.5, 0); this.c.add(this.info);
+    const D = (name: string, item: string, gold = false) => this.ducks.push({ x: 0, v: 0, name, item, gold, bob: Math.random() * 6 });
+    D('糖果', 'candy'); D('暖手宝', 'warmer'); D('热可可券', 'cocoa'); D('白羊座钥匙扣', 'keychain'); D('金色小鸭（镇摊之宝）', 'ringmem', true); D('小铃铛', 'bell'); D('糖果', 'candy'); D('蜜蜂毛线帽', 'beehat');
+    this.ducks.forEach((d, i) => { d.x = 160 + i * 230; d.v = 150; });
+    for (let i = 0; i < this.ducks.length; i++) { const tx = s.add.text(0, 0, '', F(22, '#ffffff')).setOrigin(.5); this.tags.push(tx); this.c.add(tx); }
+    this.c.add(s.add.zone(0, 0, W, H).setOrigin(0).setInteractive().on('pointerdown', (p: any) => { this.tapQ = true; this.tapX = p.x * (1920 / s.scale.width); }));
+    BT().bark('鸭子会一直游过来。把鱼钩移到想要的那只上面，按 J 放下去就能捞起来。六次机会！');
   }
-  newWind() { this.wind = 0; }
-  proj(x: number, d: number, h = 0) { const sc = 1 - d * .55; return { x: 960 + x * 1300 * sc, y: 900 - d * 620 - h * 260 * sc, sc }; }
   update(dt: number) {
     const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown, bt = BT(); this.tm += dt;
-    for (const p of this.pegs) if (p.mv) p.x = Math.sin(this.tm * 1.3) * .32;
-    // the classic two-tap throw: 1st tap locks the swinging arrow (direction), 2nd tap locks the power bar
-    if (!this.fly && !this.done && this.turn === 'me') {
-      const tap = JD(k.J) || JD(k.SPACE) || this.s.edge('shoot') || this.s.edge('jump') || this.tapQ; this.tapQ = false;
-      if (this.phase === 'aim') { this.aim = Math.sin(this.tm * 1.5); if (tap) { this.phase = 'power'; this.tm2 = 0; bt.AU.sfx('uiSelect'); } }
-      else { this.tm2 += dt; this.power = (1 - Math.cos(this.tm2 * 2.6)) / 2; if (tap) { this.phase = 'aim'; this.throw('me', this.aim * .55, .18 + this.power * .78, 0, true); } }
-    }
-    if (this.fly) {
-      const f = this.fly; f.t += dt / 1.0; const u = Math.min(1, f.t);
-      f.d = f.d0 * u; f.x = f.x0 + (f.ax * f.d) + this.wind * .25 * u + f.sp * .18 * u * u; f.h = Math.sin(u * Math.PI) * .9;
-      if (u >= 1) this.land(f);
+    for (const d of this.ducks) { if (d.won) continue; let v = d.v; if (d.gold && this.dip > 0 && Math.abs(d.x - this.hx) < 220) v = 900; d.x += v * dt; if (d.x > 2000) d.x -= 1920 + 160; }
+    if (this.done) { this.draw(); return; }
+    if (this.dip > 0) { this.dip -= dt; if (this.dip <= .3 && !this.held) this.grab(); if (this.dip <= 0) { this.dip = 0; if (this.held) this.collect(); else if (this.tries <= 0) this.finish(); } }
+    else if (this.tries > 0) {
+      const dir = ((k.D.isDown || k.RIGHT.isDown || bt.held('right')) ? 1 : 0) - ((k.A.isDown || k.LEFT.isDown || bt.held('left')) ? 1 : 0); this.hx = Phaser.Math.Clamp(this.hx + dir * 900 * dt, 120, 1800);
+      const tap = JD(k.J) || JD(k.SPACE) || this.s.edge('shoot') || this.s.edge('jump') || this.tapQ; if (this.tapQ && this.tapX >= 0) this.hx = Phaser.Math.Clamp(this.tapX, 120, 1800); this.tapQ = false; this.tapX = -1;
+      if (tap) { this.dip = .6; this.tries--; bt.AU.sfx('uiSelect'); }
     }
     this.draw();
   }
-  throw(who: string, ax: number, d: number, sp: number, big: boolean) {
-    if (who === 'me') { if (big) this.ringsBig--; else this.ringsSmall--; if (!big && this.ringsSmall <= 0) this.big = true; }
-    this.fly = { who, x0: 0, ax, d0: d, sp, big, t: 0, x: 0, d: 0, h: 0 }; BT().AU.sfx('shoot', .4);
-  }
-  land(f: any) {
-    const bt = BT(); this.fly = null; const tolX = .085, tolD = .075; let hit = null;
-    for (const p of this.pegs) if (!p.won && Math.abs(p.x - f.x) < tolX && Math.abs(p.d - f.d) < tolD) hit = p;
-    if (hit) { hit.won = true; const pts = hit.v * (f.big ? 1 : 2); this.score += pts; this.won.push(hit.item); bt.AU.sfx('perfect', .6); bt.bark(f.who === 'me' ? Phaser.Utils.Array.GetRandom(['可以啊，有点东西。', '套中了！' + hit.name + '！', '手感不错嘛！']) : 'Dream 套中了：' + hit.name + '！'); if (f.who === 'dream' && this.lastMe) { this.score += 100; bt.bark('连续两人都中——组合奖励！'); } }
-    else { bt.AU.sfx('miss', .5); if (f.who === 'me') bt.bark(f.d < .3 ? '力度太小了，多等一会儿再按。' : Phaser.Utils.Array.GetRandom(['差一点点。', '方向偏了——等箭头正对再按。', '不是吧，这都能偏？'])); }
-    if (f.who === 'me') this.lastMe = !!hit;
-    this.newWind();
-    const left = this.ringsBig + this.ringsSmall;
-    if (f.who === 'me') { this.turn = 'dream'; this.s.time.delayedCall(900, () => this.dreamThrow()); }
-    else this.turn = 'me';
-    if (f.who === 'dream' && left <= 0) this.finish();
-  }
-  lastMe = false;
-  dreamThrow() {
-    if (this.ringsBig + this.ringsSmall <= 0 && !this.cheat) { this.cheat = true; BT().bark('看我的——老板转过去了！'); const tgt = this.pegs.find(p => p.item === 'ringmem')!; tgt.won = true; this.won.push('ringmem'); this.s.time.delayedCall(800, () => this.finish()); return; }
-    const free = this.pegs.filter(p => !p.won); const p = Phaser.Utils.Array.GetRandom(free); const err = Math.random() < .45 ? 0 : Phaser.Math.FloatBetween(-.12, .12);
-    this.throw('dream', (p.x - this.wind * .25 + err) / Math.max(.2, p.d), p.d, 0, true); this.fly.ax = (p.x - this.wind * .25 + err) / p.d;
-  }
+  grab() { const bt = BT(); let best: any = null, bd = 80; for (const d of this.ducks) if (!d.won && Math.abs(d.x - this.hx) < bd) { best = d; bd = Math.abs(d.x - this.hx); } if (best && best.gold) { best = null; bt.bark('金色那只一看到鱼钩就溜了！镇摊之宝果然捞不到……'); } if (best) { best.won = true; this.held = best; bt.AU.sfx('pickup', .7); } else if (!this.ducks.some(d => d.gold && Math.abs(d.x - this.hx) < 240)) { bt.AU.sfx('miss', .5); bt.bark(Phaser.Utils.Array.GetRandom(['空的！等鸭子游到鱼钩正下方再按。', '差一点，鸭子刚好游过去了。', '早了一点——看鸭子，不看鱼钩。'])); } }
+  collect() { const bt = BT(), d = this.held; this.held = null; this.score += { candy: 50, cocoa: 60, warmer: 120, keychain: 150, bell: 200, beehat: 200 }[d.item as 'candy'] || 50; this.won.push(d.item); bt.bark(Phaser.Utils.Array.GetRandom(['捞到了：' + d.name + '！', d.name + '！手感不错嘛！', '可以啊，' + d.name + '归你了。'])); if (this.tries <= 0) this.finish(); }
   finish() {
-    if (this.done) return; this.done = true; const bt = BT(); const items = this.won.filter(x => x !== 'ringmem');
-    items.forEach(k => bt.giveItem(k, true)); bt.coins(Math.round(this.score / 20)); if (bt.setDone('manc')) bt.addAch('setmanc');
-    this.s.time.delayedCall(800, () => { this.c.destroy(); this.s.endMini(); this.s.afterRing(this.won); });
+    if (this.done) return; this.done = true; const bt = BT();
+    bt.bark('……看我的——老板转过去了！'); const gold = this.ducks.find(d => d.gold)!; this.s.time.delayedCall(700, () => { gold.won = true; this.won.push('ringmem'); bt.AU.sfx('perfect', .6); });
+    const items = this.won.filter(x => x !== 'ringmem'); items.forEach(k => bt.giveItem(k, true)); bt.coins(Math.round(this.score / 20)); if (bt.setDone('manc')) bt.addAch('setmanc');
+    this.s.time.delayedCall(1700, () => { this.c.destroy(); this.s.endMini(); this.s.afterRing(this.won); });
   }
+  duck(x: number, y: number, s: number, gold: boolean) { const g = this.g; g.fillStyle(0x000000, .15).fillEllipse(x, y + 34 * s, 110 * s, 20 * s);
+    g.fillStyle(gold ? 0xffc21a : 0xffe03a, 1).fillEllipse(x, y + 10 * s, 110 * s, 60 * s); g.fillTriangle(x - 55 * s, y, x - 80 * s, y - 14 * s, x - 48 * s, y + 18 * s);
+    g.fillStyle(gold ? 0xffd860 : 0xffec7a, 1).fillEllipse(x - 6 * s, y + 2 * s, 60 * s, 26 * s); g.fillStyle(gold ? 0xffc21a : 0xffe03a, 1).fillCircle(x + 34 * s, y - 34 * s, 30 * s);
+    g.fillStyle(0xff8a1a, 1).fillEllipse(x + 66 * s, y - 28 * s, 30 * s, 14 * s); g.fillStyle(0x1a1a2a, 1).fillCircle(x + 42 * s, y - 42 * s, 5 * s); g.fillStyle(0xffffff, 1).fillCircle(x + 44 * s, y - 44 * s, 2 * s);
+    if (gold) { g.fillStyle(0xffffff, .9).fillCircle(x - 20 * s, y - 4 * s, 4 * s); g.fillCircle(x + 20 * s, y - 50 * s, 3 * s); } }
   draw() {
-    const g = this.g; g.clear();
-    // booth floor in perspective
-    g.fillStyle(0x6a3a2a, 1).fillPoints([{ x: 200, y: 920 } as any, { x: 1720, y: 920 }, { x: 1300, y: 330 }, { x: 620, y: 330 }], true);
-    for (let i = 0; i < 6; i++) { const a = this.proj(-.6, i / 5), b = this.proj(.6, i / 5); g.lineStyle(3, 0x8a5a3a, 1).lineBetween(a.x, a.y, b.x, b.y); }
-    g.fillStyle(0xff3a4a, 1); for (let i = 0; i < 12; i++) g.fillRect(560 + i * 70, 200, 35, 80); g.fillStyle(0xffffff, 1); for (let i = 0; i < 12; i++) g.fillRect(595 + i * 70, 200, 35, 80);
-    const pegs = [...this.pegs].sort((a, b) => b.d - a.d);
-    for (const p of pegs) { const q = this.proj(p.x, p.d); g.fillStyle(0x3a2a1a, 1).fillRect(q.x - 4 * q.sc, q.y - 60 * q.sc, 8 * q.sc, 60 * q.sc); if (!p.won) { g.fillStyle([0xffd23a, 0x3ac8ff, 0xff8ad8, 0x9aff7a][Math.floor(p.v / 100) % 4], 1).fillRoundedRect(q.x - 34 * q.sc, q.y - 110 * q.sc, 68 * q.sc, 50 * q.sc, 10 * q.sc); } else { g.lineStyle(6 * q.sc, 0xffd47a, 1).strokeEllipse(q.x, q.y - 10 * q.sc, 70 * q.sc, 24 * q.sc); } }
-    // aim line preview
-    if (!this.fly && this.turn === 'me' && !this.done) { const pw = this.phase === 'power' ? this.power : .55; for (let i = 1; i < 14; i++) { const u = i / 14, d = (.18 + pw * .78) * u; const q = this.proj(this.aim * .55 * d, d, Math.sin(u * Math.PI) * .9); g.fillStyle(this.phase === 'aim' ? 0xffffff : 0xffd47a, this.phase === 'aim' ? .35 : .7).fillCircle(q.x, q.y, 6 * q.sc); }
-      const o = this.proj(0, 0); g.lineStyle(10, 0x3ac8ff, 1).lineBetween(o.x, o.y + 40, o.x + this.aim * 260, o.y - 140); g.fillStyle(0x3ac8ff, 1).fillCircle(o.x + this.aim * 260, o.y - 140, 16); }
-    if (this.fly) { const f = this.fly, q = this.proj(f.x, f.d, f.h); g.lineStyle((f.big ? 12 : 8) * q.sc, f.who === 'me' ? 0x3ac8ff : 0xff6a4a, 1).strokeEllipse(q.x, q.y, (f.big ? 90 : 60) * q.sc, (f.big ? 30 : 20) * q.sc); }
-    // wind & power UI
-        g.fillStyle(0x1a1030, 1).fillRect(1760, 300, 60, 600); g.fillStyle(this.phase === 'power' ? 0xffd47a : 0x5a5a7a, 1).fillRect(1760, 900 - 600 * this.power, 60, 600 * this.power); g.lineStyle(3, 0xffffff, .6).strokeRect(1760, 300, 60, 600);
-    this.info.setText(`${this.turn === 'dream' ? 'Dream 在扔……' : this.phase === 'aim' ? '第一下：定方向' : '第二下：定力度（远处的奖品要更大的力）'}    剩余圈 ${this.ringsBig}    得分 ${this.score}`);
+    const g = this.g; g.clear(); this.tags.forEach(t => t.setVisible(false));
+    // stall: striped awning, prize wall, wooden counter, water trough
+    g.fillStyle(0x3a2458, 1).fillRect(0, 160, 1920, 420); for (let i = 0; i < 24; i++) { g.fillStyle(i % 2 ? 0xffffff : 0xff3a4a, 1).fillRect(i * 80, 150, 80, 70); g.fillCircle(i * 80 + 40, 220, 40); }
+    g.fillStyle(0x6a3a2a, 1).fillRect(0, 900, 1920, 180); g.fillStyle(0x8a5a3a, 1).fillRect(0, 900, 1920, 18);
+    g.fillStyle(0x2a6ab8, 1).fillRoundedRect(60, 600, 1800, 300, 40); g.fillStyle(0x4a9ae8, 1).fillRoundedRect(80, 620, 1760, 220, 30);
+    g.lineStyle(4, 0xbfe4ff, .6); for (let i = 0; i < 14; i++) { const x = ((i * 140 + this.tm * 150) % 1900) - 20, y = 660 + (i % 3) * 60; g.lineBetween(x, y, x + 50, y); }
+    // ducks + prize tags
+    this.ducks.forEach((d, i) => { if (d.won && d !== this.held) return; let x = d.x, y = 700 + Math.sin(this.tm * 3 + d.bob) * 6;
+      if (d === this.held) { x = this.hx; y = 640 - (.3 - Math.max(0, this.dip)) / .3 * 260; }
+      this.duck(x, y, 1, !!d.gold); const tg = this.tags[i]; tg.setPosition(x, y + 74).setText(d.name).setColor(d.gold ? '#ffd23a' : '#ffffff').setVisible(true); });
+    // rod and hook
+    const depth = this.dip > 0 ? Math.sin(Math.min(1, (.6 - this.dip) / .3) * Math.PI / 2) : 0, hy = 380 + depth * 280 - (this.held ? 260 * (1 - Math.max(0, this.dip) / .3) : 0);
+    g.fillStyle(0x8a5a3a, 1).fillRect(this.hx - 220, 300, 230, 14); g.lineStyle(3, 0xffffff, .9).lineBetween(this.hx, 314, this.hx, hy);
+    g.lineStyle(8, 0xdfe8ff, 1).beginPath(); g.arc(this.hx - 14, hy + 6, 14, 0, Math.PI, false); g.strokePath(); g.lineBetween(this.hx, hy - 10, this.hx, hy + 6);
+    if (this.dip <= 0 && !this.done && this.tries > 0) { g.lineStyle(3, 0xffe066, .7); for (let y = hy + 30; y < 680; y += 26) g.lineBetween(this.hx, y, this.hx, y + 12); }
+    // tries
+    for (let i = 0; i < 6; i++) { g.fillStyle(i < this.tries ? 0xffe066 : 0x4a3a6a, 1).fillCircle(80 + i * 46, 980, 16); }
+    this.info.setText(this.done ? '' : `剩余 ${this.tries} 次    得分 ${this.score}    已捞到 ${this.won.length}`);
   }
 }
 

@@ -34,7 +34,7 @@ export class Rooftop extends Phaser.Scene {
     const sty = (s: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: '#1a1030', strokeThickness: 6 });
     this.hud.t = this.add.text(40, 40, '', sty(28)).setScrollFactor(0).setDepth(100); this.hud.pop = this.add.text(960, 260, '', { ...sty(56, '#ffe7b0'), fontStyle: '700' }).setOrigin(.5).setScrollFactor(0).setDepth(100).setAlpha(0); this.hud.g = this.add.graphics().setScrollFactor(0).setDepth(99);
     { const n = new Night(this, 'snow'); n.rt.fillColor = 0x8a8ad0; for (const q of this.plats) for (let x = q.x + 60; x < q.x + q.w - 40; x += 240) n.add(x, q.y + 110, 120, 0xffc070, .3); for (const h of this.hooks) n.add(h.x, h.y, 140, 0xffd47a, .6); }
-    this.duo = new DuoHud(this, '冰桥', '托举 · 融冰', 2.4, 3.2); this.shards = [[1200, 520], [3650, 300], [6250, 400], [10150, 560], [14200, 380]].map(([x, y]) => ({ x, y, got: false })); this.shardN = 0; this.stuckT = 0;
+    this.duo = new DuoHud(this, '冰桥', '托举 · 融冰', 2.4, 3.2); this.duo.t1.setText('Q  冰桥'); this.shards = [[1200, 520], [3650, 300], [6250, 400], [10150, 560], [14200, 380]].map(([x, y]) => ({ x, y, got: false })); this.shardN = 0; this.stuckT = 0;
     bt.AU.play('run', 1); bt.AU.wind(.35); this.intro();
   }
   build() {
@@ -99,15 +99,15 @@ export class Rooftop extends Phaser.Scene {
     const plat = p.g ? this.plats.find(q => !q.broken && p.x > q.x - 10 && p.x < q.x + q.w + 10 && Math.abs(p.y - q.y) < 3) : null;
     const fric = plat?.t === 'metal' ? .25 : plat?.t === 'ice' ? .1 : 1;
     const maxV = 560 * this.mom; const wind = this.winds.find(w => p.x > w.x0 && p.x < w.x1);
-    if (p.slide > 0) { p.slide -= dt; p.vx *= (1 - .3 * dt); }
+    if (p.slide > 0) { p.slide -= dt; p.vx = Math.max(p.vx * (1 - .3 * dt), 460 * ax); if (p.g && this.pipes.some(q => p.x > q.x - 90 && p.x < q.x + 70 && Math.abs(p.y - q.y) < 4)) p.slide = Math.max(p.slide, .12); }
     else if (p.g) p.vx += (ax * maxV - p.vx) * Math.min(1, dt * 8 * fric); else p.vx += (ax * maxV - p.vx) * Math.min(1, dt * 3);
     if (wind) p.vx += wind.f * dt * (p.y < 700 ? 1.4 : .5);
-    if (p.g && D && p.slide <= 0) { p.slide = .55; p.vx *= 1.12; bt.AU.sfx('dash', .4); }
+    if (p.g && D && p.slide <= 0) { p.slide = .8; p.vx = Math.max(p.vx * 1.12, 560); bt.AU.sfx('dash', .4); }
     // walls
     p.wall = 0; for (const w of this.walls) if (Math.abs(p.x - w.x) < 52 && p.y > w.y && p.y - 60 < w.y + w.h) { if (p.y > w.y + 8) { p.wall = p.x < w.x ? 1 : -1; p.x = w.x - p.wall * 52; if (p.vx * p.wall > 0) p.vx = 0; } }
     if (jump) { if (p.g) { p.vy = -900; p.g = false; bt.AU.sfx('jump'); } else if (this.dj > 0) { this.dj = 0; p.vy = -900; this.dash = 1; reaction(this, p.x, p.y - 40, 'Dream 托举', '#ffb060', 30); bt.AU.sfx('dash', .5); } }
     if (!p.g && dashK && this.dash > 0) { this.dash = 0; p.vx = p.face * 1100; p.vy = Math.min(p.vy, -80); bt.AU.sfx('dash', .6); }
-    else if (p.g && dashK && p.slide <= 0) { p.slide = .55; p.vx = Math.max(p.vx, 640); bt.AU.sfx('dash', .5); }
+    else if (p.g && dashK && p.slide <= 0) { p.slide = .8; p.vx = Math.max(p.vx, 640); bt.AU.sfx('dash', .5); }
     if (!p.g && p.wall && p.vy > 0) p.vy = Math.min(p.vy, 260);
     p.vy += G * dt; const prevY = p.y; p.x += p.vx * dt; p.y += p.vy * dt;
     const land = p.vy >= 0 ? this.ground(p.x, p.y, prevY) : null;
@@ -118,7 +118,7 @@ export class Rooftop extends Phaser.Scene {
     for (const w of this.iceWalls) if (!w.melted && p.x > w.x - 380) { w.melted = true; bt.AU.sfx('boom', .5); this.cameras.main.flash(200, 255, 170, 90); reaction(this, w.x, w.y - 200, '融化', '#ffb060'); bt.bark('冰墙交给我——'); }
     for (const w of this.iceWalls) if (!w.melted) { if (p.x > w.x - 60 && p.x < w.x + 20 && p.y > w.y - 320) { p.x = w.x - 60; p.vx = 0; } if (Math.abs(p.x - w.x) < 160) { this.stuckT += dt; if (this.stuckT > 1.5) { this.stuckT = -6; bt.bark('冰墙！按 E——我来烧开它！'); } } }
     // pipes need a slide
-    for (const q of this.pipes) if (Math.abs(p.x - q.x) < 64 && p.y > q.y - 1300 && p.y <= q.y + 2 && p.slide <= 0) { p.x = q.x - 66; p.vx = -260; this.mom = Math.max(1, this.mom - .15); this.combo = 0; bt.AU.sfx('hit', .4); this.cameras.main.shake(120, .004); this.pop('撞到招牌了！按 ↓ 或 K 滑铲', '#ff9a8a'); this.tip('pipe' + q.x, '招牌太高跳不过去——在它前面按 ↓ 或 K 滑铲，从下面钻过去！'); }
+    for (const q of this.pipes) if (Math.abs(p.x - q.x) < 64 && p.y > q.y - 1300 && p.y <= q.y + 2 && p.slide <= 0) { p.x = q.x - 66; p.vx = 0; this.bw = Math.min(this.bw, p.x - 900); this.mom = Math.max(1, this.mom - .15); this.combo = 0; bt.AU.sfx('hit', .4); this.cameras.main.shake(120, .004); this.pop('撞到招牌了！按 ↓ 或 K 滑铲', '#ff9a8a'); this.tip('pipe' + q.x, '招牌太高跳不过去——在它前面按 ↓ 或 K 滑铲，从下面钻过去！'); }
     if (p.slide > 0 && this.pipes.some(q => Math.abs(p.x - q.x) < 40 && Math.abs(p.y - q.y) < 4) && !this.slidOk) { this.slidOk = true; this.pop('滑铲通过！', '#9aff7a'); this.mom = Math.min(1.7, this.mom + .08); this.time.delayedCall(500, () => this.slidOk = false); }
     this.after(dt);
   }
