@@ -12,7 +12,7 @@ function chapterCheckpoint(n){const c=G.chSnap;if(c&&c.n===n){for(const k of SNA
 // volume sliders (title + pause): one setting, saved with the game
 function syncVol(){const v=G.vol||{m:1,s:1};document.querySelectorAll('.volM').forEach(i=>i.value=Math.round(v.m*100));document.querySelectorAll('.volS').forEach(i=>i.value=Math.round(v.s*100));document.querySelectorAll('.volMv').forEach(e=>e.textContent=Math.round(v.m*100));document.querySelectorAll('.volSv').forEach(e=>e.textContent=Math.round(v.s*100));document.querySelectorAll('#setPanel .lang').forEach(b=>b.classList.toggle('on',(b.dataset.l==='en')===!!window.__EN))}
 function openSettings(){syncVol();$('#setPanel').hidden=false;AU.sfx('page',.6)}
-document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;if(t.closest('#bSet')||t.closest('#pSet'))openSettings();else if(t.closest('#setClose'))$('#setPanel').hidden=true;else{const b=t.closest('#setPanel .lang');if(b){const en=b.dataset.l==='en';if(en===!!window.__EN)return;try{localStorage.setItem('snowLang',en?'en':'zh')}catch(_){};save();location.reload()}}});
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;if(t.closest('#bSet')||t.closest('#pSet')||t.closest('#bLang'))openSettings();else if(t.closest('#setClose'))$('#setPanel').hidden=true;else{const b=t.closest('#setPanel .lang');if(b){const en=b.dataset.l==='en';if(en===!!window.__EN)return;try{localStorage.setItem('snowLang',en?'en':'zh')}catch(_){};save();location.reload()}}});
 document.addEventListener('input',e=>{const t=e.target;if(!t.classList)return;if(t.classList.contains('volM')){AU.init();AU.setVol('m',t.value/100);syncVol()}else if(t.classList.contains('volS')){AU.init();AU.setVol('s',t.value/100);syncVol();AU.sfx&&AU.sfx('uiHover')}});setTimeout(syncVol,0);
 // ===== the whole run is a two-hour game (pausing stops the clock); when it runs out we go straight to the ending =====
 const RUN_LIMIT=7200;let rcT=0;
@@ -45,7 +45,7 @@ function buildMenu(){const cont=$('#bCont');
  $('#bModes').hidden=!G.done;$('#bModes').onclick=()=>{AU.init();openModes()};$('#modesClose').onclick=()=>{$('#modes').hidden=true};$('#bQuiz').hidden=!G.done;$('#bQuiz').onclick=async()=>{AU.init();$('#menu').hidden=true;await runQuiz(false);$('#menu').hidden=false};
  $('#bAlbum').hidden=!G.done;$('#bAlbum').onclick=()=>{AU.init();openAlbum(true)};
  $('#bBoard').onclick=showBoard;$('#bBoard').hidden=false;$('#bBoard').textContent=G.done?'排行榜':'排行榜 · 礼物';$('#lbClose').onclick=()=>{$('#lbPanel').hidden=true;if(S&&S.ended){S.ended=false;toTitle()}};
- $('#menu .en').textContent=G.done?'Some dreams are worth remembering. · 有些梦，值得被记住。':'Before the Snow Melts';
+ $('#menu .en').textContent=G.done?'Some dreams are worth remembering. · \u6709\u4e9b\u68a6\uff0c\u503c\u5f97\u88ab\u8bb0\u4f4f\u3002':(window.__EN?'\u5728\u96ea\u878d\u5316\u4e4b\u524d':'Before the Snow Melts');
  $('#bMusic').onclick=()=>{buildMusic();$('#mpanel').hidden=false};$('#mClose').onclick=()=>{$('#mpanel').hidden=true};
  document.querySelectorAll('#pick .opts button').forEach(b=>{const g=b.dataset.g,c=b.querySelector('canvas'),cg=c.getContext('2d');c.width=64;c.height=96;cg.setTransform(4,0,0,4,0,0);cg.clearRect(0,0,16,24);const old=ctx;ctx=cg;drawChar('me',8,23,{face:1,st:'idle',g});ctx=old;b.onclick=()=>pickGender(g)});
  $('#bMusic').hidden=!G.done}
