@@ -5,6 +5,7 @@ import Phaser from 'phaser';
 import { punch, impact, edgeFlash, slowmo } from '../fx';
 import { vfx, vfxFor } from '../vfx';
 import { offer, SIDE_COL, SIDE_NAME, Skill, SKILLS } from '../skills';
+import { ruleCard } from '../core';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080, WL = 112, WT = 150, DOOR = 220;
@@ -33,7 +34,7 @@ export class Undercroft extends Phaser.Scene {
   keys: any; ctrlD = false; swapCd = 0; ctlMark: any; posCd = 0; chainN = 0; chainT = 0; grabCd = 22; caughtTx: any; tactic = 0; healCd = 0; interceptCd = 0; pending = 0; prevHeld: Record<string, boolean> = {}; dark!: Phaser.GameObjects.RenderTexture; lightImg!: Phaser.GameObjects.Image; hud: any = {}; layer!: Phaser.GameObjects.Container; torches: { x: number; y: number }[] = []; tok = 0; kills = 0; bossFoe: Foe | null = null; deaths = 0;
 
   create() {
-    const bt = BT(); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 走 · <b>J</b> 冰霜剑 · <b>K</b> 冲刺 · <b>空格</b> 弹反 · <b>L</b> 雪球 · <b>E</b> Dream 的火 · <b>Q</b> 合击 · <b>C</b> 换人 · <b>V</b> 换位'); this.tok = bt.tok();
+    const bt = BT(); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 走 · <b>J</b> 砍 · <b>K</b> 闪避 · <b>E</b> Dream 放火 · （进阶：<b>空格</b> 弹反 · <b>L</b> 雪球 · <b>Q</b> 合击）'); this.tok = bt.tok();
     this.rooms.clear(); this.skills.clear(); this.foes = []; this.shots = []; this.obst = []; this.frostZones = [];
     Object.assign(this, { hp: 5, maxHp: 5, emberUsed: false, fireG: 0, jointG: 0, style: 0, combo: 0, busy: true, picking: false, kills: 0, deaths: 0, bossFoe: null, _fg: undefined, _jg: undefined });
     const lv = bt.G.skillLv || {}; (bt.G.skills || []).forEach((k: string) => this.skills.set(k, lv[k] || 1)); // skills learned earlier carry over, with their levels
@@ -74,7 +75,7 @@ export class Undercroft extends Phaser.Scene {
     await bt.card('CHAPTER 07', '钟楼地下', 'The Frozen Undercroft', 2.8); if (!bt.alive(tok)) return;
     await bt.say(['|市政厅地下的检修隧道。砖墙上结满了霜，空气里有齿轮转动的回声。', 'yao|这里以前是维多利亚时代的锅炉房……现在全冻住了。', 'yao|我提灯，你开路。别离我太远——灯照不到的地方，什么都可能有。', 'me|你手心那团火，还在吗？', 'yao|在。好像……比刚才更热了。']);
     if (!bt.alive(tok)) return;
-    bt.hint('打法：先用冰霜剑 / 雪球把敌人冻住，再按 E 让 Dream 烧——「融化」伤害最高。按键都在右上角。', 12);
+    await ruleCard('undercroft', ['你操作的是戴蓝围巾的自己。Dream（红围巾、拿着灯）会自己跟着你打，不用管她。', '只要记住三个键：J 砍（按住蓄力重击），K 闪避，E 让 Dream 放火。', '冰 + 火 = 「融化」：先砍几下，敌人身上变蓝（被冻住），这时按 E 让 Dream 烧，伤害最高。', '清完一个房间，门才会开；跟着带 ★ 的门走到守卫房。其他键（空格弹反、Q 合击……）都是加分项，不会也能通关。']); if (!bt.alive(tok)) return;
     this.busy = false;
   }
 
@@ -463,7 +464,7 @@ export class Undercroft extends Phaser.Scene {
     if (f.hp <= 0) this.kill(f);
   }
   addFrost(f: Foe, n: number) { if (f.frozen > 0 || f.elite === 'frostclad') return; f.frost += n; if (f.frost >= (f.boss ? 10 : 3) - (this.buff.frostNeed || 0)) { f.frost = 0; f.frozen = (f.boss ? 2.2 : 2.6) * (this.buff.ice ? 1.5 : 1); f.stun = Math.max(f.stun, f.frozen); this.pop(f.x, f.y - f.r - 50, '冻结', '#bfe8ff', 34); BT().AU.sfx('block', .5); } }
-  react(f: Foe, name: string, col: number, style: number) {
+  react(f: Foe, name: string, col: number, style: number) { this.explain(name);
     { const k = vfxFor(name); vfx(this, k || 'spark', f.x, f.y - 40, 1.1, f.y + 80); }
     // 元素连锁: reactions landed within 2.5 s of each other stack — each link hurts more, the third sets off 冰火交融
     this.chainN++; this.chainT = 2.5; const n = this.chainN;
@@ -676,7 +677,9 @@ export class Undercroft extends Phaser.Scene {
   bond(n: number) { BT().bond(n); }
   addStyle(n: number, label: string) { this.style += n; if (label) this.pop(this.p.x, this.p.y - 140, label, '#ffe7b0', 30); }
   rankIdx() { let i = 0; for (let k = 0; k < RANK_AT.length; k++) if (this.style >= RANK_AT[k]) i = k; if (i > this.best) this.best = i; return i; }
-  pop(x: number, y: number, t: string, col: string, size: number) { const tx = this.add.text(x, y, t, { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: size + 'px', fontStyle: '700', color: col, stroke: '#0a0c18', strokeThickness: 6 }).setOrigin(.5).setDepth(6000); this.tweens.add({ targets: tx, y: y - 60, alpha: 0, duration: 800, ease: 'Cubic.easeOut', onComplete: () => tx.destroy() }); }
+  popSeen = new Set<string>(); tagMe: any = null; tagDr: any = null;
+  explain(t: string) { const EXP: [string, string][] = [['破防', '它的防御被打破了——接下来几秒打它伤害更高！'], ['霸体', '它现在打不断：别硬砍，按 K 躲开，等它出完招。'], ['打断', '打断了它的招——在敌人蓄力时砍它就能打断。'], ['弹反', '弹反：敌人攻击快打到你时按空格，能把攻击弹回去。'], ['冻结', '变蓝 = 被冻住了。现在按 E，我来烧它！'], ['融化', '冰被火烧 = 融化，伤害翻好几倍。'], ['碎冰', '冻住的敌人吃你的重击（按住 J）会碎冰，也很痛。'], ['蒸汽', '火 + 冰 = 蒸汽，会烫到旁边的敌人。'], ['元素连锁', '冻、烧、再冻……连着来伤害会越来越高。'], ['冰火交融', '你的冰和我的火同时打中，额外伤害！']]; for (const [k, e] of EXP) if (t.includes(k) && !this.popSeen.has(k)) { this.popSeen.add(k); BT().bark(e); break; } }
+  pop(x: number, y: number, t: string, col: string, size: number) { this.explain(t); const tx = this.add.text(x, y, t, { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: size + 'px', fontStyle: '700', color: col, stroke: '#0a0c18', strokeThickness: 6 }).setOrigin(.5).setDepth(6000); this.tweens.add({ targets: tx, y: y - 60, alpha: 0, duration: 800, ease: 'Cubic.easeOut', onComplete: () => tx.destroy() }); }
   burst(x: number, y: number, col: number, n: number) { const e = this.add.particles(x, y, 'spark', { speed: { min: 120, max: 420 }, lifespan: { min: 300, max: 700 }, scale: { start: 1.2, end: 0 }, tint: col, blendMode: 'ADD', emitting: false }).setDepth(4600); e.explode(n); this.time.delayedCall(800, () => e.destroy()); }
   line(x1: number, y1: number, x2: number, y2: number, col: number) { const g = this.add.graphics().setDepth(4400).setBlendMode(Phaser.BlendModes.ADD); g.lineStyle(10, col, .8); g.lineBetween(x1, y1, x2, y2); this.tweens.add({ targets: g, alpha: 0, duration: 350, onComplete: () => g.destroy() }); }
 
@@ -699,6 +702,8 @@ export class Undercroft extends Phaser.Scene {
     const flick = this.inv > 0 && Math.floor(this.inv * 14) % 2 === 0; p.spr.setPosition(p.x, p.y + Math.sin(t * 10) * (Math.hypot(...this.axis()) ? 3 : 0)).setDepth(p.y).setAlpha(flick ? .4 : 1).setFlipX(p.fx < 0);
     { const o = this.ctrlD ? d : p; this.ctlMark.setPosition(o.x, o.y - 125 + Math.sin(t * 6) * 6).setColor(this.ctrlD ? '#ffb070' : '#9fd8ff').setVisible(!this.busy); }
     p.ring.setPosition(p.x, p.y - 40).setDepth(p.y + 1); p.shieldFx.setPosition(p.x, p.y - 40).setDepth(p.y + 2);
+    if (!this.tagMe) { const st = { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '22px', color: '#bfe8ff', stroke: '#05070f', strokeThickness: 5 }; this.tagMe = this.add.text(0, 0, '你（你在操作）', st).setOrigin(.5); this.tagDr = this.add.text(0, 0, 'Dream（自动跟着打）', { ...st, color: '#ffc8a0' }).setOrigin(.5); }
+    this.tagMe.setPosition(p.x, p.y - 200).setDepth(9000).setText(this.ctrlD ? '你（自动）' : '你（你在操作）'); this.tagDr.setPosition(d.x, d.y - 200).setDepth(9000).setText(this.ctrlD ? 'Dream（你在操作）' : 'Dream（自动跟着打）');
     d.spr.setPosition(d.x, d.y + Math.sin(t * 6) * 2).setDepth(d.y).setFlipX(this.ctrlD ? (d.fx || 0) < 0 : p.x < d.x); d.lan.setPosition(d.x + (p.x < d.x ? -30 : 30), d.y - 50 + Math.sin(t * 3) * 3).setDepth(d.y + 1);
     for (const f of this.foes) { if (f.dead) continue; const wob = f.boss ? 0 : Math.sin(t * 4 + f.x) * 4; f.spr.setPosition(f.x, f.y + wob).setDepth(f.boss ? 10 : f.y);
       f.spr.setTint(f.hurt > 0 ? 0xffffff : f.frozen > 0 ? 0x8fd8ff : f.broken > 0 ? 0xffe08a : f.burn > 0 ? 0xffb090 : f.wind > 0 ? (Math.floor(t * 20) % 2 ? 0xff7a7a : 0xffffff) : f.kind === 'knight' ? 0xb8d8ff : 0xffffff); }

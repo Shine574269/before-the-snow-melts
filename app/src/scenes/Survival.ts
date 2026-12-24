@@ -13,7 +13,7 @@ export class Survival extends Phaser.Scene {
   tok = 0; duo: any; p: any; keys: any; solid: { x: number; y: number; w: number; h: number }[] = []; temp = 100; fuel = 70; hp = 5; lightK = 1; lamp = true; shelters: any[] = []; shops: any[] = []; lamps: any[] = []; mons: Mon[] = []; prints: any[] = []; dark!: Phaser.GameObjects.RenderTexture; light!: Phaser.GameObjects.Image; hud: any = {}; busy = true; phase = 0; wind = 0; snow!: Phaser.GameObjects.Graphics; flakes: any[] = []; prevHeld: Record<string, boolean> = {}; inv = 0; panel: Phaser.GameObjects.Container | null = null; ended = false; tips = new Set<string>();
 
   create() {
-    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: null, shoot: '冰', dash: '火', act: '互动', throw: '开关灯', finisher: null, tactic: '技能', swap: null, swappos: '制作台' }); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 走 · <b>J</b> 冰 · <b>K</b> 火 · <b>F</b> 开关灯 · <b>E</b> 互动 · <b>V</b> 制作台 · <b>C</b> 技能'); this.tok = bt.tok(); makeTownTextures(this);
+    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: null, shoot: '冰', dash: '火', act: '互动', throw: '开关灯', finisher: null, tactic: '技能', swap: null, swappos: '制作台' }); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 走 · <b>J</b> 冰封怪物 · <b>K</b> 烧灯取暖 · <b>E</b> 搜店 / 互动 · <b>F</b> 开关灯 · （进阶：<b>V</b> 制作 · <b>C</b> 技能）'); this.tok = bt.tok(); makeTownTextures(this);
     Object.assign(this, { temp: 100, fuel: 70, hp: 5, lamp: true, solid: [], shelters: [], shops: [], lamps: [], mons: [], prints: [], busy: true, phase: 0, panel: null, ended: false }); this.tips.clear();
     { const jm = BT().jr ? BT().jr.mods() : { warm: 80, hp: 0, light: 1 }; this.temp = Math.round(45 + jm.warm * .55); this.hp = Math.max(2, 5 + jm.hp); this.lightK = jm.light; } // the night so far: how warm you arrived, how much battery is left
     this.cameras.main.setBounds(0, 0, WW, WH).setBackgroundColor('#c8d4ee');
@@ -198,6 +198,17 @@ export class Survival extends Phaser.Scene {
     const g = this.hud.g; g.clear(); const bar = (y: number, v: number, c: number) => { g.fillStyle(0x10141f, .8).fillRect(40, y, 360, 18); g.fillStyle(c, 1).fillRect(40, y, 360 * v, 18); };
     bar(50, this.temp / 100, this.temp < 30 ? 0x6ab8ff : 0xffb060); bar(100, this.fuel / 100, 0xffd47a); bar(150, this.hp / 5, 0xff6a7a);
     this.hud.t.setText(`        体温 ${Math.round(this.temp)}\n        灯油 ${Math.round(this.fuel)}${this.lamp ? '' : '（灯已关）'}\n        生命 ${this.hp}/5`).setPosition(400, 40);
+    // where to go: an arrow next to you pointing at the clock tower, and one line saying what matters right now
+    { const ang2 = Math.atan2(TOWER.y - p.y, TOWER.x - p.x), dist = Math.hypot(TOWER.x - p.x, TOWER.y - p.y); const cam = this.cameras.main, sx = p.x - cam.scrollX, sy = p.y - cam.scrollY - 60;
+      if (dist > 500 && !this.busy) { const ax = sx + Math.cos(ang2) * 170, ay = sy + Math.sin(ang2) * 170; g.fillStyle(0xffd47a, .9).fillTriangle(ax + Math.cos(ang2) * 26, ay + Math.sin(ang2) * 26, ax + Math.cos(ang2 + 2.4) * 20, ay + Math.sin(ang2 + 2.4) * 20, ax + Math.cos(ang2 - 2.4) * 20, ay + Math.sin(ang2 - 2.4) * 20); }
+      if (!this.hud.goal) { this.hud.goal = this.add.text(960, 1040, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#ffe7b0', stroke: '#05070f', strokeThickness: 6, align: 'center' }).setOrigin(.5, 1).setScrollFactor(0).setDepth(7001); }
+      const near = (arr: any[], r: number) => arr.some((q: any) => Math.hypot(q.x - p.x, q.y - p.y) < r);
+      let tip = '目标：去市政厅钟楼——跟着你身边的黄色箭头走（还有 ' + Math.round(dist / 10) + ' 米）';
+      if (this.temp < 40) tip = '体温很低！去最近的避风处（有橘色火光的棚子）站一会儿就会回暖';
+      else if (this.fuel < 8 && this.lamp) tip = '灯油快没了：按 F 先关灯省油，路边的小店按住 E 能搜到灯油';
+      else if (this.mons.some((m: any) => !m.dead && Math.hypot(m.x - p.x, m.y - p.y) < 360)) tip = '有东西靠近了！按 J 冰封它（会掉一点体温），或者开着灯别让它靠太近';
+      else if (near(this.shops, 200)) tip = '这是一家废弃小店：站在门口按住 E 搜材料（灯油、暖宝宝、药）';
+      this.hud.goal.setText(this.busy ? '' : tip); }
     // compass: wind and the clock tower
     const ang = Math.atan2(TOWER.y - p.y, TOWER.x - p.x); g.fillStyle(0x10141f, .7).fillCircle(1820, 100, 60); g.lineStyle(5, 0xffd47a, .45).lineBetween(1820, 100, 1820 + Math.cos(ang) * 50, 100 + Math.sin(ang) * 50); g.fillStyle(0xffffff, .8).fillCircle(1820 - this.wind * 40, 100, 6);
   }

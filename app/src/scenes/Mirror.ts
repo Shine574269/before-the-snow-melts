@@ -36,7 +36,7 @@ export class Mirror extends Phaser.Scene {
     this.ds = this.add.image(0, 0, 'tDream').setOrigin(.5, .85).setScale(.75).setDepth(10).setFlipX(true);
     this.es = this.add.image(0, 0, bt.G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .85).setScale(.75).setDepth(9).setAlpha(.45).setTint(0x9fd8ff).setVisible(false);
     this.hud = this.add.text(60, 30, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#ffe7b0', align: 'left', wordWrap: { width: 1120 } }).setOrigin(0, 0).setDepth(20);
-    this.guideT = this.add.text(960, 1068, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#bfe8ff', stroke: '#140c2a', strokeThickness: 7, align: 'center' }).setOrigin(.5, 1).setDepth(29);
+    this.guideT = this.add.text(960, 1072, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '24px', color: '#bfe8ff', stroke: '#140c2a', strokeThickness: 7, align: 'center' }).setOrigin(.5, 1).setDepth(29);
     this.hintT = this.add.text(960, 1068, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffd47a', stroke: '#140c2a', strokeThickness: 7, align: 'center' }).setOrigin(.5, 1).setDepth(30);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,E,Z,R', false);
     bt.AU.play('mirror', 1); this.start();
@@ -132,8 +132,11 @@ export class Mirror extends Phaser.Scene {
   }
   // live hint: once H is pressed, the remaining moves stay on screen and are recomputed after every move you make
   hintOn = false; hintSeq: string[] = []; hintT!: Phaser.GameObjects.Text; guideT!: Phaser.GameObjects.Text;
-  guide() { if (!this.guideT) return; if (this.busy || this.hintOn || this.L.rule !== 'echo') { this.guideT.setText(''); return; }
-    const t = this.latched ? '第 4 步：门开了！两个人都走到圆圈终点。' : this.echo ? '第 3 步：「过去的你」会重走刚才的路，停在那块机关上。现在你去另一块橙色机关，同时让 Dream 也站上她那边的机关——三块一起踩住，门就开了。' : this.rec.on ? '第 2 步：正在录制……走到左边任意一块橙色机关上，站上去以后再按 E，时间会倒回。' : '第 1 步：左边有两块橙色机关，你一个人踩不全。按 E 开始录制你的动作。';
+  guide() { if (!this.guideT) return; if (this.busy || this.hintOn) { this.guideT.setText(''); return; }
+    const RULE: Record<string, string> = { sync: '你和 Dream 一起动：你往哪走，她也往哪走。两个人都站到圆圈上就过关。', switch: '按空格切换你在操作谁，另一个人站着不动。两个人都站到圆圈上就过关。', elem: '按空格切换操作谁。你踩到冰机关，Dream 那边的水会冻成路；Dream 的火会烧掉你这边的冰墙。' };
+    if (this.L.rule !== 'echo') { this.guideT.setText(RULE[this.L.rule] || ''); return; }
+    const both = '（这一层你和 Dream 一起动：你往哪走，她也往哪走）\n';
+    const t = both + (this.latched ? '第 4 步：门开了！两个人都走到圆圈终点。' : this.echo ? '第 3 步：「过去的你」会重走刚才的路，停在那块机关上。现在你去另一块橙色机关，同时让 Dream 也站上她那边的机关——三块一起踩住，门就开了。' : this.rec.on ? '第 2 步：正在录制……走到左边任意一块橙色机关上，站上去以后再按 E，时间会倒回。' : '第 1 步：左边有两块橙色机关，你一个人踩不全。按 E 开始录制你的动作。');
     this.guideT.setText(t); }
   hintNow() { if (this.busy) return null; this.hintOn = true; this.recalcHint(); return this.hintSeq.length ? '提示已打开：照着屏幕下方的按键走，每走一步都会按你现在的位置重新算。' : '从这里没有算出走法，按 R 重来这一层再试。'; }
   recalcHint() { this.hintSeq = (this.L.rule === 'echo' ? this.solveEchoFrom() : this.solve()) || []; this.showHint(); }
