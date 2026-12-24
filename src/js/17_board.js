@@ -12,7 +12,13 @@ function runScore(){const r=G.run||{play:0,perf:0,joints:0},mem=G.mem.length,fai
  return{parts,total:Math.max(0,parts.reduce((a,p)=>a+p[1],0)),mins:Math.round(r.play/60)}}
 function lbLoadLocal(){try{BOARD.local=JSON.parse(localStorage.getItem('btsm-lb')||'[]')}catch(e){BOARD.local=[]}}
 function lbSaveLocal(){try{localStorage.setItem('btsm-lb',JSON.stringify(BOARD.local.slice(0,20)))}catch(e){}}
+// GitHub Pages build: a shared board kept in Dream's Google Sheet (Apps Script web app, tools/leaderboard.gs)
+const SHEET_URL='https://script.google.com/macros/s/AKfycbwn3pQwjbcafYPGYYFbiBeoEhEg-nwpEHXnexpQLFh77hbKrf_u0rBvoiw0zh65z9tQ/exec';
+function sheetUid(){let u='';try{u=localStorage.getItem('btsm-uid')||''}catch(e){}if(!u){u='p'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);try{localStorage.setItem('btsm-uid',u)}catch(e){}}return u}
+function sheetRows(list){const by={};for(const r of list||[]){if(!r||!r.id)continue;const o=by[r.id]||(by[r.id]={id:String(r.id),name:String(r.name||''),d:{}});o.name=String(r.name||o.name);o.d[r.diff]={score:+r.score||0,mins:+r.mins||0,mem:+r.mem||0,fails:+r.fails||0,at:+r.at||0}}return Object.values(by)}
+async function sheetLoad(q){const r=await fetch(SHEET_URL+'?'+(q||'a=list'),{redirect:'follow'});const j=await r.json();if(!j||!j.ok)throw new Error('sheet');BOARD.rows=sheetRows(j.rows);BOARD.live=true;renderBoard()}
 async function boardInit(){lbLoadLocal();renderBoard();
+ if((!window.claude||!window.claude.use)&&SHEET_URL){BOARD.sheet=true;BOARD.uid=sheetUid();try{await sheetLoad()}catch(e){BOARD.live=false}return}
  if(!window.claude||!window.claude.use)return;
  try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
   BOARD.db=db;BOARD.uid=await user.id();BOARD.live=true;renderBoard();
@@ -20,6 +26,7 @@ async function boardInit(){lbLoadLocal();renderBoard();
 // each player keeps one best entry per difficulty: {name, d:{story|normal|hard:{score,mins,mem,fails,at}}}
 function entries(r){const out=[];if(r.d&&typeof r.d==='object'){for(const k in DRANK){const e=r.d[k];if(e&&typeof e.score==='number')out.push(Object.assign({diff:k,name:r.name,id:r.id},e))}}else if(typeof r.score==='number')out.push({diff:r.diff||'normal',name:r.name,id:r.id,score:r.score,mins:r.mins,mem:r.mem,fails:r.fails,at:r.at});return out}
 async function submitScore(name){const sc=runScore(),dk=runDiff(),nm=String(name||'').trim().slice(0,12)||'匿名同学',e={score:sc.total,mins:sc.mins,mem:G.mem.length,fails:G.fails||0,at:Date.now(),ch:Object.fromEntries(Object.entries((G.run&&G.run.ch)||{}).map(([k,v])=>[k,Math.round(v/60)]))};
+ if(BOARD.live&&BOARD.sheet){try{await sheetLoad(new URLSearchParams({a:'submit',id:BOARD.uid,name:nm,diff:dk,score:e.score,mins:e.mins,mem:e.mem,fails:e.fails}).toString());return'ok'}catch(_){BOARD.live=false}}
  if(BOARD.live&&BOARD.uid){const mine=BOARD.rows.find(r=>r.id===BOARD.uid);const d={};if(mine)for(const x of entries(mine))d[x.diff]={score:x.score,mins:x.mins|0,mem:x.mem|0,fails:x.fails|0,at:x.at|0,ch:x.ch||{}};
   if(d[dk]&&d[dk].score>=e.score&&mine.name===nm)return'kept';if(!d[dk]||d[dk].score<e.score)d[dk]=e;
   try{await BOARD.db.doc('scores/'+BOARD.uid).set({name:nm,d,at:Date.now()});return'ok'}catch(e){return'denied'}}
@@ -32,7 +39,7 @@ function renderBoard(){const tab=BOARD.tab||runDiff();document.querySelectorAll(
  rows.slice(0,10).forEach((r,i)=>{const li=document.createElement('div');li.className='lbRow'+(i<3?' r'+(i+1):'')+(BOARD.live&&r.id===BOARD.uid?' me':'');
   [String(i+1),String(r.name||'匿名同学'),String(r.score|0),(r.mem|0)+' 件 · '+(r.mins|0)+' 分钟'].forEach((t,k)=>{const s=document.createElement('span');s.textContent=t;li.appendChild(s)});box.appendChild(li)})});
  document.querySelectorAll('.lbNote').forEach(n=>{n.textContent=BOARD.live?'同学们共用的排行榜，每人保留最好成绩。':'这份榜单只保存在这台设备上。在 Claude 分享链接里玩，才能和同学们共用一份排行榜。'})}
-function showBoard(){$('#lbPanel').hidden=false;renderBoard();renderRewards(null)}
+function showBoard(){$('#lbPanel').hidden=false;renderBoard();renderRewards(null);if(BOARD.sheet)sheetLoad().catch(()=>{})}
 // ---- what each place on the board wins (real gifts from Dream — edit here) ----
 const REWARDS=[{top:1,t:'第 1 名 · 末班车冠军',g:'Dream 请你吃一顿牛排'},{top:3,t:'第 2–3 名 · 最佳搭档',g:'Dream 请你喝一杯饮料'},{top:1e9,t:'所有通关的人',g:'一份写给你的圣诞祝福——谢谢你陪这趟夜路走到最后。Merry Christmas!'}];
 const BONUS=[];
