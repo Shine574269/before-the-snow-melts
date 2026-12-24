@@ -3110,5 +3110,10 @@
 "按空格切换你在操作谁，另一个人站着不动。两个人都站到圆圈上就过关。": "Press Space to switch who you control; the other one stays put. Get both onto the circles to clear the floor.",
 "按空格切换操作谁。你踩到冰机关，Dream 那边的水会冻成路；Dream 的火会烧掉你这边的冰墙。": "Press Space to switch who you control. Step on the ice switch and the water on Dream's side freezes into a path; Dream's fire burns away the ice wall on your side.",
 "（这一层你和 Dream 一起动：你往哪走，她也往哪走）\\n": "(On this floor you and Dream move together: wherever you go, she goes too)\\n",
-"没雪球了！等一下会自己补，或在雪堆旁按住 E": "Out of snowballs! They come back on their own, or hold E at a snow pile"
+"没雪球了！等一下会自己补，或在雪堆旁按住 E": "Out of snowballs! They come back on their own, or hold E at a snow pile",
+"食材架（站在下面按 E 拿）": "Pantry shelf (stand below it and press E)",
+"教学：左上食材架拿东西 → 菜要先放砧板按住 E 切 → 放进锅 → 拿干净盘子盛出来 → 送到出餐口。热可可 = 牛奶 + 可可粉一起下锅；酸甜苦辣汤 = 汤底 + 切好的菜 + 辣椒。": "Tutorial: grab things from the pantry shelf (top left) → veg goes on the chopping board, hold E to chop → put it in a pot → take a clean plate to the pot to serve → bring it to the pass. Hot cocoa = milk + cocoa in one pot; hot-and-sour soup = broth + chopped veg + chili.",
+"牛奶": "Milk",
+"可可": "Cocoa",
+"切": "chop"
 }
