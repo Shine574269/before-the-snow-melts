@@ -18,7 +18,7 @@ function sheetUid(){let u='';try{u=localStorage.getItem('btsm-uid')||''}catch(e)
 function sheetRows(list){const by={};for(const r of list||[]){if(!r||!r.id)continue;const o=by[r.id]||(by[r.id]={id:String(r.id),name:String(r.name||''),d:{}});o.name=String(r.name||o.name);o.d[r.diff]={score:+r.score||0,mins:+r.mins||0,mem:+r.mem||0,fails:+r.fails||0,at:+r.at||0}}return Object.values(by)}
 async function sheetLoad(q){const r=await fetch(SHEET_URL+'?'+(q||'a=list'),{redirect:'follow'});const j=await r.json();if(!j||!j.ok)throw new Error('sheet');BOARD.rows=sheetRows(j.rows);BOARD.live=true;renderBoard()}
 async function boardInit(){lbLoadLocal();renderBoard();
- if((!window.claude||!window.claude.use)&&SHEET_URL){BOARD.sheet=true;BOARD.uid=sheetUid();try{await sheetLoad()}catch(e){BOARD.live=false}return}
+ if((!window.claude||!window.claude.use)&&SHEET_URL&&!window.__DEV){BOARD.sheet=true;BOARD.uid=sheetUid();try{await sheetLoad()}catch(e){BOARD.live=false}return}
  if(!window.claude||!window.claude.use)return;
  try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
   BOARD.db=db;BOARD.uid=await user.id();BOARD.live=true;renderBoard();
