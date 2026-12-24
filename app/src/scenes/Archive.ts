@@ -40,7 +40,9 @@ export class Archive extends Phaser.Scene {
     await bt.say(['|咔哒。门开了。', mistakes === 0 ? 'yao|一次都没错。……你记得比我还清楚。' : 'yao|有几处记岔了。不过没关系，我记得。']); if (!bt.alive(tok)) return;
     await this.board();
   }
-  frame(title: string) { if (this.c) this.c.destroy(); this.c = this.add.container(0, 0); this.c.add(this.add.text(W / 2, 80, title, { ...F(40, '#ffe7b0'), wordWrap: { width: 1700 } }).setOrigin(.5)); return this.c; }
+  hintFn: (() => string) | null = null;
+  hintNow() { return this.hintFn ? this.hintFn() : null; }
+  frame(title: string) { this.hintFn = null; if (this.c) this.c.destroy(); this.c = this.add.container(0, 0); this.c.add(this.add.text(80, 60, title, { ...F(34, '#ffe7b0'), wordWrap: { width: 1080 }, lineSpacing: 8 }).setOrigin(0, 0)); return this.c; }
   // 1 · which of these really happened tonight?
   async recognise() {
     const bt = BT(); const have = ORDER.filter(k => (bt.G.mem || []).includes(k)); const real = Phaser.Utils.Array.Shuffle(have.slice()).slice(0, 3); while (real.length < 3) real.push(ORDER[real.length]);
@@ -51,6 +53,7 @@ export class Archive extends Phaser.Scene {
       if (o.real) c.add(this.add.image(x, y - 20, this.snap(o.k)).setDisplaySize(300, 225)); else { c.add(this.add.rectangle(x, y - 20, 300, 225, fake.c)); c.add(this.add.text(x, y - 20, '?', F(90, '#ffffff')).setOrigin(.5)); }
       c.add(this.add.text(x, y + 130, o.real ? NAME[o.k] : fake.n, F(26)).setOrigin(.5)); return box; });
     const paint = () => cards.forEach((b, i) => b.setStrokeStyle(8, 0xffd47a, i === sel ? 1 : 0)); paint(); cards.forEach((b, i) => this.tap(b, () => { sel = i; this.q = 'ok'; }));
+    this.hintFn = () => '不属于今晚的是「' + fake.n + '」（第 ' + (opts.findIndex(o => !o.real) + 1) + ' 张）。用 ←→ 移过去按 J。';
     await this.wait(() => { const a = this.pressAny(); if (a === 'left') sel = (sel + 3) % 4; if (a === 'right') sel = (sel + 1) % 4; if (a) paint(); if (a === 'ok') { if (!opts[sel].real) { done = true; bt.AU.sfx('perfect', .6); bt.bark('对。那件事今晚根本没发生过。'); } else { wrong++; bt.AU.sfx('miss'); bt.bark('这张是真的……你忘啦？'); } } return done; });
     return wrong;
   }
@@ -62,6 +65,7 @@ export class Archive extends Phaser.Scene {
     const AU = bt.AU; const play = (m: number) => { if (AU.ok && AU.ok()) bt.INS.box(AU.c.currentTime + .01, bt.mf(m), .14); };
     for (let i = 0; i < 4; i++) { lane(i, false); const z = this.add.zone(560 + i * 220 + 90, 690, 180, 180); c.add(z); this.tap(z, () => { this.q = KEYS[i]; }); }
     c.add(this.add.text(W / 2, 860, '低  ·  ·  ·  高      （手机：直接点四个音块）', F(28, '#ffe7b0')).setOrigin(.5).setWordWrapWidth(1200));
+    this.hintFn = () => '旋律是：' + NOTES.map(n => ['←', '↓', '↑', '→'][PITCH[n]]).join(' ') + '（←最低，→最高）';
     let wrong = 0; for (let attempt = 0; attempt < 3; attempt++) {
       for (const n of NOTES) { play(n); g.clear(); for (let i = 0; i < 4; i++) lane(i, i === PITCH[n]); await new Promise(r => this.time.delayedCall(420, r)); g.clear(); for (let i = 0; i < 4; i++) lane(i, false); await new Promise(r => this.time.delayedCall(80, r)); }
       const rec = (BT().G.cho || {}).attic === 0; if (rec && attempt === 0) bt.bark('你在阁楼录过它——我放给你听，跟着亮的那格弹。'); let idx = 0, fail = false; if (rec) { g.clear(); for (let i = 0; i < 4; i++) lane(i, false); g.lineStyle(8, 0x9fd8ff, 1).strokeRoundedRect(560 + PITCH[NOTES[0]] * 220, 600, 180, 180, 24); }
@@ -77,14 +81,17 @@ export class Archive extends Phaser.Scene {
     const boxes = shuffled.map((k, i) => { const x = 280 + i * 340, y = 520; const b = this.add.rectangle(x, y, 300, 300, 0xfbf7ee).setStrokeStyle(8, 0xffd47a, 0); c.add(b); c.add(this.add.image(x, y - 20, this.snap(k)).setDisplaySize(260, 195)); c.add(this.add.text(x, y + 120, NAME[k], F(24)).setOrigin(.5)); const num = this.add.text(x - 120, y - 130, '', F(40, '#d8303a')); c.add(num); return { b, num, k }; });
     const paint = () => boxes.forEach((o, i) => o.b.setStrokeStyle(8, 0xffd47a, i === sel ? 1 : 0)); paint(); boxes.forEach((o, i) => this.tap(o.b, () => { sel = i; this.q = 'ok'; }));
     const right = set.slice().sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
+    const guide = this.add.text(W / 2, 760, '', { ...F(28, '#ffe7b0'), align: 'center', wordWrap: { width: 1500 } }).setOrigin(.5, 0); c.add(guide);
+    const upd = () => guide.setText((picked.length ? '已选：' + picked.map((k, i) => (i + 1) + '. ' + NAME[k]).join('  →  ') + '\n' : '') + '用 ←→ 把黄框移到下一件发生的事上，按 J 选中。今晚是从 Oxford Road 车站开始的。'); upd();
+    this.hintFn = () => '下一个是「' + NAME[right[picked.length]] + '」。完整顺序：' + right.map(k => NAME[k]).join(' → ');
     await this.wait(() => { const a = this.pressAny(); if (a === 'left') sel = (sel + boxes.length - 1) % boxes.length; if (a === 'right') sel = (sel + 1) % boxes.length; if (a) paint();
-      if (a === 'ok' && !picked.includes(boxes[sel].k)) { const k = boxes[sel].k; if (k === right[picked.length]) { picked.push(k); boxes[sel].num.setText(String(picked.length)); bt.AU.sfx('blip', 900 + picked.length * 120); } else { wrong++; bt.AU.sfx('miss'); bt.bark('不对，那是后来的事。'); } } return picked.length === right.length; });
+      if (a === 'ok' && !picked.includes(boxes[sel].k)) { const k = boxes[sel].k; if (k === right[picked.length]) { picked.push(k); boxes[sel].num.setText(String(picked.length)); bt.AU.sfx('blip', 900 + picked.length * 120); upd(); } else { wrong++; bt.AU.sfx('miss'); bt.bark('不对，那是后来的事。'); } } return picked.length === right.length; });
     return wrong;
   }
   // 4 · which detail belongs to which moment?
   async detail() {
     const bt = BT(); const qs = [['我们在雪橇上看到极光的时候，Dream 认出了哪个星座？', ['白羊座', '猎户座', '北斗七星'], 0], ['市集上那个街头艺人一直在弹什么歌？', ['跑调的 Last Christmas', '平安夜', 'Jingle Bells'], 0], ['Dream 点菜时最后加的那句要求是什么？', ['不要香菜', '少放盐', '多加葱'], 0]] as [string, string[], number][];
-    let wrong = 0; for (const [q, opts, ans] of qs) { const order = Phaser.Utils.Array.Shuffle([0, 1, 2]); await bt.say(['yao|' + q]); const pick = await bt.choose(order.map(i => opts[i])); if (order[pick] === ans) { bt.AU.sfx('perfect', .5); } else { wrong++; bt.AU.sfx('miss'); await bt.say(['yao|……是「' + opts[ans] + '」啦。']); } }
+    let wrong = 0; for (const [q, opts, ans] of qs) { this.hintFn = () => '答案是「' + (opts as any)[ans as any] + '」。'; const order = Phaser.Utils.Array.Shuffle([0, 1, 2]); await bt.say(['yao|' + q]); const pick = await bt.choose(order.map(i => opts[i])); if (order[pick] === ans) { bt.AU.sfx('perfect', .5); } else { wrong++; bt.AU.sfx('miss'); await bt.say(['yao|……是「' + opts[ans] + '」啦。']); } }
     return wrong;
   }
   // the evidence board: connect pairs that explain each other, then rebuild the night
