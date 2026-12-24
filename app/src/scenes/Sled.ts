@@ -168,10 +168,10 @@ export class Sled extends Phaser.Scene {
       // PID steering: target yaw rate from input, controller drives actual yaw
       const target = ((Rr ? 1 : 0) - (L ? 1 : 0)) * (Dr ? 1.5 : 1);
       const e = target - this.yaw; this.eInt = Phaser.Math.Clamp(this.eInt + e * dt, -1, 1); const de = (e - this.ePrev) / dt; this.ePrev = e;
-      const noise = (1 - this.integ) * Math.sin(this.raceT * 23) * .8;
-      this.yaw += ((this.pid.kp * e + this.pid.ki * this.eInt + this.pid.kd * de * .05) * dt * 3.2 * grip - this.yaw * .4 * dt) + noise * dt;
+      const noise = (1 - this.integ) * Math.sin(this.raceT * 23) * .25;
+      this.yaw += ((this.pid.kp * e + this.pid.ki * this.eInt + this.pid.kd * de * .05) * dt * 3.2 * grip - this.yaw * (target === 0 ? 2.4 : .4) * dt) + noise * dt;
       const steer = this.yaw * dt * 2.1 * Math.max(.25, sp);
-      this.px += steer - (seg.curve * sp * sp * dt * .0 + seg.curve * .0034 * sp * (Dr ? .45 : 1) * (this.speed / 60));
+      this.px += steer - seg.curve * sp * dt * .35 * (Dr ? .5 : 1); // outward pull on bends, per second (was per frame, so it depended on the frame rate)
       // drift: hold K while turning at speed
       this.driftOn = Dr && Math.abs(target) > 0 && sp > .45 && this.air <= 0;
       if (this.driftOn) { this.drift = Math.min(1.5, this.drift + dt * (.5 + Math.abs(seg.curve) * .12) * (seg.ice ? 1.4 : 1)); }
@@ -186,7 +186,11 @@ export class Sled extends Phaser.Scene {
       if (Phaser.Input.Keyboard.JustDown(k.E) || this.edge('act')) this.melt();
       if (Phaser.Input.Keyboard.JustDown(k.J) || this.edge('throw')) this.freezeRoad();
       this.duo && this.duo.update(dt); if (this.duo) this.duo.fire.cd = (1 - this.meltG) * this.duo.fire.max;
-      this.collide(prevPos, sp);
+      this.hitNow = null; this.collide(prevPos, sp);
+      if (this.hitNow) { this.stuckT += dt; if (this.stuckT > 1.1) { const h: any = this.hitNow; this.stuckT = 0;
+          if (h.k === 'sIce') { h.melted = 1; h.hit = false; h.done = true; this.meltG = 0; bt.AU.sfx('boom', .4); this.flash = .3; this.addPop('Dream：我来！（下次看到冰墙按 E）', '#ffb060'); }
+          else { this.px += (this.px > h.off ? .45 : -.45); if (Math.abs(this.px) > 1) this.px = Math.sign(this.px) * .9; this.addPop('往路中间拐！', '#ffe7b0'); } } }
+      else this.stuckT = Math.max(0, this.stuckT - dt);
       this.trackEvents(seg);
       if (this.stage === 3) { this.avaZ += MAXV * (.78 + .0035 * (this.raceT - (this as any).avaStart)) * dt; if (this.pos - this.avaZ < SEG * 6) this.caught(); }
       if (this.rescue) this.updRescue(dt);
@@ -207,7 +211,7 @@ export class Sled extends Phaser.Scene {
         const hw = s.w / ROAD * (s.k === 'sPine' ? .16 : s.k === 'sIce' && s.w > 2000 ? .5 : .36), d = Math.abs(this.px - s.off);
         if (d < hw + .12) {
           this.pos = Math.max(0, i * SEG - PLAYER_Z - SEG * 1.2); this.speed = Math.min(this.speed, MAXV * .1);
-          this.px += (this.px >= s.off ? 1 : -1) * .1; this.yaw *= .3; this.shake = Math.max(this.shake, .5);
+          this.hitNow = s; this.px += (this.px >= s.off ? 1 : -1) * .1; this.yaw *= .3; this.shake = Math.max(this.shake, .5);
           if (this.crashT <= 0) this.crash(s.k === 'sIce' && s.w > 2000 ? .35 : s.k === 'sPine' ? .1 : .15);
           return;
         }
@@ -215,7 +219,7 @@ export class Sled extends Phaser.Scene {
       }
     }
   }
-  crashes = 0;
+  crashes = 0; hitNow: any = null; stuckT = 0;
   crash(dmg: number) { dmg *= this.up.c; const bt = BT(); this.crashes++; this.crashT = 1; this.speed *= .35; this.integ = Math.max(.15, this.integ - dmg); this.shake = 1; this.flash = .6; bt.AU.sfx('crash'); this.drift = 0; if (Math.random() < .5) bt.bark(Phaser.Utils.Array.GetRandom(['不是吧，这都能撞上？', '雪橇在响……你听到了吗？', '慢点慢点！'])); if (this.integ < .45 && !this.said.has('dmg')) { this.said.add('dmg'); bt.bark('转向有点歪了——雪橇坏了，下一个检查点我来修。'); } }
   launch() { const sp = this.speed / MAXV; this.air = .8 + sp * 1.4; this.airMax = this.air; this.pitch = (Math.random() - .5) * .8; BT().AU.sfx('jump'); this.addPop('起飞！↑↓ 调整姿态，落地时保持水平', '#bfe8ff'); }
   land() { const bt = BT(); if (Math.abs(this.pitch) < .28) { this.boostT = 1.4; this.landN++; this.addPop('完美落地！', '#9affb0'); bt.AU.sfx('perfect', .6); } else { this.crash(.12); this.addPop('落地不稳', '#ffb0a0'); } this.pitch = 0; }

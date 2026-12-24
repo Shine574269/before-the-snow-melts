@@ -6,7 +6,7 @@ const BT = () => (window as any).BT;
 const W = 1920, H = 1080;
 const F = (s: number, c = '#3a2a1a') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, align: 'center' as const, wordWrap: { width: 300, useAdvancedWrap: true } });
 const ORDER = ['ticket', 'ring', 'musicbox', 'bell', 'soup', 'photo', 'firework', 'glove'];
-const NAME: Record<string, string> = { ticket: '两张作废的车票', ring: '套中的竹圈', musicbox: '修好的八音盒', bell: '屋顶的小铃铛', soup: '酸甜苦辣汤', photo: '失焦的极光照片', firework: '没放完的烟花', glove: '一只手套' };
+const NAME: Record<string, string> = { ticket: '两张作废的车票', ring: '捞到的金色小鸭', musicbox: '修好的八音盒', bell: '屋顶的小铃铛', soup: '酸甜苦辣汤', photo: '失焦的极光照片', firework: '没放完的烟花', glove: '一只手套' };
 // evidence: clue/testimony ids and the true links between them
 const EV: Record<string, { n: string; d: string }> = {
   legend: { n: '钟楼传说', d: '若钟停止跳动，城市将被大雪掩埋' }, watch: { n: '停住的怀表', d: '表针停在凌晨三点十七分' }, huygens: { n: '惠更斯的两座钟', d: '同一根梁上的钟会自己同步' },

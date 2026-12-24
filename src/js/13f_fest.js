@@ -11,7 +11,7 @@ function ChFest(){
  // ---------- hub ----------
  S.start=async function(){const tok=sceneTok;SNOW.wind=-20;SNOW.dens=.45;SNOW.fall=.7;AU.wind(.08);AU.play('meet',1);await fade(0,.8);
   await card('CHAPTER 04','圣诞庆典','Christmas at Albert Square',2.8);if(!alive(tok))return;
-  await say(['|Albert Square。市政厅的钟楼下，圣诞市集还没散。','|热红酒的香味、德国香肠的烟、远处有人在唱 Last Christmas 的跑调版本。','yao|……哇。','yao|来曼城三个月了，天天赶 due 路过这里，第一次觉得这个广场这么好看。','me|列车呢？','yao|下一班要等午夜之后。在那之前——','yao|先玩个够再说！比赛、做饭、听音乐会，最后一起看烟花！','yao|今天谁也别提 deadline。']);
+  await say(['|Albert Square。市政厅的钟楼下，圣诞市集还没散。','|热红酒的香味、德国香肠的烟、远处有人在唱 Last Christmas 的跑调版本。','yao|……哇。','yao|来曼城三个月了，天天泡在 lab 和图书馆，第一次来这儿逛圣诞市集。','me|列车呢？','yao|下一班要等午夜之后。在那之前——','yao|先玩个够再说！比赛、做饭、听音乐会，最后一起看烟花！','yao|今天谁也别提 deadline。']);
   if(!alive(tok))return;S.ctrl=true;hint('<kbd>←</kbd><kbd>→</kbd> 逛市集 · 走到摊位前按 <kbd>E</kbd> 参加',6)};
  function near(){for(const k in SPOT){if(Math.abs(S.p.x-SPOT[k].x)<16)return k}return null}
  function updHub(dt){const p=S.p;p.mv=0;if(S.ctrl){if(held('left')){p.x-=72*dt;p.face=-1;p.mv=1}if(held('right')){p.x+=72*dt;p.face=1;p.mv=1}}p.x=clamp(p.x,8,WW-8);p.t+=dt;
