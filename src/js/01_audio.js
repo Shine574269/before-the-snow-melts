@@ -11,16 +11,18 @@ AU.init=function(){
  const c=AU.c;
  AU.out=c.createGain();AU.out.gain.value=.85;
  const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;AU.out.connect(comp);comp.connect(c.destination);
- AU.mus=c.createGain();AU.mus.gain.value=0;AU.mus.connect(AU.out);
- AU.sfxG=c.createGain();AU.sfxG.gain.value=.55;AU.sfxG.connect(AU.out);AU.loadSmp();
- AU.hbG=c.createGain();AU.hbG.gain.value=.9;AU.hbG.connect(AU.out);
+ // player volume: music and effects each pass through their own gain, set from the sliders (G.vol)
+ AU.vm=c.createGain();AU.vm.connect(AU.out);AU.vs=c.createGain();AU.vs.connect(AU.out);
+ AU.mus=c.createGain();AU.mus.gain.value=0;AU.mus.connect(AU.vm);
+ AU.sfxG=c.createGain();AU.sfxG.gain.value=.55;AU.sfxG.connect(AU.vs);AU.loadSmp();
+ AU.hbG=c.createGain();AU.hbG.gain.value=.9;AU.hbG.connect(AU.vs);AU.applyVol();
  const len=c.sampleRate*2.4,ib=c.createBuffer(2,len,c.sampleRate);
  for(let ch=0;ch<2;ch++){const d=ib.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
  AU.rev=c.createConvolver();AU.rev.buffer=ib;const rg=c.createGain();rg.gain.value=.42;AU.rev.connect(rg);rg.connect(AU.mus);
  const nl=c.sampleRate*2,nb=c.createBuffer(1,nl,c.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nl;i++)nd[i]=Math.random()*2-1;AU.nb=nb;
  // wind bed
  const ws=c.createBufferSource();ws.buffer=nb;ws.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=420;bp.Q.value=.6;
- AU.windG=c.createGain();AU.windG.gain.value=0;ws.connect(bp);bp.connect(AU.windG);AU.windG.connect(AU.out);ws.start();AU.windF=bp;
+ AU.windG=c.createGain();AU.windG.gain.value=0;ws.connect(bp);bp.connect(AU.windG);AU.windG.connect(AU.vs||AU.out);ws.start();AU.windF=bp;
  if(c.state!=='running')c.resume().catch(()=>{});
  setInterval(AU.sched,25);
  if(AU.want){const w=AU.want;AU.want=null;AU.cur='';AU.play(w)}
@@ -141,6 +143,8 @@ AU.sfx=function(n,v=1){if(!AU.ok())return;const sm=SMP[n];if(sm&&AU.ps(sm[0],sm[
 const MUSIC={urls:{},names:{},slot:null};
 const MSLOTS=[['title','标题画面'],['c1','第 1 章 · 末班车'],['c2','第 2 章 · 屋顶狂奔'],['c3','第 3 章 · 失控的雪橇'],['c4','第 4 章 · 失散'],['c5','第 5 章 · 共享心跳'],['c6','第 6 章 · 在雪融化之前']];
 AU.ext=new Audio();AU.ext.loop=true;AU.ext.volume=.75;AU.override=false;
+AU.applyVol=function(){const v=(typeof G!=='undefined'&&G.vol)||{m:1,s:1};if(AU.vm){AU.vm.gain.value=v.m*v.m;AU.vs.gain.value=v.s*v.s}if(AU.windG&&AU.windG._u===undefined){}AU.ext.volume=.75*v.m*v.m};
+AU.setVol=function(k,x){if(typeof G==='undefined')return;G.vol=G.vol||{m:1,s:1};G.vol[k]=Math.max(0,Math.min(1,x));save();AU.applyVol()};
 AU.useCustom=function(slot){MUSIC.slot=slot;const u=MUSIC.urls[slot];
  if(u){AU.override=true;AU.arr=null;if(AU.c){const g=AU.mus.gain;g.cancelScheduledValues(AU.c.currentTime);g.setTargetAtTime(0,AU.c.currentTime,.1)}if(AU.ext.dataset.k!==slot){AU.ext.dataset.k=slot;AU.ext.src=u}AU.ext.play().catch(()=>{})}
  else{AU.override=false;AU.ext.pause();AU.cur=''}};

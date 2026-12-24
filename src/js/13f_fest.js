@@ -1,7 +1,7 @@
 // ===== Chapter 4: The Christmas Festival at Albert Square =====
 // the brightest night of the story: snowball duel, co-op kitchen, concert, fireworks
 // — then the clock tower stops and the second half begins
-const ACH={aries:['白羊座星图','在极光里找到了 Dream 的星座'],p0408:['0408','猜中了礼物盒的密码'],spicy:['变态辣挑战','做出了隐藏菜单「变态辣拉面」'],snowking:['雪球之王','在雪球对决里赢了 Dream'],maestro:['完美同步','音乐会同步率达到 90%'],bees:['城市的蜜蜂','找齐了藏在曼彻斯特的八只蜜蜂'],detective:['真相','在证据板上拼出了九月的那一夜'],shopper:['老陈的秘密','找到了唐人街后巷的杂货铺'],kind:['好人有好报','完成了三位路人的委托'],setmanc:['曼城圣诞套装','集齐了暖手宝、小铃铛和蜜蜂毛线帽'],ss:['SS','在钟楼地下打出 SS 评价'],nocrash:['零失误','雪橇竞速一次都没撞'],bond100:['共享心跳','默契达到 100'],roofshard:['星星碎片','在屋顶上用冰火拿齐了五块碎片'],sledice:['冰路','雪橇赛道上冻住了每一片泥雪'],steamturret:['蒸汽炮台','在列车上建起冰火联合炮台'],dreamside:['那几盏灯','看完了 Dream 视角的番外'],pid:['稳态误差为零','在实验室把 PID 调到三项全部达标'],turtle:['回到充电桩','给 TurtleBot 编好三段回充电桩的路线'],ik:['树顶的星星','用机械臂把星星放上圣诞树顶'],robotquiz:['可以去当助教了','机器人小测验全部答对'],duck:['小黄鸭调试法','对着小黄鸭把 bug 讲清楚了'],gradeS:['完美的一章','拿到第一个 S 评价'],ontime:['04:08','在 04:08 之前赶到 Piccadilly'],warmrun:['一路都暖和','整晚体温都没掉到 30 以下']};
+const ACH={aries:['白羊座星图','在极光里找到了 Dream 的星座'],p0408:['她的生日','猜中了礼物盒的密码'],spicy:['变态辣挑战','做出了隐藏菜单「变态辣拉面」'],snowking:['雪球之王','在雪球对决里赢了 Dream'],maestro:['完美同步','音乐会同步率达到 90%'],bees:['城市的蜜蜂','找齐了藏在曼彻斯特的八只蜜蜂'],detective:['真相','在证据板上拼出了九月的那一夜'],shopper:['老陈的秘密','找到了唐人街后巷的杂货铺'],kind:['好人有好报','完成了三位路人的委托'],setmanc:['曼城圣诞套装','集齐了暖手宝、小铃铛和蜜蜂毛线帽'],ss:['SS','在钟楼地下打出 SS 评价'],nocrash:['零失误','雪橇竞速一次都没撞'],bond100:['共享心跳','默契达到 100'],roofshard:['星星碎片','在屋顶上用冰火拿齐了五块碎片'],sledice:['冰路','雪橇赛道上冻住了每一片泥雪'],steamturret:['蒸汽炮台','在列车上建起冰火联合炮台'],dreamside:['那几盏灯','看完了 Dream 视角的番外'],pid:['稳态误差为零','在实验室把 PID 调到三项全部达标'],turtle:['回到充电桩','给 TurtleBot 编好三段回充电桩的路线'],ik:['树顶的星星','用机械臂把星星放上圣诞树顶'],robotquiz:['可以去当助教了','机器人小测验全部答对'],duck:['小黄鸭调试法','对着小黄鸭把 bug 讲清楚了'],gradeS:['完美的一章','拿到第一个 S 评价'],ontime:['准点','在 04:36 之前赶到 Piccadilly'],warmrun:['一路都暖和','整晚体温都没掉到 30 以下']};
 function addAch(id){G.ach=G.ach||[];if(G.ach.includes(id)||!ACH[id])return;G.ach.push(id);save();UI.toast('隐藏成就',ACH[id][0]);AU.sfx('uiGlass');AU.sfx('perfect',.4)}
 function ChFest(){
  const GY=150,WW=600,SPOT={snow:{x:96,n:'雪球对决'},cook:{x:214,n:'限时合作厨房'},music:{x:338,n:'广场音乐会'},lock:{x:452,n:'树下的密码礼物盒'},fire:{x:548,n:'烟花'}};
@@ -78,12 +78,12 @@ function ChFest(){
  async function cooking(){const tok=sceneTok;await say(['yao|市集的热食摊老板说他腰闪了，问我们能不能帮忙顶一会儿。','yao|方向键放食材：↑面 ↓汤 ←肉 →辣。','yao|按 E 出餐，要和订单一模一样。我负责切菜和收钱。','me|收钱是最轻松的那个吧。','yao|收钱是最需要智商的那个。']);if(!alive(tok))return;
   Object.assign(KC,{t:70,pot:[],orders:[],next:.5,served:0,miss:0,fire:false,fired:false,spicy:false,msg:0});S.mode='cook';hint('<kbd>↑</kbd>面 <kbd>↓</kbd>汤 <kbd>←</kbd>肉 <kbd>→</kbd>辣 · <kbd>E</kbd> 出餐 · <kbd>J</kbd> 倒掉重来',6)}
  function updCook(dt){const k=KC;if(k.fire)return;k.t-=dt;k.next-=dt;
-  if(k.next<=0&&k.orders.length<3){k.next=rand(4,7);let r=pick(REC);if(k.served>=3&&!k.spicy){k.spicy=true;r=SPICY;bark('隐藏菜单？！有人点了「变态辣拉面」……这人一定是我的同类。')}k.orders.push({r,t:r===SPICY?26:20,max:r===SPICY?26:20})}
+  if(k.next<=0&&k.orders.length<3){k.next=rand(4,7);let r=pick(REC);if(k.served>=3&&!k.spicy){k.spicy=true;r=SPICY;bark('隐藏菜单？！有人点了「变态辣拉面」……这人胆子真大。')}k.orders.push({r,t:r===SPICY?26:20,max:r===SPICY?26:20})}
   for(const o of k.orders){o.t-=dt;if(o.t<=0){o.gone=1;k.miss++;AU.sfx('miss',.5);bark(pick(['客人走了……','那位客人的眼神好幽怨。']))}}k.orders=k.orders.filter(o=>!o.gone);
   for(const key of['up','down','left','right'])if(hit(key)&&k.pot.length<7){k.pot.push(key);AU.sfx('blip',500+k.pot.length*90);burst(160,112,4,key==='right'?'#ff5a3a':'#ffe7b0',30)}
   if(hit('shoot')&&k.pot.length){k.pot=[];AU.sfx('crumble',.4);bark('倒掉倒掉，重新来。')}
   if(hit('act')&&k.pot.length){const i=k.orders.findIndex(o=>o.r[1].join()===k.pot.join());if(i>=0){const o=k.orders.splice(i,1)[0];k.served++;addKill(160,96,o.r===SPICY?400:120);AU.sfx('perfect',.6);
-    if(o.r===SPICY){addAch('spicy');bark('这才叫拉面！……水，给我水。')}else bark(pick(['出餐！好评！','Dream：这位客人说「比我妈做的还好吃」——那是客套话。','又一份！','你上辈子是不是开饭馆的？']))}
+    if(o.r===SPICY){addAch('spicy');bark('这才叫辣！……水，给我水。')}else bark(pick(['出餐！好评！','Dream：这位客人说「比我妈做的还好吃」——那是客套话。','又一份！','你上辈子是不是开饭馆的？']))}
    else{k.miss++;AU.sfx('miss');bark(pick(['这是什么黑暗料理……','你在做什么？没人点这个！','先看订单！']))}k.pot=[]}
   if(!k.fired&&k.t<38){k.fired=true;k.fire=true;cam.shake=4;AU.sfx('boom',.5);bark('着火了着火了着火了！！');
    qte({mode:'tug',time:4.5,title:'锅着火了！←→ 交替狂按灭火',step:.09}).then(ok=>{k.fire=false;if(ok)bark('……呼。我们刚才是不是差点上本地新闻。');else{k.orders.length=0;bark('火是灭了……订单全跑了。没事，继续！')}})}

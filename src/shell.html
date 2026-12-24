@@ -222,14 +222,18 @@ canvas{width:100%;height:100%;display:block}
 .dif .btn.main{color:#3a2008}
 #choices button{border-radius:0!important;border:9px solid transparent!important;border-image:var(--uFrame) 26 / 9px stretch!important;background:#0b1532ee padding-box!important}#choices button:hover,#choices button.sel{border-image:var(--uFrameGold) 26 / 9px stretch!important;filter:brightness(1.12)}
 #chpanel .chcard{position:relative}#chpanel .chcard em.grade{position:absolute;right:10px;top:8px;font:600 26px "Fredoka",sans-serif;font-style:normal;text-shadow:0 2px 4px #0008}.grade.gS{color:#ffd24a}.grade.gA{color:#8affc0}.grade.gB{color:#8ad0ff}.grade.gC{color:#ffa08a}
+#lbPanel .rw{margin:10px auto 14px;max-width:760px;text-align:left;background:#0b1532cc;border:1px solid #ffd47a66;border-radius:12px;padding:12px 16px}#lbPanel .rw h4{margin:0 0 8px;color:#ffe7b0;font:600 20px "Wenkai",serif}#lbPanel .rwRow{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:4px 12px;padding:6px 8px;border-radius:8px;font-size:15px}#lbPanel .rwRow b{color:#ffd47a;font-weight:600}#lbPanel .rwRow span{color:#dfe8ff}#lbPanel .rwRow.me{background:#ffd47a26;outline:2px solid #ffd47a}#lbPanel .rwRow.bonus b{color:#ff9ac8}#lbPanel .rwTeach{margin-top:14px;padding:12px 14px;border-radius:10px;background:#fff8ea;color:#3a2a1a}#lbPanel .rwTeach h4{margin:0 0 6px;color:#8a3a2a;font:600 19px "Wenkai",serif}#lbPanel .rwTeach p{margin:4px 0;font:15px/1.6 "Wenkai",serif}#lbPanel .rwTeach p:last-child{text-align:right;color:#6a4a3a}#lbPanel .rwClaim{margin:8px 0 0;color:#9fb0d8;font-size:13px}@media(max-width:600px){#lbPanel .rwRow{grid-template-columns:1fr}}
+.vol{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:12px 0 4px;color:#dfe8ff;font:500 15px "Fredoka","Kuaile",sans-serif}.vol label{display:flex;align-items:center;gap:8px}.vol input{width:130px;accent-color:#ffd47a;height:28px}.more .vol{width:100%;margin:6px 0}
+#runClock{position:absolute;right:62px;top:12px;z-index:6;padding:4px 14px;border-radius:14px;background:#0b1532cc;border:1px solid #ffd47a66;color:#ffe7b0;font:600 15px "Fredoka",sans-serif;pointer-events:none;letter-spacing:.03em}#runClock.low{color:#ff9a8a;border-color:#ff8a7a;animation:rcBlink 1s steps(2) infinite}@keyframes rcBlink{50%{opacity:.55}}.more{flex-wrap:wrap}
 kbd.kc{display:inline-flex;gap:.08em;vertical-align:-.28em;padding:0!important;margin:0 .1em}kbd.kc img{height:1.35em;width:auto;filter:drop-shadow(0 1px 1px #0008)}
 header p b.kc{display:inline-flex;gap:.08em;vertical-align:-.3em}header p b.kc img{height:1.5em}
 </style>
 
-<header><h1>在雪融化之前<small>Before the Snow Melts</small></h1><p><b>←→</b> 移动 · <b>空格</b> 跳跃 · <b>K</b> 冲刺/守护 · <b>J</b> 射击 · <b>E</b> 互动/继续</p></header>
+<header><h1>在雪融化之前<small>Before the Snow Melts</small></h1><p id="keyhint"><b>←→</b> 移动 · <b>空格</b> 跳 / 确认 · <b>J</b> 主要动作 · <b>K</b> 冲刺 · <b>E</b> 互动 / 继续</p></header>
 <div id="stage">
  <canvas id="cv"></canvas>
  <div id="ph" hidden></div>
+ <div id="runClock" hidden></div>
  <div id="ui">
   <div id="hud"></div>
   <div id="bark" hidden></div>
@@ -247,16 +251,16 @@ header p b.kc{display:inline-flex;gap:.08em;vertical-align:-.3em}header p b.kc i
   <div id="menu" class="pe" hidden>
    <h2>在雪融化之前</h2><div class="en">Before the Snow Melts</div>
    <nav><button id="bCont" hidden>继续</button><button class="main" id="bStart">开始旅程</button><button id="bChap" hidden>选择章节</button><button id="bAlbum" hidden>相册</button><button id="bBoard" hidden>排行榜</button><button id="bModes" hidden>挑战与番外</button></nav>
-   <div class="more"><button id="bQuiz" hidden>Dream 小测验</button><button id="bMusic" hidden>背景音乐</button><button id="bCal">节拍校准</button></div><div id="chsel" hidden></div>
+   <div class="more"><div class="vol"><label>音乐 <input type="range" class="volM" min="0" max="100" step="5" aria-label="音乐音量"></label><label>音效 <input type="range" class="volS" min="0" max="100" step="5" aria-label="音效音量"></label></div><button id="bQuiz" hidden>Dream 小测验</button><button id="bMusic" hidden>背景音乐</button><button id="bCal">节拍校准</button></div><div id="chsel" hidden></div>
    <div id="pick" hidden><div class="q">在出发之前——你是？</div><div class="opts"><button data-g="m"><canvas width="16" height="20"></canvas><span>男生</span></button><button data-g="f"><canvas width="16" height="20"></canvas><span>女生</span></button></div><button class="back" id="pickBack">返回</button></div>
-   <div class="tip">献给 UoM MSc Robotics 的老师和同学们 · 建议佩戴耳机 · 完整通关约 3～4 小时 · 每章自动存档 · 通关后解锁排行榜</div>
+   <div class="tip">献给 UoM MSc Robotics 的老师和同学们 · 建议佩戴耳机 · 整局限时 2 小时（暂停不计时）· 每章自动存档 · 前三名有礼物</div>
   </div>
   <div id="chpanel" class="pe" hidden><h3>选择章节</h3><p class="sub">已解锁的章节都可以重玩。从这里进入不计入排行榜，但成就和收集会保留。</p><div class="chgrid"></div><button class="btn" id="chClose">返回</button></div>
   <div id="modes" class="pe" hidden><h3>挑战与番外</h3><div class="mlist"></div><button class="btn" id="modesClose">返回</button></div>
   <div id="mpanel" class="pe" hidden><h3>背景音乐</h3><p class="note">可以为每一章选择你自己设备里的音乐文件。文件只保存在这台设备的浏览器里，不会上传；别人打开链接时听到的仍是默认配乐。</p><div class="rows"></div><button class="btn" id="mClose">完成</button></div>
   <div id="cal" class="pe" hidden><h3>节拍校准</h3><p>蓝牙耳机或部分设备的声音会比画面晚一点，会影响心跳和节奏的判定。<br>点「开始」，跟着鼓点按空格（或点圆点），一共 12 拍。</p><div class="dot"></div><div class="res"></div><div class="row"><button class="btn go">开始</button><button class="btn rs">归零</button><button class="btn cl">完成</button></div></div>
-<div id="lbPanel" class="pe" hidden><h3>排行榜</h3><div class="res"></div><div class="lbList"></div><p class="lbNote"></p><button class="btn" id="lbClose">完成</button></div>
-  <div id="pause" class="pe" hidden><h3>暂停</h3><div id="pJournal"></div><div class="pbtns"><button class="btn main" id="pResume">继续游戏</button><button class="btn" id="pRestart">重新开始本章</button><button class="btn" id="pTitle">回到标题</button></div><p class="keys">←→ 移动 · 空格 跳跃 / 合击 · ↓ 低头 · K 冲刺 / 守护 · J 射击 · E 互动 · Tab 跳过对话 · Esc / P 暂停</p></div>
+<div id="lbPanel" class="pe" hidden><h3>排行榜</h3><div class="res"></div><div class="rwBox"></div><div class="lbList"></div><p class="lbNote"></p><button class="btn" id="lbClose">完成</button></div>
+  <div id="pause" class="pe" hidden><h3>暂停</h3><div id="pJournal"></div><div class="pbtns"><button class="btn main" id="pResume">继续游戏</button><button class="btn" id="pRestart">重新开始本章</button><button class="btn" id="pTitle">回到标题</button></div><div class="vol"><label>音乐 <input type="range" class="volM" min="0" max="100" step="5" aria-label="音乐音量"></label><label>音效 <input type="range" class="volS" min="0" max="100" step="5" aria-label="音效音量"></label></div><p class="keys">通用：方向键 / WASD 移动 · 空格 跳 / 确认 · J 主要动作 · K 冲刺 · E 互动 · Tab 跳过对话 · Esc 暂停 —— 每一章的具体按键写在屏幕最上方</p></div>
   <div id="fade"></div>
  </div>
 </div>

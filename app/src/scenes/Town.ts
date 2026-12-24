@@ -18,7 +18,7 @@ export class Town extends Phaser.Scene {
   state = 'arrive'; busy = true; obj!: Phaser.GameObjects.Text; prompt!: Phaser.GameObjects.Text; tram: any; bees = 0; mini: any = null; prevHeld: Record<string, boolean> = {};
 
   create() {
-    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '跳', shoot: '射击 / 投', dash: '换弹', act: '互动', throw: null, finisher: null, tactic: '切换', swap: null, swappos: null }); this.tok = bt.tok(); makeTownTextures(this);
+    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '跳', shoot: '射击 / 投', dash: '换弹', act: '互动', throw: null, finisher: null, tactic: '切换', swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 走 · <b>E</b> 互动 · 套圈：<b>J</b> 点两下（方向、力度）· 射击摊：<b>↑↓←→</b> 准星 · <b>J</b> 射击 · <b>K</b> 换弹'); this.tok = bt.tok(); makeTownTextures(this);
     Object.assign(this, { state: 'arrive', busy: true, bees: 0, mini: null, solid: [], npcs: [], props: [] });
     this.lightQ = []; this.cameras.main.setBounds(0, 0, WW, WH).setBackgroundColor('#0b1440');
     this.add.tileSprite(0, 0, WW, WH, 'tSnow').setOrigin(0).setDepth(-100);
@@ -94,7 +94,7 @@ export class Town extends Phaser.Scene {
   async intro() {
     const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('CHAPTER 01', '错过末班车', 'The Last Train', 2.8); if (!bt.alive(tok)) return;
-    await bt.say(['|平安夜，晚上十一点四十八分。Oxford Road 站。', '|408 次末班车的尾灯，消失在了雪里。', '|告示牌上写着：暴风雪预警，今夜所有列车停运。明天圣诞节，全线无列车服务。', 'me|……不是吧。']);
+    await bt.say(['|平安夜，晚上十一点四十八分。Oxford Road 站。', '|最后一班列车的尾灯，消失在了雪里。', '|告示牌上写着：暴风雪预警，今夜所有列车停运。明天圣诞节，全线无列车服务。', 'me|……不是吧。']);
     if (!bt.alive(tok)) return; this.busy = false; this.setObj('站台外面好像有个人。过去看看');
   }
   setObj(t: string) { this.obj.setText('◆ ' + t).setVisible(!!t); }
@@ -141,7 +141,7 @@ export class Town extends Phaser.Scene {
     if (t.lines) { const n = t as Npc; if (!(await this.questTalk(n))) { await bt.say(n.lines[Math.min(n.i, n.lines.length - 1)]); n.i++; } if (n.testimony) { bt.G.testimony = Array.from(new Set([...(bt.G.testimony || []), n.testimony])); bt.save(); if (n.i === 1) bt.UI.toast('记下了证词', n.name); } }
     else if (t.k === 'board') { await bt.say(['sys|【城市小知识】1830 年，世界上第一条城际客运铁路从曼彻斯特开出，起点就是 Liverpool Road 站。', 'sys|【城市传说】冬至最长的夜里，若市政厅钟楼的大钟停止跳动，曼彻斯特将被大雪永远掩埋。', 'yao|钟也会「跳动」？那它就是一个靠时钟信号运行的系统嘛。']); bt.addClue('legend'); t.done = true; }
     else if (t.k === 'food') { if (quest('busk') === 'asked' && !bt.hasItem('juice')) { await bt.say(['|热饮摊。', 'me|再要一杯热苹果汁，带走。（5 金币）']); if ((bt.G.coins || 0) >= 5) { bt.coins(-5); bt.giveItem('juice'); } else await bt.say(['|……钱不够。去套圈或者找找蜜蜂吧。']); } else { await bt.say(['|热饮摊（无酒精版）。', 'yao|两杯热苹果汁，谢谢。……我请。', 'me|下次我请。', 'yao|那说好了。']); if (!bt.hasItem('cocoa')) bt.giveItem('cocoa'); } }
-    else if (t.k === 'gift') { if (!this.giftTalked) { this.giftTalked = true; await bt.say(['|礼品摊上摆满了蜜蜂图案的毛线帽。', 'yao|曼城的蜜蜂到处都是。你要是能找齐藏在城里的八只，我就……请你吃超辣拉面。', 'me|那是奖励还是惩罚？']); } if (!bt.alive(tok)) return; this.busy = false; this.openShop('圣诞礼品摊', '「看看吧，都是保暖的好东西。」', [{ k: 'beehat', price: 60 }, { k: 'warmer', price: 50 }, { k: 'candy', price: 10 }, { k: 'cocoa', price: 15 }, { k: 'twinThread', price: 75 }]); return; }
+    else if (t.k === 'gift') { if (!this.giftTalked) { this.giftTalked = true; await bt.say(['|礼品摊上摆满了蜜蜂图案的毛线帽。', 'yao|曼城的蜜蜂到处都是。你要是能找齐藏在城里的八只，我就……请你吃辣椒炒肉。', 'me|那是奖励还是惩罚？']); } if (!bt.alive(tok)) return; this.busy = false; this.openShop('圣诞礼品摊', '「看看吧，都是保暖的好东西。」', [{ k: 'beehat', price: 60 }, { k: 'warmer', price: 50 }, { k: 'candy', price: 10 }, { k: 'cocoa', price: 15 }, { k: 'twinThread', price: 75 }]); return; }
     else if (t.k === 'secret') { if (!quest('secret')) { quest('secret', 1); bt.addAch('shopper'); await bt.say(['|小巷尽头有一扇挂着红灯笼的小门。', '|老陈：……能找到这儿的，都不是普通客人。', '|老陈：钟停之前，我得把这些东西卖给用得上的人。', 'yao|……我开学就住在唐人街旁边，三个月了都不知道有这家店。']); } if (!bt.alive(tok)) return; this.busy = false; this.openShop('老陈的杂货铺', '「冰、火、灯、时间——这里都有一点。」', [{ k: 'sword2', price: 80 }, { k: 'sword3', price: 160, need: 'sword2' }, { k: 'lantern2', price: 70 }, { k: 'keychain', price: 90 }, { k: 'bell', price: 70 }, { k: 'frostRing', price: 90 }, { k: 'emberCharm', price: 90 }, { k: 'glassHeart', price: 120 }]); return; }
     else if (t.k === 'cat') { t.done = true; t.spr.setVisible(false); quest('gran', 'cat'); await bt.say(['|一只橘猫缩在雪堆里，项圈上写着 Biscuit。', 'yao|找到了！快抱回去给奶奶。']); }
     else if (t.k === 'notebook') { t.done = true; t.spr.setVisible(false); quest('guard', 'found'); await bt.say(['|一本被雪埋了一半的皮面笔记本。封面写着：钟楼值夜记录。']); }
@@ -168,7 +168,7 @@ export class Town extends Phaser.Scene {
     return false;
   }
   kindCheck() { const q = quest; if (q('gran') === 'done' && q('busk') === 'done' && q('chef') === 'done') BT().addAch('kind'); }
-  getBee(q: any) { const bt = BT(); q.done = true; this.tweens.add({ targets: q.spr, y: q.y - 120, alpha: 0, duration: 500 }); this.bees++; bt.AU.sfx('pickup', .7); bt.UI.toast('曼彻斯特蜜蜂', this.bees + ' / 8'); bt.coins(15); if (this.bees === 8) { bt.addAch && bt.addAch('bees'); bt.giveItem('badge'); bt.bark('八只全找到了？！……超辣拉面，我请。'); } }
+  getBee(q: any) { const bt = BT(); q.done = true; this.tweens.add({ targets: q.spr, y: q.y - 120, alpha: 0, duration: 500 }); this.bees++; bt.AU.sfx('pickup', .7); bt.UI.toast('曼彻斯特蜜蜂', this.bees + ' / 8'); bt.coins(15); if (this.bees === 8) { bt.addAch && bt.addAch('bees'); bt.giveItem('badge'); bt.bark('八只全找到了？！……辣椒炒肉，我请。'); } }
   async meet() {
     const bt = BT(), tok = this.tok; this.state = 'met'; this.busy = true; this.prompt.setVisible(false);
     await bt.cg('station', '23:48 · Oxford Road 站。末班车刚刚开走，站台上只剩下两个人。'); if (!bt.alive(tok)) return;
@@ -191,32 +191,30 @@ export class Town extends Phaser.Scene {
 class RingToss {
   s: Town; c: Phaser.GameObjects.Container; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; info: Phaser.GameObjects.Text;
   pegs: { x: number; d: number; v: number; name: string; item: string; won?: boolean; mv?: number }[] = [];
-  aim = 0; spin = 0; power = 0; charging = false; wind = 0; ringsBig = 4; ringsSmall = 3; big = true; fly: any = null; turn = 'me'; score = 0; won: string[] = []; dreamTurn = 0; done = false; tm = 0; cheat = false;
+  aim = 0; spin = 0; power = 0; charging = false; wind = 0; ringsBig = 6; ringsSmall = 0; big = true; phase: 'aim' | 'power' = 'aim'; tm2 = 0; tapQ = false; fly: any = null; turn = 'me'; score = 0; won: string[] = []; dreamTurn = 0; done = false; tm = 0; cheat = false;
   constructor(s: Town) {
     this.s = s; const W = 1920, H = 1080;
     this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(20000);
     this.c.add(s.add.rectangle(0, 0, W, H, 0x2a1a4a).setOrigin(0));
     this.g = s.add.graphics(); this.c.add(this.g);
-    this.t = s.add.text(W / 2, 40, '套圈 · ←→ 瞄准 · ↑↓ 旋转（弧线）· 按住 J/空格蓄力，松开出手 · 1 大圈 / 2 小圈（更难，分翻倍）', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#ffe7b0' }).setOrigin(.5, 0); this.c.add(this.t);
+    this.t = s.add.text(W / 2, 40, '套圈 · 第一下：箭头摆到想套的那一排时按 J / 空格（手机点「跳」或点屏幕）· 第二下：力度条到合适位置再按一次', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#ffe7b0' }).setOrigin(.5, 0); this.c.add(this.t);
     this.info = s.add.text(960, 96, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffffff' }).setOrigin(.5, 0); this.c.add(this.info);
     const P = (x: number, d: number, v: number, name: string, item: string, mv = 0) => this.pegs.push({ x, d, v, name, item, mv });
     P(-.35, .3, 50, '糖果', 'candy'); P(.05, .3, 50, '热可可券', 'cocoa'); P(.4, .3, 50, '糖果', 'candy');
-    P(-.25, .58, 120, '暖手宝', 'warmer'); P(.15, .58, 150, '0408 钥匙扣', 'keychain', 1);
+    P(-.25, .58, 120, '暖手宝', 'warmer'); P(.15, .58, 150, '白羊座钥匙扣', 'keychain', 1);
     P(-.4, .86, 300, '小铃铛', 'bell'); P(.0, .86, 400, '竹圈（镇摊之宝）', 'ringmem'); P(.38, .86, 300, '蜜蜂毛线帽', 'beehat');
-    this.newWind(); BT().bark('我先示范……算了，你先来。看风向！');
+    this.wind = 0; this.c.add(s.add.zone(0, 0, W, H).setOrigin(0).setInteractive().on('pointerdown', () => { this.tapQ = true; })); BT().bark('看准箭头，点一下；再看力度，点一下。你先来！');
   }
-  newWind() { this.wind = Phaser.Math.FloatBetween(-.5, .5); }
+  newWind() { this.wind = 0; }
   proj(x: number, d: number, h = 0) { const sc = 1 - d * .55; return { x: 960 + x * 1300 * sc, y: 900 - d * 620 - h * 260 * sc, sc }; }
   update(dt: number) {
     const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown, bt = BT(); this.tm += dt;
     for (const p of this.pegs) if (p.mv) p.x = Math.sin(this.tm * 1.3) * .32;
+    // the classic two-tap throw: 1st tap locks the swinging arrow (direction), 2nd tap locks the power bar
     if (!this.fly && !this.done && this.turn === 'me') {
-      if (k.LEFT.isDown || k.A.isDown || bt.held('left')) this.aim = Math.max(-1, this.aim - dt * .8); if (k.RIGHT.isDown || k.D.isDown || bt.held('right')) this.aim = Math.min(1, this.aim + dt * .8);
-      if (JD(k.UP) || JD(k.W) || this.s.edge('up')) this.spin = Math.min(1, this.spin + .5); if (JD(k.DOWN) || JD(k.S) || this.s.edge('down')) this.spin = Math.max(-1, this.spin - .5);
-      if (JD(k.ONE)) this.big = true; if (JD(k.TWO) && this.ringsSmall > 0) this.big = false; if (this.s.edge('tactic')) this.big = !this.big || this.ringsSmall <= 0;
-      const hold = k.J.isDown || k.SPACE.isDown || bt.held('shoot') || bt.held('jump');
-      if (hold) { this.charging = true; this.power = (Math.sin(this.tm * 3.2) + 1) / 2; }
-      else if (this.charging) { this.charging = false; this.throw('me', this.aim * .55, .18 + this.power * .78, this.spin, this.big); }
+      const tap = JD(k.J) || JD(k.SPACE) || this.s.edge('shoot') || this.s.edge('jump') || this.tapQ; this.tapQ = false;
+      if (this.phase === 'aim') { this.aim = Math.sin(this.tm * 1.5); if (tap) { this.phase = 'power'; this.tm2 = 0; bt.AU.sfx('uiSelect'); } }
+      else { this.tm2 += dt; this.power = (1 - Math.cos(this.tm2 * 2.6)) / 2; if (tap) { this.phase = 'aim'; this.throw('me', this.aim * .55, .18 + this.power * .78, 0, true); } }
     }
     if (this.fly) {
       const f = this.fly; f.t += dt / 1.0; const u = Math.min(1, f.t);
@@ -230,10 +228,10 @@ class RingToss {
     this.fly = { who, x0: 0, ax, d0: d, sp, big, t: 0, x: 0, d: 0, h: 0 }; BT().AU.sfx('shoot', .4);
   }
   land(f: any) {
-    const bt = BT(); this.fly = null; const tolX = f.big ? .07 : .045, tolD = f.big ? .06 : .04; let hit = null;
+    const bt = BT(); this.fly = null; const tolX = .085, tolD = .075; let hit = null;
     for (const p of this.pegs) if (!p.won && Math.abs(p.x - f.x) < tolX && Math.abs(p.d - f.d) < tolD) hit = p;
     if (hit) { hit.won = true; const pts = hit.v * (f.big ? 1 : 2); this.score += pts; this.won.push(hit.item); bt.AU.sfx('perfect', .6); bt.bark(f.who === 'me' ? Phaser.Utils.Array.GetRandom(['可以啊，有点东西。', '套中了！' + hit.name + '！', '手感不错嘛！']) : 'Dream 套中了：' + hit.name + '！'); if (f.who === 'dream' && this.lastMe) { this.score += 100; bt.bark('连续两人都中——组合奖励！'); } }
-    else { bt.AU.sfx('miss', .5); if (f.who === 'me') bt.bark(Phaser.Utils.Array.GetRandom(['风！看风！', '不是吧，这都能偏？', '差一点点。'])); }
+    else { bt.AU.sfx('miss', .5); if (f.who === 'me') bt.bark(f.d < .3 ? '力度太小了，多等一会儿再按。' : Phaser.Utils.Array.GetRandom(['差一点点。', '方向偏了——等箭头正对再按。', '不是吧，这都能偏？'])); }
     if (f.who === 'me') this.lastMe = !!hit;
     this.newWind();
     const left = this.ringsBig + this.ringsSmall;
@@ -261,12 +259,12 @@ class RingToss {
     const pegs = [...this.pegs].sort((a, b) => b.d - a.d);
     for (const p of pegs) { const q = this.proj(p.x, p.d); g.fillStyle(0x3a2a1a, 1).fillRect(q.x - 4 * q.sc, q.y - 60 * q.sc, 8 * q.sc, 60 * q.sc); if (!p.won) { g.fillStyle([0xffd23a, 0x3ac8ff, 0xff8ad8, 0x9aff7a][Math.floor(p.v / 100) % 4], 1).fillRoundedRect(q.x - 34 * q.sc, q.y - 110 * q.sc, 68 * q.sc, 50 * q.sc, 10 * q.sc); } else { g.lineStyle(6 * q.sc, 0xffd47a, 1).strokeEllipse(q.x, q.y - 10 * q.sc, 70 * q.sc, 24 * q.sc); } }
     // aim line preview
-    if (!this.fly && this.turn === 'me' && !this.done) { for (let i = 1; i < 12; i++) { const u = i / 12, d = (.18 + this.power * .78) * u; const q = this.proj(this.aim * .55 * d + this.spin * .18 * u * u, d, Math.sin(u * Math.PI) * .9); g.fillStyle(0xffffff, .5).fillCircle(q.x, q.y, 5 * q.sc); } }
+    if (!this.fly && this.turn === 'me' && !this.done) { const pw = this.phase === 'power' ? this.power : .55; for (let i = 1; i < 14; i++) { const u = i / 14, d = (.18 + pw * .78) * u; const q = this.proj(this.aim * .55 * d, d, Math.sin(u * Math.PI) * .9); g.fillStyle(this.phase === 'aim' ? 0xffffff : 0xffd47a, this.phase === 'aim' ? .35 : .7).fillCircle(q.x, q.y, 6 * q.sc); }
+      const o = this.proj(0, 0); g.lineStyle(10, 0x3ac8ff, 1).lineBetween(o.x, o.y + 40, o.x + this.aim * 260, o.y - 140); g.fillStyle(0x3ac8ff, 1).fillCircle(o.x + this.aim * 260, o.y - 140, 16); }
     if (this.fly) { const f = this.fly, q = this.proj(f.x, f.d, f.h); g.lineStyle((f.big ? 12 : 8) * q.sc, f.who === 'me' ? 0x3ac8ff : 0xff6a4a, 1).strokeEllipse(q.x, q.y, (f.big ? 90 : 60) * q.sc, (f.big ? 30 : 20) * q.sc); }
     // wind & power UI
-    g.fillStyle(0xffffff, 1).fillRect(960, 140, this.wind * 400, 14); g.lineStyle(2, 0xffffff, .6).strokeRect(760, 140, 400, 14);
-    g.fillStyle(0x1a1030, 1).fillRect(1780, 300, 40, 600); g.fillStyle(0xffd47a, 1).fillRect(1780, 900 - 600 * this.power, 40, 600 * this.power);
-    this.info.setText(`风：${this.wind > 0 ? '→' : '←'} ${Math.abs(this.wind * 10).toFixed(1)}   旋转：${this.spin > 0 ? '右旋' : this.spin < 0 ? '左旋' : '无'}   当前：${this.big ? '大圈' : '小圈'}   剩余：大 ${this.ringsBig} / 小 ${this.ringsSmall}   得分 ${this.score}   ${this.turn === 'dream' ? '· Dream 投掷中' : ''}`);
+        g.fillStyle(0x1a1030, 1).fillRect(1760, 300, 60, 600); g.fillStyle(this.phase === 'power' ? 0xffd47a : 0x5a5a7a, 1).fillRect(1760, 900 - 600 * this.power, 60, 600 * this.power); g.lineStyle(3, 0xffffff, .6).strokeRect(1760, 300, 60, 600);
+    this.info.setText(`${this.turn === 'dream' ? 'Dream 在扔……' : this.phase === 'aim' ? '第一下：定方向' : '第二下：定力度（远处的奖品要更大的力）'}    剩余圈 ${this.ringsBig}    得分 ${this.score}`);
   }
 }
 

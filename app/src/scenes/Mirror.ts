@@ -24,7 +24,7 @@ export class Mirror extends Phaser.Scene {
   g!: Phaser.GameObjects.Graphics; ps!: Phaser.GameObjects.Image; ds!: Phaser.GameObjects.Image; es!: Phaser.GameObjects.Image; hud!: Phaser.GameObjects.Text; keys: any;
 
   create() {
-    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '切换', shoot: null, dash: '撤销', act: '录制', throw: '重来', finisher: null, tactic: null, swap: null, swappos: null }); this.tok = bt.tok(); makeTownTextures(this); this.lv = 0;
+    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '切换', shoot: null, dash: '撤销', act: '录制', throw: '重来', finisher: null, tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 移动 · <b>空格</b> 切换角色 · <b>Z</b> 撤销 · <b>R</b> 重来 · <b>E</b> 录制/回溯'); this.tok = bt.tok(); makeTownTextures(this); this.lv = 0;
     this.add.rectangle(0, 0, 1920, 1080, 0x1a1238).setOrigin(0).setDepth(-10);
     for (let i = 0; i < 40; i++) this.add.circle(Phaser.Math.Between(0, 1920), Phaser.Math.Between(0, 1080), Phaser.Math.Between(1, 3), 0xffe7b0, .5).setDepth(-9);
     this.g = this.add.graphics();

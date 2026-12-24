@@ -14,12 +14,12 @@ type Hook = { x: number; y: number; sturdy: boolean; broken?: boolean; hold?: nu
 
 export class Rooftop extends Phaser.Scene {
   constructor() { super('Rooftop'); }
-  tok = 0; duo: any; shards: { x: number; y: number; got: boolean }[] = []; shardN = 0; stuckT = 0; plats: Plat[] = []; walls: Wall[] = []; hooks: Hook[] = []; pipes: { x: number; y: number }[] = []; winds: { x0: number; x1: number; f: number }[] = []; iceWalls: { x: number; y: number; melted: boolean }[] = []; cps = [300, 3600, 7600, 11200];
+  tok = 0; duo: any; shards: { x: number; y: number; got: boolean }[] = []; shardN = 0; stuckT = 0; plats: Plat[] = []; walls: Wall[] = []; hooks: Hook[] = []; pipes: { x: number; y: number }[] = []; winds: { x0: number; x1: number; f: number }[] = []; iceWalls: { x: number; y: number; melted: boolean }[] = []; cps = [300, 2960, 3800, 5160, 6720, 7520, 9620, 11360, 11900, 13320, 13920]; fails = 0; failCp = -1; assist = 0; dj = 1;
   p: any; d: any; keys: any; g!: Phaser.GameObjects.Graphics; st!: Phaser.GameObjects.Graphics; bw = -900; mom = 1; combo = 0; busy = true; air = 0; dash = 1; rope: Hook | null = null; ang = 0; angV = 0; ropeL = 0; landBuf = 0; perfectN = 0; prevHeld: Record<string, boolean> = {}; hud: any = {}; attic = false; rescueDone = false; dreamHang = false; cp = 0; ended = false; tips = new Set<string>(); avgV = 0;
 
   create() {
-    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '跳', shoot: '钩索', dash: '冲刺', act: '托举', throw: '冰桥', finisher: null, tactic: null, swap: null, swappos: null }); this.tok = bt.tok(); makeTownTextures(this);
-    Object.assign(this, { bw: -900, mom: 1, combo: 0, busy: true, rope: null, perfectN: 0, attic: false, rescueDone: false, dreamHang: false, cp: 0, ended: false, plats: [], walls: [], hooks: [], pipes: [], winds: [], iceWalls: [] }); this.tips.clear();
+    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '跳', shoot: '钩索', dash: '滑铲', act: null, throw: '冰桥', finisher: null, tactic: null, swap: null, swappos: null }); this.tok = bt.tok(); makeTownTextures(this);
+    Object.assign(this, { fails: 0, failCp: -1, assist: 0, bw: -900, mom: 1, combo: 0, busy: true, rope: null, perfectN: 0, attic: false, rescueDone: false, dreamHang: false, cp: 0, ended: false, plats: [], walls: [], hooks: [], pipes: [], winds: [], iceWalls: [] }); this.tips.clear();
     this.build();
     this.cameras.main.setBounds(0, -400, LEN, H + 400);
     const sky = this.add.graphics().setScrollFactor(0).setDepth(-50); sky.fillGradientStyle(0x2a2a8a, 0x2a2a8a, 0xc87ab8, 0xc87ab8, 1).fillRect(0, 0, 1920, 1080);
@@ -30,7 +30,7 @@ export class Rooftop extends Phaser.Scene {
     this.p = { x: 300, y: 700, vx: 0, vy: 0, g: false, face: 1, slide: 0, wall: 0, spr: this.add.image(0, 0, bt.G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .95).setDepth(20) };
     this.d = { x: 520, y: 700, spr: this.add.image(0, 0, 'tDream').setOrigin(.5, .95).setDepth(19) };
     this.cameras.main.startFollow(this.p.spr, true, .12, .08, -300, 120);
-    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,K,L,E,J,SHIFT', false);
+    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,K,L,E,J,Q,SHIFT', false);
     const sty = (s: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: '#1a1030', strokeThickness: 6 });
     this.hud.t = this.add.text(40, 40, '', sty(28)).setScrollFactor(0).setDepth(100); this.hud.pop = this.add.text(960, 260, '', { ...sty(56, '#ffe7b0'), fontStyle: '700' }).setOrigin(.5).setScrollFactor(0).setDepth(100).setAlpha(0); this.hud.g = this.add.graphics().setScrollFactor(0).setDepth(99);
     { const n = new Night(this, 'snow'); n.rt.fillColor = 0x8a8ad0; for (const q of this.plats) for (let x = q.x + 60; x < q.x + q.w - 40; x += 240) n.add(x, q.y + 110, 120, 0xffc070, .3); for (const h of this.hooks) n.add(h.x, h.y, 140, 0xffd47a, .6); }
@@ -42,14 +42,15 @@ export class Rooftop extends Phaser.Scene {
     // A · teach: run, jump, slide
     P(0, 860, 1200); P(1350, 860, 700); this.pipes.push({ x: 1700, y: 860 }); P(2200, 820, 600, 'metal'); P(2950, 860, 900);
     // B · walls, air dash, landing boost
-    this.walls.push({ x: 3300, y: 560, h: 300 }); P(3300, 560, 260); P(3750, 860, 500); this.walls.push({ x: 4250, y: 520, h: 340 }); this.walls.push({ x: 4520, y: 380, h: 480 }); P(4520, 380, 400, 'glass'); P(5150, 500, 500); P(5900, 640, 600, 'metal'); P(6700, 860, 700);
+    // auto-runner: no walls to climb, only roofs to jump between (a high ledge at 3300 is an optional double-jump)
+    P(3300, 560, 260); P(3750, 860, 500); P(4250, 760, 350, 'metal'); P(4700, 640, 350, 'tile'); P(5150, 500, 500); P(5900, 640, 600, 'metal'); P(6700, 860, 700);
     // C · hooks, wind, high or low route
     P(7500, 860, 400); this.hooks.push({ x: 8150, y: 300, sturdy: true }); this.hooks.push({ x: 8800, y: 260, sturdy: true }); P(9200, 480, 500, 'glass'); // high
     P(7950, 980, 1400, 'tile'); this.pipes.push({ x: 8400, y: 980 }); this.pipes.push({ x: 8900, y: 980 }); // low (slow, pipes)
-    this.winds.push({ x0: 8000, x1: 9400, f: -340 }); P(9800, 860, 700); this.iceWalls.push({ x: 10300, y: 860, melted: false });
+    this.winds.push({ x0: 8000, x1: 9400, f: -340 }); P(9600, 860, 900); this.iceWalls.push({ x: 10300, y: 860, melted: false });
     // attic at 10700; D · finale chase, Dream rescue
-    P(10500, 860, 700); P(11350, 760, 500, 'metal'); this.walls.push({ x: 11850, y: 500, h: 360 }); P(11850, 500, 300); P(12350, 700, 400, 'glass');
-    this.hooks.push({ x: 12950, y: 330, sturdy: false }); this.hooks.push({ x: 13150, y: 300, sturdy: true }); P(13300, 760, 400); P(13900, 860, 1100);
+    P(10500, 860, 700); P(11350, 760, 500, 'metal'); P(11850, 640, 300); P(12350, 700, 400, 'glass');
+    this.hooks.push({ x: 12950, y: 330, sturdy: false }); this.hooks.push({ x: 13150, y: 300, sturdy: true }); P(12930, 820, 160, 'metal'); P(13300, 760, 400); P(13900, 860, 1100);
   }
   drawStatic() {
     const g = this.st; g.clear();
@@ -66,8 +67,8 @@ export class Rooftop extends Phaser.Scene {
     const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('CHAPTER 02', '屋顶狂奔', 'Run Through the Night', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|你们翻上了市集背后的屋顶。身后，一堵白色的暴风雪墙正吞掉一条又一条街。', 'yao|老板没追上来……但那个追上来了！', 'yao|跑！跑得越漂亮，它追得越紧——跑得磕磕绊绊，它也不会放过我们！', '|你伸手扶住屋檐，指尖碰到的雪一下子凝成了冰。', '|Dream 拉住你的手——她的手心烫得吓人。', 'yao|……你的手好冰。我的怎么这么烫？', 'me|先别管了。冰和火——也许正好够用。']); if (!bt.alive(tok)) return;
-    await ruleCard('roof', ['你的冰能在脚下造路，Dream 的火能融冰、能把你托上高处。', '按 J：在脚下或前方凝出一段冰桥（几秒后融化）。冰面很滑，但跑得更快。', '按 E：Dream 在附近时，用热气把你托起来；对着冰墙按，她会把冰墙烧开。', '冰桥 + 火焰 = 蒸汽：在冰桥上按 E，蒸汽会把你托得比平时更高。', '屋顶上藏着 5 块星星碎片，有的只有冰火一起用才够得着。']); if (!bt.alive(tok)) return;
-    bt.hint('<kbd>←→</kbd> 跑 · <kbd>空格</kbd> 跳 / 蹬墙跳 · <kbd>↓</kbd> 滑铲 · 空中 <kbd>L</kbd> 冲刺 · 按住 <kbd>K</kbd> 钩索 · <kbd>J</kbd> 冰桥 · <kbd>E</kbd> Dream 托举 / 融冰', 12);
+    await ruleCard('roof', ['你的冰能在脚下造路，Dream 的火能融冰、能把你托上高处。', '这一章会自动往前跑：你只管按 空格 跳，空中再按一次，Dream 会托你二段跳。↓ 或 K 滑铲。', '按 Q 在脚下凝出冰桥（冰上跑得更快），按住 J 用钩索荡过去——都是可选的捷径。冰墙 Dream 会自己烧开。', '冰桥 + 火焰 = 蒸汽：在冰桥上按 E，蒸汽会把你托得比平时更高。', '屋顶上藏着 5 块星星碎片，有的只有冰火一起用才够得着。']); if (!bt.alive(tok)) return;
+    bt.hint('自动往前跑 · <kbd>空格</kbd> 跳（空中再按 = 二段跳）· <kbd>↓</kbd>/<kbd>K</kbd> 滑铲 · <kbd>→</kbd> 加速 <kbd>←</kbd> 减速 · 可选：按住 <kbd>J</kbd> 钩索 · <kbd>Q</kbd> 冰桥', 12); bt.keyLegend && bt.keyLegend('自动奔跑 · <b>空格</b> 跳 / 二段跳 · <b>K</b> 滑铲 · <b>→</b> 加速 · <b>←</b> 减速 · <b>J</b> 钩索 · <b>Q</b> 冰桥');
     this.busy = false;
   }
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
@@ -81,34 +82,39 @@ export class Rooftop extends Phaser.Scene {
   step(dt: number) {
     const p = this.p, k = this.keys, bt = BT(), JD = Phaser.Input.Keyboard.JustDown;
     const L = k.LEFT.isDown || k.A.isDown || bt.held('left'), R = k.RIGHT.isDown || k.D.isDown || bt.held('right'), D = k.DOWN.isDown || k.S.isDown || bt.held('down');
-    const jump = JD(k.SPACE) || JD(k.UP) || JD(k.W) || this.edge('jump'), dashK = JD(k.L) || JD(k.SHIFT) || this.edge('dash'), hookHeld = k.K.isDown || bt.held('shoot');
-    const ax = (R ? 1 : 0) - (L ? 1 : 0); if (ax) p.face = ax;
-    this.duoStep(dt, JD(k.J) || this.edge('throw'), JD(k.E) || this.edge('act'));
+    // keys match the legend shown at the top: Space jump · K/Shift dash · hold J hook · Q ice bridge · E Dream
+    const jump = JD(k.SPACE) || JD(k.UP) || JD(k.W) || this.edge('jump'), dashK = JD(k.K) || JD(k.SHIFT) || this.edge('dash'), hookHeld = k.J.isDown || bt.held('shoot');
+    // auto-runner (Canabalt-style): always running right; → a little faster, ← brakes
+    const ax = L ? .5 : R ? 1.15 : 1; p.face = 1;
+    this.duoStep(dt, JD(k.Q) || JD(k.L) || this.edge('throw'), JD(k.E) || this.edge('act'));
     if (D) this.landBuf = .15; this.landBuf -= dt;
     // rope swing
     if (this.rope) { const h = this.rope; this.angV += (-G / this.ropeL) * Math.sin(this.ang) * dt + ax * 2.4 * dt; this.angV *= .998; this.ang += this.angV * dt; p.x = h.x + Math.sin(this.ang) * this.ropeL; p.y = h.y + Math.cos(this.ang) * this.ropeL;
       if (!h.sturdy) { h.hold = (h.hold || 0) + dt; if (h.hold > .55) { h.broken = true; this.rope = null; bt.AU.sfx('crumble'); this.pop('冰凌断了！', '#bfe8ff'); bt.bark('那个是冰做的——要选铁管！'); } }
       if (this.rope && (!hookHeld || jump)) { p.vx = Math.cos(this.ang) * this.angV * this.ropeL; p.vy = -Math.sin(this.ang) * this.angV * this.ropeL - (jump ? 400 : 0); this.rope = null; this.mom = Math.min(1.7, this.mom + .08); this.pop('摆荡！'); }
       if (this.rope) { this.after(dt); return; } }
-    if (!p.g && hookHeld && !this.rope) { const h = this.hooks.filter(h => !h.broken && Math.hypot(h.x - p.x, h.y - p.y) < 420 && h.y < p.y).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0]; if (h) { this.rope = h; this.ropeL = Math.hypot(p.x - h.x, p.y - h.y); this.ang = Math.atan2(p.x - h.x, p.y - h.y); this.angV = p.vx / this.ropeL; bt.AU.sfx('shoot', .5); } }
+    if (p.g && hookHeld && !this.rope && this.hooks.some(h => !h.broken && Math.hypot(h.x - p.x, h.y - p.y) < 520 && h.y < p.y - 100)) { p.vy = -700; p.g = false; p.y -= 4; }
+    if (!p.g && hookHeld && !this.rope) { const h = this.hooks.filter(h => !h.broken && Math.hypot(h.x - p.x, h.y - p.y) < 520 && h.y < p.y).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0]; if (h) { this.rope = h; this.ropeL = Math.hypot(p.x - h.x, p.y - h.y); this.ang = Math.atan2(p.x - h.x, p.y - h.y); this.angV = p.vx / this.ropeL; bt.AU.sfx('shoot', .5); } }
     const plat = p.g ? this.plats.find(q => !q.broken && p.x > q.x - 10 && p.x < q.x + q.w + 10 && Math.abs(p.y - q.y) < 3) : null;
     const fric = plat?.t === 'metal' ? .25 : plat?.t === 'ice' ? .1 : 1;
     const maxV = 560 * this.mom; const wind = this.winds.find(w => p.x > w.x0 && p.x < w.x1);
     if (p.slide > 0) { p.slide -= dt; p.vx *= (1 - .3 * dt); }
     else if (p.g) p.vx += (ax * maxV - p.vx) * Math.min(1, dt * 8 * fric); else p.vx += (ax * maxV - p.vx) * Math.min(1, dt * 3);
     if (wind) p.vx += wind.f * dt * (p.y < 700 ? 1.4 : .5);
-    if (p.g && D && Math.abs(p.vx) > 300 && p.slide <= 0) { p.slide = .55; p.vx *= 1.12; bt.AU.sfx('dash', .4); }
+    if (p.g && D && p.slide <= 0) { p.slide = .55; p.vx *= 1.12; bt.AU.sfx('dash', .4); }
     // walls
     p.wall = 0; for (const w of this.walls) if (Math.abs(p.x - w.x) < 52 && p.y > w.y && p.y - 60 < w.y + w.h) { if (p.y > w.y + 8) { p.wall = p.x < w.x ? 1 : -1; p.x = w.x - p.wall * 52; if (p.vx * p.wall > 0) p.vx = 0; } }
-    if (jump) { if (p.g) { p.vy = -900; p.g = false; bt.AU.sfx('jump'); } else if (p.wall) { p.vy = -880; p.vx = -p.wall * 620; this.mom = Math.min(1.7, this.mom + .05); this.pop('蹬墙跳'); bt.AU.sfx('jump'); } }
+    if (jump) { if (p.g) { p.vy = -900; p.g = false; bt.AU.sfx('jump'); } else if (this.dj > 0) { this.dj = 0; p.vy = -900; this.dash = 1; reaction(this, p.x, p.y - 40, 'Dream 托举', '#ffb060', 30); bt.AU.sfx('dash', .5); } }
     if (!p.g && dashK && this.dash > 0) { this.dash = 0; p.vx = p.face * 1100; p.vy = Math.min(p.vy, -80); bt.AU.sfx('dash', .6); }
+    else if (p.g && dashK && p.slide <= 0) { p.slide = .55; p.vx = Math.max(p.vx, 640); bt.AU.sfx('dash', .5); }
     if (!p.g && p.wall && p.vy > 0) p.vy = Math.min(p.vy, 260);
     p.vy += G * dt; const prevY = p.y; p.x += p.vx * dt; p.y += p.vy * dt;
     const land = p.vy >= 0 ? this.ground(p.x, p.y, prevY) : null;
-    if (land) { if (!p.g) { if (this.landBuf > 0 && p.vy > 400) { this.mom = Math.min(1.7, this.mom + .1); this.combo++; this.perfectN++; this.pop('完美落地 ×' + this.combo); bt.AU.sfx('perfect', .4); } else if (p.vy > 1300) { this.mom = Math.max(1, this.mom - .15); this.combo = 0; } } p.y = land.y; p.vy = 0; p.g = true; this.dash = 1;
+    if (land) { if (!p.g) { if (this.landBuf > 0 && p.vy > 400) { this.mom = Math.min(1.7, this.mom + .1); this.combo++; this.perfectN++; this.pop('完美落地 ×' + this.combo); bt.AU.sfx('perfect', .4); } else if (p.vy > 1300) { this.mom = Math.max(1, this.mom - .15); this.combo = 0; } } p.y = land.y; p.vy = 0; p.g = true; this.dash = 1; this.dj = 1;
       if (land.t === 'glass') { land.load = (land.load || 0) + dt; if (land.load > .7) { land.broken = true; bt.AU.sfx('crash'); this.pop('玻璃天窗碎了！', '#8ad8ff'); this.drawStatic(); this.tip('glass', '玻璃顶不能久站！'); } } }
     else p.g = false;
     // ice wall blocks the way until Dream melts it
+    for (const w of this.iceWalls) if (!w.melted && p.x > w.x - 380) { w.melted = true; bt.AU.sfx('boom', .5); this.cameras.main.flash(200, 255, 170, 90); reaction(this, w.x, w.y - 200, '融化', '#ffb060'); bt.bark('冰墙交给我——'); }
     for (const w of this.iceWalls) if (!w.melted) { if (p.x > w.x - 60 && p.x < w.x + 20 && p.y > w.y - 320) { p.x = w.x - 60; p.vx = 0; } if (Math.abs(p.x - w.x) < 160) { this.stuckT += dt; if (this.stuckT > 1.5) { this.stuckT = -6; bt.bark('冰墙！按 E——我来烧开它！'); } } }
     // pipes need a slide
     for (const q of this.pipes) if (Math.abs(p.x - q.x) < 60 && p.y > q.y - 20 && p.y <= q.y + 2 && p.slide <= 0) { p.x = q.x - 62 * Math.sign(p.vx || 1); p.vx = 0; this.tip('pipe' + q.x, '管子太低了——滑铲过去！'); }
@@ -140,7 +146,7 @@ export class Rooftop extends Phaser.Scene {
     for (const s of this.shards) if (!s.got && Math.hypot(s.x - p.x, s.y - (p.y - 60)) < 80) { s.got = true; this.shardN++; bt.coins(10); bt.AU.sfx('pickup', .7); this.pop('星星碎片 ' + this.shardN + ' / 5', '#ffe7b0'); if (this.shardN >= 5) { bt.addAch('roofshard'); bt.bark('五块全齐了！你是怎么想到那么用冰和火的……'); } }
     // adaptive blizzard: pressure scales with how well you are doing, but always keeps up
     const gap = p.x - this.bw; const sp = 300 + this.avgV * .35 + (gap > 1600 ? 260 : gap < 500 ? -120 : 0);
-    if (!this.attic) this.bw += sp * dt * ((BT().G.cho || {}).attic === 2 ? .8 : 1);
+    if (!this.attic) this.bw += sp * dt * ((BT().G.cho || {}).attic === 2 ? .8 : 1) * (1 - this.assist);
     if (gap < 40) this.caught();
     if (p.y > H + 300) this.fall();
     // checkpoints & events
@@ -148,13 +154,19 @@ export class Rooftop extends Phaser.Scene {
     if (p.x > 10700 && !this.tips.has('attic')) { this.tips.add('attic'); this.atticScene(); }
     if (p.x > 12750 && !this.rescueDone && !this.dreamHang) { this.dreamHang = true; bt.AU.sfx('crash'); bt.bark('啊——！我滑下去了！挂在檐沟上……钩索！选结实的那个！'); }
     if (this.dreamHang && !this.rescueDone && this.rope && this.rope.sturdy && this.rope.x > 13000) { this.rescueDone = true; this.dreamHang = false; bt.bond(4); this.pop('抓住了！', '#9affb0'); bt.say(['yao|……你荡过来的时候，我真以为你要把我撞下去。', 'me|那你还抓那么紧。', 'yao|废话！……谢了。']); }
+    if (this.dreamHang && !this.rescueDone && p.x > 13450) { this.rescueDone = true; this.dreamHang = false; bt.bond(2); this.pop('拉上来了！', '#9affb0'); bt.bark('……谢了。下次能不能早点伸手！'); }
     if (p.x > 14600 && !this.ended) this.finish();
     // Dream runs ahead of you
     const d = this.d; if (this.dreamHang) { d.x = 13350; d.y = 820; } else { const tx = p.x + 220; d.x += (tx - d.x) * Math.min(1, dt * 2.5); const q = this.plats.find(q => d.x > q.x && d.x < q.x + q.w && !q.broken); d.y += ((q ? q.y : p.y) - d.y) * Math.min(1, dt * 6); }
   }
-  async caught() { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('crash'); this.cameras.main.flash(400, 255, 255, 255); await bt.fade(1, .3); if (!bt.alive(tok)) return; this.respawn(); await bt.fade(0, .3); bt.bark(bt.failLine()); this.busy = false; }
-  async fall() { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('hurt'); await bt.fade(1, .3); if (!bt.alive(tok)) return; this.respawn(); await bt.fade(0, .3); bt.bark('不是吧，这都能掉下去？'); this.busy = false; }
-  respawn() { const x = this.cps[this.cp]; const q = this.plats.find(q => x >= q.x && x <= q.x + q.w) || this.plats[0]; Object.assign(this.p, { x, y: q.y, vx: 0, vy: 0, g: true, slide: 0 }); this.rope = null; this.bw = x - 1200; this.mom = 1; this.combo = 0; this.plats.forEach(q => { q.broken = false; q.load = 0; }); this.hooks.forEach(h => { h.broken = false; h.hold = 0; }); this.drawStatic(); }
+  async caught() { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('crash'); this.cameras.main.flash(400, 255, 255, 255); await bt.fade(1, .3); if (!bt.alive(tok)) return; this.respawn(); await bt.fade(0, .3); bt.bark(bt.failLine()); await this.afterFail(); }
+  async fall() { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('hurt'); await bt.fade(1, .3); if (!bt.alive(tok)) return; this.respawn(); await bt.fade(0, .3); bt.bark('不是吧，这都能掉下去？'); await this.afterFail(); }
+  // nobody should be stuck on a roof: the storm slows down after each fail here, and after three Dream offers to carry you past
+  async afterFail() { const bt = BT(), tok = this.tok; if (this.failCp !== this.cp) { this.failCp = this.cp; this.fails = 0; } this.fails++; this.assist = Math.min(.45, this.fails * .12);
+    if (this.fails >= 3) { const last = this.cp >= this.cps.length - 1; const c = await bt.choose(['再试一次', last ? '让 Dream 拉我跑完最后一段' : '让 Dream 拉我跳过这一段']); if (!bt.alive(tok)) return;
+      if (c === 1) { this.fails = 0; this.assist = 0; if (last) { Object.assign(this.p, { x: 14560, y: 860, vx: 0, vy: 0, g: true }); this.bw = 13000; } else { this.cp++; this.respawn(); } bt.bark('抓紧我的手——走！'); } }
+    this.busy = false; }
+  respawn() { const x = this.cps[this.cp]; const q = this.plats.find(q => x >= q.x && x <= q.x + q.w) || this.plats[0]; Object.assign(this.p, { x, y: q.y, vx: 0, vy: 0, g: true, slide: 0 }); this.rope = null; this.bw = x - 1200 - this.fails * 250; this.mom = 1; this.combo = 0; this.plats.forEach(q => { q.broken = false; q.load = 0; }); this.hooks.forEach(h => { h.broken = false; h.hold = 0; }); this.drawStatic(); }
   async atticScene() {
     BT().AU.sfx('creak');
     const bt = BT(), tok = this.tok; this.attic = true;

@@ -9,6 +9,18 @@ async function nextCh(n){const prev=G.last;G.unlocked=Math.max(G.unlocked,n);G.l
 const SNAPK=['coins','items','eq','food','q','cho','mem','clues','testimony','skills','skillLv','bond','harmony','duets','jr'];
 function chapterCheckpoint(n){const c=G.chSnap;if(c&&c.n===n){for(const k of SNAPK){if(c.d[k]===undefined)delete G[k];else G[k]=JSON.parse(JSON.stringify(c.d[k]))}G.eqv=(G.eqv||0)+1}
  else{const d={};for(const k of SNAPK)if(G[k]!==undefined)d[k]=JSON.parse(JSON.stringify(G[k]));G.chSnap={n,d}}save()}
+// volume sliders (title + pause): one setting, saved with the game
+function syncVol(){const v=G.vol||{m:1,s:1};document.querySelectorAll('.volM').forEach(i=>i.value=Math.round(v.m*100));document.querySelectorAll('.volS').forEach(i=>i.value=Math.round(v.s*100))}
+document.addEventListener('input',e=>{const t=e.target;if(!t.classList)return;if(t.classList.contains('volM')){AU.init();AU.setVol('m',t.value/100);syncVol()}else if(t.classList.contains('volS')){AU.init();AU.setVol('s',t.value/100);syncVol();AU.sfx&&AU.sfx('uiHover')}});setTimeout(syncVol,0);
+// ===== the whole run is a two-hour game (pausing stops the clock); when it runs out we go straight to the ending =====
+const RUN_LIMIT=7200;let rcT=0;
+function runTimed(){return !!(G.run&&G.run.full&&!(typeof MODE!=='undefined'&&MODE))}
+function runLeft(){return Math.max(0,RUN_LIMIT-((G.run&&G.run.play)||0))}
+function fmtLeft(s){s=Math.ceil(s);return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function runClockUI(){const el=$('#runClock');if(!el)return;const on=S&&S.isCh&&runTimed()&&G.last<9;el.hidden=!on;if(!on)return;const l=runLeft();el.textContent=(PAUSED?'已暂停 · ':'剩余 ')+fmtLeft(l);el.classList.toggle('low',l<600&&!PAUSED)}
+setInterval(runClockUI,500);
+function runLimit(){if(!runTimed()||G.run.timeout||G.last>=9)return;const l=runLeft();if(l>600)G.run.warn10=false;if(l<=600&&!G.run.warn10){G.run.warn10=true;UI.toast&&UI.toast('还剩 10 分钟','时间到了会直接进入结局')}
+ if(l<=0){G.run.timeout=true;save();(async()=>{const tok=sceneTok;await fade(1,.8);if(!alive(tok))return;G.unlocked=9;G.last=9;save();startCh(9)})()}}
 function startCh(n){chapterCheckpoint(n);jrBegin(n);AU.init();AU.useCustom('c'+n);$('#fade').style.transition='none';$('#fade').style.opacity=1;$('#menu').hidden=true;G.last=n;save();go(CHS[n]);S.isCh=true;$('#pauseBtn').hidden=false}
 window.__go=startCh;window.__dbg={get S(){return S},HB,AU,G,UI};
 let TITLEIMG=null;{const src=(window.K_CG||{}).title;if(src){const i=new Image();i.onload=()=>TITLEIMG=i;i.src=src}}
@@ -30,7 +42,7 @@ function buildMenu(){const cont=$('#bCont');
  $('#pickBack').onclick=()=>showPick(false);
  $('#bModes').hidden=!G.done;$('#bModes').onclick=()=>{AU.init();openModes()};$('#modesClose').onclick=()=>{$('#modes').hidden=true};$('#bQuiz').hidden=!G.done;$('#bQuiz').onclick=async()=>{AU.init();$('#menu').hidden=true;await runQuiz(false);$('#menu').hidden=false};
  $('#bAlbum').hidden=!G.done;$('#bAlbum').onclick=()=>{AU.init();openAlbum(true)};
- $('#bBoard').onclick=showBoard;$('#bBoard').hidden=!G.done;$('#lbClose').onclick=()=>{$('#lbPanel').hidden=true;if(S&&S.ended){S.ended=false;toTitle()}};
+ $('#bBoard').onclick=showBoard;$('#bBoard').hidden=false;$('#bBoard').textContent=G.done?'排行榜':'排行榜 · 礼物';$('#lbClose').onclick=()=>{$('#lbPanel').hidden=true;if(S&&S.ended){S.ended=false;toTitle()}};
  $('#menu .en').textContent=G.done?'Some dreams are worth remembering. · 有些梦，值得被记住。':'Before the Snow Melts';
  $('#bMusic').onclick=()=>{buildMusic();$('#mpanel').hidden=false};$('#mClose').onclick=()=>{$('#mpanel').hidden=true};
  document.querySelectorAll('#pick .opts button').forEach(b=>{const g=b.dataset.g,c=b.querySelector('canvas'),cg=c.getContext('2d');c.width=64;c.height=96;cg.setTransform(4,0,0,4,0,0);cg.clearRect(0,0,16,24);const old=ctx;ctx=cg;drawChar('me',8,23,{face:1,st:'idle',g});ctx=old;b.onclick=()=>pickGender(g)});
@@ -53,7 +65,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;realT+=dt;
  if(PAUSED){ctx.setTransform(SC,0,0,SC,0,0);IN.hit={};requestAnimationFrame(frame);return}
  UI.update(dt);tickCombo(dt);updQTE(dt);
  const paused=UI.active()||HITSTOP>0;if(HITSTOP>0)HITSTOP-=dt;
- if(S&&!paused){S.update(dt*timeScale);if(S.isCh&&G.run){G.run.play+=dt;G.run.ch=G.run.ch||{};G.run.ch[G.last]=(G.run.ch[G.last]||0)+dt;if((realT|0)%10===0&&((realT-dt)|0)%10!==0)save()}}
+ if(S&&!paused){S.update(dt*timeScale);if(S.isCh&&G.run){G.run.play+=dt;runLimit();G.run.ch=G.run.ch||{};G.run.ch[G.last]=(G.run.ch[G.last]||0)+dt;if((realT|0)%10===0&&((realT-dt)|0)%10!==0)save()}}
  tickTimers(dt);
  const dcx=cam.x-cam.px,dcy=cam.y-cam.py;cam.px=cam.x;cam.py=cam.y;updSnow(dt*(paused?1:Math.max(.3,timeScale)),Math.abs(dcx)>40?0:dcx,Math.abs(dcy)>40?0:dcy);
  updFx(dt*(paused?0:timeScale));if(cam.shake>0)cam.shake=Math.max(0,cam.shake-dt*14);

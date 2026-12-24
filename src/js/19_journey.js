@@ -1,8 +1,8 @@
 // ===== the night journey: one clock, one body, one phone, carried from chapter to chapter =====
-// Between chapters you see the map of Manchester: what time it is (Dream's airport train leaves Piccadilly at 04:08),
+// Between chapters you see the map of Manchester: what time it is (Dream's airport train leaves Piccadilly at 04:36),
 // how warm you are, how much battery is left, and a detour to choose. Each chapter ends with a grade that costs or
 // saves time. Warmth / battery / bond then shape the next chapter (see jrMods) and the ending (see Dawn).
-const JR_DEADLINE=260; // minutes after 23:48 → 04:08
+const JR_DEADLINE=288; // minutes after 23:48 → 04:36
 const JR_NODES={1:['Oxford Road 站','末班车','hTree'],2:['北区屋顶','屋顶狂奔','hLights'],3:['城堡区雪坡','失控的雪橇','hSled'],4:['Albert Square','圣诞庆典','hWreath'],5:['维多利亚车场','列车保卫战','hLoco'],6:['安科茨','失散','hSnowPile'],7:['市政厅地下','钟楼地下','hLantern'],8:['市政厅钟楼','共享心跳','hLamp'],9:['Piccadilly','在雪融化之前','hCabin']};
 // par: rough minutes a first playthrough takes; base: story minutes the chapter costs at grade A; cold/bat: drain
 const JR_CH={1:{par:14,base:24,cold:8,bat:6},2:{par:7,base:18,cold:18,bat:4},3:{par:7,base:16,cold:20,bat:4},4:{par:12,base:26,cold:6,bat:8},5:{par:9,base:20,cold:12,bat:6},6:{par:9,base:22,cold:14,bat:18},7:{par:16,base:24,cold:-6,bat:10},8:{par:14,base:22,cold:-4,bat:8}};
@@ -13,11 +13,11 @@ const DETOUR={
  shortcut:{n:'抄小巷近路',p:'没人铲雪的后巷',ic:'hRocks',t:-12,warm:-20,bond:2,lines:['yao|地图说穿过这条巷子能省十分钟。','|巷子里的雪没过了小腿。你脚下一滑——','|一只手拽住了你的袖子。','yao|……站稳了？','me|站稳了。谢谢。','yao|记账。']},
  taxi:{n:'拦一辆出租车',p:'贵，但快',ic:'hWagon',t:-16,warm:10,coins:-15,need:{coins:15},lines:['|一辆亮着灯的黑色出租车居然停了下来。','yao|雪天加价……算了，我们 AA。','|车里的暖气开得很足。Dream 靠着车窗，差点睡着。']},
  tram:{n:'等 Metrolink 末班电车',p:'站台很冷，车很快',ic:'hLoco',t:-8,warm:-10,coins:-3,lines:['|电子屏上写着「Last tram: 2 min」。','yao|两分钟！跑！','|你们冲进车厢的一瞬间，门在身后关上了。车厢里只有你们两个人。','yao|……像包场。']},
- noodle:{n:'唐人街 · 还开着的拉面店',p:'热汤，特辣',ic:'hLantern',t:22,warm:35,coins:-8,bond:4,lines:['|唐人街的红灯笼被雪压得低低的。一家拉面店的灯还亮着。','yao|老板，一碗特辣，不要香菜！一点都不要！','me|我也一样。','yao|……你也不吃香菜？','me|嗯。','yao|好，这个队友可以要。','|热汤下肚，指尖终于有了知觉。']},
- coop:{n:'Co-op 24 小时便利店',p:'充电宝和暖宝宝',ic:'hGiftA',t:10,warm:6,bat:40,coins:-6,lines:['|便利店的灯白得刺眼，收银员戴着一顶圣诞帽。','yao|充电宝，还有……暖宝宝！两包。','|她又顺手拿了一个圣诞拉炮。','yao|来，一人拉一头。','|「啪」的一声，掉出来一顶纸王冠和一张小纸条。','yao|「Why did the robot go on holiday? It needed to recharge.」……好冷。','me|和外面一样冷。']},
+ noodle:{n:'唐人街 · 还开着的中餐馆',p:'辣椒炒肉和热米饭',ic:'hLantern',t:22,warm:35,coins:-8,bond:4,lines:['|唐人街的红灯笼被雪压得低低的。一家中餐馆的灯还亮着。','yao|老板，辣椒炒肉，再来一个韭菜炒蛋！香菜一点都不要！','me|我也不吃香菜。','yao|……你也不吃？好，这个队友可以要。','yao|要是还有白菜炒年糕就完美了。……再来一盘凉拌黄瓜、一个番茄炒蛋。','me|你这是要摆一桌。','yao|想家了嘛。','|热饭下肚，指尖终于有了知觉。']},
+ coop:{n:'Co-op 24 小时便利店',p:'充电宝和暖宝宝',ic:'hGiftA',t:10,warm:6,bat:40,coins:-6,lines:['|便利店的灯白得刺眼，收银员戴着一顶圣诞帽。','yao|充电宝，还有……暖宝宝！两包。','|冷柜里摆着一排鸡胸肉沙拉。','me|要不要带一盒？健康。','yao|鸡胸肉？不要。谢谢。','|她又顺手拿了一个圣诞拉炮。','yao|来，一人拉一头。','|「啪」的一声，掉出来一顶纸王冠和一张小纸条。','yao|「Why did the robot go on holiday? It needed to recharge.」……好冷。','me|和外面一样冷。']},
  cat:{n:'帮雪里的小猫找屋檐',p:'它在发抖',ic:'hSock',t:12,warm:-5,bond:5,lines:['|路边的垃圾桶后面有一团在发抖的毛球。','yao|是小猫！……你有没有围巾？','|你们用围巾把它裹起来，送到一家酒吧门口的雨棚下。老板探出头说：「交给我吧。」','yao|好了。今晚至少有一个家伙不用挨冻了。']},
  busker:{n:'听街头艺人唱圣诞歌',p:'他在 Market Street 路口',ic:'hNut',t:10,warm:-4,coins:-2,bond:4,lines:['|雪地里有人抱着吉他在唱圣诞歌，面前的琴盒里落了一层雪。','|你放进去两枚硬币。他冲你们眨了眨眼，换了一首更欢快的。','yao|……我们像是在演电影。','me|那我们是主角吗？','yao|是配角。主角是那只抢薯条的海鸥。']},
- library:{n:'中央图书馆的门廊下躲雪',p:'Dream 想讲一件事',ic:'hBench',t:15,warm:16,bat:-2,bond:5,lines:['|你们缩在中央图书馆的圆柱下面，看雪一层一层地落。','yao|跟你说个秘密。我九月刚到曼城那天，飞机晚点，到宿舍的时候已经是凌晨。','yao|我拖着箱子在城里迷路了，手机也没电了，最后走到了市政厅的钟楼下面。','yao|我抬头看了一眼钟——04:08。','me|那么巧？','yao|嗯。我的生日是四月八号。','yao|那时候我想，好吧，曼彻斯特，你记住我了。','|雪落在她的帽子上。她没有拍掉。']},
+ library:{n:'中央图书馆的门廊下躲雪',p:'Dream 想讲一件事',ic:'hBench',t:15,warm:16,bat:-2,bond:5,lines:['|你们缩在中央图书馆的圆柱下面，看雪一层一层地落。','yao|跟你说个秘密。我九月刚到曼城那天，飞机晚点，到宿舍的时候已经是凌晨。','yao|我拖着箱子在城里迷路了，手机也没电了，最后走到了市政厅的钟楼下面。','yao|我在台阶上坐到天亮。那时候觉得，这座城好大，大到没有人会注意到我。','yao|现在不一样了。','|雪落在她的帽子上。她没有拍掉。']},
  phone:{n:'给家里报个平安',p:'国内已经是早上了',ic:'hLamp',t:8,warm:-3,bat:-15,bond:3,lines:['|Dream 拨了视频电话。屏幕那头是明亮的早晨，有人在厨房里煎蛋。','yao|妈，我没事，我和同学在一起……对，Robotics 的同学。','yao|嗯，明天的飞机。……雪？一点点。','|她把镜头转向你。你只好挥了挥手。','yao|……我妈说你看起来很靠谱。','me|她只看到了我的围巾。']},
  snowball:{n:'在公园里打一场雪仗',p:'就五分钟',ic:'hSnowman',t:15,warm:-10,bond:6,lines:['|Whitworth 公园里的雪又平又厚，一个脚印都没有。','|一个雪球砸在你后脑勺上。','yao|白羊座从不偷袭——这是正面进攻！','|你们打到气喘吁吁，最后一起躺在雪里，看雪从路灯的光里落下来。','yao|……好了，五分钟到了。我们是不是在赶车？']},
  valorant:{n:'在网吧门口避一会儿雪',p:'顺便给手机充电',ic:'hCabin',t:14,warm:20,bat:18,coins:-4,bond:3,lines:['|一家通宵网吧的门口有暖风机。','yao|里面在放瓦的比赛回放！就看一局！','me|我们在赶车。','yao|半局。……好吧，就看这个残局。','|屏幕上，最后一个人 1v3 拆了包。整个网吧都喊了起来。','yao|看到没！下次我们也这样。','me|我负责拆包？','yao|你负责活着。']},

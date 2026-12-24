@@ -8,7 +8,7 @@ function runDiff(){return (G.run&&G.run.diff)||G.diff||'normal'}
 function noteDiff(){if(!G.run)return;const d=G.diff||'normal';if(!G.run.diff||DRANK[d]<DRANK[G.run.diff])G.run.diff=d;save()}
 function runReset(){G.run={play:0,perf:0,joints:0,full:true,diff:G.diff||'normal'};G.skills=[];G.skillLv={};G.bond=0;G.bestRank=0;G.coins=0;G.items=[];G.q={};G.food={};G.testimony=[];G.cho={};G.eq={};G.chSnap=null;G.harmony=0;G.duets=0;G.jr=jrNew();G.jrStart=null;save()}
 function runScore(){const r=G.run||{play:0,perf:0,joints:0},mem=G.mem.length,fails=G.fails||0;
- const parts=[['难度 · '+(DIFF[runDiff()]||DIFF.normal).n+'（按整局最低难度计榜）',0],['基础分',5000],['纪念品 ×'+mem,mem*500],['完美同步 ×'+r.perf,r.perf*120],['同步合击 ×'+r.joints,r.joints*40],['线索 ×'+(G.clues||[]).length,(G.clues||[]).length*250],['隐藏成就 ×'+(G.ach||[]).length,(G.ach||[]).length*300],['推理正确 ×'+((G.run&&G.run.deduce)||0),((G.run&&G.run.deduce)||0)*300],['记忆锁',((G.run&&G.run.memg)||0)*100],['用时奖励',Math.round(1000*Math.exp(-(r.play||0)/3600))],['击败敌人',Math.round(((G.run&&G.run.pts)||0)/2)],['射击摊',Math.round(((G.run&&G.run.shoot)||0)/5)],['了解 Dream '+((G.run&&G.run.quiz)||0)+'/6',((G.run&&G.run.quiz)||0)*150],['失误 ×'+fails,-Math.min(3000,fails*60)]];
+ const parts=[['难度 · '+(DIFF[runDiff()]||DIFF.normal).n+'（按整局最低难度计榜）',0],['基础分',5000],...(G.run&&G.run.full?[['剩余时间 '+Math.floor(Math.max(0,7200-(r.play||0))/60)+' 分钟',Math.floor(Math.max(0,7200-(r.play||0))/60)*40]]:[]),['纪念品 ×'+mem,mem*500],['完美同步 ×'+r.perf,r.perf*120],['同步合击 ×'+r.joints,r.joints*40],['线索 ×'+(G.clues||[]).length,(G.clues||[]).length*250],['隐藏成就 ×'+(G.ach||[]).length,(G.ach||[]).length*300],['推理正确 ×'+((G.run&&G.run.deduce)||0),((G.run&&G.run.deduce)||0)*300],['记忆锁',((G.run&&G.run.memg)||0)*100],['用时奖励',Math.round(1000*Math.exp(-(r.play||0)/3600))],['击败敌人',Math.round(((G.run&&G.run.pts)||0)/2)],['射击摊',Math.round(((G.run&&G.run.shoot)||0)/5)],['了解 Dream '+((G.run&&G.run.quiz)||0)+'/6',((G.run&&G.run.quiz)||0)*150],['失误 ×'+fails,-Math.min(3000,fails*60)]];
  return{parts,total:Math.max(0,parts.reduce((a,p)=>a+p[1],0)),mins:Math.round(r.play/60)}}
 function lbLoadLocal(){try{BOARD.local=JSON.parse(localStorage.getItem('btsm-lb')||'[]')}catch(e){BOARD.local=[]}}
 function lbSaveLocal(){try{localStorage.setItem('btsm-lb',JSON.stringify(BOARD.local.slice(0,20)))}catch(e){}}
@@ -32,9 +32,22 @@ function renderBoard(){const tab=BOARD.tab||runDiff();document.querySelectorAll(
  rows.slice(0,10).forEach((r,i)=>{const li=document.createElement('div');li.className='lbRow'+(i<3?' r'+(i+1):'')+(BOARD.live&&r.id===BOARD.uid?' me':'');
   [String(i+1),String(r.name||'匿名同学'),String(r.score|0),(r.mem|0)+' 件 · '+(r.mins|0)+' 分钟'].forEach((t,k)=>{const s=document.createElement('span');s.textContent=t;li.appendChild(s)});box.appendChild(li)})});
  document.querySelectorAll('.lbNote').forEach(n=>{n.textContent=BOARD.live?'同学们共用的排行榜，每人保留最好成绩。':'这份榜单只保存在这台设备上。在 Claude 分享链接里玩，才能和同学们共用一份排行榜。'})}
-function showBoard(){$('#lbPanel').hidden=false;renderBoard()}
+function showBoard(){$('#lbPanel').hidden=false;renderBoard();renderRewards(null)}
+// ---- what each place on the board wins (real gifts from Dream — edit here) ----
+const REWARDS=[{top:1,t:'第 1 名 · 末班车冠军',g:'Dream 请你吃一顿牛排'},{top:3,t:'第 2–3 名 · 最佳搭档',g:'Dream 请你喝一杯饮料'},{top:1e9,t:'所有通关的人',g:'一份写给你的圣诞祝福——谢谢你陪这趟夜路走到最后。Merry Christmas!'}];
+const BONUS=[];
+const TEACHER_NOTE=['给老师们','谢谢这一学期带着我们调代码、修机器人、改报告的老师们。','从 Ubuntu 和 Python、第一个 ROS 2 package，到运动学、卡尔曼滤波、PID、SIFT 和双目视觉；从 Workplace Charter 到第一次组队做设计项目——每一次耐心的讲解、每一个 office hour、每一节 lab，我们都记得。','老师们不用上榜，这一页单独写给你们：圣诞快乐，新年顺利，下学期也请多多指教！','—— MSc Robotics 的学生们 · Dream'];
+const CLAIM='截图这一页，发给 Dream 兑换 · 名次以 12 月 31 日的排行榜为准';
+function tierOf(rank){return REWARDS.find(r=>rank<=r.top)}
+function rankOf(name,score,diff){const all=BOARD.live?BOARD.rows.flatMap(entries):BOARD.local.map(r=>Object.assign({diff:r.diff||'normal'},r));const rows=all.filter(r=>r.diff===diff).sort((a,b)=>b.score-a.score);const i=rows.findIndex(r=>(r.name||'')===name&&(r.score|0)===(score|0));return i>=0?i+1:rows.filter(r=>r.score>score).length+1}
+function rewardsHTML(rank){const box=document.createElement('div');box.className='rw';const h=document.createElement('h4');h.textContent='排行榜礼物';box.appendChild(h);const my=rank?tierOf(rank):null;
+ for(const r of REWARDS){const row=document.createElement('div');row.className='rwRow'+(my===r?' me':'');const a=document.createElement('b');a.textContent=r.t;const b=document.createElement('span');b.textContent=r.g;row.append(a,b);box.appendChild(row)}
+ for(const x of BONUS){const row=document.createElement('div');row.className='rwRow bonus'+((G.ach||[]).includes(x.ach)?' me':'');const a=document.createElement('b');a.textContent='彩蛋 · '+x.t;const b=document.createElement('span');b.textContent=x.g;row.append(a,b);box.appendChild(row)}
+ const c=document.createElement('p');c.className='rwClaim';c.textContent=CLAIM;box.appendChild(c);
+ const t=document.createElement('div');t.className='rwTeach';TEACHER_NOTE.forEach((x,i)=>{const e=document.createElement(i?'p':'h4');e.textContent=x;t.appendChild(e)});box.appendChild(t);return box}
+function renderRewards(rank){document.querySelectorAll('#lbPanel .rwBox').forEach(b=>{b.innerHTML='';b.appendChild(rewardsHTML(rank))})}
 // ---- "how well do you know Dream?" quiz ----
-const QUIZ=[['Dream 的生日是哪一天？',['4 月 8 日','12 月 24 日','10 月 1 日'],0],['Dream 是什么星座？',['双鱼座','白羊座','天蝎座'],1],['Dream 绝对不吃的是？',['辣椒','香菜','香肠'],1],['Dream 最爱玩、也爱看比赛的游戏是？',['无畏契约','俄罗斯方块','开心消消乐'],0],['Dream 的怀表一直停在几点？',['23:58','04:08','00:00'],1],['这么冷的天，Dream 最想吃什么？',['超辣拉面','冰淇淋','沙拉'],0]];
+const QUIZ=[['Dream 的生日是哪一天？',['4 月 8 日','12 月 24 日','10 月 1 日'],0],['Dream 是什么星座？',['双鱼座','白羊座','天蝎座'],1],['Dream 绝对不吃的是？',['辣椒','香菜','香肠'],1],['Dream 最爱玩、也爱看比赛的游戏是？',['无畏契约','俄罗斯方块','开心消消乐'],0],['Dream 的怀表一直停在几点？',['23:58','04:08','00:00'],1],['这么冷的天，Dream 最想吃什么？',['白菜炒年糕','冰淇淋','沙拉'],0]];
 async function runQuiz(forRun){const tok=sceneTok;let ok=0;
  await say(['yao|走之前，来个小测验。','yao|看看你今晚到底有没有认真听我说话。']);
  for(const [q,opts,ans] of QUIZ){if(!alive(tok))return;await say(['yao|'+q]);const c=await choose(opts);if(c===ans){ok++;AU.sfx('pickup',.6);bark(pick(['对！','可以啊，记住了。','没错～']),'yao',1.6)}else{AU.sfx('miss');bark('错啦——是「'+opts[ans]+'」。','yao',2)}await wait(.5)}

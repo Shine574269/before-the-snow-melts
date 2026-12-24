@@ -13,7 +13,7 @@ export class Survival extends Phaser.Scene {
   tok = 0; duo: any; p: any; keys: any; solid: { x: number; y: number; w: number; h: number }[] = []; temp = 100; fuel = 70; hp = 5; lightK = 1; lamp = true; shelters: any[] = []; shops: any[] = []; lamps: any[] = []; mons: Mon[] = []; prints: any[] = []; dark!: Phaser.GameObjects.RenderTexture; light!: Phaser.GameObjects.Image; hud: any = {}; busy = true; phase = 0; wind = 0; snow!: Phaser.GameObjects.Graphics; flakes: any[] = []; prevHeld: Record<string, boolean> = {}; inv = 0; panel: Phaser.GameObjects.Container | null = null; ended = false; tips = new Set<string>();
 
   create() {
-    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: null, shoot: '冰', dash: '火', act: '互动', throw: '开关灯', finisher: null, tactic: '技能', swap: null, swappos: '制作台' }); this.tok = bt.tok(); makeTownTextures(this);
+    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: null, shoot: '冰', dash: '火', act: '互动', throw: '开关灯', finisher: null, tactic: '技能', swap: null, swappos: '制作台' }); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 走 · <b>J</b> 冰 · <b>K</b> 火 · <b>F</b> 开关灯 · <b>E</b> 互动 · <b>V</b> 制作台 · <b>C</b> 技能'); this.tok = bt.tok(); makeTownTextures(this);
     Object.assign(this, { temp: 100, fuel: 70, hp: 5, lamp: true, solid: [], shelters: [], shops: [], lamps: [], mons: [], prints: [], busy: true, phase: 0, panel: null, ended: false }); this.tips.clear();
     { const jm = BT().jr ? BT().jr.mods() : { warm: 80, hp: 0, light: 1 }; this.temp = Math.round(45 + jm.warm * .55); this.hp = Math.max(2, 5 + jm.hp); this.lightK = jm.light; } // the night so far: how warm you arrived, how much battery is left
     this.cameras.main.setBounds(0, 0, WW, WH).setBackgroundColor('#c8d4ee');

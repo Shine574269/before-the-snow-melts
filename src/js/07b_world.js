@@ -3,7 +3,7 @@ const ITEMS={
  warmer:{n:'暖手宝',kind:'饰品',d:'最大生命 +1（地牢、最终战）',set:'manc',from:'套圈摊',slot:'acc',sch:'twin'},
  bell:{n:'小铃铛',kind:'饰品',d:'合击伤害 +20%',set:'manc',from:'套圈摊 / 屋顶',slot:'acc',sch:'twin'},
  beehat:{n:'蜜蜂毛线帽',kind:'头部',d:'暴雪中体温下降 -30%',set:'manc',from:'套圈摊 / 礼品摊',slot:'head',sch:''},
- keychain:{n:'0408 钥匙扣',kind:'饰品',d:'最终战多一次时间倒回',from:'套圈摊',slot:'acc',sch:'twin'},
+ keychain:{n:'白羊座钥匙扣',kind:'饰品',d:'最终战多一次时间倒回',from:'套圈摊',slot:'acc',sch:'twin'},
  steady:{n:'稳定准星',kind:'技巧',d:'所有射击伤害 +30%',from:'射击摊高分',slot:'acc',sch:''},
  scarf:{n:'奶奶织的围巾',kind:'颈部',d:'体温下降 -20%，Dream 的火蓄得更快',from:'帮奶奶找到猫',slot:'neck',sch:'fire'},
  coupon:{n:'中餐馆饭票',kind:'凭证',d:'暴雪里老板会给你留灯和灯油',from:'帮老板带话'},
@@ -57,7 +57,7 @@ const CHGOAL={
  8:['在钟楼镜廊拼出真相，让大钟重新走起来',['detective','bond100']],
  9:['在雪融化之前',[]],
 };
-const ACHHINT={bees:'城里藏着八只蜜蜂',shopper:'唐人街后面好像有条小巷',kind:'路人们好像都有心事',aries:'抬头看看极光',nocrash:'一次都别撞',snowking:'打赢 Dream',spicy:'厨房里有一份隐藏菜单',maestro:'音乐会同步率 90%',p0408:'礼物盒的密码……她的生日？',setmanc:'暖手宝、小铃铛、蜜蜂帽',ss:'地牢评价拿到 SS',detective:'把九月的那一夜拼完整',bond100:'默契满格',roofshard:'有的碎片只有冰和火一起用才够得着',sledice:'赛道上的泥雪，冻住了会更快',steamturret:'冰炮台和火炮台放在相邻车厢'};
+const ACHHINT={bees:'城里藏着八只蜜蜂',shopper:'唐人街后面好像有条小巷',kind:'路人们好像都有心事',aries:'抬头看看极光',nocrash:'一次都别撞',snowking:'打赢 Dream',spicy:'厨房里有一份隐藏菜单',maestro:'音乐会同步率 90%',p0408:'礼物盒的密码……一个对她很重要的日子',setmanc:'暖手宝、小铃铛、蜜蜂帽',ss:'地牢评价拿到 SS',detective:'把九月的那一夜拼完整',bond100:'默契满格',roofshard:'有的碎片只有冰和火一起用才够得着',sledice:'赛道上的泥雪，冻住了会更快',steamturret:'冰炮台和火炮台放在相邻车厢'};
 const CHSTRUCT={1:['走路与对话','套圈 / 射击','支线 + 商店','射击高分 · 八只蜜蜂','委托顺序自由 · 秘密商店'],2:['跑跳滑铲','蹬墙 · 冲刺 · 完美落地','钩索 + 风 + 冰桥 / 托举','暴风雪追逐 + 救 Dream','冰桥接人 · 蒸汽升腾'],3:['做饭 + 调参','漂移 · 擦边','冰路 + 融冰墙 + 救援','雪崩 · 峡谷','改装与冻路的路线'],4:['各个摊位','雪球 · 厨房','冰火双声部','烟花设计','隐藏菜单 · 密码'],5:['射击 · 修理','冻结 → 碎冰 / 融化','炮台 + 补给 + 救援','首领波次','联合炮台 · 升级路线'],6:['体温 · 灯油 · 光','三种怪物','冰封 · 烧灯 · 制作','钟楼下被包围','火把位置 · 路线'],7:['冰霜剑 · 弹反','破防 · 元素反应','换人 · 换位 · 合击 · 流派','精英词缀 · 守卫','自由构筑'],8:['同步','镜像 · 交替','滑行 · 冰与火','回声','多种顺序'],9:['','','','','']};
 function journalHTML(){const box=document.createElement('div');box.className='jr';const ch=G.last||1;
  const sec=(t)=>{const h=document.createElement('h4');h.textContent=t;box.appendChild(h)};const row=(t,s,cls)=>{const e=document.createElement('div');e.className='jrow '+(cls||'');const a=document.createElement('b');a.textContent=t;e.appendChild(a);if(s){const p=document.createElement('span');p.textContent=s;e.appendChild(p)}box.appendChild(e)};
