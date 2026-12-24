@@ -14,7 +14,7 @@ const edgeOf = (store: Record<string, boolean>) => (a: string) => { const v = !!
 
 // =============== SNOWBALL MATCH: best of three, charge / lob / spread, walls, ammo, adaptive Dream ===============
 export class Snowball implements Game {
-  s: Phaser.Scene; done: Done; c: Phaser.GameObjects.Container; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; me: any; dr: any; balls: any[] = []; walls: any[] = []; piles: any[] = []; round = 1; wins = [0, 0]; hits = [0, 0]; hold = 0; slow = 0; pause = 0; usage = { quick: 0, charge: 0, lob: 0, spread: 0, wall: 0 }; finished = false; ps: Phaser.GameObjects.Image; ds: Phaser.GameObjects.Image; prev: Record<string, boolean> = {}; edge = edgeOf(this.prev); ice = false;
+  emptyT = 0; s: Phaser.Scene; done: Done; c: Phaser.GameObjects.Container; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; me: any; dr: any; balls: any[] = []; walls: any[] = []; piles: any[] = []; round = 1; wins = [0, 0]; hits = [0, 0]; hold = 0; slow = 0; pause = 0; usage = { quick: 0, charge: 0, lob: 0, spread: 0, wall: 0 }; finished = false; ps: Phaser.GameObjects.Image; ds: Phaser.GameObjects.Image; prev: Record<string, boolean> = {}; edge = edgeOf(this.prev); ice = false;
   constructor(s: Phaser.Scene, gender: string, done: Done) {
     TL({ shoot: '扔雪球', dash: '翻滚', throw: '高抛', finisher: '散射', act: null, tactic: null, swap: null, swappos: null }, '<b>↑↓←→</b> 走 · <b>J</b> 扔雪球（按住蓄力）· <b>K</b> 翻滚 · <b>L</b> 高抛 · <b>Q</b> 散射 · 按住 <b>E</b> 补雪球'); this.s = s; this.done = done; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(30000);
     this.c.add(s.add.rectangle(0, 0, W, H, 0xeef4ff).setOrigin(0)); this.g = s.add.graphics(); this.c.add(this.g);
@@ -48,17 +48,21 @@ export class Snowball implements Game {
     if (this.pause > 0) { this.pause -= dt; this.draw(); return; }
     const sdt = dt * (this.slow > 0 ? .35 : 1); this.slow -= dt;
     const me = this.me, dr = this.dr; me.inv -= dt; dr.inv -= dt; me.rcd -= dt; me.roll -= dt;
+    me.regen = (me.regen || 0) + dt; if (me.regen > 1.3) { me.regen = 0; if (me.ammo < 6) me.ammo++; }
+    const empty = () => { if ((this.emptyT || 0) > 0) return; this.emptyT = 1.2; bt.AU.sfx('miss'); this.pop(me.x, me.y - 170, '没雪球了！等一下会自己补，或在雪堆旁按住 E'); };
+    this.emptyT = (this.emptyT || 0) - dt;
     const ax = (k.D.isDown || k.RIGHT.isDown || bt.held('right') ? 1 : 0) - (k.A.isDown || k.LEFT.isDown || bt.held('left') ? 1 : 0), ay = (k.S.isDown || k.DOWN.isDown || bt.held('down') ? 1 : 0) - (k.W.isDown || k.UP.isDown || bt.held('up') ? 1 : 0); const l = Math.hypot(ax, ay) || 1;
-    if ((JD(k.K) || this.edge('dash')) && me.rcd <= 0) { me.roll = .28; me.rcd = .8; me.inv = .3; if (this.balls.some(b => b.who === 1 && Math.hypot(b.x - me.x, b.y - me.y + 40) < 110)) { this.slow = 1; bt.AU.sfx('perfect', .5); this.pop(me.x, me.y - 160, '完美闪避'); } }
+    if ((JD(k.K) || this.edge('dash')) && me.rcd <= 0) { me.roll = .28; me.rcd = .45; me.inv = .3; if (this.balls.some(b => b.who === 1 && Math.hypot(b.x - me.x, b.y - me.y + 40) < 110)) { this.slow = 1; bt.AU.sfx('perfect', .5); this.pop(me.x, me.y - 160, '完美闪避'); } }
     this.move(me, ax / l, ay / l, me.roll > 0 ? 900 : this.hold > 0 ? 220 : 380, dt);
     const near = this.piles.find(p => Math.hypot(p.x - me.x, p.y - me.y) < 70);
     if (near && (k.E.isDown || bt.held('act'))) { me.fill = (me.fill || 0) + dt; if (me.fill > .45 && me.ammo < 6) { me.fill = 0; me.ammo++; bt.AU.sfx('blip', 800); } } else me.fill = 0;
     const tgt = { x: dr.x, y: dr.y - 40 };
     if (k.J.isDown || bt.held('shoot')) this.hold += dt;
-    if ((JU(k.J) || (!bt.held('shoot') && this.prev['_j'] && !k.J.isDown)) && me.ammo > 0) { const kind = this.hold > .45 ? 'charge' : 'quick'; this.usage[kind as 'quick']++; me.ammo--; this.throw(me, 0, tgt.x, tgt.y, kind); this.hold = 0; } else if (!k.J.isDown && !bt.held('shoot')) this.hold = 0;
+    const rel = JU(k.J) || (!bt.held('shoot') && this.prev['_j'] && !k.J.isDown);
+    if (rel && me.ammo <= 0) { empty(); this.hold = 0; } else if (rel && me.ammo > 0) { const kind = this.hold > .45 ? 'charge' : 'quick'; this.usage[kind as 'quick']++; me.ammo--; this.throw(me, 0, tgt.x, tgt.y, kind); this.hold = 0; } else if (!k.J.isDown && !bt.held('shoot')) this.hold = 0;
     this.prev['_j'] = !!bt.held('shoot');
-    if ((JD(k.L) || this.edge('throw')) && me.ammo > 0) { me.ammo--; this.usage.lob++; this.throw(me, 0, dr.x + dr.vx * .6, dr.y + dr.vy * .6, 'lob'); }
-    if ((JD(k.Q) || this.edge('finisher')) && me.ammo >= 2) { me.ammo -= 2; this.usage.spread++; this.throw(me, 0, tgt.x, tgt.y, 'spread'); }
+    const lob = JD(k.L) || this.edge('throw'); if (lob && me.ammo <= 0) empty(); else if (lob && me.ammo > 0) { me.ammo--; this.usage.lob++; this.throw(me, 0, dr.x + dr.vx * .6, dr.y + dr.vy * .6, 'lob'); }
+    const spr = JD(k.Q) || this.edge('finisher'); if (spr && me.ammo < 2) empty(); else if (spr && me.ammo >= 2) { me.ammo -= 2; this.usage.spread++; this.throw(me, 0, tgt.x, tgt.y, 'spread'); }
     if (this.blockedBy(me.x + 90, me.y) || this.blockedBy(me.x - 90, me.y)) this.usage.wall += dt;
     this.dream(sdt);
     for (const b of this.balls) {
@@ -106,7 +110,7 @@ export class Snowball implements Game {
     for (const b of this.balls) { if (b.kind === 'lob') g.fillStyle(0x8a9ac8, .4).fillEllipse(b.tx, b.ty, 70 * (1 - (b.h || 0) / 400), 24); g.fillStyle(b.kind === 'charge' ? 0x9fe0ff : 0xffffff, 1).fillCircle(b.x, b.y, b.kind === 'charge' ? 18 : 13); g.lineStyle(2, 0x8a9ac8, 1).strokeCircle(b.x, b.y, b.kind === 'charge' ? 18 : 13); }
     if (this.hold > .45) g.fillStyle(0x9fe0ff, .5 + .3 * Math.sin(this.s.time.now / 50)).fillCircle(this.me.x, this.me.y - 60, 46);
     this.ps.setPosition(this.me.x, this.me.y).setAlpha(this.me.inv > 0 ? .5 : 1).setFlipX(false); this.ds.setPosition(this.dr.x, this.dr.y).setAlpha(this.dr.inv > 0 ? .5 : 1).setFlipX(true);
-    for (let i = 0; i < 6; i++) g.fillStyle(i < this.me.ammo ? 0xffffff : 0xc8d0e8, 1).fillCircle(60 + i * 34, 130, 12).lineStyle(2, 0x8a9ac8, 1).strokeCircle(60 + i * 34, 130, 12);
+    for (let i = 0; i < 6; i++) g.fillStyle(i < this.me.ammo ? 0xffffff : 0x3a4466, 1).fillCircle(60 + i * 34, 130, 12).lineStyle(2, 0x8a9ac8, 1).strokeCircle(60 + i * 34, 130, 12);
     this.t.setText(`第 ${this.round} 局${this.ice ? '（冰面）' : ''}   ·   本局 ${this.hits[0]} : ${this.hits[1]}（先中 3 次）   ·   总比分 ${this.wins[0]} : ${this.wins[1]}`);
   }
 }
