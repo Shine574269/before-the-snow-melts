@@ -97,7 +97,7 @@ export class Snowball implements Game {
   }
   endRound(w: number) {
     const bt = BT(); this.wins[w]++; this.pause = 2.4; this.balls = [];
-    if (this.wins[0] === 2 || this.wins[1] === 2 || this.round === 3) { this.finished = true; TL(FEST_TL); const win = this.wins[0] > this.wins[1];
+    if (this.wins[0] === 2 || this.wins[1] === 2 || this.round === 3) { this.finished = true; TL(FEST_TL); BT().AU.cur = ''; BT().AU.play('fest', 1); const win = this.wins[0] > this.wins[1];
       this.s.time.delayedCall(1200, () => { this.c.destroy(); this.done({ win, score: this.wins[0] * 400 + (win ? 600 : 0), usage: this.usage }); }); bt.bark(win ? '……我输了？可以啊，有点东西。' : '赢啦！热可可，大杯，谢谢。'); return; }
     bt.bark(w === 0 ? '这局算你的。下一局我认真了。' : '这局我的！你的套路我看穿了。'); this.round++; this.s.time.delayedCall(1600, () => this.setup());
   }
@@ -226,8 +226,22 @@ export class Kitchen implements Game {
     const dx = d.tx - d.x, dy = d.ty - d.y, l = Math.hypot(dx, dy); if (l > 5) { d.x += dx / l * Math.min(l, 420 * dt); d.y += dy / l * Math.min(l, 420 * dt); }
   }
   finish() { this.finished = true; TL(FEST_TL); this.s.time.delayedCall(600, () => { this.c.destroy(); this.done({ served: this.served, burnt: this.burnt, failed: this.failed, score: this.served * 150 - this.failed * 50 }); }); }
+  nextStep(): string {
+    if (this.finished || !this.orders.length) return ''; const me = this.me, h = me.hold, r = this.orders[0].r, need: string[] = r.need, nm = (n: string) => (n.includes('*') ? '切好的' : '') + ING[n.replace('*', '')].n;
+    if (h && h.plate && h.dish) return h.dish === r.n || this.orders.some(o => o.r.n === h.dish) ? '把「' + h.dish + '」送到下面的出餐口，按 E' : '这盘不是客人点的——放到台面上，或者送去出餐口再说';
+    const pot = this.pots.find(p => !p.burnt && p.items.length && p.items.every(i => need.includes(i))) || this.pots.find(p => !p.items.length && !p.burnt);
+    if (this.pots.some(p => p.burnt)) return '有锅糊了：站到糊锅旁按 E 把它倒掉';
+    if (!pot) return '两口锅都被占了：先把锅里的菜盛出来';
+    const missing = need.filter(n => !pot.items.includes(n));
+    if (!missing.length) { if (!pot.done) return '「' + r.n + '」在锅里煮着——等锅上出现 ✓'; if (h && h.plate) return '端着空盘子走到锅边，按 E 把「' + r.n + '」盛出来'; if (h) return '先把手里的东西放到台面上，再去右下角拿干净盘子'; return this.plates.clean ? '去右下角拿一个干净盘子（按 E），再去锅边盛' : '没有干净盘子了：去洗碗池按住 E 洗一个'; }
+    const m = missing[0], raw = m.replace('*', ''), chop = m.includes('*');
+    if (h && !h.plate && h.ing === raw) { if (chop && !h.chopped) return '把' + ING[raw].n + '放到砧板上，按住 E 切'; return '把' + nm(m) + '放进' + (pot === this.pots[0] ? '左边' : '右边') + '那口锅（按 E）'; }
+    if (this.board && this.board.ing === raw) return this.board.chopped ? '从砧板上把切好的' + ING[raw].n + '拿起来（按 E）' : '站在砧板前按住 E，把' + ING[raw].n + '切完';
+    if (h) return '手里的东西先放到台面上（按 E），空出手来';
+    return '「' + r.n + '」还差' + nm(m) + '：去左上的食材架拿' + ING[raw].n + '（站在它下面按 E）';
+  }
   draw() {
-    const g = this.g, S = this.ST; g.clear(); let ti = 0; const T = (x: number, y: number, s: string, c = '#ffffff') => { const tx = this.tl[ti++]; if (tx) { const dark = lum(c) < .45; tx.setOrigin(.5).setFontSize(24).setPosition(x, y).setText(s).setColor(c).setStroke(dark ? '#fffaf0' : '#1a1a3a', dark ? 5 : 6).setVisible(true); } };
+    const g = this.g, S = this.ST; g.clear(); let ti = 0; const T = (x: number, y: number, s: string, c = '#ffffff') => { const tx = this.tl[ti++]; if (tx) { const dark = lum(c) < .45; tx.setOrigin(.5).setFontSize(24).setBackgroundColor('').setPadding(0, 0).setPosition(x, y).setText(s).setColor(c).setStroke(dark ? '#fffaf0' : '#1a1a3a', dark ? 5 : 6).setVisible(true); } };
     g.fillStyle(0xe8d0a8, 1); for (let y = 200; y < 1020; y += 80) for (let x = (y / 80 % 2) * 80; x < W; x += 160) g.fillRect(x, y, 80, 80);
     g.fillStyle(0x8a5a3a, 1).fillRoundedRect(120, 200, 500, 160, 14); T(370, 186, '食材架（站在下面按 E 拿）', '#3a2a1a'); Object.keys(ING).forEach((k, i) => { g.fillStyle(0xf6e6c8, 1).fillRoundedRect(150 + i * 66, 236, 58, 64, 10); food(g, k, 179 + i * 66, 266, .9); T(179 + i * 66, i % 2 ? 342 : 320, ING[k].n, '#fff2c0'); T(179 + i * 66, 222, '×' + this.stock[k], '#fff2c0'); }); if (this.atShelf() && !this.me.hold) { const ix = Math.round(Phaser.Math.Clamp((this.me.x - 179) / 66, 0, Object.keys(ING).length - 1)); g.lineStyle(6, 0xffe066, 1).strokeRoundedRect(146 + ix * 66, 232, 66, 72, 12); }
     g.fillStyle(0xd8b07a, 1).fillRoundedRect(S.board.x - 90, S.board.y - 60, 180, 120, 16); if (this.board) { food(g, this.board.ing, S.board.x, S.board.y - 6, 1.1, this.board.chopped); g.fillStyle(0x3a2a1a, 1).fillRect(S.board.x - 60, S.board.y + 44, 120, 8); g.fillStyle(0x5aff9a, 1).fillRect(S.board.x - 60, S.board.y + 44, 120 * Math.min(1, this.board.prog / 1.2), 8); }
@@ -243,11 +257,12 @@ export class Kitchen implements Game {
     this.orders.forEach((o, i) => { const x = 220 + i * 380; g.fillStyle(o.r === SPICY ? 0xffd0c8 : 0xffffff, 1).fillRoundedRect(x - 170, 20, 340, 120, 14); g.fillStyle(o.t / o.max < .3 ? 0xff5a4a : 0x5aca7a, 1).fillRect(x - 160, 124, 320 * o.t / o.max, 8); T(x, 52, o.r.n, '#3a2a1a'); o.r.need.forEach((n: string, j: number) => { const cx = x - (o.r.need.length - 1) * 30 + j * 60; g.fillStyle(0xfff4e0, 1).fillRoundedRect(cx - 27, 72, 54, 46, 8); food(g, n.replace('*', ''), cx, 95, .72, n.includes('*')); if (n.includes('*')) T(cx + 22, 112, '切', '#c84a3a'); }); });
     for (const c of this.counters) { g.fillStyle(0x9a7a5a, 1).fillRoundedRect(c.x - 80, c.y - 40, 160, 80, 12); g.fillStyle(0xc8a47a, 1).fillRoundedRect(c.x - 72, c.y - 34, 144, 62, 10); if (c.item) { if (c.item.plate) plateArt(g, c.item.dish, c.x, c.y - 4, .9); else food(g, c.item.ing, c.x, c.y - 4, .9, c.item.chopped); T(c.x, c.y + 56, c.item.plate ? (c.item.dish || '空盘子') : ING[c.item.ing].n + (c.item.chopped ? '(切好)' : ''), '#3a2a1a'); } }
     if (!this.counters.some(c => c.item) && !this.tut) T(960, 700, '中间的台面：按 E 可以把手里的东西先放下', '#8a6a4a');
+    { const tip = this.nextStep(); if (tip) { const tx = this.tl[ti]; T(960, 196, '下一步：' + tip, '#ffffff'); if (tx) tx.setBackgroundColor('#2a1a10dd').setPadding(14, 6); } }
     // recipe board: every dish is "everything into one pot → cooked ✓ → plate it → pass"
     { const EN = (window as any).__EN, recs = [...REC, ...(this.spicyOn ? [SPICY] : [])]; g.fillStyle(0x3a2a1a, .9).fillRoundedRect(16, 386, 570, 50 + recs.length * 26 + 30, 14);
       { const h = this.tl[ti]; T(32, 404, '菜谱 · 写着「切好的」要先上砧板', '#ffe7b0'); if (h) h.setOrigin(0, .5).setFontSize(20); }
       recs.forEach((r, i) => { const parts = r.need.map((n: string) => (n.includes('*') ? '切好的' : '') + ING[n.replace('*', '')].n); const tx = this.tl[ti]; T(32, 432 + i * 26, r.n + (EN ? ': ' : '：') + parts.join(' + '), '#ffffff'); if (tx) tx.setOrigin(0, .5).setFontSize(18); });
-      const last = this.tl[ti]; T(32, 436 + recs.length * 26, '全部放进同一口锅 → 煮到 ✓ → 拿盘子盛 → 出餐口', '#9affb0'); if (last) last.setOrigin(0, .5).setFontSize(18); }
+      const last = this.tl[ti]; T(32, 436 + recs.length * 26, '每道菜（包括热可可）都要：食材放进同一口锅 → 煮到 ✓ → 拿干净盘子去锅边盛 → 送到出餐口', '#9affb0'); if (last) last.setOrigin(0, .5).setFontSize(18); }
     // Dream's job, spelled out on the right and above her head
     { const jobs = ['', '守砧板 · 帮你切', '守炉子 · 调火灭火', '守水槽 · 洗盘子'], how = ['', '你把肉 / 菜放上砧板就去干别的', '熟了自动调小火，不会糊', '脏盘子会自己变干净'];
       g.fillStyle(0x2a3a5a, .92).fillRoundedRect(1520, 380, 380, 190, 16); T(1710, 408, 'Dream 的分工（按 1 / 2 / 3）', '#ffe7b0');
@@ -268,14 +283,16 @@ const SONGS = [
   { n: '《两颗心跳》', bpm: [110, 140, 96], diff: '困难', seed: 13, len: 96 },
 ];
 export class Concert implements Game {
+  kk: any; capT: Phaser.GameObjects.Text[] = [];
   s: Phaser.Scene; done: Done; c: Phaser.GameObjects.Container; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; j: Phaser.GameObjects.Text; pick = -1; sel = 0; notes: any[] = []; tt = -2; beatT: number[] = []; lastBeat = -1; combo = 0; best = 0; judge = ''; jt = 0; perfect = 0; good = 0; miss = 0; finished = false; holdOn: any[] = [null, null, null, null]; prev: Record<string, boolean> = {}; layer = 0; menu: Phaser.GameObjects.Text;
   // two voices: the left pair is your cool part (冰), the right pair is Dream's warm part (火); chords always need both
   mprev: Record<string, boolean> = {}; medge = edgeOf(this.mprev); LANE = ['left', 'down', 'up', 'right']; COL = [0x9fd8ff, 0x6aa8ff, 0xffb070, 0xff7a5a]; duet = 0; duetT = -9;
   constructor(s: Phaser.Scene, done: Done) {
-    TL({ act: '冰 1', shoot: '冰 2', dash: '火 1', jump: '火 2', throw: null, finisher: null, tactic: null, swap: null, swappos: null }, '四条轨道：<b>←</b> <b>↓</b> <b>↑</b> <b>→</b>（或 <b>A S W D</b>）· 音符落到线上时按'); this.s = s; this.done = done; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(30000);
+    TL({ act: '冰 1', shoot: '冰 2', dash: '火 1', jump: '火 2', throw: null, finisher: null, tactic: null, swap: null, swappos: null }, '四个并排的键：<b>D</b> <b>F</b> <b>J</b> <b>K</b>（左手 D F，右手 J K）· 音符落到圈里时按'); this.s = s; this.done = done; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(30000);
     this.c.add(s.add.rectangle(0, 0, W, H, 0x1a1040).setOrigin(0)); this.g = s.add.graphics(); this.c.add(this.g);
-    this.t = s.add.text(W / 2, 30, '', font(30, '#ffe7b0')).setOrigin(.5, 0); this.j = s.add.text(W / 2, 520, '', font(64, '#fff2c0')).setOrigin(.5); this.c.add([this.t, this.j]);
+    this.t = s.add.text(40, 24, '', font(26, '#ffe7b0')).setOrigin(0, 0); this.j = s.add.text(W / 2, 480, '', font(64, '#fff2c0')).setOrigin(.5); this.c.add([this.t, this.j]);
     this.menu = s.add.text(W / 2, 520, '', font(40, '#ffffff')).setOrigin(.5).setAlign('center'); this.c.add(this.menu); this.drawMenu();
+    this.kk = s.input.keyboard!.addKeys('D,F,J,K', false); this.capT = ['D', 'F', 'J', 'K'].map((L, i) => { const t = s.add.text(660 + i * 200, 905, L, font(44, '#ffffff')).setOrigin(.5).setVisible(false); this.c.add(t); return t; });
   }
   drawMenu() { this.menu.setText('选一首歌（↑↓ 选择，回车/J 开始 · 触屏：摇杆上下选，跳开始）\n\n' + SONGS.map((s, i) => (i === this.sel ? '▶ ' : '   ') + s.n + '  ·  ' + s.diff + '  ·  BPM ' + s.bpm.join('→')).join('\n\n') + '\n\n左边两条是你的冰声部，右边两条是 Dream 的火声部\n和弦 = 冰火和声（两边同时按）· 单击 · 长按 · 连打'); }
   build(song: typeof SONGS[0]) {
@@ -293,14 +310,14 @@ export class Concert implements Game {
   }
   update(dt: number) {
     const k = (this.s as any).keys, bt = BT(), JD = Phaser.Input.Keyboard.JustDown;
-    if (this.pick < 0) { const mu = this.medge('up'), md = this.medge('down'), mg = this.medge('jump') || this.medge('act') || this.medge('shoot'); if (JD(k.UP) || JD(k.W) || mu) { this.sel = (this.sel + 2) % 3; this.drawMenu(); } if (JD(k.DOWN) || JD(k.S) || md) { this.sel = (this.sel + 1) % 3; this.drawMenu(); } if (JD(k.ENTER) || JD(k.J) || JD(k.SPACE) || mg) { this.pick = this.sel; this.menu.setVisible(false); this.build(SONGS[this.pick]); bt.AU.play(null, .4); bt.bark(bt.quest('busk') === 'done' ? '看——那个弹吉他的也来了！他说要给我们伴奏。' : '你弹旋律，我来和声。打得越准，我加的声部越多。'); } return; }
+    if (this.pick < 0) { const mu = this.medge('up'), md = this.medge('down'), mg = this.medge('jump') || this.medge('act') || this.medge('shoot'); if (JD(k.UP) || JD(k.W) || mu) { this.sel = (this.sel + 2) % 3; this.drawMenu(); } if (JD(k.DOWN) || JD(k.S) || md) { this.sel = (this.sel + 1) % 3; this.drawMenu(); } if (JD(k.ENTER) || JD(k.J) || JD(k.SPACE) || mg) { this.pick = this.sel; this.menu.setVisible(false); this.build(SONGS[this.pick]); { const A = bt.AU; A.cur = 'concert'; A.arr = null; if (A.c) { const g = A.mus.gain; g.cancelScheduledValues(A.c.currentTime); g.setTargetAtTime(.6, A.c.currentTime, .05); } } this.capT.forEach(t => t.setVisible(true)); bt.bark(bt.quest('busk') === 'done' ? '看——那个弹吉他的也来了！他说要给我们伴奏。' : '你弹旋律，我来和声。打得越准，我加的声部越多。'); } return; }
     if (this.finished) return; this.tt += dt; this.jt -= dt; const lat = bt.G.lat || 0, now = this.tt - lat;
     const AU = bt.AU, INS = bt.INS, mf = bt.mf; const ok = AU.ok && AU.ok();
     // backing track; layers grow with combo
     const bi = this.beatT.findIndex(x => x > this.tt) - 1; if (bi > this.lastBeat && bi >= 0) { this.lastBeat = bi; this.layer = Math.min(3, (this.combo > 40 ? 3 : this.combo > 20 ? 2 : this.combo > 8 ? 1 : 0) + (bt.quest('busk') === 'done' ? 1 : 0));
-      if (ok) { const t0 = AU.c.currentTime + .01, ch = [[48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59]][(bi >> 2) % 4]; INS.kick(t0, bi % 2 ? .18 : .3); INS.hat(t0, .03); if (bi % 4 === 0) INS.bass(t0, mf(ch[0]), .9, .08); if (this.layer >= 1 && bi % 2 === 0) INS.piano(t0, mf(ch[1] + 12), .04, 1.2); if (this.layer >= 2) INS.piano(t0, mf(ch[2] + 12), .03, 1); if (this.layer >= 3 && bi % 4 === 0) INS.pad(t0, ch.map((m: number) => mf(m + 12)), 1.6, .02); } }
+      if (ok) { const t0 = AU.c.currentTime + .01, ch = [[48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59]][(bi >> 2) % 4]; const spb = (this.beatT[bi + 1] || this.beatT[bi] + .5) - this.beatT[bi]; INS.kick(t0, bi % 2 ? .3 : .45); INS.hat(t0, .07); INS.hat(t0 + spb / 2, .05); INS.bass(t0, mf(ch[0] - 12), spb * .9, .14); if (bi % 4 === 0) INS.piano(t0, mf(ch[0] + 12), .09, 1.6); INS.piano(t0, mf(ch[(bi % 2) + 1] + 12), .06, .8); if (this.layer >= 1 && bi % 2 === 0) INS.piano(t0, mf(ch[1] + 24), .05, 1.2); if (this.layer >= 2) INS.piano(t0, mf(ch[2] + 12), .03, 1); if (this.layer >= 3 && bi % 4 === 0) INS.pad(t0, ch.map((m: number) => mf(m + 12)), 1.6, .02); } }
     const MEL = [72, 74, 76, 79, 81, 84];
-    for (let l = 0; l < 4; l++) { const key = this.LANE[l]; const ks = [[k.LEFT, k.A], [k.DOWN, k.S], [k.UP, k.W], [k.RIGHT, k.D]][l]; const down = ks.some((q: any) => q.isDown) || bt.held(key) || bt.held(['act', 'shoot', 'dash', 'jump'][l]); const just = ks.some((q: any) => JD(q)) || (down && !this.prev[key]); this.prev[key] = down;
+    for (let l = 0; l < 4; l++) { const key = this.LANE[l]; const ks = [[this.kk.D], [this.kk.F], [this.kk.J], [this.kk.K]][l]; const down = ks.some((q: any) => q.isDown) || bt.held(key) || bt.held(['act', 'shoot', 'dash', 'jump'][l]); const just = ks.some((q: any) => JD(q)) || (down && !this.prev[key]); this.prev[key] = down;
       if (just) { let best: any = null, bd = 9; for (const n of this.notes) { if (n.hit || n.lane !== l) continue; const d = Math.abs(n.t - now); if (d < bd) { bd = d; best = n; } }
         if (best && bd < .16) { best.hit = 1; const pf = bd < .06; this.score(pf); if (best.chord || this.notes.some(o => o !== best && o.chord && Math.abs(o.t - best.t) < .01)) { if (Math.abs(this.duetT - best.t) < .01) { this.duet++; this.setJ('冰火和声'); } else this.duetT = best.t; } if (best.len > 0) this.holdOn[l] = best; if (ok) INS.piano(AU.c.currentTime + .005, mf(MEL[(Math.floor(best.t * 4) + l) % 6]), pf ? .12 : .08, 1.2); } else { this.combo = 0; } }
       const h = this.holdOn[l]; if (h) { if (!down && now < h.t + h.len - .12) { this.holdOn[l] = null; this.combo = 0; this.miss++; this.setJ('断了'); } else if (now >= h.t + h.len) { this.holdOn[l] = null; this.score(true); } } }
@@ -318,12 +335,12 @@ export class Concert implements Game {
   draw(now: number) {
     const g = this.g; g.clear(); const t = this.s.time.now / 1000;
     for (let i = 0; i < 10; i++) { const a = -1.3 + i * .29 + Math.sin(t * .7 + i) * .1; g.fillStyle(this.COL[i % 4], .08 + this.layer * .03).fillTriangle(960, -20, 960 + Math.cos(a + 1.57) * 1400 - 80, H, 960 + Math.cos(a + 1.57) * 1400 + 80, H); }
-    const X = (l: number) => 660 + l * 200, HIT = 900, SPD = 620;
+    const X = (l: number) => 660 + l * 200, HIT = 810, SPD = 560;
     for (let l = 0; l < 4; l++) { g.fillStyle(0xffffff, .05).fillRect(X(l) - 80, 0, 160, H); g.lineStyle(6, this.COL[l], this.prev[this.LANE[l]] ? 1 : .4).strokeCircle(X(l), HIT, 62); }
     for (const n of this.notes) { if (n.hit === 2 || (n.hit === 1 && !(n.len && this.holdOn[n.lane] === n))) continue; const y = HIT - (n.t - now) * SPD; if (y < -200 || y > H + 50) continue; const x = X(n.lane);
       if (n.len) { const y2 = HIT - (n.t + n.len - now) * SPD; g.fillStyle(this.COL[n.lane], .45).fillRoundedRect(x - 26, y2, 52, Math.max(0, Math.min(HIT, y) - y2), 20); }
       g.fillStyle(this.COL[n.lane], 1).fillEllipse(x, Math.min(y, n.hit ? HIT : y), 110, 44); g.fillStyle(0xffffff, .9).fillEllipse(x, Math.min(y, n.hit ? HIT : y) - 6, 60, 14); if (n.chord) g.lineStyle(4, 0xffffff, 1).strokeEllipse(x, y, 126, 56); }
     this.j.setText(this.jt > 0 ? this.judge : '').setColor(this.judge === 'MISS' || this.judge === '断了' ? '#ff8a8a' : '#fff2c0');
-    const tot = this.perfect + this.good + this.miss || 1; this.t.setText(`${SONGS[this.pick].n}   ·   连击 ${this.combo}   ·   准确率 ${Math.round((this.perfect + this.good * .6) / tot * 100)}%   ·   Dream 的和声 ${'♪'.repeat(this.layer)}`);
+    const tot = this.perfect + this.good + this.miss || 1; this.t.setText(`${SONGS[this.pick].n}\n连击 ${this.combo}   ·   准确率 ${Math.round((this.perfect + this.good * .6) / tot * 100)}%   ·   Dream 的和声 ${'♪'.repeat(this.layer)}`);
   }
 }

@@ -61,7 +61,7 @@ export class Undercroft extends Phaser.Scene {
     this.lightImg = this.make.image({ key: 'light', add: false }).setOrigin(.5);
     this.makeHud();
     const kb = this.input.keyboard!;
-    this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,J,K,L,E,Q,C,V,SPACE,SHIFT,ONE,TWO,THREE,FOUR,ENTER', false); this.ctrlD = false; this.swapCd = 0; this.posCd = 0; this.chainN = 0; this.chainT = 0; this.grabCd = 22; this.d.caught = null; this.caughtTx = this.add.text(0, 0, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffe7b0', stroke: '#0a0618', strokeThickness: 6, align: 'center' }).setOrigin(.5).setDepth(8950); this.ctlMark = this.add.text(0, 0, '▼', { fontSize: '34px', color: '#ffd47a', stroke: '#1a0a20', strokeThickness: 6 }).setOrigin(.5).setDepth(8900);
+    this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,J,K,L,E,Q,C,V,SPACE,SHIFT,ONE,TWO,THREE,FOUR,ENTER', false); this.ctrlD = false; this.swapCd = 0; this.posCd = 0; this.chainN = 0; this.chainT = 0; this.grabCd = 22; this.d.caught = null; this.caughtTx = this.add.text(0, 0, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffe7b0', stroke: '#0a0618', strokeThickness: 6, align: 'center' }).setOrigin(.5).setDepth(8950); this.ctlMark = this.add.text(0, 0, '▼', { fontSize: '34px', color: '#ffd47a', stroke: '#1a0a20', strokeThickness: 6 }).setOrigin(.5).setDepth(8900).setAlpha(0); // the name tags above the heads already say who you control
     kb.removeAllListeners(); // keep legacy keys working too
     bt.AU.play('dungeon', 1.2); bt.AU.wind(.15);
     this.enterRoom(this.rooms.get('0,0')!, null);
@@ -133,6 +133,7 @@ export class Undercroft extends Phaser.Scene {
       (lt as any).dir = d; (lt as any).nb = nb; this.hud.doorLabels.push(lt);
     }
     this.labelDoors();
+    { const dg = this.add.graphics().setDepth(6400); L.add(dg); this.hud.doorG = dg; }
     // place player
     if (from) { const [dx, dy] = DV[OPP[from]]; this.p.x = W / 2 + dx * (W / 2 - WL - 90); this.p.y = H / 2 + 30 + dy * (H / 2 - WL - 90); this.d.x = this.p.x - dx * 70; this.d.y = this.p.y - dy * 70; }
     if (r.kind === 'treasure' && !r['looted' as any]) this.spawnTreasure(r);
@@ -237,6 +238,12 @@ export class Undercroft extends Phaser.Scene {
     const bt = BT(); if (!bt || !bt.alive(this.tok)) return;
     if (bt.paused() || this.picking) { this.renderDark(); return; }
     if (bt.eqv() !== this.eqv) this.regear();
+    // open doorways glow, with an arrow pointing out (gold = the ★ route), so it's obvious where the way on is
+    { const dg = this.hud.doorG; if (dg) { dg.clear(); if (this.cur.cleared) { const rt = this.route(), t = this.time.now / 1000, p = .5 + .5 * Math.sin(t * 5);
+      for (const d of Object.keys(this.cur.doors) as Dir[]) { const gold = rt.dir === d && this.cur.kind !== 'boss', col = gold ? 0xffd47a : 0xdfe8ff;
+        const [x, y] = d === 'n' ? [W / 2, WT + 20] : d === 's' ? [W / 2, H - WL - 20] : d === 'w' ? [WL + 20, H / 2] : [W - WL - 20, H / 2];
+        const [vx, vy] = DV[d]; const w = d === 'n' || d === 's'; dg.fillStyle(col, .12 + .1 * p); if (w) dg.fillRect(x - 130, y - 30, 260, 60); else dg.fillRect(x - 30, y - 130, 60, 260);
+        const ax = x + vx * (14 + p * 10), ay = y + vy * (14 + p * 10), px = -vy, py = vx; dg.fillStyle(col, .7 + .3 * p).fillTriangle(ax + vx * 34, ay + vy * 34, ax + px * 30, ay + py * 30, ax - px * 30, ay - py * 30); } } } }
     let dt = Math.min(dms / 1000, .05);
     if (this.freeze > 0) { this.freeze -= dt; this.renderDark(); return; }
     const busy = this.busy || bt.UI.active();
@@ -703,7 +710,7 @@ export class Undercroft extends Phaser.Scene {
     { const o = this.ctrlD ? d : p; this.ctlMark.setPosition(o.x, o.y - 125 + Math.sin(t * 6) * 6).setColor(this.ctrlD ? '#ffb070' : '#9fd8ff').setVisible(!this.busy); }
     p.ring.setPosition(p.x, p.y - 40).setDepth(p.y + 1); p.shieldFx.setPosition(p.x, p.y - 40).setDepth(p.y + 2);
     if (!this.tagMe) { const st = { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '22px', color: '#bfe8ff', stroke: '#05070f', strokeThickness: 5 }; this.tagMe = this.add.text(0, 0, '你（你在操作）', st).setOrigin(.5); this.tagDr = this.add.text(0, 0, 'Dream（自动跟着打）', { ...st, color: '#ffc8a0' }).setOrigin(.5); }
-    this.tagMe.setPosition(p.x, p.y - 200).setDepth(9000).setText(this.ctrlD ? '你（自动）' : '你（你在操作）'); this.tagDr.setPosition(d.x, d.y - 200).setDepth(9000).setText(this.ctrlD ? 'Dream（你在操作）' : 'Dream（自动跟着打）');
+    this.tagMe.setPosition(p.x, p.y - 236).setDepth(9000).setText(this.ctrlD ? '你（自动）' : '你（你在操作）'); this.tagDr.setPosition(d.x, d.y - 236).setDepth(9000).setText(this.ctrlD ? 'Dream（你在操作）' : 'Dream（自动跟着打）');
     d.spr.setPosition(d.x, d.y + Math.sin(t * 6) * 2).setDepth(d.y).setFlipX(this.ctrlD ? (d.fx || 0) < 0 : p.x < d.x); d.lan.setPosition(d.x + (p.x < d.x ? -30 : 30), d.y - 50 + Math.sin(t * 3) * 3).setDepth(d.y + 1);
     for (const f of this.foes) { if (f.dead) continue; const wob = f.boss ? 0 : Math.sin(t * 4 + f.x) * 4; f.spr.setPosition(f.x, f.y + wob).setDepth(f.boss ? 10 : f.y);
       f.spr.setTint(f.hurt > 0 ? 0xffffff : f.frozen > 0 ? 0x8fd8ff : f.broken > 0 ? 0xffe08a : f.burn > 0 ? 0xffb090 : f.wind > 0 ? (Math.floor(t * 20) % 2 ? 0xff7a7a : 0xffffff) : f.kind === 'knight' ? 0xb8d8ff : 0xffffff); }

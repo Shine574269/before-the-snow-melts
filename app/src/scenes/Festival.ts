@@ -85,7 +85,7 @@ export class Festival extends Phaser.Scene {
     const bt = BT(), tok = this.tok; this.prompt.setVisible(false); this.busy = true; const g = bt.G.gender;
     if (id === 'snow') { await bt.say(['yao|三局两胜。输了的人请赢的人喝热可可！', 'me|我可是在 lab 里扔过纸团的人。', 'yao|那正好，我在 lab 里躲过纸团。']); if (!bt.alive(tok)) return; this.mg = new Snowball(this, g, r => this.finish('snow', r)); }
     if (id === 'cook') { await bt.say(['yao|热食摊老板腰闪了，问我们能不能顶一会儿。', 'yao|你跑来跑去，我听你指挥——按 1 我切菜，2 我看锅，3 我洗碗。', 'me|收钱谁来？', 'yao|收钱是最需要智商的，当然是我。']); if (!bt.alive(tok)) return; this.mg = new Kitchen(this, g, r => this.finish('cook', r)); }
-    if (id === 'music') { await bt.say(['yao|乐队键盘手没来……我会弹一点。你呢？', 'me|我会按方向键。', 'yao|够了。你弹旋律，我来和声。']); if (!bt.alive(tok)) return; this.mg = new Concert(this, r => this.finish('music', r)); }
+    if (id === 'music') { await bt.say(['yao|乐队键盘手没来……我会弹一点。你呢？', 'me|我会按键盘——D F J K 那种。', 'yao|够了。你弹旋律，我来和声。']); if (!bt.alive(tok)) return; this.mg = new Concert(this, r => this.finish('music', r)); }
     if (id === 'lock') { await bt.say(['|圣诞树下压着一个系红丝带的礼物盒，挂着一把四位数的密码锁。', '|标签上写着：「给猜得出密码的人。提示：不是今天。」字迹……有点眼熟。', 'yao|别看我。我什么都不知道。']); if (!bt.alive(tok)) return; this.lockOn = true; this.code = ''; this.prompt.setVisible(true).setText('🔒  · · · ·   （数字键输入 · E 放弃）'); this.busy = false; return; }
     if (id === 'fire') { this.fireworks(); return; }
     this.obj.setVisible(false);

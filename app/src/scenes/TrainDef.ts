@@ -132,7 +132,7 @@ export class TrainDef extends Phaser.Scene {
   breakIce(c: number, r: number) { this.map[r][c] = 0; const k = c + ',' + r; if (this.gifts.has(k) || this.pups.has(k)) BT().AU.sfx('blip', 1400); }
   hurt(why: string) { const bt = BT(), p = this.p; if (p.inv > 0) return; p.hp--; p.inv = 1.6; bt.AU.sfx('hurt'); this.cameras.main.flash(200, 255, 120, 120); if (p.hp <= 0) { this.lose(why); return; } bt.bark(why + '（还剩 ' + p.hp + ' 颗心）'); }
   async lose(why: string) {
-    const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; await bt.say(['|' + why, 'yao|没事，这节车厢重来一次。这次放完炸弹先想好往哪躲。']); if (!bt.alive(tok)) return;
+    const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.fail && bt.fail(); await bt.say(['|' + why, 'yao|没事，这节车厢重来一次。这次放完炸弹先想好往哪躲。']); if (!bt.alive(tok)) return;
     const keep = { maxB: this.p.maxB, range: this.p.range, sp: this.p.sp }; this.loadCar(); Object.assign(this.p, keep);
   }
   async nextCar() {

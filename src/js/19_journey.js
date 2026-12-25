@@ -33,15 +33,16 @@ function jrClock(t){const m=(23*60+48+Math.round(t))%(24*60);return String(Math.
 function jrOn(){return !(typeof MODE!=='undefined'&&MODE)}
 // called from startCh: remember how this chapter began so it can be graded
 function jrBegin(n){if(!G.jr)G.jr=jrNew();G.jrStart={n,at:Date.now(),fails:G.fails||0,ach:(G.ach||[]).slice(),bond:G.bond||0,coins:G.coins||0,hints:G.hintN||0}}
-function jrGrade(n){const s=G.jrStart;if(!s||s.n!==n)return null;const c=JR_CH[n]||{par:10};const mins=(Date.now()-s.at)/60000,fails=Math.max(0,(G.fails||0)-s.fails);
- const goal=((CHGOAL[n]||[0,[]])[1]||[]),got=goal.filter(id=>(G.ach||[]).includes(id)&&!s.ach.includes(id)).length,had=goal.filter(id=>s.ach.includes(id)).length;
- let sc=66+12*got+5*had-7*Math.min(fails,6)-10*Math.max(0,(G.hintN||0)-(s.hints||0))+(mins<c.par?8:mins>c.par*2.2?-6:0)+((G.bond||0)-s.bond>=8?6:0);
- const gi=sc>=92?3:sc>=78?2:sc>=58?1:0;return{g:gi,mins,fails,got,sc}}
+// chapter grade, out of 100: a clean run on time is an A; S needs a chapter challenge too. Every part is shown on the card.
+function jrGrade(n){const s=G.jrStart;if(!s||s.n!==n)return null;const c=JR_CH[n]||{par:10};const mins=(Date.now()-s.at)/60000,fails=Math.max(0,(G.fails||0)-s.fails),hints=Math.max(0,(G.hintN||0)-(s.hints||0));
+ const goal=((CHGOAL[n]||[0,[]])[1]||[]),got=goal.filter(id=>(G.ach||[]).includes(id)&&!s.ach.includes(id)).length;
+ const tb=mins<=c.par?10:mins<=c.par*1.6?4:mins>c.par*2.5?-6:0,parts=[['基础',70],['失败 '+fails+' 次',-6*Math.min(fails,5)],['卡关提示 '+hints+' 次',-8*Math.min(hints,4)],['本章挑战 '+got+' 项',10*Math.min(got,2)],['用时 '+Math.round(mins)+' 分（参考 '+c.par+' 分）',tb]];
+ const sc=Math.max(0,Math.min(100,parts.reduce((a,p)=>a+p[1],0)));const gi=sc>=90?3:sc>=76?2:sc>=58?1:0;return{g:gi,mins,fails,got,sc,parts}}
 // chapter n finished: grade it, spend the night's time and warmth
 function jrFinish(n){if(!G.jr)G.jr=jrNew();const J=G.jr,c=JR_CH[n];if(!c)return null;const r=jrGrade(n)||{g:1,mins:0,fails:0,got:0};
  const dt=c.base+[9,4,0,-5][r.g],coins=[3,6,10,15][r.g];J.t+=dt;J.warm=Math.max(0,Math.min(100,J.warm-c.cold));J.bat=Math.max(0,J.bat-c.bat);J.minWarm=Math.min(J.minWarm??80,J.warm);
  J.grades[n]=r.g;G.bestGrade=G.bestGrade||{};G.bestGrade[n]=Math.max(G.bestGrade[n]??-1,r.g);G.coins=(G.coins||0)+coins;if(r.g===3)addAch('gradeS');
- const res={n,g:r.g,dt,coins,cold:c.cold,bat:c.bat,fails:r.fails,got:r.got};J.last=res;J.log.push({n,g:r.g,t:J.t});save();return res}
+ const res={n,g:r.g,dt,coins,cold:c.cold,bat:c.bat,fails:r.fails,got:r.got,sc:r.sc,parts:r.parts||[]};J.last=res;J.log.push({n,g:r.g,t:J.t});save();return res}
 function jrOffers(n){const J=G.jr||jrNew(),used=new Set((J.log||[]).map(l=>l.d).filter(Boolean));const pool=(JR_LEG[n]||[]).filter(k=>!used.has(k)&&!(DETOUR[k].need&&(G.coins||0)<DETOUR[k].need.coins));
  const fast=JR_FAST[n];const fastOk=!(DETOUR[fast].need&&(G.coins||0)<DETOUR[fast].need.coins);
  const pick=pool.slice(0,n===6||n===8||n===9?1:2);if(pool.length>2&&n!==6&&n!==8&&n!==9){const k=(n*7+(J.log||[]).length*3+(G.ngp||0))%pool.length;pick.splice(0,2,pool[k],pool[(k+1)%pool.length])}
