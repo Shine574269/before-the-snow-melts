@@ -4158,5 +4158,14 @@
 "：可以出主牌 ": ": you can trump it with ",
 " 去压，或者扔一张没用的小牌。": ", or throw away a low card you don't need.",
 "对家打牌 · 主牌：{0}    你们队 {1} 墩 · 对手 {2} 墩    第 {3} / 13 墩 · 拿到 7 墩就赢": "Partner Cards · trumps: {0}    your team {1} tricks · opponents {2}    trick {3} / 13 · 7 tricks to win",
-"（倒车）": " (reversing)"
+"（倒车）": " (reversing)",
+"雪在下，雪在下，手举高一点": "雪在下，雪在下，手举高一点",
+"握拳再张开，点赞给你，一起指向星空": "握拳再张开，点赞给你，一起指向星空",
+"雪在下，雪在下，和你一起跳": "雪在下，雪在下，和你一起跳",
+"钟声响起来，冬夜不冷，圣诞快乐呀": "钟声响起来，冬夜不冷，圣诞快乐呀",
+"对着摄像头摆手势 · 也可以按 <b>1</b>–<b>5</b> · <b>Q</b> 开关人声 · <b>Esc</b> 退出": "Gesture at the camera · keys <b>1</b>–<b>5</b> work too · <b>Q</b> voice on/off · <b>Esc</b> quit",
+"<b>1</b> ✋ · <b>2</b> ✊ · <b>3</b> ✌️ · <b>4</b> 👍 · <b>5</b> ☝️ · <b>Q</b> 开关人声 · <b>Esc</b> 退出": "<b>1</b> ✋ · <b>2</b> ✊ · <b>3</b> ✌️ · <b>4</b> 👍 · <b>5</b> ☝️ · <b>Q</b> voice on/off · <b>Esc</b> quit",
+"人声和口令": "Singing and call-outs",
+"开": "on",
+"关": "off"
 }
