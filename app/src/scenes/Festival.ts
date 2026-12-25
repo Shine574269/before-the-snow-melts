@@ -51,8 +51,8 @@ export class Festival extends Phaser.Scene {
     await bt.say(['|Albert Square。市政厅的钟楼下，圣诞市集正热闹。', 'yao|……哇。来曼城三个月了，天天泡在 lab 和图书馆，第一次来这儿逛圣诞市集。', 'yao|下一班车要等午夜之后。在那之前——比赛、做饭、听音乐会，最后一起放烟花！', 'yao|今天谁也别提 deadline。']);
     if (!bt.alive(tok)) return; this.busy = false; this.setObj();
   }
-  legend() { const b = BT(); b.keyLegend && b.keyLegend('<b>↑↓←→</b> 走 · <b>E</b> 互动 · 小游戏按键看屏幕上方说明'); (window as any).__noClock = false; b.AU && b.AU.play('fest', 1); }
-  setObj() { const n = ['snow', 'cook', 'music', 'dance'].filter(k => this.done[k]).length; this.obj.setVisible(true); this.obj.setText(n < 4 ? `◆ 庆典项目 ${n}/4：雪球对决 · 合作厨房 · 广场音乐会 · 舞台手势舞` : '◆ 去广场南边的烟花台'); const lit = .2 + n * .2; this.bulbs.forEach(l => l.setAlpha(lit)); this.crowd.forEach((c, i) => c.setAlpha(i < n * 7 ? 1 : 0)); }
+  legend() { const b = BT(); b.keyLegend && b.keyLegend('<b>↑↓←→</b> 走 · <b>E</b> 互动 · 小游戏按键看屏幕上方说明'); (window as any).__noClock = false; b.AU && b.AU.play('fest', 1); this.setObj(); }
+  setObj() { const n = ['snow', 'cook', 'music', 'dance'].filter(k => this.done[k]).length; this.obj.setVisible(true); { const a = Math.min(3, ((BT().G.arcadeP) || []).length); this.obj.setText((n < 4 ? `◆ 庆典项目 ${n}/4：雪球对决 · 合作厨房 · 广场音乐会 · 舞台手势舞` : '◆ 去广场南边的烟花台') + `\n◇ 圣诞游戏厅 ${a}/3（可以跳过：会少一件纪念品和挑战分）`); } const lit = .2 + n * .2; this.bulbs.forEach(l => l.setAlpha(lit)); this.crowd.forEach((c, i) => c.setAlpha(i < n * 7 ? 1 : 0)); }
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
   update(_t: number, dms: number) {
     const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .05); if (bt.paused()) return;
@@ -88,7 +88,7 @@ export class Festival extends Phaser.Scene {
     if (id === 'cook') { await bt.say(['yao|热食摊老板腰闪了，问我们能不能顶一会儿。', 'yao|你跑来跑去，我听你指挥——按 1 我切菜，2 我看锅，3 我洗碗。', 'me|收钱谁来？', 'yao|收钱是最需要智商的，当然是我。']); if (!bt.alive(tok)) return; this.mg = new Kitchen(this, g, r => this.finish('cook', r)); }
     if (id === 'music') { await bt.say(['yao|乐队键盘手没来……我会弹一点。你呢？', 'me|我会按键盘——D F J K 那种。', 'yao|够了。你弹旋律，我来和声。']); if (!bt.alive(tok)) return; this.mg = new Concert(this, r => this.finish('music', r)); }
     if (id === 'lock') { await bt.say(['|圣诞树下压着一个系红丝带的礼物盒，挂着一把四位数的密码锁。', '|标签上写着：「给猜得出密码的人。提示：不是今天。」字迹……有点眼熟。', 'yao|别看我。我什么都不知道。']); if (!bt.alive(tok)) return; this.lockOn = true; this.code = ''; this.prompt.setVisible(true).setText('🔒  · · · ·   （数字键输入 · E 放弃）'); this.busy = false; return; }
-    if (id === 'arcade') { await bt.say(['|一个亮着彩灯的小摊，招牌写着「圣诞游戏厅」。', 'yao|连连看、贪吃蛇、碰碰车……还有打牌！我们一队。', 'yao|玩不玩都行，不算进主线，也不占今晚的时间。']); if (!bt.alive(tok)) return; (window as any).__noClock = true; this.busy = false; this.scene.pause(); this.scene.launch('Arcade', { from: 'Festival' }); this.scene.bringToTop('Arcade'); return; }
+    if (id === 'arcade') { await bt.say(['|一个亮着彩灯的小摊，招牌写着「圣诞游戏厅」。', 'yao|连连看、贪吃蛇、碰碰车……还有打牌！我们一队。', 'yao|玩满三种能换一串奖券。赶时间的话也可以先跳过——在里面玩不算今晚的时间。']); if (!bt.alive(tok)) return; (window as any).__noClock = true; this.busy = false; this.scene.pause(); this.scene.launch('Arcade', { from: 'Festival' }); this.scene.bringToTop('Arcade'); return; }
     if (id === 'dance') { await bt.say(['|广场南边的小舞台上，主持人举着话筒：「下一组！会跟着节拍做手势的上来！」', 'yao|……他在看我们。', 'me|我不会跳舞。', 'yao|不用跳，比手势就行。张开手、握拳、比耶——跟着节拍来。', 'yao|有摄像头就对着它比；没有的话用 1 到 5 键也行。上！']); if (!bt.alive(tok)) return; (window as any).__noClock = true; this.busy = false; this.scene.pause(); this.game.events.once('arcade-done', (r: any) => { if (r && r.played) this.finish('dance', { score: r.score }); }); this.scene.launch('Arcade', { from: 'Festival', only: 'dance' }); this.scene.bringToTop('Arcade'); return; }
     if (id === 'fire') { this.fireworks(); return; }
     this.obj.setVisible(false);
