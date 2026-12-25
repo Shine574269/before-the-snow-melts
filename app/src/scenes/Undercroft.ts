@@ -63,7 +63,7 @@ export class Undercroft extends Phaser.Scene {
     const kb = this.input.keyboard!;
     this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,J,K,L,E,Q,C,V,SPACE,SHIFT,ONE,TWO,THREE,FOUR,ENTER', false); this.ctrlD = false; this.swapCd = 0; this.posCd = 0; this.chainN = 0; this.chainT = 0; this.grabCd = 22; this.d.caught = null; this.caughtTx = this.add.text(0, 0, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffe7b0', stroke: '#0a0618', strokeThickness: 6, align: 'center' }).setOrigin(.5).setDepth(8950); this.ctlMark = this.add.text(0, 0, '▼', { fontSize: '34px', color: '#ffd47a', stroke: '#1a0a20', strokeThickness: 6 }).setOrigin(.5).setDepth(8900).setAlpha(0); // the name tags above the heads already say who you control
     kb.removeAllListeners(); // keep legacy keys working too
-    bt.AU.play('dungeon', 1.2); bt.AU.wind(.15);
+    bt.AU.play('bells', 1.2); bt.AU.wind(.15);
     this.enterRoom(this.rooms.get('0,0')!, null);
     this.intro();
   }
@@ -73,7 +73,7 @@ export class Undercroft extends Phaser.Scene {
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
     if (bt.mode() === 'endless') { const md = bt.modeData(); await bt.card('ENDLESS', '地牢无尽 · 第 ' + md.floor + ' 层', 'The Undercroft Goes Deeper', 2); if (!bt.alive(tok)) return; this.busy = false; return; }
     await bt.card('FINAL', '钟楼之心', 'The Heart of the Clock', 2.8); if (!bt.alive(tok)) return;
-    await bt.say(['|镜廊尽头，一道螺旋楼梯一直往下，通向钟楼的地基。砖墙上结满了霜。', '|齿轮转动的回声从最深处传上来——钟芯就在下面。', 'yao|守着钟芯的东西，就在最里面那间。', 'yao|我提灯，你开路。别离我太远——灯照不到的地方，什么都可能有。', 'me|你手心那团火，还在吗？', 'yao|在。好像……比刚才更热了。']);
+    await bt.say(['|记忆锁后面不是钟面，而是一道螺旋楼梯，一直往下，通向钟楼的地基。砖墙上结满了霜。', '|齿轮转动的回声从最深处传上来——钟楼的指针在顶上，钟芯却埋在最下面。', 'yao|守着钟芯的东西，就在最里面那间。', 'yao|我提灯，你开路。别离我太远——灯照不到的地方，什么都可能有。', 'me|你手心那团火，还在吗？', 'yao|在。好像……比刚才更热了。']);
     if (!bt.alive(tok)) return;
     await ruleCard('undercroft', ['你操作的是戴蓝围巾的自己。Dream（红围巾、拿着灯）会自己跟着你打，不用管她。', '只要记住三个键：J 砍（按住蓄力重击），K 闪避，E 让 Dream 放火。', '冰 + 火 = 「融化」：先砍几下，敌人身上变蓝（被冻住），这时按 E 让 Dream 烧，伤害最高。', '清完一个房间，门才会开；跟着带 ★ 的门走到守卫房。其他键（空格弹反、Q 合击……）都是加分项，不会也能通关。']); if (!bt.alive(tok)) return;
     this.busy = false;

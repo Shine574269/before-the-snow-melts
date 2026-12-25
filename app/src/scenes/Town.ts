@@ -174,7 +174,7 @@ export class Town extends Phaser.Scene {
   async meet() {
     const bt = BT(), tok = this.tok; this.state = 'met'; this.busy = true; this.prompt.setVisible(false);
     await bt.cg('station', '23:48 · Oxford Road 站。末班车刚刚开走，站台上只剩下两个人。'); if (!bt.alive(tok)) return;
-    await bt.say(['yao|你也是来赶末班车的？', 'me|……我看起来像赶上了吗？', 'yao|不像。像刚跑完马拉松，发现终点线被人搬走了。', 'yao|等等——你是 MSc Robotics 的吧？控制课坐第三排那个。', 'me|……你也是第一年？', 'yao|嗯，九月才到。第一个学期、第一个圣诞、第一次错过末班车——今晚全是第一次。', 'yao|我叫 Dream。别问为什么，我爸妈取的。', 'yao|我明早六点的飞机回家。今晚没车了……打车软件说要排一百四十个人。', '|她从口袋里摸出一块怀表看了一眼。表针停在 03:17。', 'yao|……别看，坏了，懒得修。', 'yao|反正也走不了，陪我逛逛圣诞市集？就在东北边。我请你捞小鸭。']);
+    await bt.say(['yao|你也是来赶末班车的？', 'me|……我看起来像赶上了吗？', 'yao|不像。像刚跑完马拉松，发现终点线被人搬走了。', 'yao|等等——你是 MSc Robotics 的吧？控制课坐第三排那个。', 'me|……你怎么知道？', 'yao|每周三的 lab，你都坐同一张桌子。想不注意都难。', 'yao|九月刚到曼城。在曼大的第一个学期、在曼城的第一个圣诞、第一次错过末班车——今晚全是第一次。', 'yao|叫我 Dream 就行。是昵称，不是英文名——别问为什么，问就是大家都这么叫。', 'yao|我明早六点的飞机回家。今晚没车了……打车软件说要排一百四十个人。', '|她从口袋里摸出一块怀表看了一眼。表针停在 03:17。', 'yao|……别看，坏了，懒得修。', 'yao|反正也走不了，陪我逛逛圣诞市集？就在东北边。我请你捞小鸭。']);
     if (!bt.alive(tok)) return;
     { const c = await bt.choose(['好啊，反正也走不了。', '……你请客的话。', '先说好，我捞小鸭很菜。']); if (!bt.alive(tok)) return; bt.G.cho = bt.G.cho || {}; bt.G.cho.meet = c; bt.save();
       await bt.say([['yao|爽快。走！', 'yao|……你这人，第一句话就谈钱。行，我请。', 'yao|没事，我也很菜。菜鸡互啄，公平。'][c]]); if (!bt.alive(tok)) return; } bt.addClue('watch'); bt.addMem('ticket'); this.d.follow = true; this.busy = false; this.setObj('去东北边的圣诞市集，找捞小鸭的摊位（路上可以和路人聊聊、找找蜜蜂）');
@@ -313,7 +313,7 @@ class Crackers {
     else { bt.AU.sfx('miss', .5); bt.bark('答案是「' + J[1] + '」。……不好笑对吧？这就对了。'); }
     this.ex.setText(J[4]); }
   async end() { const bt = BT(); this.mode = 'end'; bt.addKill && bt.addKill(160, 40, this.right * 80); if (bt.addAch && this.right >= 4) bt.addAch('cracker');
-    await bt.say(['|五个拉炮拉完。你头上戴着 ' + this.hats + ' 顶纸皇冠，猜中了 ' + this.right + ' 个冷笑话。', 'yao|英国人每年圣诞都要听一遍这些笑话，然后一起翻白眼。这才是传统。', 'yao|……明年再来拉，好不好？']);
+    await bt.say(['|五个拉炮拉完。你头上戴着 ' + this.hats + ' 顶纸皇冠，猜中了 ' + this.right + ' 个冷笑话。', 'yao|英国人每年圣诞都要听一遍这些笑话，然后一起翻白眼。这才是传统。', 'yao|……明年圣诞我们都毕业了。那今年多拉几个。']);
     if (!bt.alive(this.s.tok)) return; this.c.destroy(); this.s.endMini(); this.s.legend(); }
   draw(J: any) { const g = this.g; g.clear(); const W = 1920;
     this.info.setText(`第 ${Math.min(this.round + 1, 5)} / 5 个拉炮    猜中 ${this.right}    纸皇冠 ${this.hats}`);

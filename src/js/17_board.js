@@ -40,6 +40,21 @@ function renderBoard(){const tab=BOARD.tab||runDiff();document.querySelectorAll(
   [String(i+1),String(r.name||'匿名同学'),String(r.score|0),(r.mem|0)+' 件 · '+(r.mins|0)+' 分钟'].forEach((t,k)=>{const s=document.createElement('span');s.textContent=t;li.appendChild(s)});box.appendChild(li)})});
  document.querySelectorAll('.lbNote').forEach(n=>{n.textContent=BOARD.live?'同学们共用的排行榜，每人保留最好成绩。':'这份榜单只保存在这台设备上。在 Claude 分享链接里玩，才能和同学们共用一份排行榜。'})}
 function showBoard(){$('#lbPanel').hidden=false;renderBoard();renderRewards(null);if(BOARD.sheet)sheetLoad().catch(()=>{})}
+
+// ---- 想家地图 & 许愿树: everyone's home pin, a memory of home, a Christmas wish and the tree they drew ----
+const HOMES={list:[],mode:'local'};
+function homesLocal(){try{return JSON.parse(localStorage.getItem('btsm-homes')||'[]')}catch(e){return[]}}
+function homeClean(r){return{id:String(r.id||''),name:String(r.name||'').slice(0,12),city:String(r.city||'').slice(0,30),lat:+r.lat||0,lon:+r.lon||0,msg:String(r.msg||'').slice(0,120),wish:String(r.wish||'').slice(0,120),tree:(+r.tree|0)%3,at:+r.at||0}}
+async function homesLoad(){
+ if(!window.__DEV&&(!window.claude||!window.claude.use)&&SHEET_URL){try{const r=await fetch(SHEET_URL+'?a=homes',{redirect:'follow'});const j=await r.json();if(j&&j.ok&&Array.isArray(j.homes)){HOMES.mode='sheet';HOMES.list=j.homes.map(homeClean);return HOMES.list}}catch(e){}}
+ if(window.claude&&window.claude.use){try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(db&&user){HOMES.db=db;HOMES.uid=await user.id();const s=await db.collection('homes').limit(300).get();HOMES.mode='db';HOMES.list=s.docs.map(d=>homeClean(Object.assign({},d.data(),{id:d.id})));return HOMES.list}}catch(e){}}
+ HOMES.mode='local';HOMES.list=homesLocal().map(homeClean);return HOMES.list}
+function homeMine(){const id=HOMES.mode==='db'?HOMES.uid:sheetUid();return HOMES.list.find(r=>r.id===id)||homesLocal().map(homeClean).find(r=>r.id==='me')||null}
+async function homeSave(part){const mine=homeMine()||{};const rec=homeClean(Object.assign({},mine,part,{at:Date.now()}));
+ const loc=homesLocal().filter(r=>r.id!=='me');loc.push(Object.assign({},rec,{id:'me'}));try{localStorage.setItem('btsm-homes',JSON.stringify(loc))}catch(e){}
+ if(HOMES.mode==='sheet'){rec.id=sheetUid();try{const q=new URLSearchParams({a:'home',id:rec.id,name:rec.name,city:rec.city,lat:rec.lat.toFixed(2),lon:rec.lon.toFixed(2),msg:rec.msg,wish:rec.wish,tree:String(rec.tree)});const r=await fetch(SHEET_URL+'?'+q.toString(),{redirect:'follow'});const j=await r.json();if(j&&j.ok&&Array.isArray(j.homes))HOMES.list=j.homes.map(homeClean);return'ok'}catch(e){return'local'}}
+ if(HOMES.mode==='db'){rec.id=HOMES.uid;try{const{id,...d}=rec;await HOMES.db.doc('homes/'+HOMES.uid).set(d);HOMES.list=HOMES.list.filter(r=>r.id!==rec.id).concat([rec]);return'ok'}catch(e){return'denied'}}
+ rec.id='me';HOMES.list=HOMES.list.filter(r=>r.id!=='me').concat([rec]);return'local'}
 // ---- what each place on the board wins (real gifts from Dream — edit here) ----
 const REWARDS=[{top:1,t:'第 1 名 · 末班车冠军',g:'Dream 请你吃一顿牛排'},{top:3,t:'第 2–3 名 · 最佳搭档',g:'Dream 请你喝一杯饮料'},{top:1e9,t:'所有通关的人',g:'一份写给你的圣诞祝福——谢谢你陪这趟夜路走到最后。Merry Christmas!'}];
 const BONUS=[];
