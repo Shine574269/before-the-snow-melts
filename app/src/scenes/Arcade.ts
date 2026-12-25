@@ -215,72 +215,133 @@ class Match3 implements Mini {
 
 // ---------- 贪吃蛇 ----------
 class Snake implements Mini {
-  s: Arcade; done: any; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; C = 28; R = 15; cs = 60; ox = 0; oy = 150; body: [number, number][] = [[6, 7], [5, 7], [4, 7]]; dir: [number, number] = [1, 0]; next: [number, number] = [1, 0]; food: [number, number] = [14, 7]; step = .14; acc = 0; score = 0; over = false;
+  prev: [number, number][] = [];
+  s: Arcade; done: any; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; C = 26; R = 13; cs = 62; ox = 0; oy = 186; body: [number, number][] = [[6, 6], [5, 6], [4, 6]]; dir: [number, number] = [1, 0]; next: [number, number] = [1, 0]; food: [number, number] = [14, 6]; step = .14; acc = 0; score = 0; over = false;
   constructor(s: Arcade, done: any) { this.s = s; this.done = done; this.g = s.add.graphics(); this.t = s.add.text(40, 30, '', F(28)); this.ox = (W - this.C * this.cs) / 2; BT().keyLegend && BT().keyLegend('<b>↑↓←→</b> 转向 · <b>Esc</b> 退出'); }
   place() { for (;;) { const f: [number, number] = [Phaser.Math.Between(0, this.C - 1), Phaser.Math.Between(0, this.R - 1)]; if (!this.body.some(([x, y]) => x === f[0] && y === f[1])) { this.food = f; return; } } }
   update(dt: number) { const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown; const tr = (d: [number, number]) => { if (d[0] !== -this.dir[0] || d[1] !== -this.dir[1]) this.next = d; };
     if (JD(k.LEFT) || JD(k.A)) tr([-1, 0]); if (JD(k.RIGHT) || JD(k.D)) tr([1, 0]); if (JD(k.UP) || JD(k.W)) tr([0, -1]); if (JD(k.DOWN) || JD(k.S)) tr([0, 1]);
-    if (!this.over) { this.acc += dt; while (this.acc >= this.step) { this.acc -= this.step; this.dir = this.next; const [hx, hy] = this.body[0], n: [number, number] = [hx + this.dir[0], hy + this.dir[1]];
+    if (!this.over) { this.acc += dt; while (this.acc >= this.step) { this.acc -= this.step; this.prev = this.body.map(b => [b[0], b[1]] as [number, number]); this.dir = this.next; const [hx, hy] = this.body[0], n: [number, number] = [hx + this.dir[0], hy + this.dir[1]];
         if (n[0] < 0 || n[1] < 0 || n[0] >= this.C || n[1] >= this.R || this.body.some(([x, y]) => x === n[0] && y === n[1])) { this.over = true; BT().AU.sfx('crash'); this.done(this.score, '撞到了！长度 ' + this.body.length); break; }
         this.body.unshift(n); if (n[0] === this.food[0] && n[1] === this.food[1]) { this.score += 10; this.step = Math.max(.06, this.step * .97); BT().AU.sfx('pickup', .5); this.place(); } else this.body.pop(); } }
-    const g = this.g, cs = this.cs; g.clear(); g.fillStyle(0x24305e, 1).fillRect(this.ox, this.oy, this.C * cs, this.R * cs); g.lineStyle(4, 0x9fd8ff, .6).strokeRect(this.ox, this.oy, this.C * cs, this.R * cs);
-    { const [fx, fy] = this.food, X = this.ox + fx * cs + cs / 2, Y = this.oy + fy * cs + cs / 2; g.fillStyle(0xffffff, 1).fillRoundedRect(X - 16, Y - 18, 32, 36, 6); g.fillStyle(0x6a3a1a, 1).fillEllipse(X, Y - 16, 26, 7); g.lineStyle(4, 0xffffff, 1).strokeCircle(X + 20, Y, 8); }
-    this.body.forEach(([x, y], i) => { const X = this.ox + x * cs + cs / 2, Y = this.oy + y * cs + cs / 2; g.fillStyle(i ? 0xeef4ff : 0xffffff, 1).fillCircle(X, Y, i ? 24 : 28); if (!i) { g.fillStyle(0x1a1a3a, 1).fillCircle(X - 8 + this.dir[0] * 6, Y - 6 + this.dir[1] * 6, 4).fillCircle(X + 8 + this.dir[0] * 6, Y - 6 + this.dir[1] * 6, 4); g.fillStyle(0xe8303a, 1).fillRect(X - 22, Y + 8, 44, 7); } });
+    const g = this.g, cs = this.cs, tt = this.s.time.now / 1000, f = this.over ? 1 : Math.min(1, this.acc / this.step); g.clear();
+    // a snowy field with a hedge of little pine trees
+    for (let y = 0; y < this.R; y++) for (let x = 0; x < this.C; x++) g.fillStyle((x + y) % 2 ? 0xe8f0fb : 0xdde8f7, 1).fillRect(this.ox + x * cs, this.oy + y * cs, cs, cs);
+    for (let i = 0; i < 12; i++) { const sx = this.ox + ((i * 367) % (this.C * cs)), sy = this.oy + ((i * 211) % (this.R * cs)); g.fillStyle(0xffffff, .9).fillCircle(sx, sy, 3); }
+    for (let x = -1; x <= this.C; x += 1) for (const y of [-1, this.R]) { const X = this.ox + x * cs + cs / 2, Y = this.oy + y * cs + cs / 2; g.fillStyle(0x2f8a4a, 1).fillTriangle(X, Y - 26, X - 20, Y + 18, X + 20, Y + 18); g.fillStyle(0xffffff, .85).fillTriangle(X, Y - 26, X - 8, Y - 10, X + 8, Y - 10); }
+    for (let y = 0; y < this.R; y++) for (const x of [-1, this.C]) { const X = this.ox + x * cs + cs / 2, Y = this.oy + y * cs + cs / 2; g.fillStyle(0x2f8a4a, 1).fillTriangle(X, Y - 26, X - 20, Y + 18, X + 20, Y + 18); g.fillStyle(0xffffff, .85).fillTriangle(X, Y - 26, X - 8, Y - 10, X + 8, Y - 10); }
+    // hot cocoa with curling steam
+    { const [fx, fy] = this.food, X = this.ox + fx * cs + cs / 2, Y = this.oy + fy * cs + cs / 2 + Math.sin(tt * 3) * 2; g.fillStyle(0x000000, .12).fillEllipse(X, Y + 20, 40, 10); g.fillStyle(0xe8303a, 1).fillRoundedRect(X - 16, Y - 14, 30, 32, 7); g.fillStyle(0xffffff, 1).fillRect(X - 16, Y - 2, 30, 6); g.lineStyle(5, 0xe8303a, 1).strokeCircle(X + 18, Y + 2, 7); g.fillStyle(0x6a3a1a, 1).fillEllipse(X - 1, Y - 14, 28, 8); g.fillStyle(0xffffff, 1).fillCircle(X - 6, Y - 16, 4).fillCircle(X + 3, Y - 17, 3);
+      for (let i = 0; i < 3; i++) { const ph = (tt * .8 + i / 3) % 1; g.fillStyle(0xffffff, .7 * (1 - ph)).fillCircle(X - 6 + i * 6 + Math.sin(ph * 6 + i) * 5, Y - 22 - ph * 26, 4 + ph * 3); } }
+    // the snake: a candy-cane snow dragon in a Santa hat, sliding smoothly between cells
+    const pts = this.body.map(([x, y], i) => { const p = this.prev[i] || this.prev[this.prev.length - 1] || [x, y]; return [this.ox + (p[0] + (x - p[0]) * f) * cs + cs / 2, this.oy + (p[1] + (y - p[1]) * f) * cs + cs / 2]; });
+    const n = pts.length; for (let i = n - 1; i >= 1; i--) { const [x1, y1] = pts[i], [x2, y2] = pts[i - 1], r = 27 - 11 * (i / Math.max(1, n - 1)); for (let q = 0; q < 4; q++) { const u = q / 4, x = x1 + (x2 - x1) * u, y = y1 + (y2 - y1) * u; g.fillStyle(0x000000, .1).fillCircle(x + 3, y + 5, r); } }
+    for (let i = n - 1; i >= 1; i--) { const [x1, y1] = pts[i], [x2, y2] = pts[i - 1], r = 27 - 11 * (i / Math.max(1, n - 1)); for (let q = 0; q < 4; q++) { const u = q / 4, x = x1 + (x2 - x1) * u, y = y1 + (y2 - y1) * u, band = ((i * 4 + q) >> 2) % 2; g.fillStyle(band ? 0xe8303a : 0xffffff, 1).fillCircle(x, y, r); } }
+    if (n) { const [hx, hy] = pts[0], dx = this.dir[0], dy = this.dir[1], px = -dy, py = dx; g.fillStyle(0xffffff, 1).fillCircle(hx, hy, 32); g.fillStyle(0xffb0b8, .8).fillCircle(hx + px * 15 + dx * 4, hy + py * 15 + dy * 4, 5).fillCircle(hx - px * 15 + dx * 4, hy - py * 15 + dy * 4, 5);
+      const blink = (tt % 3.5) < .12; for (const sd of [1, -1]) { const ex = hx + px * 10 * sd + dx * 9, ey = hy + py * 10 * sd + dy * 9; if (blink) g.lineStyle(3, 0x1a1a3a, 1).lineBetween(ex - 4, ey, ex + 4, ey); else { g.fillStyle(0x1a1a3a, 1).fillCircle(ex, ey, 5); g.fillStyle(0xffffff, 1).fillCircle(ex + 1.5, ey - 1.5, 1.8); } }
+      if ((tt * 2) % 2 < .5) { g.lineStyle(3, 0xe8303a, 1).lineBetween(hx + dx * 26, hy + dy * 26, hx + dx * 36, hy + dy * 36); }
+      const hb = [hx - dx * 12, hy - dy * 12]; g.fillStyle(0xe8303a, 1).fillTriangle(hb[0] + px * 20, hb[1] + py * 20, hb[0] - px * 20, hb[1] - py * 20, hb[0] - dx * 30 + px * 8, hb[1] - dy * 30 + py * 8); g.fillStyle(0xffffff, 1).fillCircle(hb[0] - dx * 30 + px * 8, hb[1] - dy * 30 + py * 8, 6); g.lineStyle(7, 0xffffff, 1).lineBetween(hb[0] + px * 21, hb[1] + py * 21, hb[0] - px * 21, hb[1] - py * 21); }
     this.t.setText(`贪吃蛇    长度 ${this.body.length}    分数 ${this.score}`); }
   destroy() { this.g.destroy(); this.t.destroy(); }
 }
 
 // ---------- 跳一跳 ----------
 class Hop implements Mini {
-  s: Arcade; done: any; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; plats: { x: number; w: number; c: number }[] = []; px = 0; py = 0; charge = 0; flying = false; fx = 0; vy = 0; vx = 0; camX = 0; score = 0; combo = 0; over = false; hold = false; pdown = false;
+  s: Arcade; done: any; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; plats: { x: number; w: number; c: number }[] = []; px = 0; py = 0; charge = 0; flying = false; fx = 0; vy = 0; vx = 0; camX = 0; score = 0; combo = 0; over = false; hold = false; pdown = false; falling = 0;
   constructor(s: Arcade, done: any) { this.s = s; this.done = done; this.g = s.add.graphics(); this.t = s.add.text(40, 30, '', F(28)); this.plats = [{ x: 400, w: 200, c: 0xe84a5a }]; for (let i = 0; i < 3; i++) this.addPlat(); this.px = 400; BT().keyLegend && BT().keyLegend('按住 <b>J</b> / <b>空格</b> / 鼠标 蓄力，松开起跳 · <b>Esc</b> 退出');
     s.input.on('pointerdown', this.pd, this); s.input.on('pointerup', this.pu, this); }
   pd() { this.pdown = true; } pu() { this.pdown = false; }
   addPlat() { const L = this.plats[this.plats.length - 1]; const w = Phaser.Math.Between(110, 220); this.plats.push({ x: L.x + Phaser.Math.Between(260, 560), w, c: [0xe84a5a, 0x4ac0ff, 0x8affb0, 0xffd23a, 0xc8a0ff][Phaser.Math.Between(0, 4)] }); }
   update(dt: number) { const k = this.s.keys, down = k.J.isDown || k.SPACE.isDown || this.pdown, bt = BT(), GY = 760;
     if (!this.flying && !this.over) { if (down) { this.charge = Math.min(1.6, this.charge + dt); this.hold = true; } else if (this.hold) { this.hold = false; this.flying = true; const d = this.charge * 520; this.vx = d / .7; this.vy = -900; this.fx = this.px; this.charge = 0; bt.AU.sfx('jump', .6); } }
-    if (this.flying) { this.px += this.vx * dt; this.py += this.vy * dt; this.vy += 2571 * dt; if (this.py >= 0) { this.py = 0; this.flying = false; const p = this.plats.find(q => Math.abs(q.x - this.px) <= q.w / 2); const cur = this.plats[0];
-        if (!p) { this.over = true; bt.AU.sfx('crash'); this.done(this.score, '掉下去了！'); }
-        else if (p !== cur) { const center = Math.abs(p.x - this.px) < 18; this.combo = center ? this.combo + 1 : 0; this.score += center ? 2 * this.combo : 1; bt.AU.sfx(center ? 'perfect' : 'blip', .5); this.plats.shift(); this.addPlat(); } } }
+    if (this.flying) { this.px += this.vx * dt; this.py += this.vy * dt; this.vy += 2571 * dt; if (this.py >= 0 && this.vy > 0) { this.py = 0; this.flying = false; const p = this.plats.find(q => Math.abs(q.x - this.px) <= q.w / 2 + 12); const cur = this.plats[0];
+        if (!p) { this.falling = 1; this.over = true; bt.AU.sfx('crash'); this.s.time.delayedCall(900, () => this.done(this.score, '掉下去了！')); }
+        else if (p !== cur) { const center = Math.abs(p.x - this.px) < 18; this.combo = center ? this.combo + 1 : 0; this.score += center ? 2 * this.combo : 1; bt.AU.sfx(center ? 'perfect' : 'blip', .5); while (this.plats[0] !== p) { this.plats.shift(); this.addPlat(); } } } }
+    if (this.falling > 0) { this.falling += dt; this.py += 900 * dt * this.falling; }
     this.camX += ((this.plats[0].x - 400) - this.camX) * Math.min(1, dt * 4);
     const g = this.g, cx = this.camX; g.clear(); g.fillStyle(0x2a2458, 1).fillRect(0, GY + 40, W, 300);
     for (const p of this.plats) { const X = p.x - cx; g.fillStyle(0x000000, .2).fillEllipse(X + 10, GY + 50, p.w, 24); g.fillStyle(p.c, 1).fillRect(X - p.w / 2, GY - 40, p.w, 90); g.fillStyle(0xffffff, .25).fillRect(X - p.w / 2, GY - 40, p.w, 16); g.fillStyle(0xffd23a, 1).fillRect(X - 8, GY - 40, 16, 90); g.fillStyle(0xffffff, .5).fillCircle(X, GY - 40, 6); }
-    const X = this.px - cx, Y = GY - 40 + this.py, sq = 1 - this.charge * .25; g.fillStyle(0x000000, .25).fillEllipse(X, GY - 36, 60, 14); g.fillStyle(0xf4f8ff, 1).fillEllipse(X, Y - 40 * sq, 56, 80 * sq); g.fillStyle(0xe8303a, 1).fillRect(X - 26, Y - 50 * sq, 52, 10); g.fillStyle(0x1a1a3a, 1).fillCircle(X - 9, Y - 64 * sq, 4).fillCircle(X + 9, Y - 64 * sq, 4);
+    const X = this.px - cx, Y = GY - 40 + this.py, sq = 1 - this.charge * .25; if (!this.falling) g.fillStyle(0x000000, .25).fillEllipse(X, GY - 36, 60, 14); g.fillStyle(0xf4f8ff, 1).fillEllipse(X, Y - 40 * sq, 56, 80 * sq); g.fillStyle(0xe8303a, 1).fillRect(X - 26, Y - 50 * sq, 52, 10); g.fillStyle(0x1a1a3a, 1).fillCircle(X - 9, Y - 64 * sq, 4).fillCircle(X + 9, Y - 64 * sq, 4);
+    if (this.falling) g.fillStyle(0x2a2458, 1).fillRect(0, GY + 40, W, 300);
     if (this.hold) { g.fillStyle(0x101830, .7).fillRect(X - 60, Y - 140, 120, 14); g.fillStyle(0xffd47a, 1).fillRect(X - 60, Y - 140, 120 * this.charge / 1.6, 14); }
     this.t.setText(`跳一跳    分数 ${this.score}${this.combo > 1 ? '    连续跳中心 ×' + this.combo : ''}`); }
   destroy() { this.s.input.off('pointerdown', this.pd, this); this.s.input.off('pointerup', this.pu, this); this.g.destroy(); this.t.destroy(); }
 }
 
 // ---------- 碰碰车 ----------
+// car physics: speed along the nose (↑ throttle, ↓ brake then reverse, coast to a stop), steering scaled by speed, knock-back on hits
+type Car = { x: number; y: number; a: number; v: number; kx: number; ky: number; team: number; col: number; name: string; cd: number; hair: number; flash: number };
 class Bumper implements Mini {
-  s: Arcade; done: any; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; cars: { x: number; y: number; a: number; vx: number; vy: number; team: number; col: number; name: string; cd: number }[] = []; time = 60; score = 0; them = 0; over = false;
+  s: Arcade; done: any; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; tags: Phaser.GameObjects.Text[] = []; cars: Car[] = []; time = 60; score = 0; them = 0; over = false; sparks: { x: number; y: number; t: number }[] = [];
   constructor(s: Arcade, done: any) { this.s = s; this.done = done; this.g = s.add.graphics(); this.t = s.add.text(40, 30, '', F(28));
-    const C = (x: number, y: number, team: number, col: number, name: string) => this.cars.push({ x, y, a: team ? Math.PI : 0, vx: 0, vy: 0, team, col, name, cd: 0 });
-    C(600, 500, 0, 0x4a8ae8, '你'); C(600, 700, 0, 0xe86a3a, 'Dream'); C(1300, 500, 1, 0x6ad86a, '雪人'); C(1300, 700, 1, 0xc8a0ff, '驯鹿'); BT().keyLegend && BT().keyLegend('<b>↑</b> 油门 · <b>↓</b> 倒车 · <b>←→</b> 转向 · <b>Esc</b> 退出'); }
-  update(dt: number) { const k = this.s.keys, bt = BT(); if (!this.over) { this.time -= dt; if (this.time <= 0) { this.over = true; this.done(Math.max(0, this.score * 100 - this.them * 50), this.score > this.them ? '你们队赢了！' : '对面撞得更多……'); } }
-    const L = 260, R = 1660, T = 200, B = 960;
-    for (const c of this.cars) { let th = 0, tu = 0; c.cd -= dt;
-      if (c.name === '你') { th = (k.UP.isDown || k.W.isDown ? 1 : 0) - (k.DOWN.isDown || k.S.isDown ? .6 : 0); tu = (k.RIGHT.isDown || k.D.isDown ? 1 : 0) - (k.LEFT.isDown || k.A.isDown ? 1 : 0); }
-      else { const foes = this.cars.filter(o => o.team !== c.team); const tg = foes.sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]; const want = Math.atan2(tg.y - c.y, tg.x - c.x); const d = Math.atan2(Math.sin(want - c.a), Math.cos(want - c.a)); tu = Phaser.Math.Clamp(d * 2, -1, 1); th = c.team ? .85 : .9; }
-      c.a += tu * 3 * dt * (Math.hypot(c.vx, c.vy) > 20 || th ? 1 : 0); c.vx += Math.cos(c.a) * th * 700 * dt; c.vy += Math.sin(c.a) * th * 700 * dt; c.vx *= 1 - dt * 1.6; c.vy *= 1 - dt * 1.6; c.x += c.vx * dt; c.y += c.vy * dt;
-      if (c.x < L + 50 || c.x > R - 50) { c.vx *= -.8; c.x = Phaser.Math.Clamp(c.x, L + 50, R - 50); } if (c.y < T + 50 || c.y > B - 50) { c.vy *= -.8; c.y = Phaser.Math.Clamp(c.y, T + 50, B - 50); } }
-    for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const a = this.cars[i], b = this.cars[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d < 100 && d > 0) { const nx = dx / d, ny = dy / d, rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny; const o = (100 - d) / 2; a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o;
-        if (rel > 0) { a.vx -= rel * nx; a.vy -= rel * ny; b.vx += rel * nx; b.vy += rel * ny; if (a.team !== b.team && rel > 160) { const hitter = (a.vx * nx + a.vy * ny) < (b.vx * -nx + b.vy * -ny) ? a : b; if (hitter.cd <= 0) { hitter.cd = .6; if (hitter.team === 0) this.score++; else this.them++; bt.AU.sfx('hit', .7); this.s.cameras.main.shake(80, .004); } } } } }
-    const g = this.g; g.clear(); g.fillStyle(0x3a2a5a, 1).fillRoundedRect(L, T, R - L, B - T, 40); g.lineStyle(10, 0xffd23a, 1).strokeRoundedRect(L, T, R - L, B - T, 40);
-    for (const c of this.cars) { g.fillStyle(0x000000, .25).fillEllipse(c.x + 6, c.y + 10, 104, 74); g.fillStyle(0x1a1a2a, 1).fillCircle(c.x, c.y, 52); g.fillStyle(c.col, 1).fillCircle(c.x, c.y, 44); g.fillStyle(0xffffff, .3).fillCircle(c.x - 12, c.y - 14, 16); g.fillStyle(0xffffff, 1).fillCircle(c.x + Math.cos(c.a) * 30, c.y + Math.sin(c.a) * 30, 8); }
-    this.t.setText(`碰碰车    你们队撞中 ${this.score} 次 · 对面 ${this.them} 次    剩 ${Math.max(0, Math.ceil(this.time))} 秒   （蓝 = 你 · 橙 = Dream）`); }
-  destroy() { this.g.destroy(); this.t.destroy(); }
+    const C = (x: number, y: number, team: number, col: number, name: string, hair: number) => { this.cars.push({ x, y, a: team ? Math.PI : 0, v: 0, kx: 0, ky: 0, team, col, name, cd: 0, hair, flash: 0 }); this.tags.push(s.add.text(0, 0, name, F(22, team ? '#ffb0b0' : '#bfe0ff')).setOrigin(.5)); };
+    C(560, 440, 0, 0x4a8ae8, '你', 0x2a1a10); C(560, 740, 0, 0xe86a3a, 'Dream', 0x3a1a10); C(1360, 440, 1, 0x5ac85a, '雪人', 0xffffff); C(1360, 740, 1, 0xa080e0, '驯鹿', 0x8a5a2a);
+    BT().keyLegend && BT().keyLegend('<b>↑</b> 油门 · <b>↓</b> 刹车 / 倒车 · <b>←→</b> 转方向盘 · 用车头去撞对面的车 · <b>Esc</b> 退出'); }
+  drive(c: Car, th: number, steer: number, dt: number) { const MAXF = 560, MAXR = -260;
+    if (th > 0) c.v = Math.min(MAXF, c.v + 620 * th * dt); else if (th < 0) c.v = c.v > 0 ? Math.max(0, c.v - 1300 * dt) : Math.max(MAXR, c.v - 420 * dt); else c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), 380 * dt);
+    const grip = Math.min(1, Math.abs(c.v) / 140); c.a += steer * 2.8 * grip * Math.sign(c.v || 1) * dt; }
+  update(dt: number) { const k = this.s.keys, bt = BT(); if (!this.over) { this.time -= dt; if (this.time <= 0) { this.over = true; this.done(Math.max(0, this.score * 100 - this.them * 40), this.score > this.them ? '你们队赢了！' : this.score === this.them ? '平手！' : '对面撞得更多……'); } }
+    const L = 240, R = 1680, T = 190, B = 970;
+    for (const c of this.cars) { c.cd -= dt; c.flash -= dt;
+      if (c.name === '你') this.drive(c, (k.UP.isDown || k.W.isDown ? 1 : 0) - (k.DOWN.isDown || k.S.isDown ? 1 : 0), (k.RIGHT.isDown || k.D.isDown ? 1 : 0) - (k.LEFT.isDown || k.A.isDown ? 1 : 0), dt);
+      else { const foes = this.cars.filter(o => o.team !== c.team); const tg = foes.sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]; const want = Math.atan2(tg.y - c.y, tg.x - c.x); const d = Math.atan2(Math.sin(want - c.a), Math.cos(want - c.a)); this.drive(c, Math.abs(d) > 2.2 ? -0.6 : c.team ? .78 : .85, Phaser.Math.Clamp(d * 2, -1, 1), dt); }
+      c.x += (Math.cos(c.a) * c.v + c.kx) * dt; c.y += (Math.sin(c.a) * c.v + c.ky) * dt; c.kx *= Math.pow(.02, dt); c.ky *= Math.pow(.02, dt);
+      if (c.x < L + 80 || c.x > R - 80) { c.kx = (c.x < L + 80 ? 1 : -1) * Math.abs(c.v) * .6; c.v *= .3; c.x = Phaser.Math.Clamp(c.x, L + 80, R - 80); }
+      if (c.y < T + 80 || c.y > B - 80) { c.ky = (c.y < T + 80 ? 1 : -1) * Math.abs(c.v) * .6; c.v *= .3; c.y = Phaser.Math.Clamp(c.y, T + 80, B - 80); } }
+    for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const a = this.cars[i], b = this.cars[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d >= 150 || d === 0) continue;
+      const nx = dx / d, ny = dy / d, o = (150 - d) / 2; a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o;
+      const va = Math.cos(a.a) * a.v * nx + Math.sin(a.a) * a.v * ny, vb = -(Math.cos(b.a) * b.v * nx + Math.sin(b.a) * b.v * ny), rel = va + vb; if (rel < 60) continue;
+      b.kx += nx * rel * .9; b.ky += ny * rel * .9; a.kx -= nx * rel * .5; a.ky -= ny * rel * .5; a.v *= .35; b.v *= .35; this.sparks.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, t: .35 });
+      bt.AU.sfx('hit', Math.min(1, rel / 500)); this.s.cameras.main.shake(70, Math.min(.008, rel / 80000));
+      if (a.team !== b.team && rel > 150) { const hitter = va >= vb ? a : b, victim = hitter === a ? b : a; if (hitter.cd <= 0) { hitter.cd = .7; victim.flash = .4; if (hitter.team === 0) this.score++; else this.them++; } } }
+    const g = this.g, tt = this.s.time.now / 1000; g.clear();
+    g.fillStyle(0x2a1e44, 1).fillRoundedRect(L - 30, T - 30, R - L + 60, B - T + 60, 50); g.fillStyle(0x4a3a6a, 1).fillRoundedRect(L, T, R - L, B - T, 40);
+    for (let x = L + 40; x < R; x += 80) for (let y = T + 40; y < B; y += 80) g.fillStyle(0x52427a, 1).fillRect(x - 2, y - 2, 4, 4);
+    for (let i = 0; i < 40; i++) { const x = L + (R - L) * i / 39; g.fillStyle([0xffd23a, 0xff5a6a, 0x6ac8ff, 0x8affb0][i % 4], .5 + .5 * Math.sin(tt * 5 + i)).fillCircle(x, T - 16, 7).fillCircle(x, B + 16, 7); }
+    g.lineStyle(10, 0xffd23a, 1).strokeRoundedRect(L, T, R - L, B - T, 40);
+    this.cars.forEach((c, i) => { this.car(g, c, tt); this.tags[i].setPosition(c.x, c.y - 112); });
+    this.sparks = this.sparks.filter(s => (s.t -= dt) > 0); for (const s of this.sparks) for (let q = 0; q < 8; q++) { const an = q * Math.PI / 4, r = (1 - s.t / .35) * 50; g.fillStyle(0xfff2a0, s.t * 3).fillCircle(s.x + Math.cos(an) * r, s.y + Math.sin(an) * r, 5); }
+    this.t.setText(`碰碰车    你们队撞中 ${this.score} 次 · 对面 ${this.them} 次    剩 ${Math.max(0, Math.ceil(this.time))} 秒    车速 ${Math.round(Math.abs(this.cars[0].v) / 5.6)}%${this.cars[0].v < -5 ? '（倒车）' : ''}`); }
+  car(g: Phaser.GameObjects.Graphics, c: Car, tt: number) { // top-down bumper car drawn in the car's own frame
+    const ca = Math.cos(c.a), sa = Math.sin(c.a), P = (fx: number, fy: number) => ({ x: c.x + fx * ca - fy * sa, y: c.y + fx * sa + fy * ca });
+    const poly = (pts: number[][], col: number, al = 1) => g.fillStyle(col, al).fillPoints(pts.map(([x, y]) => P(x, y)), true);
+    const rrect = (w: number, h: number, r: number) => { const p: number[][] = []; for (const [cx, cy, a0] of [[w / 2 - r, h / 2 - r, 0], [-w / 2 + r, h / 2 - r, Math.PI / 2], [-w / 2 + r, -h / 2 + r, Math.PI], [w / 2 - r, -h / 2 + r, Math.PI * 1.5]]) for (let i = 0; i <= 4; i++) { const a = a0 + i * Math.PI / 8; p.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } return p; };
+    g.fillStyle(0x000000, .25).fillEllipse(c.x + 10, c.y + 14, 200, 140);
+    poly(rrect(184, 124, 46), 0x1a1a24); // the thick rubber bumper all round
+    const body = c.flash > 0 ? 0xffffff : c.col; poly(rrect(162, 104, 38), body); // the shell
+    poly([[30, -46], [74, -34], [80, 0], [74, 34], [30, 46]], 0xffffff, .22); // the bonnet sweeping to a rounded nose
+    poly([[-74, -40], [-46, -46], [-46, 46], [-74, 40]], 0x000000, .18); // the raised back
+    poly(rrect(58, 66, 16).map(([x, y]) => [x - 14, y]), 0x23232f); // the seat well
+    poly(rrect(14, 60, 6).map(([x, y]) => [x - 40, y]), 0x3a3a4a); // seat back
+    g.fillStyle(0xffe0c8, 1).fillCircle(P(-16, 0).x, P(-16, 0).y, 18); g.fillStyle(c.hair, 1).fillCircle(P(-22, 0).x, P(-22, 0).y, 15); // driver seen from above
+    g.lineStyle(6, 0x2a2a36, 1).strokeCircle(P(16, 0).x, P(16, 0).y, 13); g.lineStyle(3, 0x2a2a36, 1).lineBetween(P(16, -13).x, P(16, -13).y, P(16, 13).x, P(16, 13).y); // steering wheel
+    for (const sd of [-1, 1]) { const hl = P(78, sd * 30); g.fillStyle(0xfff6c0, 1).fillCircle(hl.x, hl.y, 8); g.fillStyle(0xfff6c0, .18).fillTriangle(hl.x, hl.y, P(150, sd * 30 - 26).x, P(150, sd * 30 - 26).y, P(150, sd * 30 + 26).x, P(150, sd * 30 + 26).y); } // headlights
+    for (const sd of [-1, 1]) { const tl = P(-80, sd * 32); g.fillStyle(0xff4a4a, c.v < -5 ? 1 : .6).fillCircle(tl.x, tl.y, 6); } // tail lights glow when reversing
+    const pole = P(-58, 0); g.lineStyle(5, 0xaaaab8, 1).lineBetween(pole.x, pole.y, pole.x - 8, pole.y - 44); g.fillStyle(0xfff2a0, .6 + .4 * Math.sin(tt * 20 + c.x)).fillCircle(pole.x - 8, pole.y - 46, 7); // the pole with its spark
+  }
+  destroy() { this.g.destroy(); this.t.destroy(); this.tags.forEach(t => t.destroy()); }
 }
 
 // ---------- 对家打牌 (a short game of whist: you and Dream sit opposite as partners) ----------
 const SUITS = ['♠', '♥', '♣', '♦'], RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 class Cards implements Mini {
   s: Arcade; done: any; g: Phaser.GameObjects.Graphics; texts: Phaser.GameObjects.Text[] = []; info: Phaser.GameObjects.Text; hands: number[][] = [[], [], [], []]; trick: [number, number][] = []; turn = 0; lead = 0; won = [0, 0]; trump = 0; sel = 0; wait = 0; over = false; msg = '';
-  NAMES = ['你', '雪人', 'Dream', '驯鹿'];
+  NAMES = ['你', '雪人', 'Dream', '驯鹿']; rules = true; rulesT!: Phaser.GameObjects.Text; stat!: Phaser.GameObjects.Text; seats: Phaser.GameObjects.Text[] = [];
   constructor(s: Arcade, done: any) { this.s = s; this.done = done; this.g = s.add.graphics(); this.info = s.add.text(40, 30, '', F(26, '#ffffff', { lineSpacing: 6 }));
     const deck = Phaser.Utils.Array.Shuffle([...Array(52).keys()]); for (let i = 0; i < 52; i++) this.hands[i % 4].push(deck[i]); this.hands.forEach(h => h.sort((a, b) => (Math.floor(a / 13) - Math.floor(b / 13)) * 13 + (a % 13) - (b % 13))); this.trump = Phaser.Math.Between(0, 3);
     for (let i = 0; i < 20; i++) { const t = s.add.text(0, 0, '', F(30, '#1a1a2a', { strokeThickness: 0 })).setOrigin(.5).setVisible(false); this.texts.push(t); }
-    BT().keyLegend && BT().keyLegend('<b>←→</b> 选牌 · <b>J</b> 出牌 · 也可以直接点 · <b>Esc</b> 退出'); s.input.on('pointerdown', this.click, this); this.wait = .6; }
+    BT().keyLegend && BT().keyLegend('<b>←→</b> 选牌 · <b>J</b> 出牌 · 也可以直接点 · <b>R</b> 看规则 · <b>Esc</b> 退出'); s.input.on('pointerdown', this.click, this); this.wait = .6;
+    this.seats = [['你', 220, 930], ['雪人（对手）', 300, 250], ['Dream（你的队友）', W / 2, 140], ['驯鹿（对手）', 1620, 250]].map(([n, x, y]) => s.add.text(x as number, y as number, n as string, F(24, (n as string).includes('对手') ? '#ffb0b0' : '#bfe0ff')).setOrigin(.5));
+    this.stat = s.add.text(W / 2, 812, '', F(24, '#ffe7b0', { align: 'center', wordWrap: { width: 1500 } })).setOrigin(.5);
+    this.rulesT = s.add.text(W / 2, H / 2, this.rulesText(), F(27, '#ffffff', { backgroundColor: '#0c1734f4', padding: { x: 46, y: 34 }, lineSpacing: 12, strokeThickness: 0, wordWrap: { width: 1320 } })).setOrigin(.5).setDepth(10); }
+  rulesText() { const T = SUITS[this.trump]; return `对家打牌 · 规则\n\n` +
+    `1. 四个人围一桌：你和 Dream 面对面，是一队；左右两边的雪人和驯鹿是另一队。每人 13 张牌。\n` +
+    `2. 一共打 13 轮，每一轮叫「一墩」：从先出牌的人开始，四个人按顺时针各出一张。\n` +
+    `3. 跟花色：第一张是什么花色（♠ ♥ ♣ ♦），后面的人手里有这个花色，就必须出这个花色；没有才可以随便出。出不了的牌会变灰。\n` +
+    `4. 谁赢这一墩：本局的主牌是 ${T}。有人出了主牌，最大的主牌赢；没人出主牌，就是跟第一张同花色里最大的赢。大小：2 最小，然后 3…10、J、Q、K，A 最大。别的花色再大也不算。\n` +
+    `5. 赢了这一墩的人，下一墩先出牌。\n` +
+    `6. 13 墩打完，你和 Dream 加起来拿到 7 墩或更多，你们就赢。\n\n` +
+    `小窍门：Dream 已经在赢的时候，你出最小的牌就好；对手在赢的时候，用刚好能压过它的牌；没有那个花色时，可以用主牌「杀」。\n\n按 J / 点击 开始 · 打牌中按 R 可以再看一遍`; }
   suit(c: number) { return Math.floor(c / 13); } rank(c: number) { return c % 13; }
   legal(p: number) { const h = this.hands[p]; if (!this.trick.length) return h; const ls = this.suit(this.trick[0][1]); const f = h.filter(c => this.suit(c) === ls); return f.length ? f : h; }
   beats(a: number, b: number, ls: number) { const sa = this.suit(a), sb = this.suit(b); if (sa === sb) return this.rank(a) > this.rank(b); if (sa === this.trump) return true; if (sb === this.trump) return false; return sb !== ls && sa === ls; }
@@ -291,9 +352,17 @@ class Cards implements Mini {
   play(p: number, c: number) { this.hands[p] = this.hands[p].filter(x => x !== c); this.trick.push([p, c]); BT().AU.sfx('uiHover', .6); this.turn = (p + 1) % 4; this.wait = .55;
     if (this.trick.length === 4) { const w = this.winner()[0]; this.won[w % 2]++; this.msg = this.NAMES[w] + ' 拿下这一墩'; this.wait = 1.2; this.turn = -1; this.s.time.delayedCall(1100, () => { this.trick = []; this.turn = w; this.lead = w; this.msg = '';
         if (!this.hands[0].length) { this.over = true; const win = this.won[0] >= 7; this.done(this.won[0] * 100, win ? '你和 Dream 拿了 ' + this.won[0] + ' 墩，赢了！' : '只拿了 ' + this.won[0] + ' 墩，差一点'); } }); } }
-  click(p: any) { if (this.turn !== 0) return; const x = p.x * W / this.s.scale.width, y = p.y * H / this.s.scale.height; const h = this.hands[0]; if (y < 820) return; const i = Math.floor((x - (W / 2 - h.length * 50)) / 100); if (i >= 0 && i < h.length) { if (this.sel === i) this.tryPlay(); else this.sel = i; } }
+  click(p: any) { if (this.rules) { this.rules = false; this.rulesT.setVisible(false); return; } if (this.turn !== 0) return; const x = p.x * W / this.s.scale.width, y = p.y * H / this.s.scale.height; const h = this.hands[0]; if (y < 850) return; const i = Math.floor((x - (W / 2 - h.length * 50)) / 100); if (i >= 0 && i < h.length) { if (this.sel === i) this.tryPlay(); else this.sel = i; } }
+  status() { if (this.turn < 0) return '';
+    if (!this.trick.length) return this.turn === 0 ? '这一墩由你先出：出什么花色都可以。' : this.NAMES[this.turn] + ' 先出……';
+    const ls = this.suit(this.trick[0][1]), w = this.winner(), wn = w[0] === 0 ? '你' : this.NAMES[w[0]], card = SUITS[this.suit(w[1])] + RANKS[this.rank(w[1])];
+    const follow = `先出的是 ${SUITS[ls]}，有 ${SUITS[ls]} 就必须出 ${SUITS[ls]}。现在 ${wn}（${card}）最大。`;
+    if (this.turn !== 0) return follow + '  轮到 ' + this.NAMES[this.turn];
+    const hasSuit = this.hands[0].some(c => this.suit(c) === ls), mate = w[0] % 2 === 0;
+    return follow + '  ' + (mate ? (w[0] === 2 ? 'Dream 在赢，出一张小牌就好。' : '') : hasSuit ? '想赢就出一张比它大的 ' + SUITS[ls] + '。' : '你没有 ' + SUITS[ls] + '：可以出主牌 ' + SUITS[this.trump] + ' 去压，或者扔一张没用的小牌。'); }
   tryPlay() { const c = this.hands[0][this.sel]; if (c === undefined) return; if (!this.legal(0).includes(c)) { this.msg = '要跟同花色的牌（有的话必须跟）'; BT().AU.sfx('uiErr'); return; } this.play(0, c); this.sel = Math.min(this.sel, this.hands[0].length - 1); }
-  update(dt: number) { const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown; if (this.over) return; this.wait -= dt;
+  update(dt: number) { const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown; if (this.over) return;
+    if (JD(k.R)) { this.rules = !this.rules; this.rulesT.setVisible(this.rules); } this.seats.forEach(t => t.setVisible(!this.rules)); if (this.rules) { if (JD(k.J) || JD(k.SPACE) || JD(k.ENTER)) { this.rules = false; this.rulesT.setVisible(false); } return; } this.wait -= dt;
     if (this.turn === 0) { if (JD(k.LEFT) || JD(k.A)) this.sel = Math.max(0, this.sel - 1); if (JD(k.RIGHT) || JD(k.D)) this.sel = Math.min(this.hands[0].length - 1, this.sel + 1); if (JD(k.J) || JD(k.SPACE) || JD(k.ENTER)) this.tryPlay(); }
     else if (this.turn > 0 && this.wait <= 0) this.play(this.turn, this.ai(this.turn));
     const g = this.g; g.clear(); this.texts.forEach(t => t.setVisible(false)); let ti = 0; g.fillStyle(0x1f5a3a, 1).fillRoundedRect(200, 150, 1520, 640, 60); g.lineStyle(8, 0x8a5a3a, 1).strokeRoundedRect(200, 150, 1520, 640, 60);
@@ -301,7 +370,7 @@ class Cards implements Mini {
     const back = (x: number, y: number) => { g.fillStyle(0x3a4a9a, 1).fillRoundedRect(x - 30, y - 44, 60, 88, 8); g.lineStyle(2, 0xffffff, .6).strokeRoundedRect(x - 26, y - 40, 52, 80, 6); };
     this.hands[2].forEach((_, i) => back(W / 2 - this.hands[2].length * 18 + i * 36, 210)); this.hands[1].forEach((_, i) => back(300, 300 + i * 30)); this.hands[3].forEach((_, i) => back(1620, 300 + i * 30));
     const pos = [[W / 2, 600], [700, 460], [W / 2, 330], [1220, 460]]; this.trick.forEach(([p, c]) => card(c, pos[p][0], pos[p][1]));
-    const L = this.turn === 0 ? this.legal(0) : []; this.hands[0].forEach((c, i) => card(c, W / 2 - this.hands[0].length * 50 + i * 100 + 50, i === this.sel && this.turn === 0 ? 900 : 930, i === this.sel && this.turn === 0, this.turn === 0 && !L.includes(c)));
-    this.info.setText(`对家打牌 · 主牌：${SUITS[this.trump]}（主牌比别的花色都大）\n你和 Dream（对面那个）一队：${this.won[0]} 墩    雪人 + 驯鹿：${this.won[1]} 墩    拿到 7 墩就赢\n${this.turn === 0 ? '轮到你出牌' : this.turn > 0 ? '轮到 ' + this.NAMES[this.turn] : ''}    ${this.msg}`); }
-  destroy() { this.s.input.off('pointerdown', this.click, this); this.g.destroy(); this.info.destroy(); this.texts.forEach(t => t.destroy()); }
+    const L = this.turn === 0 ? this.legal(0) : []; this.hands[0].forEach((c, i) => card(c, W / 2 - this.hands[0].length * 50 + i * 100 + 50, i === this.sel && this.turn === 0 ? 918 : 948, i === this.sel && this.turn === 0, this.turn === 0 && !L.includes(c)));
+    this.info.setText(`对家打牌 · 主牌：${SUITS[this.trump]}    你们队 ${this.won[0]} 墩 · 对手 ${this.won[1]} 墩    第 ${Math.min(13, this.won[0] + this.won[1] + 1)} / 13 墩 · 拿到 7 墩就赢`); this.stat.setText(this.status() + (this.msg ? '\n' + this.msg : '')); }
+  destroy() { this.s.input.off('pointerdown', this.click, this); this.g.destroy(); this.info.destroy(); this.texts.forEach(t => t.destroy()); this.rulesT.destroy(); this.stat.destroy(); this.seats.forEach(t => t.destroy()); }
 }
