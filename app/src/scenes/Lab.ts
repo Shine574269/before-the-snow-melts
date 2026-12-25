@@ -201,13 +201,14 @@ class PidGame implements Mini {
     ['Kp  比例', 'Kd  微分', 'Ki  积分'].forEach((n, i) => { this.names.push(P.text(1180, 440 + i * 64, n, 24, '#dfe8ff')); this.vals.push(P.text(1720, 440 + i * 64, '', 24, '#ffffff').setOrigin(1, 0)); });
     this.info = P.text(1180, 640, '', 22, '#ffe7b0'); this.tip = P.text(200, 868, '', 22, '#ffd0b0', { wordWrap: { width: 1500 } });
     for (let i = 0; i < 3; i++) this.ann.push(P.text(0, 0, '', 18, '#ffffff').setVisible(false));
-    this.setStep(Math.min(2, (BT().sub && BT().sub.get('pidStep')) | 0));
+    // progress inside the claw machine survives leaving the panel (its own key, so saves from the older PID puzzles don't skip rounds)
+    { const c0 = Math.min(2, (BT().sub && BT().sub.get('clawStep')) | 0); this.setStep(c0); if (c0 > 0) { this.won = [0, 1].slice(0, c0); BT().bark('接着上次的进度：从第 ' + (c0 + 1) + ' 关开始（前面的已经抓到了）。'); } }
   }
   get R() { return CLAW_R[this.step]; }
   K() { return [CLAW_KP[this.lv[0]], CLAW_KI[this.lv[2]], CLAW_KD[this.lv[1]]]; }
   async formulas(lines: string[], y0: number) { const tok = ++this.ftok; this.fimg.forEach(o => o.destroy()); this.fimg = []; let y = y0;
     for (const L of lines) { const key = await texTexture(this.sc, L, '#bfe4ff', 28); if (tok !== this.ftok || !this.sc.sys.isActive()) return; if (!key) continue; const o = this.sc.add.image(1180, y, key).setOrigin(0, 0).setScale(.5).setDepth(9403); if (o.displayWidth > 550) o.setScale(.5 * 550 / o.displayWidth); y += o.displayHeight + 10; this.fimg.push(o); } }
-  setStep(s: number) { this.step = s; const bt = BT(); if (bt.sub) bt.sub.set('pidStep', s); this.tokens = 5; this.sel = 0; this.phase = 'idle'; this.lock = false; this.path = []; this.res = null; this.tip.setText(''); this.last = [];
+  setStep(s: number) { this.step = s; const bt = BT(); if (bt.sub) bt.sub.set('clawStep', s); this.tokens = 5; this.sel = 0; this.phase = 'idle'; this.lock = false; this.path = []; this.res = null; this.tip.setText(''); this.last = [];
     if (s < 1) this.lv[1] = 0; if (s < 2) this.lv[2] = 0;
     this.title.setText(this.R.t + ' · 目标：' + this.R.prize); this.ask.setText(this.R.ask);
     this.formulas([['u = K_p\\,e', 'u = K_p\\,e - K_d\\,\\dot x', 'u = K_p\\,e + K_i\\!\\int e\\,dt - K_d\\,\\dot x'][s], 'e = x_{\\text{prize}} - x'], 330); }
