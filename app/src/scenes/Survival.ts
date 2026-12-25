@@ -58,11 +58,10 @@ export class Survival extends Phaser.Scene {
     const bt = BT(), tok = this.tok; await bt.fade(0, 1); if (!bt.alive(tok)) return;
     if (this.side) { await bt.card('番外', '那几盏灯', 'Dream, Alone in the Blizzard', 2.6); if (!bt.alive(tok)) return;
       await bt.say(['|【番外 · Dream 视角】雪崩过后，Dream 一个人醒在另一条街上。', 'yao|……人呢？', 'yao|提灯在他手里。那他至少看得见。', 'yao|我看不见他。但他能看见灯。', 'yao|——那我就把回钟楼的路，一盏一盏点亮。']); if (!bt.alive(tok)) return;
-      bt.hint('<kbd>WASD</kbd> 移动 · 走到灭着的路灯旁按 <kbd>E</kbd> 点亮 · <kbd>K</kbd> 火焰驱散身边的影子（耗灯油）· 一路点到钟楼', 10); this.busy = false; return; }
+      this.busy = false; return; }
     await bt.card('CHAPTER 06', '失散', 'Alone in the Blizzard', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|雪崩过后，你一个人醒在陌生的街口。', '|Dream 不见了。手里只剩她塞给你的提灯。', '|风雪里，远处有一盏灯亮着。又一盏。——是她点的吗？', 'me|……Dream？']); if (!bt.alive(tok)) return;
     await ruleCard('surv', ['Dream 不在身边，但她的火在你手里的提灯里。这一章，冰和火变成了三样要分配的资源：体温、灯油、光。', '按 J：冰封。把身边的怪物冻住几秒——但寒气会带走你的体温。', '按 K：把灯油倒进提灯里猛烧一阵，体温大幅回升——但灯油是照明用的。', '开着灯安全，但会引来飞蛾、更费油；关了灯省油，但影子会靠近。怎么分，由你决定。']); if (!bt.alive(tok)) return;
-    bt.hint('<kbd>WASD</kbd> 移动 · <kbd>F</kbd> 开/关提灯 · <kbd>J</kbd> 冰封（耗体温） · <kbd>K</kbd> 烧灯取暖（耗灯油） · 按住 <kbd>E</kbd> 搜索小店 · <kbd>V</kbd> 制作 · <kbd>C</kbd> 技能', 10);
     this.busy = false; this.tip('temp', '好冷……体温在往下掉。前面有个避风处，里面有火。');
   }
   tip(id: string, line: string) { if (this.tips.has(id)) return; this.tips.add(id); BT().bark(line, 'me'); }
@@ -126,7 +125,7 @@ export class Survival extends Phaser.Scene {
     else await bt.say(['|中餐馆的灯还亮着。老板站在门口，手里拎着一罐灯油。', '|老板：说了给你们留灯的。', '|老板：那个姑娘刚才跑过去了，往钟楼那边。快去吧，面我给你们热着。']);
     if (!bt.alive(tok)) return; this.fuel = 100; this.hp = Math.min(5, this.hp + 2); this.temp = 100; bt.UI.toast('好心有好报', '灯油满 · 生命 +2 · 体温回满'); this.busy = false;
   }
-  hurt() { const bt = BT(); this.hp--; bt.AU.sfx('hurt'); this.cameras.main.shake(200, .01); this.cameras.main.flash(120, 255, 80, 80); if (this.hp === 2) bt.bark('……要是她在就好了。她一定会说「你行不行啊」。', 'me'); if (this.hp <= 0) this.down(); }
+  hurt() { const bt = BT(); this.hp--; bt.AU.sfx('hurt'); this.cameras.main.shake(200, .01); this.cameras.main.flash(120, 255, 80, 80); if (this.hp === 2) bt.bark('……要是她在就好了。她一定会说「你行不行啊」。', 'me'); if (this.hp <= 0) { bt.fail && bt.fail(); this.down(); } }
   async down() {
     const bt = BT(), tok = this.tok; this.busy = true; await bt.fade(1, .6); if (!bt.alive(tok)) return;
     const sh = this.shelters.filter(s => s.y > this.p.y - 200).sort((a, b) => Math.hypot(a.x - this.p.x, a.y - this.p.y) - Math.hypot(b.x - this.p.x, b.y - this.p.y))[0] || this.shelters[0];
@@ -201,7 +200,7 @@ export class Survival extends Phaser.Scene {
     // where to go: an arrow next to you pointing at the clock tower, and one line saying what matters right now
     { const ang2 = Math.atan2(TOWER.y - p.y, TOWER.x - p.x), dist = Math.hypot(TOWER.x - p.x, TOWER.y - p.y); const cam = this.cameras.main, sx = p.x - cam.scrollX, sy = p.y - cam.scrollY - 60;
       if (dist > 500 && !this.busy) { const ax = sx + Math.cos(ang2) * 170, ay = sy + Math.sin(ang2) * 170; g.fillStyle(0xffd47a, .9).fillTriangle(ax + Math.cos(ang2) * 26, ay + Math.sin(ang2) * 26, ax + Math.cos(ang2 + 2.4) * 20, ay + Math.sin(ang2 + 2.4) * 20, ax + Math.cos(ang2 - 2.4) * 20, ay + Math.sin(ang2 - 2.4) * 20); }
-      if (!this.hud.goal) { this.hud.goal = this.add.text(960, 1040, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#ffe7b0', stroke: '#05070f', strokeThickness: 6, align: 'center' }).setOrigin(.5, 1).setScrollFactor(0).setDepth(7001); }
+      if (!this.hud.goal) { this.hud.goal = this.add.text(960, 250, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#ffe7b0', stroke: '#05070f', strokeThickness: 6, align: 'center', backgroundColor: '#05070fb0', padding: { x: 14, y: 6 } }).setOrigin(.5, 0).setScrollFactor(0).setDepth(7001); }
       const near = (arr: any[], r: number) => arr.some((q: any) => Math.hypot(q.x - p.x, q.y - p.y) < r);
       let tip = '目标：去市政厅钟楼——跟着你身边的黄色箭头走（还有 ' + Math.round(dist / 10) + ' 米）';
       if (this.temp < 40) tip = '体温很低！去最近的避风处（有橘色火光的棚子）站一会儿就会回暖';

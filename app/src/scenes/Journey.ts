@@ -59,17 +59,18 @@ export class Journey extends Phaser.Scene {
   }
   async gradeCard(l: any) {
     const bt = BT(), G = bt.jr.GR[l.g]; const box = this.add.graphics().setDepth(80); const x = 960, y = 470;
-    box.fillStyle(0x050a1c, .55).fillRect(0, 0, W, H); box.fillStyle(0x0c1734, .97).fillRoundedRect(x - 430, y - 250, 860, 470, 26); box.lineStyle(4, GCOL[G], 1).strokeRoundedRect(x - 430, y - 250, 860, 470, 26);
+    box.fillStyle(0x050a1c, .55).fillRect(0, 0, W, H); box.fillStyle(0x0c1734, .97).fillRoundedRect(x - 460, y - 250, 920, 500, 26); box.lineStyle(4, GCOL[G], 1).strokeRoundedRect(x - 460, y - 250, 920, 500, 26);
     const T: Phaser.GameObjects.Text[] = [];
     T.push(this.add.text(x, y - 215, `第 ${l.n} 章 · ${bt.jr.NODES[l.n][1]}`, { fontFamily: STORY, fontSize: '36px', color: '#ffe7b0' }).setOrigin(.5, 0));
     const big = this.add.text(x - 230, y + 20, G, { fontFamily: FONT, fontSize: '220px', color: '#' + GCOL[G].toString(16).padStart(6, '0'), fontStyle: 'bold' }).setOrigin(.5).setScale(2.2).setAlpha(0); T.push(big);
-    const lines = [`夜里过去了 ${l.dt} 分钟`, `体温 ${l.cold > 0 ? '−' + l.cold : '+' + (-l.cold)}   电量 −${l.bat}`, `金币 +${l.coins}`, l.got ? `本章挑战完成 ${l.got} 项` : '本章挑战：还有没找到的', l.fails ? `失败 ${l.fails} 次` : '一次都没失败'];
-    lines.forEach((s, i) => T.push(this.add.text(x - 40, y - 120 + i * 52, s, { fontFamily: FONT, fontSize: '30px', color: i === 0 ? '#ffffff' : '#c8d4f0' })));
-    T.push(this.add.text(x, y + 185, '评价越高，花的时间越少 · 按 E / 点击继续', { fontFamily: FONT, fontSize: '22px', color: '#8a9ac8' }).setOrigin(.5));
+    // how the grade was worked out, line by line, then what it costs the night
+    const parts: [string, number][] = l.parts || []; parts.forEach((p, i) => { T.push(this.add.text(x - 40, y - 150 + i * 40, p[0], { fontFamily: FONT, fontSize: '26px', color: '#c8d4f0' })); T.push(this.add.text(x + 390, y - 150 + i * 40, i === 0 ? String(p[1]) : (p[1] > 0 ? '+' : p[1] < 0 ? '−' : '±') + Math.abs(p[1]), { fontFamily: FONT, fontSize: '26px', color: p[1] > 0 && i ? '#8affb0' : p[1] < 0 ? '#ff9a8a' : '#c8d4f0' }).setOrigin(1, 0)); });
+    { const yy = y - 150 + parts.length * 40 + 6; const ln = this.add.graphics().setDepth(81); ln.lineStyle(2, 0x5a6a9a, 1).lineBetween(x - 40, yy, x + 390, yy); T.push(this.add.text(x - 40, yy + 8, '总分 ' + (l.sc ?? '') + '（S ≥ 90 · A ≥ 76 · B ≥ 58）', { fontFamily: FONT, fontSize: '26px', color: '#ffe7b0' })); T.push(this.add.text(x - 40, yy + 52, `夜里过去 ${l.dt} 分钟 · 体温 ${l.cold > 0 ? '−' + l.cold : '+' + (-l.cold)} · 电量 −${l.bat} · 金币 +${l.coins}`, { fontFamily: FONT, fontSize: '22px', color: '#8a9ac8' })); (this as any).gradeLn = ln; }
+    T.push(this.add.text(x, y + 215, '评价越高，夜里花的时间越少 · 按 E / 点击继续', { fontFamily: FONT, fontSize: '22px', color: '#8a9ac8' }).setOrigin(.5));
     T.forEach(t => t.setDepth(81)); bt.AU.sfx(l.g >= 2 ? 'perfect' : 'uiOpen');
     this.tweens.add({ targets: big, scale: 1, alpha: 1, duration: 420, ease: 'Back.Out' });
     this.tweens.add({ targets: this.shown, t: bt.jr.state().t, warm: bt.jr.state().warm, bat: bt.jr.state().bat, coins: bt.G.coins || 0, duration: 1400, delay: 400 });
-    await this.waitPress(6); box.destroy(); T.forEach(t => t.destroy());
+    await this.waitPress(8); box.destroy(); T.forEach(t => t.destroy()); (this as any).gradeLn?.destroy();
   }
   waitPress(max: number) { return new Promise<void>(res => { let done = false; const fin = () => { if (done) return; done = true; this.input.off('pointerdown', fin); res(); }; this.time.delayedCall(700, () => { this.input.once('pointerdown', fin); this.pressCb = fin; }); this.time.delayedCall(max * 1000, fin); }); }
   pressCb: (() => void) | null = null;

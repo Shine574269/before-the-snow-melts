@@ -29,13 +29,13 @@ export class Rooftop extends Phaser.Scene {
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,K,E,Q,J', false);
     const st = (s: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: '#1a1030', strokeThickness: 6 });
     this.hud.t = this.add.text(40, 26, '', st(26)).setDepth(100).setLineSpacing(6); this.hud.pop = this.add.text(960, 560, '', st(58, '#ffe7b0')).setOrigin(.5).setDepth(100).setAlpha(0);
-    this.hud.tip = this.add.text(960, 470, '', { ...st(32, '#ffffff'), align: 'center' }).setOrigin(.5).setDepth(100).setAlpha(0);
+    this.hud.tip = this.add.text(960, 470, '', { ...st(32, '#ffffff'), align: 'center', backgroundColor: '#1a1030cc', padding: { x: 18, y: 10 } }).setOrigin(.5).setDepth(100).setAlpha(0);
     bt.AU.play('run', 1); bt.AU.wind(.35); this.intro();
   }
   async intro() {
     const bt = BT(), tok = this.tok;
     const c0 = bt.sub ? (bt.sub.get('roofSec') | 0) : 0;
-    if (c0 > 0) { await bt.fade(0, .8); if (!bt.alive(tok)) return; this.legend(); this.startSection(Math.min(SECTIONS - 1, c0)); bt.bark('从第 ' + (this.sec + 1) + ' 段接着跑！'); return; }
+    if (c0 > 0) { this.speed = 13 + c0 * 3; await bt.fade(0, .8); if (!bt.alive(tok)) return; this.legend(); this.startSection(Math.min(SECTIONS - 1, c0)); bt.bark('从第 ' + (this.sec + 1) + ' 段接着跑！'); return; }
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('CHAPTER 02', '屋顶狂奔', 'Run Through the Night', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|你们翻上了市集背后的屋顶。身后，一堵白色的暴风雪墙正吞掉一条又一条街。', 'yao|老板没追上来……但那个追上来了！', '|你伸手扶住屋檐，指尖碰到的雪一下子凝成了冰。', '|Dream 拉住你的手——她的手心烫得吓人。', 'yao|……你的手好冰。我的怎么这么烫？', 'me|先别管了。跑！']); if (!bt.alive(tok)) return;
@@ -46,7 +46,6 @@ export class Rooftop extends Phaser.Scene {
   // each section is a fixed, always-passable run of rows; the first one introduces one obstacle at a time
   startSection(s: number) {
     const bt = BT(); this.sec = s; if (bt.sub) bt.sub.set('roofSec', s); this.obs = []; this.dist = 0; this.lane = 0; this.lx = 0; this.h = 0; this.vy = 0; this.slide = 0; this.chase = 0; this.stumbleT = 0; this.inv = 1.5;
-    this.speed = 13 + s * 2.2;
     const rnd = new Phaser.Math.RandomDataGenerator(['roof' + s + this.fails]);
     let z = 40; const add = (lane: number, k: Kind, len = 1.2) => this.obs.push({ z, lane, k, len });
     const flakes = (lane: number, n: number) => { for (let i = 0; i < n; i++) this.obs.push({ z: z + 2 + i * 2.4, lane, k: 'flake', len: .5 }); };
@@ -82,7 +81,8 @@ export class Rooftop extends Phaser.Scene {
     this.vy -= 26 * dt; this.h = Math.max(0, this.h + this.vy * dt); if (this.h === 0) { this.vy = 0; this.jumps = 0; } this.slide = Math.max(0, this.slide - dt);
     this.fireCd -= dt; this.inv -= dt; this.stumbleT -= dt; this.chaseT -= dt; if (this.chaseT <= 0) this.chase = 0;
     if (fire) { if (this.fireCd > 0) bt.bark('手还没热起来……（' + Math.ceil(this.fireCd) + ' 秒）'); else { const w = this.obs.find(o => o.k === 'wall' && !o.melted && o.z > 0 && o.z < 40 && o.lane === this.lane); this.fireCd = 6; if (w) { w.melted = true; bt.AU.sfx('boom', .4); this.cameras.main.flash(120, 255, 170, 90); bt.bark('Dream：烧开了！'); } else bt.bark('Dream：……前面这条道上没有冰墙呀？'); } }
-    const v = this.speed * (this.stumbleT > 0 ? .55 : 1) * (1 + this.dist / 2000); this.dist += v * dt; this.speed += dt * .05;
+    // like Subway Surfers: it never stops speeding up (only a catch slows you back down a little)
+    const v = this.speed * (this.stumbleT > 0 ? .55 : 1); this.dist += v * dt; this.speed = Math.min(30, this.speed + dt * .14);
     const myLane = Math.round(this.lx);
     for (const o of this.obs) { const pz = o.z; o.z -= v * dt; if (o.done) continue;
       if (o.k !== 'flake' && o.k !== 'shard' && pz > 0 && pz < 30) this.tip(o.k);
@@ -99,8 +99,8 @@ export class Rooftop extends Phaser.Scene {
     this.chase++; this.chaseT = 7; this.stumbleT = 1;
     if (this.chase >= 2) { this.caught(k === 'wall' ? '又撞上冰墙了——暴风雪追上来了！' : '连着撞了两次——暴风雪追上来了！'); return; }
     bt.bark(k === 'chimney' ? '撞到烟囱了！暴风雪追近了——下次早点按 ↑。' : k === 'sign' ? '撞到招牌了！暴风雪追近了——下次按 ↓ 钻过去。' : '撞到冰墙了！暴风雪追近了——换道或按 E。'); }
-  async caught(why: string) { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; this.fails++; bt.AU.sfx('crash'); this.cameras.main.flash(400, 255, 255, 255);
-    await bt.say(['|' + why, 'yao|没事，这一段再来一次！']); if (!bt.alive(tok)) return; await bt.fade(1, .25); if (!bt.alive(tok)) return; this.startSection(this.sec); await bt.fade(0, .25); }
+  async caught(why: string) { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; this.fails++; bt.fail && bt.fail(); bt.AU.sfx('crash'); this.cameras.main.flash(400, 255, 255, 255);
+    await bt.say(['|' + why, 'yao|没事，这一段再来一次！']); if (!bt.alive(tok)) return; await bt.fade(1, .25); if (!bt.alive(tok)) return; this.speed = Math.max(13, this.speed - 4); this.startSection(this.sec); await bt.fade(0, .25); }
   async sectionDone() { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('perfect', .5);
     if (this.sec === 1) { await bt.fade(1, .4); if (!bt.alive(tok)) return; await bt.fade(0, .3); await this.atticScene(); if (!bt.alive(tok)) return; }
     if (this.sec + 1 >= SECTIONS) { this.finish(); return; }
@@ -148,16 +148,18 @@ export class Rooftop extends Phaser.Scene {
       else if (o.k === 'shard') { const p = this.P(L, 1.25, o.z), r = 26 * p.s; g.fillStyle(0xffe7b0, .3).fillCircle(p.x, p.y, r * 1.6); g.fillStyle(0xffe7b0, 1).fillTriangle(p.x, p.y - r, p.x - r * .6, p.y, p.x + r * .6, p.y).fillTriangle(p.x, p.y + r, p.x - r * .6, p.y, p.x + r * .6, p.y); }
     }
     // you and Dream (she runs half a step behind, in the next lane)
-    const me = this.P(this.lx, this.h, 0), dl = this.lx >= 0 ? this.lx - .9 : this.lx + .9, dp = this.P(dl, 0, 1.4);
-    g.fillStyle(0x000000, .25).fillEllipse(this.P(this.lx, 0, 0).x, this.P(this.lx, 0, 0).y, 120, 26);
-    this.me.setPosition(me.x, me.y).setScale(this.slide > 0 ? 1.25 : 1, this.slide > 0 ? .55 : 1).setAlpha(this.inv > 0 && Math.floor(t * 12) % 2 === 0 ? .5 : 1).setAngle(this.stumbleT > 0 ? Math.sin(t * 30) * 8 : 0);
-    this.dr.setPosition(dp.x, dp.y + Math.abs(Math.sin(t * 10)) * -6).setScale(dp.s).setDepth(39);
+    // you and Dream run side by side in the same lane, hand in hand: she jumps and slides with you
+    const me = this.P(this.lx - .2, this.h, 0), dp = this.P(this.lx + .22, this.h, .15), sx = this.slide > 0 ? 1.25 : 1, sy = this.slide > 0 ? .55 : 1;
+    g.fillStyle(0x000000, .25).fillEllipse(this.P(this.lx, 0, 0).x, this.P(this.lx, 0, 0).y, 170, 28);
+    g.lineStyle(5, 0xffd0d8, .9).lineBetween(me.x + 22, me.y - 70 * sy, dp.x - 20 * dp.s, dp.y - 70 * sy * dp.s);
+    this.me.setPosition(me.x, me.y).setScale(sx, sy).setAlpha(this.inv > 0 && Math.floor(t * 12) % 2 === 0 ? .5 : 1).setAngle(this.stumbleT > 0 ? Math.sin(t * 30) * 8 : 0);
+    this.dr.setPosition(dp.x, dp.y).setScale(dp.s * sx, dp.s * sy).setAlpha(this.me.alpha).setAngle(this.me.angle).setDepth(40);
     // the blizzard right behind you: closer after each stumble
     const close = this.chase > 0 ? 1 : 0, edge = 1080 - (close ? 130 : 50) - Math.sin(t * 2) * 10;
     g.fillStyle(0xf4f8ff, close ? .55 : .35).fillRect(0, edge, 1920, 1080 - edge); for (let i = 0; i < 24; i++) g.fillStyle(0xffffff, .5).fillCircle((i * 97 + t * 300) % 1960 - 20, edge + Math.sin(t * 3 + i) * 20, 30 + (i % 4) * 10);
     // hud (top left, clear of the key legend)
     const goal = (this as any).goal || SECLEN, pct = Math.min(1, this.dist / goal);
-    this.hud.t.setText(`第 ${this.sec + 1} / ${SECTIONS} 段  ${Math.round(pct * 100)}%    雪花 ${this.flakes}    星星碎片 ${this.shardN} / 5\nDream 烧冰：${this.fireCd > 0 ? Math.ceil(this.fireCd) + ' 秒' : '可用（E）'}${this.chase ? '    暴风雪追近了！别再撞了' : ''}`);
+    this.hud.t.setText(`第 ${this.sec + 1} / ${SECTIONS} 段  ${Math.round(pct * 100)}%    速度 ×${(this.speed / 13).toFixed(1)}    雪花 ${this.flakes}    星星碎片 ${this.shardN} / 5\nDream 烧冰：${this.fireCd > 0 ? Math.ceil(this.fireCd) + ' 秒' : '可用（E）'}${this.chase ? '    暴风雪追近了！别再撞了' : ''}`);
     g.fillStyle(0x1a1030, .7).fillRect(40, 104, 460, 12); g.fillStyle(0xffd47a, 1).fillRect(40, 104, 460 * pct, 12);
   }
 }

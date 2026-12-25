@@ -115,3 +115,5 @@ let HITSTOP=0,PAUSED=false;const COMBO={n:0,t:0};
 function hitStop(t){HITSTOP=Math.max(HITSTOP,t)}
 function addKill(sx,sy,pts){COMBO.n++;COMBO.t=2.4;const m=1+Math.min(COMBO.n-1,9)*.15,s=Math.round(pts*m);if(G.run)G.run.pts=(G.run.pts||0)+s;pop(sx,sy-8,'+'+s+(COMBO.n>1?'  ×'+COMBO.n:''),COMBO.n>4?'#ffb04a':'#ffe7b0');hitStop(.045);if(COMBO.n===5||COMBO.n===10)AU.sfx('perfect',.6)}
 function tickCombo(dt){if(COMBO.t>0){COMBO.t-=dt;if(COMBO.t<=0)COMBO.n=0}const e=document.getElementById('combo');if(e){if(COMBO.n>1){e.hidden=false;e.firstChild.textContent=COMBO.n;e.style.opacity=Math.min(1,COMBO.t*1.5)}else e.hidden=true}}
+// a clicked page button keeps keyboard focus, so a later Enter/Space would press it again mid-game: drop the focus after each click
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button');if(b)setTimeout(()=>{try{b.blur()}catch(_){}},0)},true);
