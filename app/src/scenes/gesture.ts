@@ -10,7 +10,17 @@ const GS = [
   { k: 'Open_Palm', e: '✋', n: '张开手' }, { k: 'Closed_Fist', e: '✊', n: '握拳' }, { k: 'Victory', e: '✌️', n: '比耶' },
   { k: 'Thumb_Up', e: '👍', n: '点赞' }, { k: 'Pointing_Up', e: '☝️', n: '食指朝上' },
 ];
-const BPM = 112, SPB = 60 / BPM;
+const BPM = 116, SPB = 60 / BPM;
+// sung lyrics, one syllable per note of the Jingle Bells chorus (public domain). Pass 1: our own Chinese words; pass 2 (the drop): the 1857 English chorus.
+const LYR_ZH = ['雪在下，雪在下，手举高一点', '握拳再张开，点赞给你，一起指向星空', '雪在下，雪在下，和你一起跳', '钟声响起来，冬夜不冷，圣诞快乐呀'];
+const LYR_EN = ['Jin-gle bells, jin-gle bells, jin-gle all the way', 'Oh what fun it is to ride in a one-horse o-pen sleigh, hey!', 'Jin-gle bells, jin-gle bells, jin-gle all the way', 'Oh what fun it is to ride in a one-horse o-pen sleigh'];
+const ZH_V: Record<string, string> = { 雪: 'e', 在: 'a', 下: 'a', 手: 'o', 举: 'u', 高: 'a', 一: 'i', 点: 'a', 握: 'o', 拳: 'a', 再: 'a', 张: 'a', 开: 'a', 赞: 'a', 给: 'e', 你: 'i', 起: 'i', 指: 'i', 向: 'a', 星: 'i', 空: 'o', 和: 'e', 跳: 'a', 钟: 'o', 声: 'e', 响: 'a', 来: 'a', 冬: 'o', 夜: 'e', 不: 'u', 冷: 'e', 圣: 'e', 诞: 'a', 快: 'a', 乐: 'e', 呀: 'a' };
+const FORM: Record<string, [number, number]> = { a: [800, 1200], e: [500, 1300], i: [300, 2300], o: [500, 850], u: [330, 800] };
+// split a lyric line into sung syllables (CJK: one character each; English: words split at '-')
+function syl(line: string) { const out: { s: string; tail: string }[] = []; const zh = /[\u4e00-\u9fff]/.test(line);
+  if (zh) { for (const ch of line) { if (/[\u4e00-\u9fff]/.test(ch)) out.push({ s: ch, tail: '' }); else if (out.length) out[out.length - 1].tail += ch; } }
+  else line.split(' ').forEach(w => { const parts = w.split('-'); parts.forEach((p2, i) => out.push({ s: p2, tail: i < parts.length - 1 ? '-' : ' ' })); });
+  return out; }
 // an original 8-bar bell hook over four chords (C – Am – F – G), one note per half beat; 0 = rest
 const HOOK = [76, 0, 79, 76, 74, 0, 72, 74, 76, 0, 76, 79, 81, 79, 76, 0, 72, 0, 76, 72, 69, 0, 72, 74, 74, 0, 71, 74, 79, 77, 74, 0];
 const CH = [[48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59]];
@@ -43,15 +53,15 @@ export class GestureDance implements Mini {
   stopCam() { try { this.stream?.getTracks().forEach(t => t.stop()); } catch (e) { } this.video?.remove(); this.video = null; this.stream = null; try { this.rec?.close(); } catch (e) { } this.rec = null; }
   begin() {
     this.mode = 'play'; this.big.setText(''); this.tt = -3; const bt = BT();
-    BT().keyLegend && BT().keyLegend(this.cam ? '对着摄像头摆手势 · 也可以按 <b>1</b>–<b>5</b> · <b>Esc</b> 退出' : '<b>1</b> ✋ · <b>2</b> ✊ · <b>3</b> ✌️ · <b>4</b> 👍 · <b>5</b> ☝️ · <b>Esc</b> 退出');
+    BT().keyLegend && BT().keyLegend(this.cam ? '对着摄像头摆手势 · 也可以按 <b>1</b>–<b>5</b> · <b>Q</b> 开关人声 · <b>Esc</b> 退出' : '<b>1</b> ✋ · <b>2</b> ✊ · <b>3</b> ✌️ · <b>4</b> 👍 · <b>5</b> ☝️ · <b>Q</b> 开关人声 · <b>Esc</b> 退出');
     // a prompt every two beats; from bar 9 on, some come one beat apart
     const R = new Phaser.Math.RandomDataGenerator(['dance' + Date.now()]); let prev = -1;
     for (let b = 8; b < 8 + 32 * 4; b += 2) { if (b % 32 === 30) continue; let gi; do { gi = R.between(0, 4); } while (gi === prev); prev = gi; this.notes.push({ t: b * SPB, g: gi, hit: 0 });
       if (b >= 72 && R.frac() < .3 && b % 8 === 4) { let g2; do { g2 = R.between(0, 4); } while (g2 === gi); this.notes.push({ t: (b + 1) * SPB, g: g2, hit: 0 }); prev = g2; } }
     const A = bt.AU; A.cur = 'dance'; A.arr = null; if (A.c) { const gn = A.mus.gain; gn.cancelScheduledValues(A.c.currentTime); gn.setTargetAtTime(.65, A.c.currentTime, .05); }
   }
-  jb: any = null;
-  music(b: number) { const bt = BT(), A = bt.AU, I = bt.INS, mf = bt.mf; if (!(A.ok && A.ok()) || b < 0) return; if (!this.jb) { const C = bt.CAROLS.jingle, P = bt.carolParse(C.mel), M: any = {}; P.notes.forEach((n: any) => M[n.s] = n); this.jb = { C, M, len: P.len }; }
+  jb: any = null; nb: AudioBuffer | null = null; voiceOn = true; lyr: Phaser.GameObjects.Text[] = []; lyrLine = -1;
+  musicOld(b: number) { const bt = BT(), A = bt.AU, I = bt.INS, mf = bt.mf; if (!(A.ok && A.ok()) || b < 0) return; if (!this.jb) { const C = bt.CAROLS.jingle, P = bt.carolParse(C.mel), M: any = {}; P.notes.forEach((n: any) => M[n.s] = n); this.jb = { C, M, len: P.len }; }
     const bar = b >> 2, J = this.jb, jc = bt.CH[J.C.ch[bar % J.C.ch.length]], t0 = A.c.currentTime + .02, ch = jc ? [jc[0], jc[1] + 12, jc[2] + 12] : CH[bar % 4];
     I.kick(t0, .55); if (b % 2) { I.clap(t0, .22); I.snare(t0, .1); } if (b % 4 === 3) I.kick(t0 + SPB * .5, .3);
     for (let q = 0; q < 4; q++) I.hat(t0 + q * SPB / 4, q === 2 ? .1 : .035);
@@ -61,6 +71,39 @@ export class GestureDance implements Mini {
     if (bar >= 2) for (let h = 0; h < 2; h++) { const n = J.M[((b - 8) * 2 + h + J.len * 4) % J.len]; if (n) I.bell(t0 + h * SPB / 2, mf(n.m + (bar >= 18 ? 12 : 0)), .065); if (n) I.box(t0 + h * SPB / 2, mf(n.m), .06); }
     if (bar >= 10 && b % 2 === 0) I.piano(t0 + SPB / 2, mf(ch[1] + 12), .05, .6);
   }
+  // ---- the dance track: intro, a sung verse, a two-bar build, then the drop with the English chorus ----
+  noise(t: number, dur: number, v: number, type: BiquadFilterType, f: number, f2?: number) { const A = BT().AU, c: AudioContext = A.c; if (!this.nb) { this.nb = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = this.nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const s2 = c.createBufferSource(); s2.buffer = this.nb; s2.loop = true; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur); const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + (f2 ? dur * .9 : .005)); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s2.connect(fl); fl.connect(g); g.connect(A.mus); s2.start(t); s2.stop(t + dur + .05); }
+  voice(t: number, f: number, dur: number, v: number, vowel: string) { // a little formant singer: two detuned saws through vowel filters, with vibrato
+    const A = BT().AU, c: AudioContext = A.c, [f1, f2] = FORM[vowel] || FORM.a, g = c.createGain(), out = c.createGain(); out.gain.value = 1;
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 5.5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * .012, t + Math.min(dur, .35)); lfo.connect(lg);
+    const oscs = [0, 7].map(dt => { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * .97, t); o.frequency.exponentialRampToValueAtTime(f, t + .05); o.detune.value = dt; lg.connect(o.frequency); o.connect(g); o.start(t); o.stop(t + dur + .1); return o; });
+    [[f1, 7, 1], [f2, 9, .55], [2600, 10, .18]].forEach(([fq, q, gn]) => { const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = fq; bp.Q.value = q; const gg = c.createGain(); gg.gain.value = gn * 3.2; g.connect(bp); bp.connect(gg); gg.connect(out); });
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .03); g.gain.setValueAtTime(v, t + Math.max(.04, dur - .06)); g.gain.linearRampToValueAtTime(0, t + dur);
+    out.connect(A.mus); try { out.connect(A.rev); } catch (e) { } lfo.start(t); lfo.stop(t + dur + .1); oscs.length; }
+  bass808(t: number, f: number, dur: number, v: number) { const A = BT().AU, c: AudioContext = A.c, o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f * 2, t); o.frequency.exponentialRampToValueAtTime(f, t + .06); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(A.mus); o.start(t); o.stop(t + dur + .05); }
+  pump(t: number, freqs: number[], v: number) { const A = BT().AU, c: AudioContext = A.c; for (const f of freqs) for (const dt of [-8, 8]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + SPB * .55); g.gain.linearRampToValueAtTime(.0001, t + SPB * .98); o.connect(lp); lp.connect(g); g.connect(A.mus); o.start(t); o.stop(t + SPB); } }
+  music(b: number) { const bt = BT(), A = bt.AU, I = bt.INS, mf = bt.mf; if (!(A.ok && A.ok()) || b < 0) return;
+    if (!this.jb) { const C = bt.CAROLS.jingle, P = bt.carolParse(C.mel), M: any = {}; P.notes.forEach((n: any, i: number) => M[n.s] = Object.assign({ i }, n)); const sy = [LYR_ZH, LYR_EN].map(L => L.flatMap(l => syl(l))); this.jb = { C, M, len: P.len, sy, notes: P.notes }; }
+    const J = this.jb, bar = b >> 2, t0 = A.c.currentTime + .03, jc = bt.CH[J.C.ch[Math.max(0, bar - 2) % J.C.ch.length]] || [48, 52, 55], ch = [jc[0], jc[1] + 12, jc[2] + 12];
+    const drop = bar >= 18 && bar < 34, verse = bar >= 2 && bar < 18, build = bar === 16 || bar === 17, end = bar >= 34;
+    if (end) { if (b === 136) { I.kick(t0, .6); this.noise(t0, 2.5, .12, 'highpass', 3000); I.pad(t0, [ch[0] + 12, ch[1] + 12, ch[2] + 12].map(mf), 3, .03); } return; }
+    // drums
+    if (bar < 2) { if (b % 2 === 0) I.kick(t0, .45); for (let q = 0; q < 2; q++) I.hat(t0 + q * SPB / 2, .03); }
+    else if (verse && !build) { I.kick(t0, .5); if (b % 2) { I.clap(t0, .18); I.snare(t0, .08); } for (let q = 0; q < 4; q++) I.hat(t0 + q * SPB / 4, q === 2 ? .07 : .03); }
+    else if (build) { const k = (bar - 16) * 4 + (b % 4), n = k < 4 ? 2 : k < 6 ? 4 : 8; for (let q = 0; q < n; q++) I.snare(t0 + q * SPB / n, .05 + k * .012); if (k === 0) this.noise(t0, SPB * 8, .09, 'highpass', 400, 9000); if (k < 4) I.kick(t0, .45); }
+    else if (drop) { I.kick(t0, .7); if (b % 2) { I.clap(t0, .26); I.snare(t0, .12); } I.hat(t0 + SPB / 2, .11); I.hat(t0 + SPB / 4, .03); I.hat(t0 + SPB * .75, .03); if (b % 16 === 0) this.noise(t0, 1.6, .1, 'highpass', 5000);
+      this.bass808(t0 + SPB / 2, mf(ch[0] - 24), SPB * .45, .32); if (b % 4 === 3) this.bass808(t0 + SPB * .75, mf(ch[0] - 22), SPB * .22, .25);
+      this.pump(t0, [mf(ch[0]), mf(ch[1]), mf(ch[2])], .022); }
+    if (verse && !build) { I.bass(t0, mf(ch[0] - 12), SPB * .45, .13); I.bass(t0 + SPB / 2, mf(ch[0] - 12), SPB * .3, .09); if (b % 4 === 0) I.pad(t0, ch.map((m: number) => mf(m + 12)), SPB * 4, .014); }
+    // the sung melody (two half-beat steps per beat)
+    if (bar >= 2 && bar < 34) for (let h = 0; h < 2; h++) { const step = ((b - 8) * 2 + h) % J.len, n = J.M[step]; if (!n) continue; const pass = drop ? 1 : 0, sy = J.sy[pass][n.i], tt = t0 + h * SPB / 2, dur = n.d * SPB / 2 * .92;
+      if (this.voiceOn) this.voice(tt, mf(n.m - 12 + (pass ? 12 : 0)) , dur, drop ? .2 : .17, pass ? ((sy && (sy.s.toLowerCase().match(/[aeiou]/) || ['a'])[0]) || 'a') : (ZH_V[sy && sy.s] || 'a'));
+      I.bell(tt, mf(n.m + 12), drop ? .035 : .025); if (drop) I.box(tt, mf(n.m), .05); }
+    // shout the next gesture one beat early, like a dance game caller
+    const nx = this.notes.find(n => !n.hit && n.t > this.tt + SPB * .6 && n.t < this.tt + SPB * 1.6); if (nx && this.voiceOn && nx !== (this as any).called) { (this as any).called = nx; this.say(GS[nx.g].n); }
+  }
+  say(text: string) { try { const ss = window.speechSynthesis; if (!ss) return; ss.cancel(); const u = new SpeechSynthesisUtterance(text); const en = !/[\u4e00-\u9fff]/.test(text); u.lang = en ? 'en-GB' : 'zh-CN'; u.rate = 1.5; u.pitch = 1.2; u.volume = .9; ss.speak(u); } catch (e) { } }
   current(): number { // the gesture you are holding right now
     if (this.s.time.now / 1000 - this.keyT < .45) return this.keyG;
     if (this.cam && this.s.time.now / 1000 - this.seenT < .5) { const i = GS.findIndex(x => x.k === this.seen); return i; }
@@ -72,6 +115,7 @@ export class GestureDance implements Mini {
     if (this.mode === 'menu') { if (JD(k.J) || JD(k.SPACE) || JD(k.ENTER)) { if ((this as any).canCam) this.startCam(); else this.begin(); } else if (JD(k.K) && (this as any).canCam) this.begin(); this.draw(); return; }
     if (this.mode === 'loading') { this.draw(); return; }
     if (this.cam && this.rec && this.video && this.video.readyState >= 2 && this.video.currentTime !== this.lastVid) { this.lastVid = this.video.currentTime; try { const r = this.rec.recognizeForVideo(this.video, performance.now()); const c = r && r.gestures && r.gestures[0] && r.gestures[0][0]; if (c && c.categoryName !== 'None' && c.score > .55) { this.seen = c.categoryName; this.seenT = this.s.time.now / 1000; } } catch (e) { } }
+    if (k.Q && JD(k.Q)) { this.voiceOn = !this.voiceOn; BT().UI && BT().UI.toast('人声和口令', this.voiceOn ? '开' : '关'); }
     if (this.mode === 'play') {
       this.tt += dt; this.jt -= dt; const lat = (bt.G.lat || 0) + (this.cam ? .12 : 0), now = this.tt - lat;
       const b = Math.floor(this.tt / SPB); if (b > this.beat) { this.beat = b; this.music(b); }
@@ -98,13 +142,20 @@ export class GestureDance implements Mini {
     for (const n of this.notes) { const x = LX + (n.t - now) * SPD; if (x < LX - 160 || x > W + 100 || n.hit === 1) continue; const gs = GS[n.g]; g.fillStyle(n.hit === 2 ? 0x553344 : 0x3a2a7a, 1).fillCircle(x, LY, 70); g.lineStyle(4, 0xffffff, .7).strokeCircle(x, LY, 70); P(x, LY - 4, gs.e, 64); P(x, LY + 104, gs.n, 26, '#e8dcff'); }
     // Dream dances the gesture that is due next
     const due = this.notes.find(n => !n.hit); const show = due ? GS[due.g] : null;
-    const dx = 1500, dy = 560, bob = Math.sin(t * Math.PI * 2 * BPM / 60) * 12;
+    const dx = 1500, dy = 330, bob = Math.sin(t * Math.PI * 2 * BPM / 60) * 12;
     g.fillStyle(0xe86a3a, 1).fillRoundedRect(dx - 70, dy - 40 + bob, 140, 220, 50); g.fillStyle(0xffe0c8, 1).fillCircle(dx, dy - 100 + bob, 62); g.fillStyle(0x2a1a1a, 1).fillEllipse(dx, dy - 140 + bob, 140, 60);
     g.fillStyle(0xd8303a, 1).fillRect(dx - 70, dy - 30 + bob, 140, 22);
-    if (show) { P(dx + 130, dy - 190 + bob * 1.5, show.e, 90); P(dx, dy + 230, 'Dream：下一个是「' + show.n + '」', 28, '#ffe7b0'); }
+    if (show) { P(dx - 150, dy - 110 + bob * 1.5, show.e, 90); P(dx, dy + 200, 'Dream：下一个是「' + show.n + '」', 28, '#ffe7b0'); }
     const cur = this.current(); P(LX, LY + 190, cur >= 0 ? '你现在：' + GS[cur].e + ' ' + GS[cur].n : (this.cam ? '把手放进摄像头画面里' : '按 1–5'), 30, '#ffffff');
     if (this.jt > 0) P(LX, LY - 170, this.judge, 56, this.judge === 'MISS' ? '#ff8a8a' : '#fff2a0');
     this.t.setText(`手势舞    分数 ${this.score}    连击 ${this.combo}    ${this.tt < 0 ? '准备……' + Math.ceil(-this.tt) : ''}`);
+    this.karaoke();
   }
-  destroy() { this.dead = true; this.stopCam(); this.g.destroy(); this.t.destroy(); this.big.destroy(); this.pool.forEach(p => p.destroy()); const bt = BT(); if (bt.AU.cur === 'dance') bt.AU.play('fest', 1); }
+  karaoke() { // the current lyric line, sung syllables lit up
+    if (!this.lyr.length) for (let i = 0; i < 24; i++) this.lyr.push(this.s.add.text(0, 0, '', F(40, '#ffffff')).setOrigin(0, .5).setVisible(false).setDepth(4));
+    this.lyr.forEach(t => t.setVisible(false)); const J = this.jb; if (!J || this.mode !== 'play') return; const bp = this.tt / SPB, bar = Math.floor(bp / 4); if (bar < 2 || bar >= 34) return;
+    const pass = bar >= 18 ? 1 : 0, step = Math.floor((bp - 8) * 2) % J.len, line = Math.min(3, Math.floor((step / 8) / 4)), L = [LYR_ZH, LYR_EN][pass], start = L.slice(0, line).reduce((a: number, l: string) => a + syl(l).length, 0), sy = syl(L[line]);
+    const cur = J.notes.filter((n: any) => n.s <= step).length - 1; let x = 0; const parts = sy.map((p, i) => { const t = this.lyr[i]; if (!t) return null; t.setText(p.s + p.tail).setColor(start + i <= cur ? '#ffd47a' : '#ffffff').setVisible(true); const w = t.width; const o = { t, x }; x += w - 8; return o; });
+    const x0 = W / 2 - x / 2; parts.forEach(o => o && o.t.setPosition(x0 + o.x, 960)); }
+  destroy() { this.lyr.forEach(t => t.destroy()); try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) { } this.dead = true; this.stopCam(); this.g.destroy(); this.t.destroy(); this.big.destroy(); this.pool.forEach(p => p.destroy()); const bt = BT(); if (bt.AU.cur === 'dance') bt.AU.play('fest', 1); }
 }
