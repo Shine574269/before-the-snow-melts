@@ -1,7 +1,7 @@
 // ===== bridge: lets the Phaser chapters share save data, dialogue, audio and progress with the classic engine =====
 function PhaserCh(key){return function(){const S={isPh:1,update(){},draw(){ctx.fillStyle='#02040a';ctx.fillRect(0,0,W,H)},
  start(){const el=$('#ph');if(el)el.hidden=false;window.PH&&window.PH.start(key)},leave(){const el=$('#ph');if(el)el.hidden=true;window.PH&&window.PH.stop()}};return S}}
-CHS[1]=PhaserCh('Town');CHS[2]=PhaserCh('Rooftop');CHS[3]=PhaserCh('Sled');CHS[4]=PhaserCh('Festival');CHS[5]=PhaserCh('TrainDef');CHS[6]=PhaserCh('Survival');CHS[7]=PhaserCh('Undercroft');CHS[8]=PhaserCh('Mirror');CHS[9]=PhaserCh('Dawn');CHS[0]=PhaserCh('Lab');CHS.journey=PhaserCh('Journey');CHN[0]='实验室的最后一夜';CHN.splice(7,0,'钟楼地下');CHN[8]='钟楼镜廊 · 共享心跳';
+CHS[1]=PhaserCh('Town');CHS[2]=PhaserCh('Rooftop');CHS[3]=PhaserCh('HillSled');CHS[4]=PhaserCh('Festival');CHS[5]=PhaserCh('TrainDef');CHS[6]=PhaserCh('Survival');CHS[7]=PhaserCh('Sewer');CHS[8]=PhaserCh('Mirror');CHS[9]=PhaserCh('Dawn');CHS[0]=PhaserCh('Lab');CHS.journey=PhaserCh('Journey');CHN[0]='实验室的最后一夜';CHN.splice(7,0,'钟楼地下');CHN[8]='钟楼镜廊 · 共享心跳';
 window.BT={G,save,say,bark,hint,card,fade,wait,addMem,addClue,addAch,addKill,failLine,nextCh,AU,UI,pop,MEM,
  paused:()=>PAUSED,ITEMS,SETS,FOOD,hasItem,giveItem,takeItem,setDone,coins,quest,addFood,INS,mf,held:a=>TOUCH&&held(a),hit:a=>TOUCH&&hit(a),bond,bondTier,tok:()=>sceneTok,alive:t=>alive(t),hudHide:id=>hudHide(id)};
 window.__phgo=k=>{AU.init();$('#menu').hidden=true;go(PhaserCh(k));S.isCh=true};

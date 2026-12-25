@@ -72,8 +72,8 @@ export class Undercroft extends Phaser.Scene {
     const bt = BT(), tok = this.tok;
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
     if (bt.mode() === 'endless') { const md = bt.modeData(); await bt.card('ENDLESS', '地牢无尽 · 第 ' + md.floor + ' 层', 'The Undercroft Goes Deeper', 2); if (!bt.alive(tok)) return; this.busy = false; return; }
-    await bt.card('CHAPTER 07', '钟楼地下', 'The Frozen Undercroft', 2.8); if (!bt.alive(tok)) return;
-    await bt.say(['|市政厅地下的检修隧道。砖墙上结满了霜，空气里有齿轮转动的回声。', 'yao|这里以前是维多利亚时代的锅炉房……现在全冻住了。', 'yao|我提灯，你开路。别离我太远——灯照不到的地方，什么都可能有。', 'me|你手心那团火，还在吗？', 'yao|在。好像……比刚才更热了。']);
+    await bt.card('FINAL', '钟楼之心', 'The Heart of the Clock', 2.8); if (!bt.alive(tok)) return;
+    await bt.say(['|镜廊尽头，一道螺旋楼梯一直往下，通向钟楼的地基。砖墙上结满了霜。', '|齿轮转动的回声从最深处传上来——钟芯就在下面。', 'yao|守着钟芯的东西，就在最里面那间。', 'yao|我提灯，你开路。别离我太远——灯照不到的地方，什么都可能有。', 'me|你手心那团火，还在吗？', 'yao|在。好像……比刚才更热了。']);
     if (!bt.alive(tok)) return;
     await ruleCard('undercroft', ['你操作的是戴蓝围巾的自己。Dream（红围巾、拿着灯）会自己跟着你打，不用管她。', '只要记住三个键：J 砍（按住蓄力重击），K 闪避，E 让 Dream 放火。', '冰 + 火 = 「融化」：先砍几下，敌人身上变蓝（被冻住），这时按 E 让 Dream 烧，伤害最高。', '清完一个房间，门才会开；跟着带 ★ 的门走到守卫房。其他键（空格弹反、Q 合击……）都是加分项，不会也能通关。']); if (!bt.alive(tok)) return;
     this.busy = false;
@@ -669,15 +669,19 @@ export class Undercroft extends Phaser.Scene {
   }
   async openChest(chest: any) {
     const bt = BT(), tok = this.tok; chest.open = true; (this.cur as any).looted = true; this.busy = true; bt.AU.sfx('gate');
-    await bt.say(['|箱子里是一卷用油布包着的图纸，边角已经脆了。', '|「曼彻斯特市政厅 · 钟楼机械结构 · 1877」', '|钟芯旁边画着两个并排的摆锤。页边有一行褪色的铅笔字：Two beats keep time.', 'yao|……两个心跳，才能让时间走下去。', 'yao|原来不是传说。是设计图。']);
-    if (!bt.alive(tok)) return; bt.addClue('blueprint'); this.hp = this.maxHp; this.fireG = 1; this.busy = false; this.bond(2);
+    await bt.say(['|箱子里是一捆备用的灯芯，还有半块包着锡纸的巧克力。', 'yao|……谁会把巧克力藏在钟楼底下啊。', 'yao|一人一半。吃完继续。']);
+    if (!bt.alive(tok)) return; this.hp = this.maxHp; this.fireG = 1; this.busy = false; this.bond(2);
   }
   async bossDown() {
     const bt = BT(), tok = this.tok; if (bt.mode() === 'endless') { const md = bt.modeData(); md.floor++; md.kills += this.kills; this.busy = true; bt.coins(30); await bt.fade(1, .6); if (!bt.alive(tok)) return; (bt.G.skills || []); this.scene.restart(); return; } if (this.best >= 5) bt.addAch('ss'); bt.coins(60 + this.kills * 2); this.busy = true; this.shots.forEach(s => s.life = 0); bt.AU.sfx('boom', 1); this.cameras.main.shake(800, .02); this.cameras.main.flash(500, 255, 240, 200); punch(this, .12, 300); slowmo(this, .3, 700);
     this.bond(5); bt.G.bestRank = Math.max(bt.G.bestRank || 0, this.best); bt.save();
     await new Promise(r => this.time.delayedCall(1400, r)); if (!bt.alive(tok)) return;
-    await bt.say(['|齿轮守卫碎成了一地黄铜和冰。机房深处，一道螺旋楼梯通向钟楼顶端。', 'yao|呼……刚才那一下融化，你看到了吗？', 'me|看到了。冰火两重天。', 'yao|我们配合得越来越好了。', 'yao|上面就是钟楼了。走吧——还有一面镜子长廊。', '|你的技能：' + ([...this.skills.keys()].length) + ' 项 · 本章最高评价：' + RANKS[this.best]]);
-    if (!bt.alive(tok)) return; bt.nextCh(8);
+    await bt.say(['|齿轮守卫碎成了一地黄铜和冰。它身后，那枚裂开的钟芯慢慢合上了。', 'yao|呼……刚才那一下融化，你看到了吗？', 'me|看到了。冰火两重天。', '|你的技能：' + ([...this.skills.keys()].length) + ' 项 · 最高评价：' + RANKS[this.best]]); if (!bt.alive(tok)) return;
+    // this is the last fight now: the old clock-tower ending plays here
+    bt.AU.sfx('toll'); bt.AU.play('resolve', 3);
+    await bt.cg('relight', '钟声重新响起。整座曼彻斯特的灯，一片一片亮了回来。', 7); if (!bt.alive(tok)) return;
+    await bt.say(['|钟声重新响了起来。一下，又一下，和心跳一样的节奏。', '|窗外，整座曼彻斯特的灯，一片一片地亮了回来。', 'yao|……我们，还活着？', 'me|嗯。两个人都在。', '|Dream 口袋里那块停住的怀表，滴答一声，重新走了起来。', 'yao|……它动了。', 'yao|谢谢你今晚陪我把时间修好，搭档。']); if (!bt.alive(tok)) return;
+    bt.addMem('heart'); bt.bond(10); await bt.fade(1, 1.2); bt.nextCh(9);
   }
 
   // ---------- presentation ----------
@@ -765,7 +769,7 @@ export class Undercroft extends Phaser.Scene {
   labelDoors() { const KN: Record<string, string> = { start: '入口', fight: '战斗', elite: '精英 · 必得能力', treasure: '宝箱', boss: '守卫（Boss）' };
     const rt = this.route(); const open = this.cur.cleared;
     for (const lt of (this.hud.doorLabels || []) as any[]) { const nb = lt.nb as Room | undefined; if (!nb) continue; const onRoute = rt.dir === lt.dir && this.cur.kind !== 'boss';
-      lt.setText((onRoute ? '★ ' : '') + KN[nb.kind] + ((nb as any).visited && nb.kind !== 'boss' ? '（走过了）' : '') + (onRoute ? '\n去守卫的路 · 还有 ' + rt.n + ' 间' : '')).setColor(onRoute ? '#ffd47a' : nb.kind === 'boss' ? '#ff9a8a' : nb.kind === 'elite' ? '#d8b0ff' : '#c8d0e8').setAlpha(open ? 1 : .45); }
+      lt.setText(onRoute ? '★ 去守卫走这边' + ((nb as any).visited ? '\n（要先穿过走过的房间）' : '') + '\n还有 ' + rt.n + ' 间' : KN[nb.kind] + ((nb as any).visited && nb.kind !== 'boss' ? '（走过了）' : '')).setColor(onRoute ? '#ffd47a' : nb.kind === 'boss' ? '#ff9a8a' : nb.kind === 'elite' ? '#d8b0ff' : '#c8d0e8').setAlpha(open ? 1 : .45); }
     if (this.hud.route) this.hud.route.setText(this.cur.kind === 'boss' ? '' : open ? '路线：走带 ★ 的门，一路走到守卫房（红色）。路上的精英房（紫色）一定给能力。' : '路线：先清掉这间的敌人，门才会打开。'); }
   drawMap() {
     const g = this.hud.map; if (!g) return; g.clear(); const cx = W - 220, cy = H - 300, s = 26;

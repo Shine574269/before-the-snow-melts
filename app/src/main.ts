@@ -21,6 +21,9 @@ import { Survival } from './scenes/Survival';
 import { Rooftop } from './scenes/Rooftop';
 import { Archive } from './scenes/Archive';
 import { Boss } from './scenes/Boss';
+import { Sewer } from './scenes/Sewer';
+import { IceMaze } from './scenes/IceMaze';
+import { HillSled } from './scenes/HillSled';
 import { Dawn } from './scenes/Dawn';
 import { Lab } from './scenes/Lab';
 import { Journey } from './scenes/Journey';
@@ -53,7 +56,7 @@ function freshOnStart(C: any) {
     if (orig) orig.call(this, data);
   };
 }
-[Undercroft, Sled, Town, Mirror, TrainDef, Festival, Survival, Rooftop, Archive, Boss, Dawn, Lab, Journey].forEach(freshOnStart);
+[Undercroft, Sled, Town, Mirror, TrainDef, Festival, Survival, Rooftop, Archive, Boss, Dawn, Lab, Journey, Sewer, IceMaze, HillSled].forEach(freshOnStart);
 
 function ensureGame() {
   if (game) return game;
@@ -66,7 +69,7 @@ function ensureGame() {
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     physics: { default: 'arcade', arcade: { debug: false } },
     render: { antialias: true, roundPixels: false },
-    scene: [Boot, Undercroft, Sled, Town, Mirror, TrainDef, Festival, Survival, Rooftop, Archive, Boss, Dawn, Lab, Journey],
+    scene: [Boot, Undercroft, Sled, Town, Mirror, TrainDef, Festival, Survival, Rooftop, Archive, Boss, Dawn, Lab, Journey, Sewer, IceMaze, HillSled],
   });
   (window as any).__ph = game;
   return game;
