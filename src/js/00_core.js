@@ -57,7 +57,7 @@ function touchLabels(m){document.querySelectorAll('#touch .acts [data-a]').forEa
 // in-chapter legend (top right): one slot per action; pressing a key lights up the action it does, so keys and skills line up
 function keyTokens(t){t=t.replace(/<[^>]+>/g,'').trim();const out=[];for(const p of t.split(/[\/\s·,，]+/)){if(!p)continue;if(/^[↑↓←→]+$/.test(p))out.push(...p);else if(/^[A-Z0-9]-[A-Z0-9]$/.test(p)){for(let c=p.charCodeAt(0);c<=p.charCodeAt(2);c++)out.push(String.fromCharCode(c))}else out.push(p.toUpperCase())}return out}
 // the stuck hint (H) only exists where it can say exactly what to do next: the puzzle chapters
-const HINT_ON=['Lab','Mirror','Archive','TrainDef'];
+const HINT_ON=['Lab','Mirror','Archive','TrainDef','IceMaze'];
 function hintScene0(){try{return window.__ph.scene.scenes.find(x=>HINT_ON.includes(x.scene.key)&&x.sys.settings.status>=2&&x.sys.settings.status<=6&&typeof x.hintNow==='function')||null}catch(e){return null}}
 function hintOK(){return !!hintScene0()}
 function keySlots(html){const e2=document.getElementById('keyhint2');if(!e2)return;e2.textContent='';

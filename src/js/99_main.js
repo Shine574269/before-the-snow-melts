@@ -83,9 +83,9 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
 
 // ===== test build (test.html): jump to any chapter, skip ahead; uses its own save and never touches the shared leaderboard =====
 if(window.__DEV){(()=>{G.unlocked=9;save();const P=document.createElement('div');P.id='devPanel';
- const L=[[0,'\u5e8f\u7ae0 Lab'],[1,'1 Town'],[2,'2 Rooftop'],[3,'3 Sled'],[4,'4 Festival'],[5,'5 Train'],[6,'6 Blizzard'],[7,'7 Tunnels'],[8,'8 Mirror'],['boss','Boss'],[9,'9 Dawn'],['map','Map'],['skip','\u8df3\u8fc7 Skip \u25b6'],['coin','+100 coins']];
+ const L=[[0,'\u5e8f\u7ae0 Lab'],[1,'1 Town'],[2,'2 Rooftop'],[3,'3 Hills'],[4,'4 Festival'],[5,'5 Train'],[6,'6 Blizzard'],[7,'7 Pipes'],[8,'8 Mirror'],['boss','Final'],[9,'9 Dawn'],['map','Map'],['skip','\u8df3\u8fc7 Skip \u25b6'],['coin','+100 coins']];
  P.innerHTML='<b>TEST</b>';for(const [k,n] of L){const b=document.createElement('button');b.textContent=n;b.onclick=e=>{e.stopPropagation();AU.init();$('#menu').hidden=true;$('#chpanel').hidden=true;if(PAUSED)setPause(false);
-  if(k==='boss')window.__phgo&&window.__phgo('Boss');else if(k==='map'){if(!G.jr)G.jr=jrNew();G.jrNext=Math.min(9,(G.last|0)+1);go(CHS.journey);S.isCh=true}else if(k==='skip')nextCh(Math.min(9,(G.last|0)+1));else if(k==='coin'){G.coins=(G.coins||0)+100;save()}else startCh(k)};P.appendChild(b)}
+  if(k==='boss'){G.last=8;save();window.__phgo&&window.__phgo('Undercroft')}else if(k==='map'){if(!G.jr)G.jr=jrNew();G.jrNext=Math.min(9,(G.last|0)+1);go(CHS.journey);S.isCh=true}else if(k==='skip')nextCh(Math.min(9,(G.last|0)+1));else if(k==='coin'){G.coins=(G.coins||0)+100;save()}else startCh(k)};P.appendChild(b)}
  const st=document.createElement('style');st.textContent='#devPanel{position:fixed;left:6px;bottom:6px;z-index:99999;display:flex;flex-wrap:wrap;gap:4px;max-width:440px;padding:6px;border-radius:10px;background:#000c;font:12px sans-serif;color:#ff8}#devPanel b{width:100%;color:#ff6;letter-spacing:.1em}#devPanel button{font:12px sans-serif;padding:4px 7px;border-radius:6px;border:1px solid #fff4;background:#234;color:#fff;cursor:pointer}#devPanel button:hover{background:#357}';
  document.head.appendChild(st);document.body.appendChild(P)})()}
 
