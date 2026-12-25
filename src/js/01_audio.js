@@ -39,13 +39,15 @@ const INS={
  bass(t,f,dur,v=.13){const c=AU.c,o=c.createOscillator(),lp=c.createBiquadFilter(),g=c.createGain();o.type='sawtooth';o.frequency.value=f;lp.type='lowpass';lp.frequency.setValueAtTime(900,t);lp.frequency.exponentialRampToValueAtTime(200,t+dur);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(lp);lp.connect(g);g.connect(AU.mus);o.start(t);o.stop(t+dur+.05)},
  kick(t,v=.5){vo('sine',150,t,.22,v,AU.mus,.002,38)},
  hat(t,v=.05){nz(t,.05,v,'highpass',7000,AU.mus)},
+ snare(t,v=.22){nz(t,.16,v,'bandpass',1800,AU.mus);vo('triangle',190,t,.1,v*.5,AU.mus,.002,120)},
+ clap(t,v=.2){for(let i=0;i<3;i++)nz(t+i*.012,.05+i*.04,v*(i?.7:1),'bandpass',1200,AU.mus)},
  tom(t,v=.3){vo('sine',110,t,.35,v,AU.mus,.002,55);nz(t,.12,v*.3,'lowpass',500,AU.mus)},
  heart(t,v=1){const thump=(tt,vv)=>{vo('sine',72,tt,.26,vv,AU.hbG,.004,36);vo('sine',140,tt,.06,vv*.25,AU.hbG,.002,60);nz(tt,.07,vv*.18,'lowpass',380,AU.hbG)};thump(t,v);thump(t+.19,v*.62)}
 };
 // --- theme (3/4, 8th-note steps) ---
 const THEME='C5 E5 G5|A5:2 G5|E5 F5 G5|D5:3|B4 D5 F5|G5:2 F5|E5 D5 C5|E5:3|C5 E5 G5|C6:2 B5|A5 G5 E5|F5:3|D5 F5 A5|G5:2 E5|D5 B4 G4|C5:3';
 const CHORDS=['C','F','C','G','G','G','C','C','C','Am','Am','F','Dm','C','G','C'];
-const CH={C:[48,52,55],F:[41,45,48],G:[43,47,50],Am:[45,48,52],Dm:[50,53,57],Em:[40,43,47]};
+const CH={C:[48,52,55],F:[41,45,48],G:[43,47,50],Am:[45,48,52],Dm:[50,53,57],Em:[40,43,47],D:[50,54,57],A:[45,49,52],E:[40,44,47],B:[47,51,54],Bm:[47,50,54],Gm:[43,46,50],Bb:[46,50,53],Eb:[39,43,46],Cm:[48,51,55]};
 const MEL={};
 (()=>{let s=0;THEME.split('|').forEach(bar=>{bar.trim().split(' ').forEach(tok=>{const[n,d]=tok.split(':');MEL[s]=[nm(n),(+d||1)*2];s+=(+d||1)*2})})})();
 function themeArr(o){return{bpm:o.bpm,tick(t,s,sd){const ls=s%96,bar=(ls/6|0),b=ls%6,ch=CH[CHORDS[bar]],n=MEL[ls];
@@ -92,6 +94,35 @@ Object.assign(ARR,{
  dungeon:themeArr({bpm:112,mel:(t,m)=>{INS.piano(t,mf(m),.11,.9);INS.lead(t,mf(m-12),.2,.014)},acc:(t,ch,b,sd)=>{if(b===0||b===3)INS.kick(t,.38);if(b===5)INS.tom(t,.2);INS.hat(t,b%3?.02:.035);if(b===0)INS.bass(t,mf(ch[0]-12),sd*3,.09)}}),
  // mirror corridor: 3+3+2 cross-rhythm bells over a pad
  mirror:loveArr({bpm:64,mel:(t,m)=>INS.bell(t,mf(m),.07),arp:(t,m,b)=>{if(b===0||b===3||b===6)INS.box(t,mf(m+12),.04)},pad:.016})
+});
+
+// ---- public-domain Christmas carols (melodies written out by hand; arrangements are ours). Units are eighth notes. ----
+const CAROLS={
+ // Jingle Bells (J. Pierpont, 1857) — chorus
+ jingle:{bpm:132,bar:8,mel:'E5:2 E5:2 E5:4|E5:2 E5:2 E5:4|E5:2 G5:2 C5:3 D5:1|E5:8|F5:2 F5:2 F5:3 F5:1|F5:2 E5:2 E5:2 E5:1 E5:1|E5:2 D5:2 D5:2 E5:2|D5:4 G5:4|E5:2 E5:2 E5:4|E5:2 E5:2 E5:4|E5:2 G5:2 C5:3 D5:1|E5:8|F5:2 F5:2 F5:3 F5:1|F5:2 E5:2 E5:2 E5:1 E5:1|G5:2 G5:2 F5:2 D5:2|C5:8',ch:['C','C','C','C','F','C','D','G','C','C','C','C','F','C','G','C']},
+ // Deck the Halls (Welsh traditional)
+ deck:{bpm:120,bar:8,mel:'G5:3 F5:1 E5:2 D5:2|C5:2 D5:2 E5:2 C5:2|D5:1 E5:1 F5:1 D5:1 E5:3 D5:1|C5:2 B4:2 C5:4|G5:3 F5:1 E5:2 D5:2|C5:2 D5:2 E5:2 C5:2|D5:1 E5:1 F5:1 D5:1 E5:3 D5:1|C5:2 B4:2 C5:4|D5:3 E5:1 F5:2 D5:2|E5:3 F5:1 G5:2 D5:2|E5:1 F#5:1 G5:2 A5:1 B5:1 C6:2|B5:2 A5:2 G5:4|G5:3 F5:1 E5:2 D5:2|C5:2 D5:2 E5:2 C5:2|A5:1 A5:1 A5:1 A5:1 G5:3 F5:1|E5:2 D5:2 C5:4',ch:['C','C','G','C','C','C','G','C','G','C','D','G','C','C','F','C']},
+ // We Wish You a Merry Christmas (English traditional) — a waltz
+ wish:{bpm:150,bar:6,mel:'G5:2 G5:1 A5:1 G5:1 F#5:1|E5:2 E5:2 E5:2|A5:2 A5:1 B5:1 A5:1 G5:1|F#5:2 D5:2 D5:2|B5:2 B5:1 C6:1 B5:1 A5:1|G5:2 E5:2 D5:1 D5:1|E5:2 A5:2 F#5:2|G5:4 D5:2',ch:['G','C','A','D','B','Em','C','G']},
+ // Silent Night (F. Gruber, 1818) — 6/8
+ silent:{bpm:132,bar:6,mel:'G5:3 A5:1 G5:2|E5:6|G5:3 A5:1 G5:2|E5:6|D6:4 D6:2|B5:6|C6:4 C6:2|G5:6|A5:4 A5:2|C6:3 B5:1 A5:2|G5:3 A5:1 G5:2|E5:6|A5:4 A5:2|C6:3 B5:1 A5:2|G5:3 A5:1 G5:2|E5:6|D6:4 D6:2|F6:3 D6:1 B5:2|C6:6|E6:6|C6:3 G5:1 E5:2|G5:3 F5:1 D5:2|C5:6|C5:6',ch:['C','C','C','C','G','G','C','C','F','F','C','C','F','F','C','C','G','G','C','C','C','G','C','C']},
+ // Carol of the Bells (M. Leontovych, 1914) — the four-note ostinato, climbing
+ bells:{bpm:168,bar:6,mel:'Bb5:2 A5:1 Bb5:1 G5:2|Bb5:2 A5:1 Bb5:1 G5:2|Bb5:2 A5:1 Bb5:1 G5:2|Bb5:2 A5:1 Bb5:1 G5:2|D6:2 C6:1 D6:1 Bb5:2|D6:2 C6:1 D6:1 Bb5:2|D6:2 C6:1 D6:1 Bb5:2|D6:2 C6:1 D6:1 Bb5:2|F6:2 Eb6:1 F6:1 D6:2|F6:2 Eb6:1 F6:1 D6:2|C6:2 Bb5:1 C6:1 A5:2|C6:2 Bb5:1 C6:1 A5:2|G5:1 A5:1 Bb5:1 C6:1 D6:1 Eb6:1|D6:1 C6:1 Bb5:2 A5:2|G5:1 A5:1 Bb5:1 C6:1 D6:1 Eb6:1|D6:1 C6:1 Bb5:2 A5:2|Bb5:2 A5:1 Bb5:1 G5:2|Bb5:2 A5:1 Bb5:1 G5:2|Bb5:2 A5:1 Bb5:1 G5:2|G5:6',ch:['Gm','Gm','Gm','Gm','Gm','Gm','Gm','Gm','Bb','Bb','F','F','Eb','D','Eb','D','Gm','Gm','Gm','Gm']}
+};
+function carolParse(str){const out=[];let s=0;str.split('|').forEach(bar=>bar.trim().split(/\s+/).forEach(tok=>{const[n,d]=tok.split(':');if(n!=='R')out.push({s,m:nm(n),d:+d});s+=+d}));return{notes:out,len:s}}
+function carolArr(k,o){const C=CAROLS[k],P=carolParse(C.mel),M={};P.notes.forEach(n=>M[n.s]=n);return{bpm:o.bpm||C.bpm,tick(t,s,sd){const ls=s%P.len,bar=(ls/C.bar|0),b=ls%C.bar,ch=CH[C.ch[bar%C.ch.length]]||CH.C,n=M[ls];
+ if(n&&o.mel)o.mel(t,n.m,n.d*sd,b);if(o.acc)o.acc(t,ch,b,sd,bar,C.bar)}}}
+Object.assign(ARR,{
+ // Christmas market in chapter 1: We Wish You a Merry Christmas as a music-box waltz
+ town:carolArr('wish',{mel:(t,m)=>{INS.box(t,mf(m),.13);INS.bell(t,mf(m+12),.02)},acc:(t,ch,b)=>{if(b===0)INS.piano(t,mf(ch[0]-12),.11,1.2);if(b===2||b===4){INS.piano(t,mf(ch[1]),.04,.5);INS.piano(t,mf(ch[2]),.035,.5)}}}),
+ // Albert Square festival: Jingle Bells swing with sleigh bells
+ fest:carolArr('jingle',{bpm:120,mel:(t,m)=>{INS.box(t,mf(m),.13);INS.bell(t,mf(m+12),.022)},acc:(t,ch,b,sd)=>{SLEIGH(t,b%2?.05:.025);if(b===0||b===4)INS.kick(t,.36);if(b===2||b===6){SN(t,.07);INS.clap(t,.08)}if(b%2===0)INS.bass(t,mf(ch[b%4===0?0:2]-12),sd*1.6,.07);if(b===3||b===7)INS.piano(t,mf(ch[1]+12),.03,.4)}}),
+ // arcade: Deck the Halls, bouncy
+ arcade:carolArr('deck',{mel:(t,m)=>{INS.box(t,mf(m),.12);INS.piano(t,mf(m),.05,.5)},acc:(t,ch,b,sd)=>{INS.hat(t,b%2?.03:.045);if(b===0||b===4)INS.kick(t,.4);if(b===2||b===6)INS.clap(t,.1);if(b%2===0)INS.bass(t,mf(ch[0]-12),sd*.9,.09)}}),
+ // homesick map & wish tree: Silent Night on a music box
+ silent:carolArr('silent',{bpm:120,mel:(t,m,d)=>{INS.box(t,mf(m),.13);INS.lead(t,mf(m-12),d,.012)},acc:(t,ch,b,sd)=>{if(b===0){INS.pad(t,ch.map(f=>mf(f+12)),sd*6,.016);INS.piano(t,mf(ch[0]-12),.06,2.4)}if(b===3)INS.box(t,mf(ch[2]+12),.035)}}),
+ // the heart of the clock: Carol of the Bells over a driving pulse
+ bells:carolArr('bells',{mel:(t,m)=>{INS.bell(t,mf(m),.07);INS.piano(t,mf(m-12),.06,.5)},acc:(t,ch,b,sd,bar)=>{if(b===0)INS.kick(t,.42);if(b===3)INS.kick(t,.3);INS.hat(t,b%2?.025:.04);if(b===0)INS.bass(t,mf(ch[0]-12),sd*5,.1);if(bar>=8&&b===2)INS.tom(t,.14);if(b===0&&bar%2===0)INS.pad(t,ch.map(f=>mf(f)),sd*12,.018)}})
 });
 // boss: 4/4 synced to the heartbeat (2 beats per heartbeat)
 const BOSSM=[['A4',2],['C5',2],['E5',4],['F5',2],['E5',2],['C5',4],['G5',2],['E5',2],['C5',2],['D5',2],['E5',8]];

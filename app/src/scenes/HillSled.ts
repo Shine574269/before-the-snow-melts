@@ -38,7 +38,7 @@ export class HillSled extends Phaser.Scene {
     await bt.fade(0, .6); if (!bt.alive(tok)) return;
     if (s0 > 0) { this.legend(); this.loadSt(Math.min(2, s0)); bt.bark('从' + STAGES[this.st].name + '接着滑！'); return; }
     await bt.card('CHAPTER 03', '雪坡越野', 'Down the Snowy Hills', 2.6); if (!bt.alive(tok)) return;
-    await bt.say(['|Deansgate 的尽头，路边的热汤摊没人看着，炉子冻得点不着火。', 'yao|我来。', '|Dream 拢起双手凑到炉口。她的手心里亮起一小团橘色的火——炉子「噗」地一声着了。', 'me|……你刚才是怎么做到的？', 'yao|我外婆说，心里有火的人不会被冻住。', 'yao|……别问。我自己也不知道。今晚之前它从来没这样过。', 'yao|既然炉子着了——做碗汤再走。酸甜苦辣都要有，不放香菜。']); if (!bt.alive(tok)) return;
+    await bt.say(['|Deansgate 的尽头，积雪已经堆到了二楼窗台，整条街变成了一道一道的雪坡。路边的热汤摊没人看着，炉子冻得点不着火。', 'yao|我来。', '|Dream 拢起双手凑到炉口。她的手心里亮起一小团橘色的火——炉子「噗」地一声着了。', 'me|……你刚才是怎么做到的？', 'yao|我外婆说，心里有火的人不会被冻住。', 'yao|……别问。我自己也不知道。今晚之前它从来没这样过。', 'yao|既然炉子着了——做碗汤再走。酸甜苦辣都要有，不放香菜。']); if (!bt.alive(tok)) return;
     bt.addClue('fire');
     await bt.say(['|你们用摊子上剩下的东西煮了一锅汤：辣椒是她倒的，糖是你加的，醋是不小心碰翻的。']); if (!bt.alive(tok)) return;
     bt.addMem('soup');

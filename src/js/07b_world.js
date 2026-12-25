@@ -46,7 +46,7 @@ const SIDEQ={
  guard:{n:'值夜记录本',who:'钟楼守夜人',st:{asked:'守夜人的记录本掉在城北了',found:'找到记录本了——还给守夜人',done:'本子里记着 9 月 20 日 03:17，钟停了一秒'},pay:'证据板上多一条决定性证词'},
 };
 const CHGOAL={
- 0:['调好 coursework 的 PID，赶在锁门前离开实验室',['pid','turtle','ik','robotquiz','duck']],
+ 0:['调好 coursework 的 PID，赶在锁门前离开实验室',['pid','turtle','robotquiz','duck']],
  1:['在 Oxford Road 站遇见 Dream，去圣诞市集捞小鸭',['bees','shopper','kind']],
  2:['跟上 Dream，穿过 Northern Quarter 的屋顶',['roofshard']],
  3:['坐雪橇冲下雪坡，再滑过冻住的湖',['nocrash','sledice','aries']],
@@ -58,7 +58,7 @@ const CHGOAL={
  9:['在雪融化之前',[]],
 };
 const ACHHINT={bees:'城里藏着八只蜜蜂',shopper:'唐人街后面好像有条小巷',kind:'路人们好像都有心事',aries:'抬头看看极光',nocrash:'落地时让雪橇和坡面平行',snowking:'打赢 Dream',spicy:'厨房里有一份隐藏菜单',maestro:'音乐会同步率 90%',p0408:'礼物盒的密码……一个对她很重要的日子',setmanc:'暖手宝、小铃铛、蜜蜂帽',ss:'地牢评价拿到 SS',detective:'把九月的那一夜拼完整',bond100:'默契满格',roofshard:'星星碎片都悬在烟囱上方，跳起来才拿得到',sledice:'有的礼物不在最短路线上',steamturret:'发光的冰块里冻着礼物'};
-const CHSTRUCT={1:['走路与对话','捞小鸭 · 拉炮','支线 + 商店','八只蜜蜂','委托顺序自由 · 秘密商店'],2:['三条道换道','跳烟囱 · 滑招牌','冰墙 · 断开的屋顶','阁楼','四段 · 星星碎片'],3:['推 · 刹车 · 空中摆正','热可可 · 体温','三段雪坡','冰湖滑行迷宫','最少步数 · 礼物'],4:['各个摊位','雪球 · 厨房','冰火双声部','烟花设计','隐藏菜单 · 密码'],5:['放炸弹 · 躲十字线','快雪魇 · 路口埋伏','冰甲 · 首领','三节车厢','找回所有礼物'],6:['体温 · 灯油 · 光','三种怪物','冰封 · 烧灯 · 制作','钟楼下被包围','火把位置 · 路线'],7:['跑 · 跳 · 踩','「?」方块 · 手套 · 火苗','结冰的地面','蒸汽管道','三小关 · 检查点'],8:['同步','镜像 · 交替','滑行 · 冰与火','回声','多种顺序'],9:['','','','','']};
+const CHSTRUCT={1:['走路与对话','捞小鸭 · 拉炮','支线 + 商店','八只蜜蜂','委托顺序自由 · 秘密商店'],2:['三条道换道','跳烟囱 · 滑招牌','冰墙 · 断开的屋顶','阁楼','四段 · 星星碎片'],3:['推 · 刹车 · 空中摆正','热可可 · 体温','三段雪坡','冰湖滑行迷宫','最少步数 · 礼物'],4:['各个摊位','雪球 · 厨房','冰火双声部 · 手势舞','烟花设计','游戏厅 · 密码'],5:['放炸弹 · 躲十字线','快雪魇 · 路口埋伏','冰甲 · 首领','三节车厢','找回所有礼物'],6:['体温 · 灯油 · 光','三种怪物','冰封 · 烧灯 · 制作','钟楼下被包围','火把位置 · 路线'],7:['跑 · 跳 · 踩','「?」方块 · 手套 · 火苗','结冰的地面','蒸汽管道','三小关 · 检查点'],8:['同步','镜像 · 交替','滑行 · 冰与火','回声','多种顺序'],9:['','','','','']};
 function journalHTML(){const box=document.createElement('div');box.className='jr';const ch=G.last||1;
  const sec=(t)=>{const h=document.createElement('h4');h.textContent=t;box.appendChild(h)};const row=(t,s,cls)=>{const e=document.createElement('div');e.className='jrow '+(cls||'');const a=document.createElement('b');a.textContent=t;e.appendChild(a);if(s){const p=document.createElement('span');p.textContent=s;e.appendChild(p)}box.appendChild(e)};
  const g=CHGOAL[ch]||CHGOAL[1];sec('主线 · 第 '+ch+' 章');row(g[0],'',G.done?'ok':'');

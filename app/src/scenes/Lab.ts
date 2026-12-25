@@ -93,7 +93,7 @@ export class Lab extends Phaser.Scene {
   interact() {
     const p = this.p; let near: any = null, label = '';
     for (const n of this.npcs) if (Math.hypot(n.x - p.x, n.y - p.y) < 120) { near = { npc: n }; label = '和' + n.name + '说话'; }
-    const spots: [string, string][] = [['pid', this.done.pid ? '周三实验课的桌子' : '周三实验课的桌子 · 调 PID'], ['bot', 'TurtleBot 场地 · 圣诞快递'], ['arm', '机械臂 · 装饰圣诞树'], ['board', '白板'], ['dog', '戴圣诞帽的机器狗'], ['coffee', '咖啡机'], ['tree', '圣诞树'], ['window', '窗外'], ['door', this.done.pid ? '出门 · 去赶末班车' : '门口']];
+    const spots: [string, string][] = [['pid', this.done.pid ? '周三实验课的桌子' : '周三实验课的桌子 · 调 PID'], ['bot', 'TurtleBot 场地 · 圣诞快递'], ['board', '白板'], ['dog', '戴圣诞帽的机器狗'], ['coffee', '咖啡机'], ['tree', '圣诞树'], ['window', '窗外'], ['door', this.done.pid ? '出门 · 去赶末班车' : '门口']];
     for (const [k, l] of spots) { const [x, y] = MK[k]; if (Math.hypot(x - p.x, y - p.y) < 120) { near = { k }; label = l; } }
     if (Math.hypot(560 - p.x, 820 - p.y) < 90 && !this.done.duck) { near = { k: 'duck' }; label = '桌上的小黄鸭'; }
     this.prompt.setVisible(!!near).setText(label + '  ·  E');
@@ -110,7 +110,7 @@ export class Lab extends Phaser.Scene {
       case 'duck': await this.duck(); break;
       case 'dog': await bt.say(this.done.dog ? ['|机器狗歪了一下头。圣诞帽又掉下来一点。'] : ['|一只四足机器狗，有人给它戴了一顶圣诞帽。', '|你摸了摸它的头。它的 IMU 好像以为自己被推了，往旁边踏了两步，站稳了。', 'me|……平衡控制不错嘛。']); this.done.dog = true; break;
       case 'coffee': await bt.say(this.done.coffee ? ['|咖啡机：今日已罢工。'] : ['|咖啡机上贴着一张纸：「圣诞假期暂停服务。去喝热巧克力吧。」', '|你按了一下按钮。它吐出半杯热水，然后熄灭了。', 'me|……谢谢。']); this.done.coffee = true; break;
-      case 'tree': await bt.say(['|有人从市集买回来的小圣诞树。树顶还空着，没有星星。', ...(this.done.ik ? ['|现在有了——机械臂放上去的那颗。'] : ['|旁边的机械臂好像够得着。'])]); break;
+      case 'tree': await bt.say(['|有人从市集买回来的小圣诞树。树顶还空着，没有星星。', '|……等今晚结束了，再来给它找一颗星星吧。']); break;
       case 'window': await bt.say(['|窗外，Oxford Road 上的路灯被雪包成了一团团暖黄色。', '|今年是第一次在这里过圣诞。九月来的时候，你连去实验室的路都会走错。', '|我们专业没有固定工位，可每周三的实验课，你总坐在这张桌子前。现在闭着眼都能找到它。']); break;
       case 'door': if (!this.done.pid) { await bt.say(['me|……不行，参数还没调好。', '|你回头看了一眼桌上还在抖的机械臂。']); } else { await this.leave(); return; } break;
     }
@@ -154,7 +154,7 @@ export class Lab extends Phaser.Scene {
   }
   async leave() {
     const bt = BT(), tok = this.tok, ok = () => bt.alive(tok); this.leaving = true;
-    const extra = ['bot', 'ik', 'quiz'].filter(k => k === 'quiz' ? this.quizBest > 0 : this.done[k]).length;
+    const extra = ['bot', 'quiz'].filter(k => k === 'quiz' ? this.quizBest > 0 : this.done[k]).length;
     await bt.say(['|你把机械臂回到零位，关掉显示器，按下了实验室的总电源。', ...(extra >= 2 ? ['|今晚做的事比 coursework 多得多。不过，挺开心的。'] : []), '|管理员在门口晃了晃钥匙：「23:38，快跑。」', 'me|谢谢！圣诞快乐！']); if (!ok()) return;
     bt.AU.sfx('door'); await bt.fade(1, .8); if (!ok()) return;
     await bt.say(['|你冲出工程楼。Oxford Road 上的雪已经没过了鞋面。', '|站台就在前面——']); if (!ok()) return;
@@ -199,7 +199,7 @@ class PidGame implements Mini {
     this.title = P.text(200, 186, '', 28, '#ffe7b0');
     this.ask = P.text(1180, 186, '', 22, '#dfe8ff', { lineSpacing: 8, wordWrap: { width: 550 } });
     ['Kp  比例', 'Kd  微分', 'Ki  积分'].forEach((n, i) => { this.names.push(P.text(1180, 440 + i * 64, n, 24, '#dfe8ff')); this.vals.push(P.text(1720, 440 + i * 64, '', 24, '#ffffff').setOrigin(1, 0)); });
-    this.info = P.text(1180, 640, '', 22, '#ffe7b0'); this.tip = P.text(200, 868, '', 22, '#ffd0b0', { wordWrap: { width: 1500 } });
+    this.info = P.text(1180, 640, '', 22, '#ffe7b0'); this.tip = P.text(200, 886, '', 22, '#ffd0b0', { wordWrap: { width: 1500 } });
     for (let i = 0; i < 3; i++) this.ann.push(P.text(0, 0, '', 18, '#ffffff').setVisible(false));
     // progress inside the claw machine survives leaving the panel (its own key, so saves from the older PID puzzles don't skip rounds)
     { const c0 = Math.min(2, (BT().sub && BT().sub.get('clawStep')) | 0); this.setStep(c0); if (c0 > 0) { this.won = [0, 1].slice(0, c0); BT().bark('接着上次的进度：从第 ' + (c0 + 1) + ' 关开始（前面的已经抓到了）。'); } }
@@ -256,7 +256,7 @@ class PidGame implements Mini {
     g.lineStyle(8, 0xdfe8ff, 1).lineBetween(cx, cy, cx - 34 * open - 10, cy + 40).lineBetween(cx, cy, cx + 34 * open + 10, cy + 40).lineBetween(cx - 34 * open - 10, cy + 40, cx - 20 * open - 4, cy + 56).lineBetween(cx + 34 * open + 10, cy + 40, cx + 20 * open + 4, cy + 56);
     if (held) this.prize(g, cx, cy + 70, this.step);
     // timer bar
-    const tl = this.phase === 'move' ? 1 - this.pt / this.R.T : this.phase === 'idle' ? 1 : 0; g.fillStyle(0x1a2648, 1).fillRoundedRect(L, bot + 30, Rr - L, 14, 7); g.fillStyle(tl < .3 ? 0xff6a6a : 0x8affc0, 1).fillRoundedRect(L, bot + 30, (Rr - L) * tl, 14, 7);
+    const tl = this.phase === 'move' ? 1 - this.pt / this.R.T : this.phase === 'idle' ? 1 : 0; g.fillStyle(0x1a2648, 1).fillRoundedRect(L, bot + 26, Rr - L, 10, 5); g.fillStyle(tl < .3 ? 0xff6a6a : 0x8affc0, 1).fillRoundedRect(L, bot + 26, (Rr - L) * tl, 10, 5);
     this.ann[0].setPosition(L + 70, top + 60).setText('落爪倒计时 ' + (this.phase === 'move' ? Math.max(0, this.R.T - this.pt).toFixed(1) : this.R.T.toFixed(1)) + ' s').setColor('#bfe4ff').setVisible(true);
     if (this.R.F < 0) { for (let i = 0; i < 5; i++) { const y = top + 120 + i * 90, x = Rr - 40 - ((t * 300 + i * 120) % 500); g.lineStyle(3, 0xbfe4ff, .5).lineBetween(x, y, x - 60, y); } this.ann[1].setPosition(Rr - 140, top + 70).setText('← 风').setColor('#bfe4ff').setVisible(true); }
     // knobs

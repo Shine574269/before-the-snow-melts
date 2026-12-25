@@ -6,8 +6,13 @@ import { ruleCard } from '../core';
 
 const BT = () => (window as any).BT;
 const HOR = 400, GY = 930, LW = 340, CAM = 9;
-type Kind = 'chimney' | 'sign' | 'wall' | 'gap' | 'flake' | 'shard';
-interface Ob { z: number; lane: number; k: Kind; len: number; done?: boolean; melted?: boolean }
+type Kind = 'chimney' | 'sign' | 'wall' | 'gap' | 'flake' | 'shard' | 'item';
+type Pw = 'magnet' | 'boots' | 'x2' | 'fly' | 'shield';
+interface Ob { z: number; lane: number; k: Kind; len: number; done?: boolean; melted?: boolean; pw?: Pw }
+// power-ups on the roofs, Subway Surfers style
+const PW: Record<Pw, { n: string; d: string; t: number; c: number }> = {
+  magnet: { n: '雪花磁铁', d: '三条道上的雪花都会飞过来', t: 9, c: 0xff5a6a }, boots: { n: '弹簧靴', d: '跳得特别高，冰墙也能跳过去', t: 9, c: 0x6ad86a },
+  x2: { n: '双倍雪花', d: '每片雪花算两片', t: 12, c: 0xffd23a }, fly: { n: 'Dream 的暖风', d: '手心的火把你们托起来，飞一小段', t: 5, c: 0xff9a3a }, shield: { n: '暖宝宝护盾', d: '下一次撞到东西不算数', t: 0, c: 0x6ac8ff } };
 const SECTIONS = 4, SECLEN = 420;
 const TIPS: Record<string, string> = { chimney: '烟囱！按 ↑ 跳过去，或者 ←→ 换到旁边的道。', sign: '低垂的招牌：跳不过去，按 ↓ 滑铲从下面钻过去。', wall: '冰墙挡住了整条道！换道，或者按 E 让 Dream 烧开它。', gap: '屋顶断开了——三条道都是空的，只能跳！' };
 
@@ -15,11 +20,11 @@ export class Rooftop extends Phaser.Scene {
   constructor() { super('Rooftop'); }
   tok = 0; g!: Phaser.GameObjects.Graphics; keys: any; busy = true; ended = false; attic = false;
   obs: Ob[] = []; dist = 0; sec = 0; speed = 14; lane = 0; lx = 0; h = 0; vy = 0; air = 0; jumps = 0; slide = 0; stumbleT = 0; chase = 0; chaseT = 0; inv = 0; fireCd = 0;
-  flakes = 0; shardN = 0; tips = new Set<string>(); prevHeld: Record<string, boolean> = {}; hud: any = {}; me: any; dr: any; fails = 0; tm = 0;
+  flakes = 0; shardN = 0; pw: Record<string, number> = {}; shield = false; items: Phaser.GameObjects.Text[] = []; tips = new Set<string>(); prevHeld: Record<string, boolean> = {}; hud: any = {}; me: any; dr: any; fails = 0; tm = 0;
   create() {
     const bt = BT(); this.tok = bt.tok(); makeTownTextures(this);
     bt.touchLabels && bt.touchLabels({ jump: '跳', shoot: null, dash: '滑铲', act: 'Dream 烧冰', throw: null, finisher: null, tactic: null, swap: null, swappos: null });
-    Object.assign(this, { busy: true, ended: false, attic: false, obs: [], dist: 0, sec: 0, speed: 14, lane: 0, lx: 0, h: 0, vy: 0, air: 0, jumps: 0, slide: 0, stumbleT: 0, chase: 0, chaseT: 0, inv: 0, fireCd: 0, flakes: 0, shardN: 0, fails: 0, tm: 0 }); this.tips.clear();
+    Object.assign(this, { busy: true, ended: false, attic: false, obs: [], dist: 0, sec: 0, speed: 17, lane: 0, lx: 0, h: 0, vy: 0, air: 0, jumps: 0, slide: 0, stumbleT: 0, chase: 0, chaseT: 0, inv: 0, fireCd: 0, flakes: 0, shardN: 0, fails: 0, tm: 0, pw: {}, shield: false }); this.tips.clear();
     this.add.graphics().setDepth(-50).fillGradientStyle(0x1a1a5a, 0x1a1a5a, 0x7a5aa8, 0x7a5aa8, 1).fillRect(0, 0, 1920, HOR + 40);
     { const sky = this.add.graphics().setDepth(-49); for (let i = 0; i < 90; i++) sky.fillStyle(0xffffff, Math.random() * .8).fillCircle(Math.random() * 1920, Math.random() * (HOR - 60), Math.random() * 2 + .4);
       for (let x = -40; x < 1960; x += 70 + (x * 13 % 50)) { const hh = 60 + (x * 31 % 150); sky.fillStyle(0x2e2668, 1).fillRect(x, HOR - hh, 64, hh + 40); for (let wy = HOR - hh + 12; wy < HOR; wy += 22) for (let wx = x + 8; wx < x + 58; wx += 16) if ((wx * wy) % 5 < 2) sky.fillStyle([0xffd87a, 0xff9ab8, 0x8ad8ff][(wx + wy) % 3], .8).fillRect(wx, wy, 6, 8); } }
@@ -30,16 +35,18 @@ export class Rooftop extends Phaser.Scene {
     const st = (s: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: '#1a1030', strokeThickness: 6 });
     this.hud.t = this.add.text(40, 26, '', st(26)).setDepth(100).setLineSpacing(6); this.hud.pop = this.add.text(960, 560, '', st(58, '#ffe7b0')).setOrigin(.5).setDepth(100).setAlpha(0);
     this.hud.tip = this.add.text(960, 470, '', { ...st(32, '#ffffff'), align: 'center', backgroundColor: '#1a1030cc', padding: { x: 18, y: 10 } }).setOrigin(.5).setDepth(100).setAlpha(0);
+    for (let i = 0; i < 8; i++) this.items.push(this.add.text(0, 0, '', st(22)).setOrigin(.5).setDepth(60).setVisible(false));
+    this.hud.pw = this.add.text(40, 130, '', st(24, '#ffe7b0')).setDepth(100).setLineSpacing(4);
     bt.AU.play('run', 1); bt.AU.wind(.35); this.intro();
   }
   async intro() {
     const bt = BT(), tok = this.tok;
     const c0 = bt.sub ? (bt.sub.get('roofSec') | 0) : 0;
-    if (c0 > 0) { this.speed = 13 + c0 * 3; await bt.fade(0, .8); if (!bt.alive(tok)) return; this.legend(); this.startSection(Math.min(SECTIONS - 1, c0)); bt.bark('从第 ' + (this.sec + 1) + ' 段接着跑！'); return; }
+    if (c0 > 0) { this.speed = 17 + c0 * 3; await bt.fade(0, .8); if (!bt.alive(tok)) return; this.legend(); this.startSection(Math.min(SECTIONS - 1, c0)); bt.bark('从第 ' + (this.sec + 1) + ' 段接着跑！'); return; }
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('CHAPTER 02', '屋顶狂奔', 'Run Through the Night', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|你们翻上了市集背后的屋顶。身后，一堵白色的暴风雪墙正吞掉一条又一条街。', 'yao|老板没追上来……但那个追上来了！', '|你伸手扶住屋檐，指尖碰到的雪一下子凝成了冰。', '|Dream 拉住你的手——她的手心烫得吓人。', 'yao|……你的手好冰。我的怎么这么烫？', 'me|先别管了。跑！']); if (!bt.alive(tok)) return;
-    await ruleCard('roof3', ['自动往前跑，屋顶上有三条道。按 ← → 换道。', '烟囱：按 ↑（或空格）跳过去。空中再按一次，Dream 会托你一下（二段跳）。', '低垂的招牌：跳不过去，按 ↓（或 K）滑铲钻过去。', '冰墙挡住整条道：换道，或者按 E 让 Dream 一把火烧开（要等一会儿才能再用）。屋顶断开的地方只能跳。', '撞到东西会踉跄一下，暴风雪就追近一步；短时间里撞两次就会被追上，从这一段开头重来。一共 4 段。']); if (!bt.alive(tok)) return;
+    await ruleCard('roof3', ['自动往前跑，屋顶上有三条道。按 ← → 换道。', '烟囱：按 ↑（或空格）跳过去。空中再按一次，Dream 会托你一下（二段跳）。', '低垂的招牌：跳不过去，按 ↓（或 K）滑铲钻过去。', '冰墙挡住整条道：换道，或者按 E 让 Dream 一把火烧开（要等一会儿才能再用）。屋顶断开的地方只能跳。', '路上会有道具：雪花磁铁、弹簧靴、双倍雪花、Dream 的暖风（飞一小段）、暖宝宝护盾。碰到就能用。', '撞到东西会踉跄一下，暴风雪就追近一步；短时间里撞两次就会被追上，从这一段开头重来。一共 4 段，越跑越快。']); if (!bt.alive(tok)) return;
     this.legend(); this.startSection(0);
   }
   legend() { const bt = BT(); bt.keyLegend && bt.keyLegend('<b>←→</b> 换道 · <b>↑</b>/<b>空格</b> 跳（空中再按 = 二段跳）· <b>↓</b>/<b>K</b> 滑铲 · <b>E</b> Dream 烧冰墙'); }
@@ -64,6 +71,8 @@ export class Rooftop extends Phaser.Scene {
     }
     // star shards: one per section (two in the last), on a lane that takes a jump to reach
     const sh = this.obs.filter(o => o.k === 'chimney'); for (let i = 0; i < (s === SECTIONS - 1 ? 2 : 1) && sh.length; i++) { const o = sh[Math.floor(sh.length * (.3 + i * .4))]; this.obs.push({ z: o.z, lane: o.lane, k: 'shard', len: .5 }); }
+    { const goal = (s === 0 ? z : SECLEN); const kinds: Pw[] = s === 0 ? ['magnet', 'shield'] : (['magnet', 'boots', 'x2', 'fly', 'shield'] as Pw[]).sort(() => rnd.frac() - .5).slice(0, 3 + Math.min(1, s - 1));
+      kinds.forEach((pw, i) => { const zz = 50 + (goal - 90) * (i + .5) / kinds.length; let best = 0, bl = 0; for (const l of [-1, 0, 1]) { const clear = Math.min(...this.obs.filter(o => o.lane === l || o.k === 'gap').map(o => Math.abs(o.z - zz)), 99); if (clear > best) { best = clear; bl = l; } } this.obs.push({ z: zz, lane: bl, k: 'item', len: .5, pw }); }); }
     this.obs.sort((a, b) => a.z - b.z); (this as any).goal = (s === 0 ? z : SECLEN) + 10; this.busy = false;
     this.pop('第 ' + (s + 1) + ' / ' + SECTIONS + ' 段');
   }
@@ -76,31 +85,37 @@ export class Rooftop extends Phaser.Scene {
     const left = JD(k.LEFT) || JD(k.A) || this.edge('left'), right = JD(k.RIGHT) || JD(k.D) || this.edge('right'), jump = JD(k.UP) || JD(k.W) || JD(k.SPACE) || this.edge('jump') || this.edge('up'), down = JD(k.DOWN) || JD(k.S) || JD(k.K) || this.edge('dash') || this.edge('down'), fire = JD(k.E) || JD(k.Q) || this.edge('act');
     if (left) this.lane = Math.max(-1, this.lane - 1); if (right) this.lane = Math.min(1, this.lane + 1);
     this.lx += Phaser.Math.Clamp(this.lane - this.lx, -dt * 9, dt * 9);
-    if (jump) { if (this.h <= 0.001) { this.vy = 9.2; this.jumps = 1; this.slide = 0; bt.AU.sfx('jump', .5); } else if (this.jumps === 1) { this.vy = 8; this.jumps = 2; bt.AU.sfx('jump', .7); } }
+    if (jump && !this.pw.fly) { if (this.h <= 0.001) { this.vy = this.pw.boots > 0 ? 13.5 : 9.2; this.jumps = 1; this.slide = 0; bt.AU.sfx('jump', .5); } else if (this.jumps === 1) { this.vy = 8; this.jumps = 2; bt.AU.sfx('jump', .7); } }
     if (down) { if (this.h > .05) this.vy = Math.min(this.vy, -12); this.slide = .65; bt.AU.sfx('dash', .4); }
-    this.vy -= 26 * dt; this.h = Math.max(0, this.h + this.vy * dt); if (this.h === 0) { this.vy = 0; this.jumps = 0; } this.slide = Math.max(0, this.slide - dt);
+    for (const k2 in this.pw) { const was = this.pw[k2]; this.pw[k2] -= dt; if (was > 0 && this.pw[k2] <= 0) { if (k2 === 'fly') { this.inv = 1.2; this.vy = 0; } this.pop(PW[k2 as Pw].n + ' 结束了', '#c8d4f0'); } }
+    if (this.pw.fly > 0) { this.h += (3.2 - this.h) * Math.min(1, dt * 4); this.vy = 0; this.slide = 0; }
+    else { this.vy -= 26 * dt; this.h = Math.max(0, this.h + this.vy * dt); if (this.h === 0) { this.vy = 0; this.jumps = 0; } } this.slide = Math.max(0, this.slide - dt);
     this.fireCd -= dt; this.inv -= dt; this.stumbleT -= dt; this.chaseT -= dt; if (this.chaseT <= 0) this.chase = 0;
     if (fire) { if (this.fireCd > 0) bt.bark('手还没热起来……（' + Math.ceil(this.fireCd) + ' 秒）'); else { const w = this.obs.find(o => o.k === 'wall' && !o.melted && o.z > 0 && o.z < 40 && o.lane === this.lane); this.fireCd = 6; if (w) { w.melted = true; bt.AU.sfx('boom', .4); this.cameras.main.flash(120, 255, 170, 90); bt.bark('Dream：烧开了！'); } else bt.bark('Dream：……前面这条道上没有冰墙呀？'); } }
     // like Subway Surfers: it never stops speeding up (only a catch slows you back down a little)
-    const v = this.speed * (this.stumbleT > 0 ? .55 : 1); this.dist += v * dt; this.speed = Math.min(30, this.speed + dt * .14);
+    const v = this.speed * (this.stumbleT > 0 ? .55 : 1) * (this.pw.fly > 0 ? 1.15 : 1); this.dist += v * dt; this.speed = Math.min(34, this.speed + dt * .2);
     const myLane = Math.round(this.lx);
     for (const o of this.obs) { const pz = o.z; o.z -= v * dt; if (o.done) continue;
-      if (o.k !== 'flake' && o.k !== 'shard' && pz > 0 && pz < 30) this.tip(o.k);
-      if (o.k === 'gap') { if (o.z <= 0 && o.z + o.len > 0 && this.h < .05) { o.done = true; this.caught('掉下去了——屋顶断开的地方要跳！'); return; } if (o.z + o.len <= 0) o.done = true; continue; }
+      if (o.k !== 'flake' && o.k !== 'shard' && o.k !== 'item' && pz > 0 && pz < 30) this.tip(o.k);
+      if (o.k === 'flake' && this.pw.magnet > 0 && pz > 0 && o.z <= 0) { o.done = true; this.flakes += this.pw.x2 > 0 ? 2 : 1; bt.AU.sfx('blip', 1200 + (this.flakes % 5) * 100); continue; }
+      if (o.k === 'gap') { if (o.z <= 0 && o.z + o.len > 0 && this.h < .05) { o.done = true; if (this.shield) { this.shield = false; this.vy = 12; this.inv = 1; bt.AU.sfx('shield'); this.pop('护盾把你弹了起来！', '#9fe0ff'); continue; } this.caught('掉下去了——屋顶断开的地方要跳！'); return; } if (o.z + o.len <= 0) o.done = true; continue; }
       if (pz > 0 && o.z <= 0) { o.done = true; if (o.lane !== myLane) continue;
-        if (o.k === 'flake') { if (this.h < 1.2) { this.flakes++; bt.AU.sfx('blip', 1200 + (this.flakes % 5) * 100); } continue; }
+        if (o.k === 'item') { if (this.h < 2.6 || this.pw.fly > 0) this.grab(o.pw!); continue; }
+        if (o.k === 'flake') { if (this.h < 1.2 || this.pw.fly > 0) { this.flakes += this.pw.x2 > 0 ? 2 : 1; bt.AU.sfx('blip', 1200 + (this.flakes % 5) * 100); } continue; }
         if (o.k === 'shard') { if (this.h > .5) { this.shardN++; bt.coins(10); bt.AU.sfx('pickup', .8); this.pop('星星碎片 ' + this.shardN + ' / 5', '#ffe7b0'); } continue; }
-        const ok = o.k === 'chimney' ? this.h > .55 : o.k === 'sign' ? this.slide > 0 : !!o.melted;
-        if (!ok && this.inv <= 0) this.stumble(o.k); } }
+        const ok = this.pw.fly > 0 || (o.k === 'chimney' ? this.h > .55 : o.k === 'sign' ? this.slide > 0 : !!o.melted || this.h > 2.2);
+        if (!ok && this.inv <= 0) { if (this.shield) { this.shield = false; this.inv = 1; bt.AU.sfx('shield'); this.cameras.main.flash(150, 160, 220, 255); this.pop('暖宝宝护盾挡住了！', '#9fe0ff'); } else this.stumble(o.k); } } }
     this.obs = this.obs.filter(o => o.z + o.len > -5);
     if (this.dist >= (this as any).goal) this.sectionDone();
   }
+  grab(pw: Pw) { const bt = BT(), d = PW[pw]; bt.AU.sfx('pickup', 1); if (pw === 'shield') this.shield = true; else this.pw[pw] = d.t; if (pw === 'fly') this.inv = d.t + 1; this.pop(d.n + '！', '#' + d.c.toString(16).padStart(6, '0'));
+    if (!this.tips.has('pw' + pw)) { this.tips.add('pw' + pw); const t = this.hud.tip; t.setText(d.n + '：' + d.d).setAlpha(1); this.tweens.killTweensOf(t); this.tweens.add({ targets: t, alpha: 0, duration: 800, delay: 2200 }); } }
   stumble(k: Kind) { const bt = BT(); this.inv = .8; bt.AU.sfx('hurt'); this.cameras.main.shake(180, .008);
     this.chase++; this.chaseT = 7; this.stumbleT = 1;
     if (this.chase >= 2) { this.caught(k === 'wall' ? '又撞上冰墙了——暴风雪追上来了！' : '连着撞了两次——暴风雪追上来了！'); return; }
     bt.bark(k === 'chimney' ? '撞到烟囱了！暴风雪追近了——下次早点按 ↑。' : k === 'sign' ? '撞到招牌了！暴风雪追近了——下次按 ↓ 钻过去。' : '撞到冰墙了！暴风雪追近了——换道或按 E。'); }
   async caught(why: string) { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; this.fails++; bt.fail && bt.fail(); bt.AU.sfx('crash'); this.cameras.main.flash(400, 255, 255, 255);
-    await bt.say(['|' + why, 'yao|没事，这一段再来一次！']); if (!bt.alive(tok)) return; await bt.fade(1, .25); if (!bt.alive(tok)) return; this.speed = Math.max(13, this.speed - 4); this.startSection(this.sec); await bt.fade(0, .25); }
+    await bt.say(['|' + why, 'yao|没事，这一段再来一次！']); if (!bt.alive(tok)) return; await bt.fade(1, .25); if (!bt.alive(tok)) return; this.speed = Math.max(16, this.speed - 4); this.pw = {}; this.shield = false; this.startSection(this.sec); await bt.fade(0, .25); }
   async sectionDone() { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('perfect', .5);
     if (this.sec === 1) { await bt.fade(1, .4); if (!bt.alive(tok)) return; await bt.fade(0, .3); await this.atticScene(); if (!bt.alive(tok)) return; }
     if (this.sec + 1 >= SECTIONS) { this.finish(); return; }
@@ -122,6 +137,13 @@ export class Rooftop extends Phaser.Scene {
   }
   // ----- drawing: a road-style projection, the camera just behind and above you -----
   P(lx: number, h: number, z: number) { const s = CAM / (z + CAM); return { x: 960 + lx * LW * s, y: HOR + (GY - HOR) * s - h * 260 * s, s }; }
+  icon(g: Phaser.GameObjects.Graphics, pw: Pw, x: number, y: number, r: number, c: number) {
+    if (pw === 'magnet') { g.lineStyle(r * .45, c, 1); g.beginPath(); g.arc(x, y - r * .1, r * .7, Math.PI, 0, true); g.strokePath(); g.fillStyle(0xdfe8ff, 1).fillRect(x - r * .92, y - r * .1, r * .45, r * .5).fillRect(x + r * .47, y - r * .1, r * .45, r * .5); }
+    else if (pw === 'boots') { g.fillStyle(c, 1).fillRoundedRect(x - r * .6, y - r * .8, r * .7, r * 1.1, r * .2).fillRoundedRect(x - r * .6, y + r * .1, r * 1.3, r * .4, r * .15); g.lineStyle(r * .15, 0xdfe8ff, 1); for (let i = 0; i < 3; i++) g.lineBetween(x - r * .5 + i * r * .4, y + r * .6, x - r * .3 + i * r * .4, y + r * .9); }
+    else if (pw === 'x2') { g.fillStyle(c, 1).fillCircle(x - r * .35, y, r * .5); g.lineStyle(r * .22, 0x1a1030, 1).lineBetween(x + r * .1, y - r * .4, x + r * .8, y + r * .4).lineBetween(x + r * .8, y - r * .4, x + r * .1, y + r * .4); }
+    else if (pw === 'fly') { g.fillStyle(c, 1).fillTriangle(x, y - r, x - r * .6, y + r * .3, x + r * .6, y + r * .3); g.fillCircle(x, y + r * .25, r * .6); g.fillStyle(0xffe27a, 1).fillCircle(x, y + r * .3, r * .3); }
+    else { g.fillStyle(c, 1).fillRoundedRect(x - r * .6, y - r * .8, r * 1.2, r * 1.6, r * .3); g.fillStyle(0xffffff, .8).fillRect(x - r * .35, y - r * .3, r * .7, r * .15).fillRect(x - r * .35, y, r * .7, r * .15); }
+  }
   draw() {
     const g = this.g; g.clear(); const t = this.tm;
     // roof surface: three lanes, tiles scrolling towards you
@@ -145,6 +167,7 @@ export class Rooftop extends Phaser.Scene {
         g.fillStyle(0xff4a6a, 1).fillRoundedRect(this.P(x0, 0, o.z).x, top.y, this.P(x1, 0, o.z).x - this.P(x0, 0, o.z).x, bot.y - top.y, 10 * s); g.fillStyle(0xffe7b0, 1).fillRect(this.P(x0 + .12, 0, o.z).x, top.y + (bot.y - top.y) * .35, (this.P(x1, 0, o.z).x - this.P(x0, 0, o.z).x) * .7, (bot.y - top.y) * .3); }
       else if (o.k === 'wall') { if (!o.melted) { box(x0, x1, 0, 2.1, o.z, o.z + .5, 0x9fd8f8, 0xd8f2ff, .85); const p = this.P(L, 1.6, o.z); g.fillStyle(0xffffff, .7).fillCircle(p.x - 20 * p.s, p.y, 10 * p.s); } }
       else if (o.k === 'flake') { const p = this.P(L, .5 + Math.sin(t * 4 + o.z) * .05, o.z), r = 16 * p.s; g.lineStyle(Math.max(1, 4 * p.s), 0xffffff, 1); for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3 + t; g.lineBetween(p.x - Math.cos(a) * r, p.y - Math.sin(a) * r, p.x + Math.cos(a) * r, p.y + Math.sin(a) * r); } }
+      else if (o.k === 'item') { const d = PW[o.pw!], p = this.P(L, .9 + Math.sin(t * 3 + o.z) * .12, o.z), r = 34 * p.s; g.fillStyle(d.c, .25).fillCircle(p.x, p.y, r * 1.7); g.fillStyle(0x1a1030, .85).fillCircle(p.x, p.y, r); g.lineStyle(Math.max(2, 5 * p.s), d.c, 1).strokeCircle(p.x, p.y, r); this.icon(g, o.pw!, p.x, p.y, r * .62, d.c); }
       else if (o.k === 'shard') { const p = this.P(L, 1.25, o.z), r = 26 * p.s; g.fillStyle(0xffe7b0, .3).fillCircle(p.x, p.y, r * 1.6); g.fillStyle(0xffe7b0, 1).fillTriangle(p.x, p.y - r, p.x - r * .6, p.y, p.x + r * .6, p.y).fillTriangle(p.x, p.y + r, p.x - r * .6, p.y, p.x + r * .6, p.y); }
     }
     // you and Dream (she runs half a step behind, in the next lane)
@@ -154,12 +177,15 @@ export class Rooftop extends Phaser.Scene {
     g.lineStyle(5, 0xffd0d8, .9).lineBetween(me.x + 22, me.y - 70 * sy, dp.x - 20 * dp.s, dp.y - 70 * sy * dp.s);
     this.me.setPosition(me.x, me.y).setScale(sx, sy).setAlpha(this.inv > 0 && Math.floor(t * 12) % 2 === 0 ? .5 : 1).setAngle(this.stumbleT > 0 ? Math.sin(t * 30) * 8 : 0);
     this.dr.setPosition(dp.x, dp.y).setScale(dp.s * sx, dp.s * sy).setAlpha(this.me.alpha).setAngle(this.me.angle).setDepth(40);
+    if (this.shield) { g.lineStyle(5, 0x9fe0ff, .5 + .3 * Math.sin(t * 6)).strokeEllipse(this.P(this.lx, this.h + .36, 0).x, this.P(this.lx, this.h + .36, 0).y, 250, 210); }
+    if (this.pw.fly > 0) for (let i = 0; i < 6; i++) { const p = this.P(this.lx, this.h - .2, 0); g.fillStyle([0xff9a3a, 0xffd23a][i % 2], .6).fillCircle(p.x - 50 + i * 20, p.y + 20 + ((t * 300 + i * 40) % 80), 10 - (t * 10 + i) % 8); }
+    { const L2: string[] = []; for (const k2 in this.pw) if (this.pw[k2] > 0) L2.push(PW[k2 as Pw].n + ' ' + Math.ceil(this.pw[k2]) + ' 秒'); if (this.shield) L2.push('暖宝宝护盾 ✓'); this.hud.pw.setText(L2.join('    ')); }
     // the blizzard right behind you: closer after each stumble
     const close = this.chase > 0 ? 1 : 0, edge = 1080 - (close ? 130 : 50) - Math.sin(t * 2) * 10;
     g.fillStyle(0xf4f8ff, close ? .55 : .35).fillRect(0, edge, 1920, 1080 - edge); for (let i = 0; i < 24; i++) g.fillStyle(0xffffff, .5).fillCircle((i * 97 + t * 300) % 1960 - 20, edge + Math.sin(t * 3 + i) * 20, 30 + (i % 4) * 10);
     // hud (top left, clear of the key legend)
     const goal = (this as any).goal || SECLEN, pct = Math.min(1, this.dist / goal);
-    this.hud.t.setText(`第 ${this.sec + 1} / ${SECTIONS} 段  ${Math.round(pct * 100)}%    速度 ×${(this.speed / 13).toFixed(1)}    雪花 ${this.flakes}    星星碎片 ${this.shardN} / 5\nDream 烧冰：${this.fireCd > 0 ? Math.ceil(this.fireCd) + ' 秒' : '可用（E）'}${this.chase ? '    暴风雪追近了！别再撞了' : ''}`);
+    this.hud.t.setText(`第 ${this.sec + 1} / ${SECTIONS} 段  ${Math.round(pct * 100)}%    速度 ×${(this.speed / 17).toFixed(1)}    雪花 ${this.flakes}    星星碎片 ${this.shardN} / 5\nDream 烧冰：${this.fireCd > 0 ? Math.ceil(this.fireCd) + ' 秒' : '可用（E）'}${this.chase ? '    暴风雪追近了！别再撞了' : ''}`);
     g.fillStyle(0x1a1030, .7).fillRect(40, 104, 460, 12); g.fillStyle(0xffd47a, 1).fillRect(40, 104, 460 * pct, 12);
   }
 }

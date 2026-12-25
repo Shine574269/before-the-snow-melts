@@ -23,6 +23,10 @@ import { Archive } from './scenes/Archive';
 import { Boss } from './scenes/Boss';
 import { Sewer } from './scenes/Sewer';
 import { IceMaze } from './scenes/IceMaze';
+import { Arcade } from './scenes/Arcade';
+import { initSnowFx } from './snowfx';
+import { HomeMap } from './scenes/HomeMap';
+import { WishTree } from './scenes/WishTree';
 import { HillSled } from './scenes/HillSled';
 import { Dawn } from './scenes/Dawn';
 import { Lab } from './scenes/Lab';
@@ -56,7 +60,7 @@ function freshOnStart(C: any) {
     if (orig) orig.call(this, data);
   };
 }
-[Undercroft, Sled, Town, Mirror, TrainDef, Festival, Survival, Rooftop, Archive, Boss, Dawn, Lab, Journey, Sewer, IceMaze, HillSled].forEach(freshOnStart);
+[Undercroft, Sled, Town, Mirror, TrainDef, Festival, Survival, Rooftop, Archive, Boss, Dawn, Lab, Journey, Sewer, IceMaze, HillSled, Arcade, HomeMap, WishTree].forEach(freshOnStart);
 
 function ensureGame() {
   if (game) return game;
@@ -69,12 +73,17 @@ function ensureGame() {
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     physics: { default: 'arcade', arcade: { debug: false } },
     render: { antialias: true, roundPixels: false },
-    scene: [Boot, Undercroft, Sled, Town, Mirror, TrainDef, Festival, Survival, Rooftop, Archive, Boss, Dawn, Lab, Journey, Sewer, IceMaze, HillSled],
+    scene: [Boot, Arcade, HomeMap, WishTree, Undercroft, Sled, Town, Mirror, TrainDef, Festival, Survival, Rooftop, Archive, Boss, Dawn, Lab, Journey, Sewer, IceMaze, HillSled],
   });
-  (window as any).__ph = game;
+  (window as any).__ph = game; initSnowFx();
   return game;
 }
 
+// while a text box has focus, Phaser must not swallow the letters typed into it
+document.addEventListener('focusin', e => { const t = e.target as HTMLElement; if (game && t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) { const kb: any = game.input.keyboard; if (kb) { kb.preventDefault = false; kb.enabled = false; } } });
+// a text box removed while focused never fires focusout, so also check a few times a second
+setInterval(() => { const kb: any = game && game.input.keyboard; if (!kb || kb.enabled) return; const t = document.activeElement as HTMLElement | null; if (!t || !(t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') || !t.isConnected) { kb.preventDefault = true; kb.enabled = true; } }, 250);
+document.addEventListener('focusout', e => { const t = e.target as HTMLElement; if (game && t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) { const kb: any = game.input.keyboard; if (kb) { kb.preventDefault = true; kb.enabled = true; } } });
 (window as any).PH = {
   start(key: string) {
     const g = ensureGame();
