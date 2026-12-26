@@ -9,7 +9,7 @@ const BT = () => (window as any).BT;
 const CW = 13, CH = 9, CS = 96, OX = (1920 - CW * CS) / 2, OY = 160;
 type C = '.' | '#' | 'S' | 'E' | 'G';
 const DIRS: [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-const LV = [{ name: '第 1 片冰面', lo: 3, hi: 5, rock: .13 }, { name: '第 2 片冰面', lo: 6, hi: 8, rock: .14 }, { name: '第 3 片冰面', lo: 8, hi: 12, rock: .16 }];
+const LV = [{ name: '第 1 片冰面', lo: 3, hi: 5, rock: .13 }, { name: '第 2 片冰面', lo: 6, hi: 8, rock: .14 }, { name: '第 3 片冰面', lo: 8, hi: 12, rock: .16 }, { name: '第 4 片冰面', lo: 10, hi: 14, rock: .17 }, { name: '第 5 片冰面', lo: 12, hi: 16, rock: .18 }];
 // slide from (x, y) in direction d: rocks and the shore stop you before them, soft snow and the pier stop you on them
 function slide(g: C[][], x: number, y: number, d: number) { const [dx, dy] = DIRS[d]; const path: [number, number][] = []; for (;;) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= CW || ny >= CH || g[ny][nx] === '#') break; x = nx; y = ny; path.push([x, y]); if (g[y][x] === 'S' || g[y][x] === 'E') break; } return { x, y, path }; }
 function solve(g: C[][], sx: number, sy: number) { const key = (x: number, y: number) => x + ',' + y; const prev = new Map<string, [string, number] | null>([[key(sx, sy), null]]); let q: [number, number][] = [[sx, sy]];
@@ -67,7 +67,7 @@ export class IceMaze extends Phaser.Scene {
     if (s0 > 0) { this.legend(); this.loadLv(Math.min(LV.length - 1, s0)); bt.bark('接着滑第 ' + (this.n + 1) + ' 片冰面！'); return; }
     await bt.card('CHAPTER 03 · 下半段', '冰湖滑行', 'Across the Frozen Lake', 2.2); if (!bt.alive(tok)) return;
     await bt.say(['yao|冰面太滑了，一推就停不下来——只有撞到石头才会停。', 'me|那就得想好往哪推。']); if (!bt.alive(tok)) return;
-    await ruleCard('icemaze', ['按 ↑↓←→ 推一下，雪橇会一直滑，直到前面有石头（停在石头前）或者冰面边缘。', '白色的软雪堆会把雪橇接住：滑到上面就停下。', '目标是停在右上角的木码头上。一共 3 片冰面，越往后越绕。', '推错了按 Z 撤销一步，或者按 R 重来。评分：到码头 1 星；捡齐这片冰面上的全部礼物 2 星；捡齐礼物、步数还不超过「最少步数」3 星。最少步数已经算上了捡齐所有礼物。']); if (!bt.alive(tok)) return;
+    await ruleCard('icemaze', ['按 ↑↓←→ 推一下，雪橇会一直滑，直到前面有石头（停在石头前）或者冰面边缘。', '白色的软雪堆会把雪橇接住：滑到上面就停下。', '目标是停在右上角的木码头上。一共 5 片冰面，越往后越绕。', '推错了按 Z 撤销一步，或者按 R 重来。评分：到码头 1 星；捡齐这片冰面上的全部礼物 2 星；捡齐礼物、步数还不超过「最少步数」3 星。最少步数已经算上了捡齐所有礼物。']); if (!bt.alive(tok)) return;
     this.legend(); this.loadLv(0);
   }
   loadLv(n: number) { const bt = BT(); this.n = n; if (bt.sub) bt.sub.set('iceLv', n); const L = makeLevel(n); this.g = L.g; this.par = L.par; (this as any).parExit = L.parExit; this.sx = this.x = L.sx; this.sy = this.y = L.sy; this.moves = 0; this.hist = []; this.got = new Set(); this.anim = null; this.busy = false; this.pop(LV[n].name); }
@@ -96,7 +96,7 @@ export class IceMaze extends Phaser.Scene {
   async finish() {
     const bt = BT(), tok = this.tok;  if (this.giftsGot >= this.giftsTotal) bt.addAch('sledice'); bt.addAch('aries'); bt.addMem('photo');
     const total = this.stars.reduce((a, b) => a + b, 0);
-    await bt.say(['|雪橇最后一下撞上码头的木桩，稳稳停住了。', 'yao|过来了！三片冰面，一共 ' + total + ' 颗星，礼物捡了 ' + this.giftsGot + ' / ' + this.giftsTotal + '。', 'yao|你看天上——']); if (!bt.alive(tok)) return;
+    await bt.say(['|雪橇最后一下撞上码头的木桩，稳稳停住了。', 'yao|过来了！五片冰面，一共 ' + total + ' 颗星，礼物捡了 ' + this.giftsGot + ' / ' + this.giftsTotal + '。', 'yao|你看天上——']); if (!bt.alive(tok)) return;
     await bt.cg('aurora', '曼彻斯特很少能看见极光。今晚它在头顶亮了很久——白羊座在里面。'); if (!bt.alive(tok)) return;
     await bt.say(['yao|四颗星连成一个钩子……白羊座，我的星座。', '|她举起手机拍了一张。糊了，但是拍下来了。', '|湖对岸，市政厅的钟楼下灯火通明。', 'yao|是圣诞市集！Albert Square 那边还没散！', 'yao|离下一班车还早……去逛逛？', 'me|你已经在往那边走了。', 'yao|——快点跟上！']); if (!bt.alive(tok)) return;
     await bt.fade(1, .5); bt.nextCh(4);

@@ -187,8 +187,8 @@ export class Town extends Phaser.Scene {
     const bt = BT(), tok = this.tok; this.busy = true;
     await bt.say(['|老板一回头，正好看见 Dream 伸手把那只金色小鸭直接「请」出了水槽。', '|老板：喂！你们俩——', 'yao|跑！', 'me|是你作弊的！', 'yao|那也是我们一起赢的！快跑——']);
     if (!bt.alive(tok)) return; bt.addMem('ring'); bt.bond && bt.bond(3);
-    await bt.say(['|你们一头钻到隔壁糖果摊的帆布后面。摊主是个戴圣诞帽的老奶奶，看了你们一眼，什么都没问。', '|她把一大盘被撞乱的糖果推过来：「帮我把这盘理好，就当你们一直在这儿。」', 'yao|……成交。', '|（消消乐：交换相邻的两块，横竖连成 3 个一样的就消掉。每关上方有目标和步数，完成 3 关就能走。）']); if (!bt.alive(tok)) return;
-    { const r = await requireMini(this, 'match', 3); if (!bt.alive(tok)) return; await bt.say([r.score > 6000 ? 'yao|奶奶说她摆了四十年糖果摊，没见过这么快的。' : 'yao|理完了。奶奶塞给我们两颗拐杖糖。', '|门口那个老板跑过去了，没往里看。', 'yao|……走，趁现在！']); if (!bt.alive(tok)) return; }
+    await bt.say(['|你们一头钻到隔壁糖果摊的帆布后面。摊主是个戴圣诞帽的老奶奶，看了你们一眼，什么都没问。', '|她把一大盘被撞乱的糖果推过来：「帮我把这盘理好，就当你们一直在这儿。」', 'yao|……成交。', '|（消消乐：交换相邻的两块，横竖连成 3 个一样的就消掉。每关上方有目标和步数，8 关全部完成就能走。）']); if (!bt.alive(tok)) return;
+    { const r = await requireMini(this, 'match'); if (!bt.alive(tok)) return; await bt.say([r.score > 6000 ? 'yao|奶奶说她摆了四十年糖果摊，没见过这么快的。' : 'yao|理完了。奶奶塞给我们两颗拐杖糖。', '|门口那个老板跑过去了，没往里看。', 'yao|……走，趁现在！']); if (!bt.alive(tok)) return; }
     await bt.fade(1, .5); if (!bt.alive(tok)) return; bt.nextCh(2);
   }
 }

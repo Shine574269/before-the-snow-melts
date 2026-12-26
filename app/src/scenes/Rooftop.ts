@@ -13,7 +13,7 @@ interface Ob { z: number; lane: number; k: Kind; len: number; done?: boolean; me
 const PW: Record<Pw, { n: string; d: string; t: number; c: number }> = {
   magnet: { n: '雪花磁铁', d: '三条道上的金色雪花都会飞过来', t: 9, c: 0xff5a6a }, boots: { n: '弹簧靴', d: '跳得特别高，冰墙也能跳过去', t: 9, c: 0x6ad86a },
   x2: { n: '双倍雪花', d: '每片雪花算两片', t: 12, c: 0xffd23a }, fly: { n: 'Dream 的暖风', d: '手心的火把你们托起来，飞一小段', t: 5, c: 0xff9a3a }, shield: { n: '暖宝宝护盾', d: '下一次撞到东西不算数', t: 0, c: 0x6ac8ff } };
-const SECTIONS = 4, SECLEN = 420;
+const SECTIONS = 5, SECLEN = 420;
 const TIPS: Record<string, string> = { chimney: '烟囱！按 ↑ 跳过去，或者 ←→ 换到旁边的道。', sign: '低垂的招牌：跳不过去，按 ↓ 滑铲从下面钻过去。', wall: '冰墙挡住了整条道！换道，或者按 E 让 Dream 烧开它。', gap: '屋顶断开了——三条道都是空的，只能跳！' };
 
 export class Rooftop extends Phaser.Scene {

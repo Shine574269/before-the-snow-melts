@@ -127,7 +127,12 @@ export function building(sc: Phaser.Scene, key: string, w: number, h: number, st
 export function walk(spr: Phaser.GameObjects.Image, base: string, moving: boolean, t: number) { spr.setTexture(moving ? base + '_w' + (Math.floor(t * 8) % 4) : base); }
 export function autoWalk(o: any, spr: Phaser.GameObjects.Image, base: string, t: number) { const m = Math.hypot(spr.x - (o._wx ?? spr.x), spr.y - (o._wy ?? spr.y)) > .6; o._wx = spr.x; o._wy = spr.y; o._wm = m ? .12 : (o._wm || 0) - .016; walk(spr, base, o._wm > 0, t);
   // footsteps (recorded foley) for whoever you control — Dream is silent unless she's the one you're playing
-  const bt = (window as any).BT; if (m && (base !== 'tDream' || bt?.mode?.() === 'dreamside')) { const ph = Math.floor(t * 3.4); if (ph !== o._sp) { o._sp = ph; bt?.AU?.sfx('step', .7); } } }
+  const bt = (window as any).BT; if (m && (base !== 'tDream' || bt?.mode?.() === 'dreamside')) { const ph = Math.floor(t * 3.4); if (ph !== o._sp) { o._sp = ph; bt?.AU?.sfx('step', .7); } }
+  // a little life: breathing when standing, a bounce and lean when walking, snow puffs under the feet
+  if (o._bs == null) o._bs = spr.scaleX; const bs = o._bs, dx = spr.x - (o._px ?? spr.x); o._px = spr.x; o._lean = (o._lean || 0) * .85 + Phaser.Math.Clamp(dx, -6, 6) * .15;
+  if (o._wm > 0) { const st = Math.abs(Math.sin(t * 10.8)); spr.setScale(bs * (1 + st * .03), bs * (1 - st * .04 + .02)).setAngle(o._lean * .9);
+    const fp = Math.floor(t * 5.4); if (fp !== o._fp && m) { o._fp = fp; const sc = spr.scene; if (sc && sc.add) { const pu = sc.add.ellipse(spr.x + (fp % 2 ? 8 : -8), spr.y - 2, 22, 8, 0xffffff, .55).setDepth(spr.depth - 1); sc.tweens.add({ targets: pu, scaleX: 1.8, scaleY: 1.4, alpha: 0, duration: 520, onComplete: () => pu.destroy() }); } } }
+  else spr.setScale(bs, bs * (1 + Math.sin(t * 2.6 + (base === 'tDream' ? 1.3 : 0)) * .012)).setAngle(o._lean * .6); }
 
 // low-poly holiday props (Kenney Holiday Kit, rendered to sprites) with a soft contact shadow
 export function prop(sc: Phaser.Scene, key: string, x: number, y: number, scale = .8, solid?: { x: number; y: number; w: number; h: number }[]) {

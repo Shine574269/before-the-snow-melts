@@ -110,7 +110,7 @@ export class Survival extends Phaser.Scene {
   }
   async loot(s: any) {
     const bt = BT(), tok = this.tok; s.done = true; bt.AU.sfx('pickup', .6);
-    if (!this.linked) { this.linked = true; this.busy = true; await bt.say(['|店里的货架被风吹倒了，东西全混在一起。', 'me|……灯油肯定在里面。先把一样的两两理出来。', '|（连连看：两个一样的图案，路线最多拐两个弯就能连掉。越快分越高，完成 3 关就能找到东西。）']); if (!bt.alive(tok)) return; await requireMini(this, 'link', 3); if (!bt.alive(tok)) return; this.busy = false; } if (s.sign) s.sign.setText('✓ 搜过了').setColor('#9aa8c8'); this.searched = (this.searched || 0) + 1;
+    if (!this.linked) { this.linked = true; this.busy = true; await bt.say(['|店里的货架被风吹倒了，东西全混在一起。', 'me|……灯油肯定在里面。先把一样的两两理出来。', '|（连连看：两个一样的图案，路线最多拐两个弯就能连掉。越快分越高，完成 6 轮就能找到东西。）']); if (!bt.alive(tok)) return; await requireMini(this, 'link'); if (!bt.alive(tok)) return; this.busy = false; } if (s.sign) s.sign.setText('✓ 搜过了').setColor('#9aa8c8'); this.searched = (this.searched || 0) + 1;
     { const M = this.mat; const got: string[] = []; const keys = ['wood', 'cloth', 'oil']; const sure = keys[Phaser.Math.Between(0, 2)]; for (const k of keys) if (k === sure || Math.random() < .55) { const n = 1 + (Math.random() < .35 ? 1 : 0); M[k] += n; got.push({ wood: '木条', cloth: '布', oil: '油' }[k] + ' +' + n); }
       this.time.delayedCall(1200, () => bt.UI.toast('材料（第 ' + this.searched + ' / ' + this.shopTot + ' 家）', got.join(' · ') + '（按 V 制作火把、暖宝宝、灯油瓶）')); }
     if (this.searched >= this.shopTot) { bt.addAch && bt.addAch('scavenger'); this.time.delayedCall(2400, () => bt.UI.toast('搜遍了全部小店', '本章挑战完成')); }

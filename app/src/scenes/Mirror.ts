@@ -2,9 +2,9 @@
 // Layers: sync · mirrored · take turns · frictionless gravity with portals · a time echo of yourself.
 import Phaser from 'phaser';
 import ALL_LEVELS from '../mirror_levels.json';
-// four layers keep the chapter short: sync, take turns, ice & fire, echo
-const LSUF: Record<string, string> = { '同步': '同步', '交替': '交替', '冰与火': '冰与火', '回声': '回声' };
-const KEEP = [0, 2, 4, 5]; const LNUM = ['第一层', '第二层', '第三层', '第四层'];
+const LSUF: Record<string, string> = { '同步': '同步', '镜像': '镜像', '交替': '交替', '重力': '重力', '冰与火': '冰与火', '回声': '回声', '同步进阶': '同步 · 进阶', '镜像进阶': '镜像 · 进阶', '重力进阶': '重力 · 进阶' };
+// nine layers, easy to hard: sync, mirror, take turns, sync+, slide, mirror+, ice & fire, slide+, echo (every layer checked solvable by a search)
+const KEEP = [0, 1, 2, 6, 3, 7, 4, 8, 5]; const LNUM = ['第一层', '第二层', '第三层', '第四层', '第五层', '第六层', '第七层', '第八层', '第九层'];
 const LEVELS = KEEP.map((i, j) => ({ ...(ALL_LEVELS as any)[i], name: LNUM[j] + ' · ' + (LSUF[String((ALL_LEVELS as any)[i].name).split(' · ')[1]] || '') }));
 import { makeTownTextures } from '../townArt';
 
@@ -18,7 +18,10 @@ const LINES = [
   ['yao|这一层可以分开行动了——按空格切换你控制谁。', 'yao|你那边的机关开我这边的门，我这边的机关开你那边的门。分布式协作。'],
   ['yao|地板没有摩擦了……一动就停不下来。', 'yao|紫色的门是空间折叠，进去会从另一扇出来。', 'yao|想清楚再动——一旦启动，系统就停不下来。'],
   ['yao|这一层……镜子两边的地面不一样。你那边有冰墙，我这边是水。', 'yao|你的冰能把我这边的水冻成路，我的火能把你那边的冰墙烧开。', 'yao|可是火也会把冰路烧回水——顺序很重要。按空格切换控制。'],
-  ['yao|最后一层。你那边两块、我这边一块，三块橙色机关要同时踩住，中间的门才会开。', 'yao|可你一个人只能踩一块……', 'yao|……有办法。按 E 开始录你的动作，走到一块机关上，再按 E——时间倒回，「过去的你」会把那段路再走一遍，然后一直站在那块机关上。', 'yao|然后你去踩另一块，我站我那块。屏幕下面会一步一步告诉你。'],
+  ['yao|最后一层。你那边两块、我这边一块，三块橙色机关要同时踩住，中间的门才会开。', 'yao|可你一个人只能踩一块……', 'yao|……有办法。按 E 开始录你的动作，走到一块机关上，再按 E——时间倒回，「过去的你」会把那段路再走一遍，然后一直站在那块机关上。', 'yao|然后你去踩另一块，我站我那块。屏幕下面会一步一步告诉你。'],,
+  ['yao|又是一起走。但这次的路长多了。', 'yao|别急着冲——让一个人先撞墙停住，另一个才能错开。'],
+  ['yao|镜子又反过来了，而且比刚才那层绕得多。', 'yao|x 变成 -x……我在心里画坐标系呢，你也画一个。'],
+  ['yao|又没摩擦了，还多了一对传送门。', 'yao|每一步都会滑到底。先在脑子里推三步，再动手。']
 ];
 
 export class Mirror extends Phaser.Scene {
@@ -95,7 +98,7 @@ export class Mirror extends Phaser.Scene {
     if (this.at(this.p, this.find(this.gl, 'G')) && this.at(this.d, this.find(this.gr, 'G'))) {
       this.busy = true; bt.AU.sfx('perfect'); this.cameras.main.flash(400, 255, 240, 200); bt.bond(2);
       await new Promise(r => this.time.delayedCall(700, r)); if (!bt.alive(tok)) return;
-      const praise = ['可以啊，有点东西。', '完美同步！', '我们配合得越来越好了。', '……这都能想到？', '冰和火，顺序对了就都是路。', '过去的你，现在的你，还有我。'];
+      const praise = ['可以啊，有点东西。', '完美同步！', '我们配合得越来越好了。', '……这都能想到？', '冰和火，顺序对了就都是路。', '过去的你，现在的你，还有我。', '长路也是一步一步错开的。', '反着走也能走到一起。', '滑到底，刚好停在对的地方。'];
       await bt.say(['yao|' + praise[KEEP[this.lv]] + '（' + this.moves + ' 步）']); if (!bt.alive(tok)) return;
       if (this.lv < (LEVELS as any).length - 1) this.loadLayer(this.lv + 1); else this.finish();
     }

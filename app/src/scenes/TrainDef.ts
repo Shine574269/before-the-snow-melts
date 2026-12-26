@@ -14,7 +14,8 @@ interface Blast { c: number; r: number; t: number }
 const CARS = [
   { name: '第 1 节车厢 · 熟悉一下', foes: ['wraith', 'wraith', 'wraith'], ice: .45, tip: '放下雪球炸弹就走开！十字范围里的冰块和雪魇都会被炸到——你自己也会。' },
   { name: '第 2 节车厢 · 有快的', foes: ['wraith', 'wraith', 'fast', 'fast'], ice: .55, tip: '亮蓝色的雪魇跑得快，还会追你。把炸弹放在它要经过的路口，等它自己走进去。' },
-  { name: '第 3 节车厢 · 首领', foes: ['wraith', 'armor', 'fast', 'boss'], ice: .5, tip: '戴冰甲的要炸两次；大的那个是首领，要炸三次。炸完它的空隙赶紧躲开！' },
+  { name: '第 3 节车厢 · 冰甲阵', foes: ['armor', 'armor', 'fast', 'fast', 'wraith'], ice: .55, tip: '这节全是硬骨头：冰甲要炸两次，快的会追你。先炸开退路再放炸弹。' },
+  { name: '第 4 节车厢 · 首领', foes: ['wraith', 'armor', 'fast', 'boss'], ice: .5, tip: '戴冰甲的要炸两次；大的那个是首领，要炸三次。炸完它的空隙赶紧躲开！' },
 ];
 const PU = ['bomb', 'fire', 'boot'] as const;
 
@@ -45,9 +46,9 @@ export class TrainDef extends Phaser.Scene {
   async intro() {
     const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('CHAPTER 05', '列车上的雪球泡泡堂', 'Snowball Bombers on the Christmas Train', 2.6); if (!bt.alive(tok)) return;
-    await bt.say(['|你们穿过停摆的城市，在 Castlefield 的高架桥下跳上了一列货运列车。', '|三节车厢里装着今晚要送去 Piccadilly 的圣诞礼物——可是雪魇已经钻进去了，还把礼物冻进了冰块里。', 'yao|它们怕冷又怕火。你的雪球一炸，它们就冻住碎掉。', 'yao|我在车厢门口帮你。冰块太多堵住路了就按 E，我把你身边的冰块全融了。', 'me|一节一节清过去。']);
+    await bt.say(['|你们穿过停摆的城市，在 Castlefield 的高架桥下跳上了一列货运列车。', '|四节车厢里装着今晚要送去 Piccadilly 的圣诞礼物——可是雪魇已经钻进去了，还把礼物冻进了冰块里。', 'yao|它们怕冷又怕火。你的雪球一炸，它们就冻住碎掉。', 'yao|我在车厢门口帮你。冰块太多堵住路了就按 E，我把你身边的冰块全融了。', 'me|一节一节清过去。']);
     if (!bt.alive(tok)) return;
-    await ruleCard('trainbomb', ['按 J 或空格，在脚下放一颗雪球炸弹。2 秒后它会往上下左右炸开（十字形）。', '十字范围里的冰块会碎、雪魇会被冻碎——你自己站在里面也会掉一颗心。放完马上躲到旁边的格子里。', '每节车厢有 3 份礼物，藏在发光的冰块里：炸开后走上去捡，每份 +150 分、回 1 颗心；一节的 3 份全捡到，心回满、Dream 的融冰马上能再用；三节 9 份全找回有成就。', '别的冰块里可能有道具：雪球 = 多放一颗炸弹 · 火苗 = 炸得更远 · 靴子 = 跑得更快。', '一节车厢的雪魇全部清掉，右边的门就会打开，走过去进下一节。三颗心用完就重来这一节。', '浅蓝色的方块是冰块，和墙一样走不过去：用炸弹炸开，或者按 E 让 Dream 融掉你身边一圈的冰块（要等一会儿才能再用）。']); if (!bt.alive(tok)) return;
+    await ruleCard('trainbomb', ['按 J 或空格，在脚下放一颗雪球炸弹。2 秒后它会往上下左右炸开（十字形）。', '十字范围里的冰块会碎、雪魇会被冻碎——你自己站在里面也会掉一颗心。放完马上躲到旁边的格子里。', '每节车厢有 3 份礼物，藏在发光的冰块里：炸开后走上去捡，每份 +150 分、回 1 颗心；一节的 3 份全捡到，心回满、Dream 的融冰马上能再用；四节 12 份全找回有成就。', '别的冰块里可能有道具：雪球 = 多放一颗炸弹 · 火苗 = 炸得更远 · 靴子 = 跑得更快。', '一节车厢的雪魇全部清掉，右边的门就会打开，走过去进下一节。三颗心用完就重来这一节。', '浅蓝色的方块是冰块，和墙一样走不过去：用炸弹炸开，或者按 E 让 Dream 融掉你身边一圈的冰块（要等一会儿才能再用）。']); if (!bt.alive(tok)) return;
     if ((bt.G.cho || {}).wish === 2) { this.p.maxB = 2; await bt.say(['me|我刚才查过这趟车的货单——中间那节有一箱备用的雪球。', 'yao|……你烟花底下问我飞机怎么办，原来是真的在想这些。', '|【你的选择】开局就能同时放 2 颗炸弹']); if (!bt.alive(tok)) return; }
     { const c0 = bt.sub ? (bt.sub.get('car') | 0) : 0; this.car = Math.min(2, c0); if (c0 > 0) bt.bark('从第 ' + (c0 + 1) + ' 节车厢接着来！'); }
     this.loadCar();
@@ -142,9 +143,9 @@ export class TrainDef extends Phaser.Scene {
   }
   async nextCar() {
     const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('perfect', .6);
-    if (this.car < 2) {
-      if (this.car === 0) { await bt.say(['|车厢连接处的门上趴着一个旧式的列车员机器人，眼睛是两个小灯泡。', '|机器人：「哔——通过本门需回答问题。题型：脑筋急转弯。」', 'yao|……这辆车是谁设计的。', '|（脑筋急转弯：选一个答案，答得越快分越高。别想太正经。）']); if (!bt.alive(tok)) return; await requireMini(this, 'riddle', 2); if (!bt.alive(tok)) return; await bt.say(['|机器人：「哔。答对的人类可以通过。答错的人类……也可以通过。」', 'yao|那问这个干嘛！']); if (!bt.alive(tok)) return; }
-      if (this.car === 1) { await bt.say(['|下一道门上，又是那个机器人。它换了一副眼镜。', '|机器人：「哔——第二道门。题型：小学奥数。」', 'me|它是不是升级了。', 'yao|鸡兔同笼！我小学被这个折磨了三年。', '|（圣诞奥数：四选一，答完会讲解，答得越快分越高。）']); if (!bt.alive(tok)) return; await requireMini(this, 'math', 2); if (!bt.alive(tok)) return; await bt.say(['|机器人：「哔。您的数学老师会为您骄傲。」', 'yao|……我的数学老师从来没为我骄傲过。']); if (!bt.alive(tok)) return; }
+    if (this.car < CARS.length - 1) {
+      if (this.car === 0) { await bt.say(['|车厢连接处的门上趴着一个旧式的列车员机器人，眼睛是两个小灯泡。', '|机器人：「哔——通过本门需回答问题。题型：脑筋急转弯。」', 'yao|……这辆车是谁设计的。', '|（脑筋急转弯：选一个答案，答得越快分越高。别想太正经。）']); if (!bt.alive(tok)) return; await requireMini(this, 'riddle'); if (!bt.alive(tok)) return; await bt.say(['|机器人：「哔。答对的人类可以通过。答错的人类……也可以通过。」', 'yao|那问这个干嘛！']); if (!bt.alive(tok)) return; }
+      if (this.car === 1) { await bt.say(['|下一道门上，又是那个机器人。它换了一副眼镜。', '|机器人：「哔——第二道门。题型：小学奥数。」', 'me|它是不是升级了。', 'yao|鸡兔同笼！我小学被这个折磨了三年。', '|（圣诞奥数：四选一，答完会讲解，答得越快分越高。）']); if (!bt.alive(tok)) return; await requireMini(this, 'math'); if (!bt.alive(tok)) return; await bt.say(['|机器人：「哔。您的数学老师会为您骄傲。」', 'yao|……我的数学老师从来没为我骄傲过。']); if (!bt.alive(tok)) return; }
       await bt.fade(1, .3); if (!bt.alive(tok)) return; this.car++; this.loadCar(); await bt.fade(0, .3); return; }
     this.win();
   }
@@ -170,8 +171,8 @@ export class TrainDef extends Phaser.Scene {
     return null;
   }
   async win() {
-    const bt = BT(), tok = this.tok; if (bt.giveItem && !(bt.hasItem && bt.hasItem('steady'))) bt.giveItem('steady'); this.done = true; this.busy = true; this.cameras.main.flash(500, 255, 240, 220); bt.bond(5); if (this.giftN >= 9) bt.addAch('steamturret');
-    await bt.say(['|首领碎掉的地方，叮当一声掉下一枚黄铜齿轮。上面刻着一只蜜蜂——曼彻斯特的标志。', 'yao|这是……钟楼里的零件？它们是从钟里出来的。', (this.giftN >= 9 ? 'yao|九份礼物，一份不落。Piccadilly 那边的小朋友，明天早上都能拆到了。' : this.giftN ? 'yao|礼物找回来 ' + this.giftN + ' 份，送到 Piccadilly 能让 ' + this.giftN + ' 个小朋友开心一早上。' : 'yao|礼物一份都没捡到？……算了，人没事就好。'), 'yao|列车马上就要过运河上的那座桥了，过了桥就是——']); if (!bt.alive(tok)) return; bt.addClue('gear');
+    const bt = BT(), tok = this.tok; if (bt.giveItem && !(bt.hasItem && bt.hasItem('steady'))) bt.giveItem('steady'); this.done = true; this.busy = true; this.cameras.main.flash(500, 255, 240, 220); bt.bond(5); if (this.giftN >= 12) bt.addAch('steamturret');
+    await bt.say(['|首领碎掉的地方，叮当一声掉下一枚黄铜齿轮。上面刻着一只蜜蜂——曼彻斯特的标志。', 'yao|这是……钟楼里的零件？它们是从钟里出来的。', (this.giftN >= 12 ? 'yao|十二份礼物，一份不落。Piccadilly 那边的小朋友，明天早上都能拆到了。' : this.giftN ? 'yao|礼物找回来 ' + this.giftN + ' 份，送到 Piccadilly 能让 ' + this.giftN + ' 个小朋友开心一早上。' : 'yao|礼物一份都没捡到？……算了，人没事就好。'), 'yao|列车马上就要过运河上的那座桥了，过了桥就是——']); if (!bt.alive(tok)) return; bt.addClue('gear');
     bt.AU.sfx('rumble'); this.cameras.main.shake(1200, .02); await bt.say(['yao|……那是什么声音？', '|山坡上的积雪整片滑了下来，直直冲向桥面。', 'me|Dream！抓紧——']); if (!bt.alive(tok)) return;
     await bt.fade(1, .4, '#f4f8ff'); bt.nextCh(6);
   }
