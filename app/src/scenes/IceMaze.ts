@@ -91,7 +91,7 @@ export class IceMaze extends Phaser.Scene {
     const gifts = this.g.flat().filter(c => c === 'G').length; this.giftsTotal += gifts; this.giftsGot += this.got.size; bt.coins(st * 4 + this.got.size * 3); bt.AU.sfx('perfect', .6);
     this.pop(LV[this.n].name + ' ' + '★'.repeat(st) + '☆'.repeat(3 - st) + '\n' + this.moves + ' 步（捡齐礼物最少 ' + this.par + ' 步）' + (allG ? '' : '\n礼物没捡齐，只有 1 颗星'), '#9affb0');
     await new Promise(r => this.time.delayedCall(1700, r)); if (!bt.alive(tok)) return;
-    if (this.n === 1) await bt.say(['yao|……等等，你抬头看。', '|天上有一道淡淡的绿光，在云缝里一闪一闪。', 'yao|极光？曼彻斯特怎么会有极光……先过湖，等会儿好好看！']); if (!bt.alive(tok)) return;
+    if (this.n === 1) await bt.say(['yao|……等等，你抬头看。', '|天上有一道淡淡的绿光，在云缝里一闪一闪。', 'yao|极光？曼彻斯特平时根本看不到——要碰上特别大的太阳风暴才行，几年都不一定有一次。', 'yao|……今晚连时间都不对劲，多一道极光好像也不奇怪了。先过湖，等会儿好好看！']); if (!bt.alive(tok)) return;
     if (this.n < LV.length - 1) { this.loadLv(this.n + 1); return; } this.finish(); }
   async finish() {
     const bt = BT(), tok = this.tok;  if (this.giftsGot >= this.giftsTotal) bt.addAch('sledice'); bt.addAch('aries'); bt.addMem('photo');
