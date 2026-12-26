@@ -17,6 +17,7 @@ export class Dawn extends Phaser.Scene {
     for (let i = 0; i < 70; i++) this.flakes.push({ x: Math.random() * W, y: Math.random() * H, z: Math.random() });
     bt.AU.play('ending', 2); bt.AU.wind(.04); this.run();
   }
+  arcade(k: string) { (window as any).__noClock = true; return new Promise(res => { this.game.events.once('arcade-done', res); this.scene.pause(); this.scene.launch('Arcade', { from: 'Dawn', only: k }); this.scene.bringToTop('Arcade'); }).then((r: any) => { (window as any).__noClock = false; const bt = BT(); bt.AU.play('farewell', 2); bt.keyLegend && bt.keyLegend('<b>E</b> 翻看相册'); return r; }); }
   overlay(key: string) { return new Promise(res => { this.game.events.once('overlay-done', res); this.scene.pause(); this.scene.launch(key, { from: 'Dawn', story: true }); this.scene.bringToTop(key); }).then(r => { const bt = BT(); bt.keyLegend && bt.keyLegend('<b>E</b> 翻看相册'); return r; }); }
   wait(s: number) { return new Promise(r => this.time.delayedCall(s * 1000, r)); }
   async run() {
@@ -36,6 +37,10 @@ export class Dawn extends Phaser.Scene {
     await bt.openAlbum(); if (!ok()) return;
     await bt.say(['yao|……原来才过去了几个小时。']); if (!ok()) return;
     if ((bt.G.mem || []).includes('soup')) { await bt.say(['yao|对了，还有这个。', '|她从背包里拿出保温杯，倒了两小杯。还是温的。', 'yao|……咦？怎么只剩甜味了？', 'me|其他味道，路上都尝过了吧。']); if (!ok()) return; }
+    // one last game while the train is still twenty minutes away
+    await bt.say(['|离发车还有二十分钟。', '|候车厅角落的长椅上，两个穿着雪人和驯鹿玩偶服的人在打牌——圣诞市集刚下班的吉祥物。', 'yao|……是碰碰车场上那两个！', '|驯鹿抬头：「哟，撞我们的那对。三缺一……不对，二缺二。来不来？」', 'yao|来！我们一队。', 'me|你会打？', 'yao|对家打牌，13 墩拿 7 墩就赢。我看你出牌，你看我出牌——今晚我们不是一直这样吗。']); if (!ok()) return;
+    { const r: any = await this.arcade('cards'); if (!ok()) return; if (bt.G.run && r && r.score) bt.G.run.pts = (bt.G.run.pts || 0) + r.score;
+      await bt.say(r && r.score >= 700 ? ['|雪人把头套摘下来，叹了口气：「你们俩是不是串通好了。」', 'yao|没有。我们就是知道对方要出什么。', 'me|……一晚上练出来的。'] : ['|驯鹿笑得鹿角直晃：「下次再来！」', 'yao|输了。不过最后那一墩，你接得真好。', 'me|是你牌出得好。']); if (!ok()) return; }
     await bt.say(['yao|那边有一台老式拍照机！最后拍一张吧。', 'me|现在？', 'yao|就现在。三、二——']); if (!ok()) return;
     for (let i = 0; i < 4; i++) { bt.AU.sfx('photo'); this.flash = 1; await this.wait(.7); } if (!ok()) return; bt.addMem('booth');
     { const ch = bt.G.cho || {}, m = ch.meet ?? 0;

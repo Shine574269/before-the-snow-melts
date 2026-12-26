@@ -24,7 +24,7 @@ export class Festival extends Phaser.Scene {
     this.clockHand = this.add.rectangle(1600, 40, 8, 64, 0x2a1a10).setOrigin(.5, 1).setDepth(563);
     // market & stations
     const st = (k: string, x: number, y: number, id: string, label: string) => { this.add.image(x, y, k).setOrigin(.5, 1).setDepth(y); this.solid.push({ x: x - 120, y: y - 110, w: 240, h: 100 }); this.spots.push({ id, x, y: y + 50, label }); this.add.text(x, y - 290, label, { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '34px', color: '#ffffff', backgroundColor: '#d8303acc', padding: { x: 14, y: 6 } }).setOrigin(.5).setDepth(y + 1); };
-    st('stGift', 700, 960, 'snow', '雪球对决'); st('stFood', 1300, 1000, 'cook', '合作厨房'); st('stShoot', 2500, 960, 'music', '广场音乐会'); st('stGift', 2950, 1300, 'arcade', '圣诞游戏厅 · 选玩'); st('stShoot', 760, 1520, 'dance', '舞台 · 手势舞');
+    st('stGift', 700, 960, 'snow', '雪球对决'); st('stFood', 1300, 1000, 'cook', '合作厨房'); st('stShoot', 2500, 960, 'music', '广场音乐会'); st('stGift', 2950, 1300, 'arcade', '圣诞游戏厅 · 选玩'); st('stShoot', 760, 1520, 'dance', '舞台 · 手势舞'); st('stGift', 2350, 1520, 'bump', '碰碰车');
     this.add.image(1900, 1100, 'tXmas').setOrigin(.5, 1).setDepth(1100).setScale(1.3); this.solid.push({ x: 1760, y: 980, w: 280, h: 120 }); this.spots.push({ id: 'lock', x: 2020, y: 1150, label: '树下的密码礼物盒' });
     this.add.rectangle(2060, 1120, 60, 50, 0xd8303a).setDepth(1121); this.add.rectangle(2060, 1120, 12, 50, 0xffd23a).setDepth(1122);
     for (const [k, x, y, sc] of [['hGiftA', 1790, 1120, .6], ['hGiftB', 1950, 1135, .55], ['hReindeer', 2300, 1240, .8], ['hSnowman', 520, 1250, .85], ['hSnowman2', 2840, 1300, .85], ['hNut', 960, 900, .7], ['hNut', 2240, 900, .7], ['hBench', 1150, 1350, .65], ['hBench', 2050, 1380, .65], ['hLamp', 400, 900, .9], ['hLamp', 2800, 900, .9], ['hGinger', 1440, 1030, .45]] as [string, number, number, number][]) prop(this, k, x, y, sc, this.solid);
@@ -38,8 +38,8 @@ export class Festival extends Phaser.Scene {
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,J,K,L,Q,SPACE,ENTER,ONE,TWO,THREE,R', false);
     const sty = { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#2a2a5a', backgroundColor: '#ffffffd8', padding: { x: 16, y: 10 } };
     this.obj = this.add.text(40, 40, '', sty).setScrollFactor(0).setDepth(9000).setVisible(false); this.prompt = this.add.text(960, 980, '', { ...sty, color: '#ffffff', backgroundColor: '#2a2a5ad8' }).setOrigin(.5).setScrollFactor(0).setDepth(9000).setVisible(false);
-    this.input.keyboard!.on('keydown', (e: KeyboardEvent) => { if (!this.lockOn) return; if (/^(Digit|Numpad)\d$/.test(e.code)) this.digit(e.code.slice(-1)); });
-    this.digit = (dg: string) => { if (!this.lockOn) return; { this.code += dg; BT().AU.sfx('blip', 700 + this.code.length * 100); if (this.code.length === 4) this.tryCode(); this.prompt.setText('🔒  ' + (this.code + '····').slice(0, 4).split('').join(' ') + '   （数字键输入 · E 放弃）'); } };
+    this.input.keyboard!.on('keydown', (e: KeyboardEvent) => { if (!this.lockOn) return; if (/^(Digit|Numpad)\d$/.test(e.code)) this.digit(e.code.slice(-1)); else if (e.code === 'Backspace') this.backspace(); });
+    this.digit = (dg: string) => { if (!this.lockOn) return; { if (this.code.length >= 4) return; this.code += dg; BT().AU.sfx('blip', 700 + this.code.length * 100); this.refreshPad(); if (this.code.length === 4) this.time.delayedCall(250, () => this.tryCode()); } };
     { const n = (this as any).night = new Night(this, 'snow'); for (const [x, y] of [[700, 820], [1300, 860], [2500, 820]]) n.add(x, y, 380, 0xffb868, .4); n.add(1900, 800, 560, 0xffc870, .3); n.add(1840, 640, 180, 0xff5a7a, 1); n.add(1960, 760, 180, 0x5ac8ff, 1);
       for (let x = 860; x < 2380; x += 110) for (const y of [330, 450]) if ((x + y) % 3) n.add(x, y, 70, 0xffc070, .3); n.add(1600, 40, 220, 0xfff0c0, 0); n.add(1600, 1580, 300, 0xffb060, .5);
       this.bulbs.forEach((b, i) => { if (i % 6 === 0) n.add(b.x, b.y, 120, [0xff4a5a, 0xffd23a, 0x3ac8ff, 0x9aff7a][i % 4], .8); }); }
@@ -52,7 +52,7 @@ export class Festival extends Phaser.Scene {
     if (!bt.alive(tok)) return; this.busy = false; this.setObj();
   }
   legend() { const b = BT(); b.keyLegend && b.keyLegend('<b>↑↓←→</b> 走 · <b>E</b> 互动 · 小游戏按键看屏幕上方说明'); (window as any).__noClock = false; b.AU && b.AU.play('fest', 1); this.setObj(); }
-  setObj() { const n = ['snow', 'cook', 'music', 'dance'].filter(k => this.done[k]).length; this.obj.setVisible(true); { const a = Math.min(3, ((BT().G.arcadeP) || []).length); this.obj.setText((n < 4 ? `◆ 庆典项目 ${n}/4：雪球对决 · 合作厨房 · 广场音乐会 · 舞台手势舞` : '◆ 去广场南边的烟花台') + `\n◇ 圣诞游戏厅 ${a}/3（可以跳过：会少一件纪念品和挑战分）`); } const lit = .2 + n * .2; this.bulbs.forEach(l => l.setAlpha(lit)); this.crowd.forEach((c, i) => c.setAlpha(i < n * 7 ? 1 : 0)); }
+  setObj() { const n = ['snow', 'cook', 'music', 'dance', 'bump'].filter(k => this.done[k]).length; this.obj.setVisible(true); { const a = Math.min(3, ((BT().G.arcadeP) || []).length); this.obj.setText((n < 5 ? `◆ 庆典项目 ${n}/5：雪球对决 · 合作厨房 · 广场音乐会 · 舞台手势舞 · 碰碰车` : '◆ 去广场南边的烟花台') + `\n◇ 圣诞游戏厅 ${a}/3（可以跳过：会少一件纪念品和挑战分）`); } const lit = .2 + n * .16; this.bulbs.forEach(l => l.setAlpha(lit)); this.crowd.forEach((c, i) => c.setAlpha(i < n * 6 ? 1 : 0)); }
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
   update(_t: number, dms: number) {
     const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .05); if (bt.paused()) return;
@@ -65,7 +65,15 @@ export class Festival extends Phaser.Scene {
     { const t = this.time.now / 1000; autoWalk(this.p, this.p.spr, BT().G.gender === 'f' ? 'tMeF' : 'tMe', t); autoWalk(this.d, this.d.spr, 'tDream', t); }
     if (!busy && !this.lockOn) this.interact();
     // on-screen keypad for the gift-box lock (number keys alone left phones with no way to type)
-    if (this.lockOn && !this.pad) { const c = this.pad = this.add.container(0, 0).setScrollFactor(0).setDepth(9500); c.add(this.add.rectangle(1500, 620, 420, 560, 0x0c1734, .94).setStrokeStyle(4, 0xffd47a)); for (let i = 0; i < 10; i++) { const n = i === 9 ? 0 : i + 1, x = 1380 + (i === 9 ? 1 : i % 3) * 120, y = 440 + (i === 9 ? 3 : Math.floor(i / 3)) * 120; const b = this.add.text(x, y, String(n), { fontFamily: '"Fredoka",sans-serif', fontSize: '48px', color: '#ffffff', backgroundColor: '#22314e', padding: { x: 30, y: 14 } }).setOrigin(.5).setInteractive({ useHandCursor: true }); b.on('pointerdown', () => this.digit(String(n))); c.add(b); } }
+    if (this.lockOn && !this.pad) { const c = this.pad = this.add.container(0, 0).setDepth(9500); const F = (sz: number, col = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: sz + 'px', color: col });
+      c.add(this.add.rectangle(1500, 560, 520, 860, 0x0c1734, .95).setStrokeStyle(4, 0xffd47a)); c.add(this.add.text(1500, 170, '四位数密码锁', F(30, '#ffe7b0')).setOrigin(.5));
+      const disp = this.add.text(1500, 232, '', F(46, '#9affb0')).setOrigin(.5); c.add(disp);
+      const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '💡'];
+      keys.forEach((n, i) => { const x = 1380 + (i % 3) * 120, y = 330 + Math.floor(i / 3) * 104; const r = this.add.rectangle(x, y, 100, 86, n === '💡' ? 0x5a4a1a : n === '⌫' ? 0x3a2a3a : 0x22314e).setStrokeStyle(2, 0x5a6a9a).setInteractive({ useHandCursor: true }); const t = this.add.text(x, y, n, F(n.length > 1 ? 36 : 46)).setOrigin(.5);
+        r.on('pointerover', () => r.setFillStyle(0x34508a)); r.on('pointerout', () => r.setFillStyle(n === '💡' ? 0x5a4a1a : n === '⌫' ? 0x3a2a3a : 0x22314e)); r.on('pointerdown', () => n === '⌫' ? this.backspace() : n === '💡' ? this.moreHint() : this.digit(n)); c.add([r, t]); });
+      const hint = this.add.text(1500, 860, '', { ...F(22, '#ffe7b0'), align: 'center', wordWrap: { width: 460, useAdvancedWrap: true }, lineSpacing: 6 }).setOrigin(.5, 0); c.add(hint);
+      c.add(this.add.text(1500, 960, '点按钮或按数字键 · ⌫ 删除 · 💡 再给一点提示 · E 放弃', F(18, '#9aa8c8')).setOrigin(.5));
+      (this as any).padDisp = disp; (this as any).padHint = hint; c.setScrollFactor(0); c.list.forEach((o: any) => o.setScrollFactor(0)); /* children need it too, or their click areas follow the camera */ this.refreshPad(); }
     if (!this.lockOn && this.pad) { this.pad.destroy(); this.pad = null; }
     if (this.lockOn && (Phaser.Input.Keyboard.JustDown(this.keys.E) || this.edge('act'))) { this.lockOn = false; this.prompt.setVisible(false); bt.bark('想不出来就算啦。'); }
   }
@@ -78,18 +86,19 @@ export class Festival extends Phaser.Scene {
   }
   interact() {
     const p = this.p; const s = this.spots.find(q => (Math.hypot(q.x - p.x, q.y - p.y) < 140 || Math.hypot(q.x - p.x, q.y - 240 - p.y) < 150 || (Math.abs(q.x - p.x) < 170 && Math.abs(q.y - 120 - p.y) < 150)) && !(this.done[q.id] && q.id !== 'fire' && q.id !== 'arcade'));
-    const firelock = s?.id === 'fire' && ['snow', 'cook', 'music', 'dance'].some(k => !this.done[k]);
+    const firelock = s?.id === 'fire' && ['snow', 'cook', 'music', 'dance', 'bump'].some(k => !this.done[k]);
     this.prompt.setVisible(!!s).setText(s ? (firelock ? '烟花台 · 先把四个庆典项目都玩一遍' : s.label + '  ·  E') : '');
     if (s && !firelock && (Phaser.Input.Keyboard.JustDown(this.keys.E) || this.edge('act'))) this.start(s.id);
   }
   async start(id: string) {
     const bt = BT(), tok = this.tok; this.prompt.setVisible(false); this.busy = true; const g = bt.G.gender;
     if (id === 'snow') { await bt.say(['yao|三局两胜。输了的人请赢的人喝热可可！', 'me|我可是在 lab 里扔过纸团的人。', 'yao|那正好，我在 lab 里躲过纸团。']); if (!bt.alive(tok)) return; this.mg = new Snowball(this, g, r => this.finish('snow', r)); }
-    if (id === 'cook') { await bt.say(['yao|热食摊老板腰闪了，问我们能不能顶一会儿。', 'yao|你跑来跑去，我听你指挥——按 1 我切菜，2 我看锅，3 我洗碗。', 'me|收钱谁来？', 'yao|收钱是最需要智商的，当然是我。']); if (!bt.alive(tok)) return; this.mg = new Kitchen(this, g, r => this.finish('cook', r)); }
+    if (id === 'cook') { await bt.say(['yao|热食摊老板腰闪了，问我们能不能顶一会儿。', 'yao|你跑来跑去，我是你的帮厨。按 1 我备菜——要切的肉和菜我自己去拿、切好、下锅；按 2 我看锅，熟了帮你盛好；按 3 我洗盘子、补货。', 'yao|我头上会写着我在干嘛，干完一件会跟你说。', 'me|收钱谁来？', 'yao|收钱是最需要智商的，当然是我。']); if (!bt.alive(tok)) return; this.mg = new Kitchen(this, g, r => this.finish('cook', r)); }
     if (id === 'music') { await bt.say(['yao|乐队键盘手没来……我会弹一点。你呢？', 'me|我会按键盘——D F J K 那种。', 'yao|够了。你弹旋律，我来和声。']); if (!bt.alive(tok)) return; this.mg = new Concert(this, r => this.finish('music', r)); }
     if (id === 'lock') { await bt.say(['|圣诞树下压着一个系红丝带的礼物盒，挂着一把四位数的密码锁。', '|标签上写着：「给猜得出密码的人。提示：不是今天。」字迹……有点眼熟。', 'yao|别看我。我什么都不知道。']); if (!bt.alive(tok)) return; this.lockOn = true; this.code = ''; this.prompt.setVisible(true).setText('🔒  · · · ·   （数字键输入 · E 放弃）'); this.busy = false; return; }
     if (id === 'arcade') { await bt.say(['|一个亮着彩灯的小摊，招牌写着「圣诞游戏厅」。', 'yao|连连看、贪吃蛇、碰碰车……还有打牌！我们一队。', 'yao|玩满三种能换一串奖券。赶时间的话也可以先跳过——在里面玩不算今晚的时间。']); if (!bt.alive(tok)) return; (window as any).__noClock = true; this.busy = false; this.scene.pause(); this.scene.launch('Arcade', { from: 'Festival' }); this.scene.bringToTop('Arcade'); return; }
-    if (id === 'dance') { await bt.say(['|广场南边的小舞台上，主持人举着话筒：「下一组！会跟着节拍做手势的上来！」', 'yao|……他在看我们。', 'me|我不会跳舞。', 'yao|不用跳，比手势就行。张开手、握拳、比耶——跟着节拍来。', '|（这一段要用电脑的摄像头：浏览器会问你要不要允许，点「允许」就行，画面只在你的电脑上识别、不会上传。没有摄像头的话，用 1 到 5 键代替五个手势。）', 'yao|上！']); if (!bt.alive(tok)) return; (window as any).__noClock = true; this.busy = false; this.scene.pause(); this.game.events.once('arcade-done', (r: any) => { if (r && r.played) this.finish('dance', { score: r.score }); }); this.scene.launch('Arcade', { from: 'Festival', only: 'dance' }); this.scene.bringToTop('Arcade'); return; }
+    if (id === 'dance') { await bt.say(['|广场南边的小舞台上，主持人举着话筒：「下一组！会跟着节拍做手势的上来！」', 'yao|……他在看我们。', 'me|我不会跳舞。', 'yao|不用跳，比手势就行。张开手、握拳、比耶——跟着节拍来。', '|（这一段要用电脑的摄像头：浏览器会问你要不要允许，点「允许」就行，画面只在你的电脑上识别、不会上传。没有摄像头的话，用 1 到 9 键代替九个手势。）', 'yao|上！']); if (!bt.alive(tok)) return; (window as any).__noClock = true; this.busy = false; this.scene.pause(); this.game.events.once('arcade-done', (r: any) => { if (r && r.played) this.finish('dance', { score: r.score }); }); this.scene.launch('Arcade', { from: 'Festival', only: 'dance' }); this.scene.bringToTop('Arcade'); return; }
+    if (id === 'bump') { await bt.say(['|广场东南角围起了一圈碰碰车场，音箱里放着很吵的圣诞歌。', '|管理员：「两人一队！你们两个——对面是那两个穿雪人和驯鹿玩偶服的。六十秒，撞到对方算分。」', 'yao|我开橙色的。你别撞我，撞他们。', 'me|我尽量。', 'yao|「尽量」？']); if (!bt.alive(tok)) return; (window as any).__noClock = true; this.busy = false; this.scene.pause(); this.game.events.once('arcade-done', (r: any) => { if (r && r.played) this.finish('bump', { score: r.score }); }); this.scene.launch('Arcade', { from: 'Festival', only: 'bump' }); this.scene.bringToTop('Arcade'); return; }
     if (id === 'fire') { this.fireworks(); return; }
     this.obj.setVisible(false);
   }
@@ -97,16 +106,23 @@ export class Festival extends Phaser.Scene {
     const bt = BT(), tok = this.tok; this.mg = null; this.done[id] = r; this.obj.setVisible(true); if (bt.G.run) bt.G.run.pts = (bt.G.run.pts || 0) + (r.score || 0); bt.coins(Math.max(5, Math.round((r.score || 0) / 30)));
     if (id === 'snow') { if (r.win) bt.addAch('snowking'); await bt.say(r.win ? ['yao|……我输了？', 'yao|可以啊，有点东西。热可可我请。', 'me|要大杯的。'] : ['yao|赢啦！热可可，大杯，谢谢。', 'me|你是不是一直在偷看我怎么扔？', 'yao|这叫「在线学习」。机器人课没学过吗？']); }
     if (id === 'cook') { await bt.say(r.served >= 6 ? ['yao|老板回来看着收银箱愣了三秒。', 'yao|他说要给我们发工资——我说用两碗汤抵。', 'me|又没放香菜吧。', 'yao|当然。'] : ['yao|老板回来看到厨房的样子，表情很复杂。', 'me|至少没烧起来。', 'yao|烧起来过。']); }
+    if (id === 'bump') { await bt.say(['|铃声一响，车全停了。你们俩的车头还顶在一起。', 'yao|……最后那一下是你撞的我吧。', 'me|是你先倒车的。', 'yao|队友之间的事，不算。']); }
     if (id === 'dance') { await bt.say(['|音乐停下的那一刻，台下的小孩们也跟着比了一个耶。', 'yao|……我们刚才是不是一直在比同一个手势？', 'me|你一直在看我。', 'yao|是你一直在看我。']); }
     if (id === 'music') { if (r.acc >= .9) bt.addAch('maestro'); if (r.acc >= .7) bt.bond(4); await bt.say(r.acc >= .7 ? ['|最后一个和弦落下，广场安静了半秒，然后掌声炸开。评价：' + r.grade, 'yao|……你听到了吗？我们的节奏完全对上了。', 'yao|记住这个感觉。说不定以后用得上。'] : ['|掌声稀稀拉拉，但有个小孩一直在喊 encore。评价：' + r.grade, 'yao|节奏还差一点点。不过——我们配合得比我想的好。']); }
     if (!bt.alive(tok)) return; this.busy = false; this.setObj();
-    const n = ['snow', 'cook', 'music', 'dance'].filter(k => this.done[k]).length; if (n === 4) bt.bark('都玩遍了！去广场南边，烟花要开始了！');
+    const n = ['snow', 'cook', 'music', 'dance', 'bump'].filter(k => this.done[k]).length; if (n === 5) bt.bark('都玩遍了！去广场南边，烟花要开始了！');
   }
+  backspace() { if (!this.lockOn || !this.code.length) return; this.code = this.code.slice(0, -1); BT().AU.sfx('blip', 500); this.refreshPad(); }
+  moreHint() { (this as any).hintLv = Math.min(4, ((this as any).hintLv || 0) + 1); BT().AU.sfx('blip', 1100); this.refreshPad(); }
+  refreshPad() { const lv = Math.max((this as any).hintLv || 0, Math.min(4, (this as any).tries || 0)); const shown = (this.code + '····').slice(0, 4).split('').join(' ');
+    this.prompt.setText('🔒  ' + shown + '   （点密码锁上的数字，或按数字键 · E 放弃）'); const d = (this as any).padDisp; if (d) d.setText(shown);
+    const H = ['标签上写着「不是今天」，所以不是 1225。\n密码是一个日期：月月日日。', '和 Dream 有关的日子——她的生日？', '还记得冰湖那晚的极光吗？她认出了自己的星座：白羊座。', '白羊座的生日在 3 月 21 日到 4 月 19 日之间。', '四月，前十天里的某一天。开头是 04。'];
+    const h = (this as any).padHint; if (h) h.setText('💡 ' + H.slice(0, lv + 1).slice(-2).join('\n💡 ')); }
   async tryCode() {
-    const bt = BT(), tok = this.tok; const c = this.code; this.code = '';
+    const bt = BT(), tok = this.tok; const c = this.code; this.code = ''; this.refreshPad();
     if (c === '0408') { this.lockOn = false; this.prompt.setVisible(false); this.done.lock = true; bt.AU.sfx('gate'); bt.addAch('p0408'); this.busy = true; await bt.say(['|咔哒。锁开了。', '|盒子里是一张手写的卡片：「被你猜到了。04.08 是我的生日。——那我就勉强承认，你是很懂我的朋友了。」', 'yao|……那张卡我是随手放的，真的。不许笑。']); if (bt.alive(tok)) this.busy = false; }
     else { bt.AU.sfx('miss'); (this as any).tries = ((this as any).tries || 0) + 1; const t = (this as any).tries; const near: Record<string, string> = { '1225': '圣诞节？标签上都写了「不是今天」。', '2348': '那是我们错过末班车的时间……这个我也记得。不过不是。', '0920': '……九月二十号？你怎么会知道这个日子。不是它。', '0101': '新年？太普通了吧。', '0321': '白羊座没错……但不是第一天。', '0419': '白羊座没错……但不是最后一天。' };
-      bt.bark(near[c] || (t === 1 ? '不对哦。' : t === 2 ? '提示：我是白羊座。' : t === 3 ? '再提示：白羊座是春天出生的。' : '……四月的某一天。四位数，月份在前。')); }
+      bt.bark(near[c] || (t === 1 ? '不对哦。' : t === 2 ? '提示：我是白羊座。' : t === 3 ? '再提示：白羊座是春天出生的。' : '……四月的某一天。四位数，月份在前。')); this.refreshPad(); }
   }
   // ---------- fireworks: design six shells, then perform them on the beat, Dream on the right ----------
   async fireworks() {
