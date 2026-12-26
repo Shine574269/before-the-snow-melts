@@ -15,7 +15,7 @@ const CARS = [
   { name: '第 1 节车厢 · 熟悉一下', foes: ['wraith', 'wraith', 'wraith'], ice: .45, tip: '放下雪球炸弹就走开！十字范围里的冰块和雪魇都会被炸到——你自己也会。' },
   { name: '第 2 节车厢 · 有快的', foes: ['wraith', 'wraith', 'fast', 'fast'], ice: .55, tip: '亮蓝色的雪魇跑得快，还会追你。把炸弹放在它要经过的路口，等它自己走进去。' },
   { name: '第 3 节车厢 · 冰甲阵', foes: ['armor', 'armor', 'fast', 'fast', 'wraith'], ice: .55, tip: '这节全是硬骨头：冰甲要炸两次，快的会追你。先炸开退路再放炸弹。' },
-  { name: '第 4 节车厢 · 首领', foes: ['wraith', 'armor', 'fast', 'boss'], ice: .5, tip: '戴冰甲的要炸两次；大的那个是首领，要炸三次。炸完它的空隙赶紧躲开！' },
+  { name: '第 4 节车厢 · 首领', foes: ['armor', 'fast', 'fast', 'armor', 'boss'], ice: .6, tip: '戴冰甲的要炸两次；大的那个是首领，要炸三次。炸完它的空隙赶紧躲开！' },
 ];
 const PU = ['bomb', 'fire', 'boot'] as const;
 
@@ -33,7 +33,7 @@ export class TrainDef extends Phaser.Scene {
     Object.assign(this, { busy: true, done: false, car: 0, foes: [], bombs: [], blasts: [], giftN: 0, doorOpen: false }); this.tips.clear(); this.labels = [];
     this.p = { x: 0, y: 0, face: 1, hp: 3, inv: 0, maxB: 1, range: 2, sp: 330, spr: null }; this.d = { x: 0, y: 0, spr: null };
     this.g = this.add.graphics();
-    this.p.spr = this.add.image(0, 0, bt.G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .9).setScale(.58).setDepth(50);
+    this.p.spr = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .9).setScale(.58).setDepth(50);
     this.d.spr = this.add.image(0, 0, 'tDream').setOrigin(.5, .9).setScale(.62).setDepth(49);
     const kb = this.input.keyboard!; this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,J,K,E,SPACE,Q', false);
     const st = (s: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: '#101830', strokeThickness: 6 });
@@ -114,7 +114,7 @@ export class TrainDef extends Phaser.Scene {
         if (!pick) pick = opts.length ? opts[Math.floor(Math.random() * opts.length)] : [0, 0]; f.dx = pick[0]; f.dy = pick[1]; }
       const nx = f.x + f.dx * f.sp * dt, ny = f.y + f.dy * f.sp * dt; const nc = this.col(nx + f.dx * 49), nr = this.row(ny + f.dy * 49);
       if ((nc !== fc || nr !== fr) && this.solidAt(nc, nr, true)) { f.x = this.cx(fc); f.y = this.cy(fr); f.dx = f.dy = 0; } else { f.x = nx; f.y = ny; }
-      if (inBlast(this.col(f.x), this.row(f.y)) && f.hurt <= 0) { f.hp--; f.hurt = .8; bt.AU.sfx('hit', .6); if (f.hp <= 0) { f.dead = true; bt.addKill && bt.addKill(160, 40, f.kind === 'boss' ? 600 : f.kind === 'armor' ? 250 : 120); this.pop(f.kind === 'boss' ? '首领冻碎了！' : '冻碎！', '#bfe8ff'); } else this.pop(f.kind === 'boss' ? '首领还剩 ' + f.hp + ' 下！' : '冰甲碎了！再来一次！', '#9fd8ff'); }
+      if (inBlast(this.col(f.x), this.row(f.y)) && f.hurt <= 0) { f.hp--; f.hurt = .8; bt.AU.sfx('impact', .6); if (f.hp <= 0) { f.dead = true; bt.addKill && bt.addKill(160, 40, f.kind === 'boss' ? 600 : f.kind === 'armor' ? 250 : 120); this.pop(f.kind === 'boss' ? '首领冻碎了！' : '冻碎！', '#bfe8ff'); } else this.pop(f.kind === 'boss' ? '首领还剩 ' + f.hp + ' 下！' : '冰甲碎了！再来一次！', '#9fd8ff'); }
       if (!f.dead && Math.hypot(f.x - p.x, f.y - p.y) < 52) this.hurt(f.kind === 'boss' ? '被首领撞到了！' : '被雪魇碰到了！'); }
     if (inBlast(this.col(p.x), this.row(p.y))) this.hurt('被自己的炸弹炸到了！放完要躲开十字线。');
     // pick ups: gifts and power-ups lie where their ice block was
@@ -135,7 +135,7 @@ export class TrainDef extends Phaser.Scene {
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let i = 1; i <= b.range; i++) { const c = b.c + dx * i, r = b.r + dy * i; if (r < 0 || c < 0 || r >= ROWS || c >= COLS) break; const v = this.map[r][c]; if (v === 1) break;
       this.blasts.push({ c, r, t: .5 }); if (v === 2) { this.breakIce(c, r); break; } const ob = this.bombs.find(x => x.c === c && x.r === r); if (ob) ob.t = Math.min(ob.t, .08); }
   }
-  breakIce(c: number, r: number) { this.map[r][c] = 0; const k = c + ',' + r; if (this.gifts.has(k) || this.pups.has(k)) BT().AU.sfx('blip', 1400); }
+  breakIce(c: number, r: number) { this.map[r][c] = 0; const k = c + ',' + r; if (this.gifts.has(k) || this.pups.has(k)) BT().AU.sfx('sparkle', 1); }
   hurt(why: string) { const bt = BT(), p = this.p; if (p.inv > 0) return; p.hp--; p.inv = 1.6; bt.AU.sfx('hurt'); this.cameras.main.flash(200, 255, 120, 120); if (p.hp <= 0) { this.lose(why); return; } bt.bark(why + '（还剩 ' + p.hp + ' 颗心）'); }
   async lose(why: string) {
     const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.fail && bt.fail(); await bt.say(['|' + why, 'yao|没事，这节车厢重来一次。这次放完炸弹先想好往哪躲。']); if (!bt.alive(tok)) return;

@@ -9,7 +9,7 @@ const BT = () => (window as any).BT;
 const CW = 13, CH = 9, CS = 96, OX = (1920 - CW * CS) / 2, OY = 160;
 type C = '.' | '#' | 'S' | 'E' | 'G';
 const DIRS: [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-const LV = [{ name: '第 1 片冰面', lo: 3, hi: 5, rock: .13 }, { name: '第 2 片冰面', lo: 6, hi: 8, rock: .14 }, { name: '第 3 片冰面', lo: 8, hi: 12, rock: .16 }, { name: '第 4 片冰面', lo: 10, hi: 14, rock: .17 }, { name: '第 5 片冰面', lo: 12, hi: 16, rock: .18 }];
+const LV = [{ name: '第 1 片冰面', lo: 2, hi: 4, rock: .12 }, { name: '第 2 片冰面', lo: 6, hi: 8, rock: .14 }, { name: '第 3 片冰面', lo: 8, hi: 12, rock: .16 }, { name: '第 4 片冰面', lo: 10, hi: 14, rock: .17 }, { name: '第 5 片冰面', lo: 14, hi: 20, rock: .19 }];
 // slide from (x, y) in direction d: rocks and the shore stop you before them, soft snow and the pier stop you on them
 function slide(g: C[][], x: number, y: number, d: number) { const [dx, dy] = DIRS[d]; const path: [number, number][] = []; for (;;) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= CW || ny >= CH || g[ny][nx] === '#') break; x = nx; y = ny; path.push([x, y]); if (g[y][x] === 'S' || g[y][x] === 'E') break; } return { x, y, path }; }
 function solve(g: C[][], sx: number, sy: number) { const key = (x: number, y: number) => x + ',' + y; const prev = new Map<string, [string, number] | null>([[key(sx, sy), null]]); let q: [number, number][] = [[sx, sy]];
@@ -51,14 +51,14 @@ export class IceMaze extends Phaser.Scene {
     Object.assign(this, { busy: true, n: 0, stars: [], giftsTotal: 0, giftsGot: 0, tm: 0, anim: null });
     this.add.graphics().setDepth(-10).fillGradientStyle(0x2a3a7a, 0x2a3a7a, 0x8a9ad8, 0x8a9ad8, 1).fillRect(0, 0, 1920, 1080);
     this.gr = this.add.graphics().setDepth(0);
-    this.me = this.add.image(0, 0, bt.G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .85).setScale(.5).setDepth(20);
+    this.me = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .85).setScale(.5).setDepth(20);
     this.dr = this.add.image(0, 0, 'tDream').setOrigin(.5, .85).setScale(.5).setDepth(19);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,Z,R,BACKSPACE,SPACE,K', false);
     const st = (s: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: '#101830', strokeThickness: 6 });
     this.hud.t = this.add.text(40, 26, '', st(26)).setDepth(100).setLineSpacing(6);
     this.hud.goal = this.add.text(960, OY + CH * CS + 22, '', { ...st(26, '#ffe7b0'), align: 'center' }).setOrigin(.5, 0).setDepth(100);
     this.hud.pop = this.add.text(960, 520, '', st(58, '#ffe7b0')).setOrigin(.5).setDepth(100).setAlpha(0);
-    bt.AU.play('sled', 1); bt.AU.wind(.3); this.intro();
+    bt.AU.play('glass', 1); bt.AU.wind(.3); this.intro();
   }
   legend() { const bt = BT(); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 推雪橇（一直滑到停下）· <b>Z</b> 撤销一步 · <b>R</b> 这一关重来'); }
   async intro() {

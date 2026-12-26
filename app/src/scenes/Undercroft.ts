@@ -53,7 +53,7 @@ export class Undercroft extends Phaser.Scene {
     this.genFloor();
     this.add.tileSprite(0, 0, W, H, 'floor').setOrigin(0).setDepth(-10);
     this.layer = this.add.container(0, 0).setDepth(0);
-    this.p = { x: W / 2, y: H / 2 + 200, fx: 0, fy: -1, spr: this.add.image(0, 0, bt.G.gender === 'f' ? 'meF' : 'me').setOrigin(.5, .9).setScale(1.5) };
+    this.p = { x: W / 2, y: H / 2 + 200, fx: 0, fy: -1, spr: this.add.image(0, 0, (bt.G.gender === 'f' ? 'meF' : bt.G.gender === 'n' ? 'meN' : 'me')).setOrigin(.5, .9).setScale(1.5) };
     this.d = { x: W / 2 - 80, y: H / 2 + 260, spr: this.add.image(0, 0, 'dream').setOrigin(.5, .9).setScale(1.5), lan: this.add.image(0, 0, 'lantern').setScale(1.2) };
     this.p.ring = this.add.circle(0, 0, 56).setStrokeStyle(4, 0xbfe8ff, .9).setVisible(false);
     this.p.shieldFx = this.add.circle(0, 0, 50, 0xff8a3a, .16).setStrokeStyle(3, 0xffb060, .8).setVisible(false);

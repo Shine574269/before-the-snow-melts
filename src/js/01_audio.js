@@ -124,6 +124,44 @@ Object.assign(ARR,{
  // the heart of the clock: Carol of the Bells over a driving pulse
  bells:carolArr('bells',{mel:(t,m)=>{INS.bell(t,mf(m),.07);INS.piano(t,mf(m-12),.06,.5)},acc:(t,ch,b,sd,bar)=>{if(b===0)INS.kick(t,.42);if(b===3)INS.kick(t,.3);INS.hat(t,b%2?.025:.04);if(b===0)INS.bass(t,mf(ch[0]-12),sd*5,.1);if(bar>=8&&b===2)INS.tom(t,.14);if(b===0&&bar%2===0)INS.pad(t,ch.map(f=>mf(f)),sd*12,.018)}})
 });
+// original loops written for this game: one per mini-game, plus the ice lake, the kitchen and the archive
+Object.assign(CAROLS,{
+ candy:{bpm:128,bar:8,mel:'E5:1 G5:1 C6:2 G5:2 E5:2|F5:1 A5:1 C6:2 A5:2 F5:2|G5:2 B5:1 D6:1 G6:2 F6:1 E6:1|D6:4 G5:4|E5:1 G5:1 C6:2 G5:2 E5:2|F5:1 A5:1 D6:2 C6:2 A5:2|G5:2 E6:2 D6:1 C6:1 B5:1 D6:1|C6:6 R:2',ch:['C','F','G','G','C','F','G','C']},
+ tiles:{bpm:112,bar:8,mel:'A5:2 C6:2 F6:2 E6:2|D6:2 C6:2 A5:4|Bb5:2 D6:2 G6:2 F6:2|E6:4 C6:4|A5:2 C6:2 F6:2 A6:2|G6:2 F6:2 D6:4|C6:2 Bb5:2 A5:2 G5:2|F5:6 R:2',ch:['F','Dm','Bb','C','F','Gm','C','F']},
+ slither:{bpm:140,bar:8,mel:'A5:1 R:1 A5:1 C6:1 E6:2 D6:2|C6:1 B5:1 A5:2 E5:4|F5:1 R:1 F5:1 A5:1 C6:2 B5:2|A5:1 G5:1 E5:2 G5:4|A5:1 R:1 A5:1 C6:1 E6:2 G6:2|F6:1 E6:1 D6:2 C6:2 B5:2|C6:1 B5:1 A5:2 G#5:2 B5:2|A5:6 R:2',ch:['Am','Am','F','G','Am','Dm','E','Am']},
+ spring:{bpm:120,bar:8,mel:'G5:1 R:1 B5:1 R:1 D6:2 B5:2|C6:1 R:1 E6:1 R:1 G6:4|F#6:2 E6:2 D6:2 C6:2|B5:2 A5:2 D6:4|G5:1 R:1 B5:1 R:1 D6:2 G6:2|E6:2 C6:2 A5:4|D6:2 F#5:2 A5:2 C6:2|B5:2 A5:2 G5:4',ch:['G','C','D','D','G','Am','D','G']},
+ recall:{bpm:100,bar:6,mel:'E6:2 D6:1 C6:1 G5:2|A5:2 C6:2 E6:2|D6:4 G5:2|B5:2 D6:2 G6:2|E6:2 D6:1 C6:1 A5:2|F5:2 A5:2 C6:2|B5:2 D6:2 F6:1 E6:1|C6:6',ch:['C','Am','G','G','Am','F','G','C']},
+ think:{bpm:96,bar:8,mel:'D6:2 A5:2 F5:2 A5:2|E6:2 A5:2 G5:2 A5:2|F6:2 D6:2 Bb5:2 D6:2|E6:4 C#6:4|D6:2 A5:2 F5:2 A5:2|G5:2 Bb5:2 D6:2 G6:2|F6:2 E6:2 D6:2 C#6:2|D6:8',ch:['Dm','A','Bb','A','Dm','Gm','A','Dm']},
+ deal:{bpm:116,bar:8,mel:'C6:3 A5:1 F5:2 A5:2|Bb5:3 G5:1 E5:4|A5:3 F5:1 D5:2 F5:2|G5:2 Bb5:2 E6:4|F6:3 D6:1 Bb5:2 D6:2|C6:3 A5:1 F5:2 A5:2|G5:2 Bb5:2 A5:2 G5:2|F5:6 R:2',ch:['F','C','Dm','C','Bb','F','C','F']},
+ crash:{bpm:152,bar:8,mel:'E5:1 E5:1 G5:1 E5:1 A5:2 G5:2|E5:1 E5:1 D5:1 E5:1 B4:4|E5:1 E5:1 G5:1 E5:1 A5:2 B5:2|C6:2 B5:2 A5:2 G5:2|E5:1 E5:1 G5:1 E5:1 A5:2 G5:2|E5:1 E5:1 D5:1 E5:1 B4:4|C5:2 D5:2 E5:2 G5:2|F#5:2 D#5:2 E5:4',ch:['Em','Em','Em','Am','Em','Em','C','B']},
+ glass:{bpm:90,bar:6,mel:'B5:4 E6:2|D6:2 B5:2 G5:2|A5:4 F#5:2|G5:6|B5:4 E6:2|F#6:2 E6:2 D6:2|C6:2 B5:2 A5:2|B5:6',ch:['Em','G','D','Em','Em','Bm','Am','Em']},
+ cook:{bpm:136,bar:8,mel:'D6:1 F#6:1 A6:2 F#6:1 D6:1 A5:2|B5:1 D6:1 G6:2 F#6:1 E6:1 D6:2|C#6:1 E6:1 A6:2 G6:1 F#6:1 E6:2|F#6:2 D6:2 A5:4|D6:1 F#6:1 A6:2 F#6:1 D6:1 A5:2|B5:1 D6:1 G6:2 B6:2 G6:2|A6:2 G6:2 F#6:2 E6:2|D6:6 R:2',ch:['D','G','A','D','D','G','A','D']},
+ clue:{bpm:92,bar:8,mel:'E5:3 F5:1 E5:2 C5:2|D5:2 E5:2 A4:4|C5:3 D5:1 C5:2 A4:2|B4:6 R:2|E5:3 F5:1 E5:2 A5:2|G5:2 F5:2 E5:2 D5:2|C5:2 B4:2 G#4:2 B4:2|A4:6 R:2',ch:['Am','Am','F','E','Am','Dm','E','Am']}
+});
+Object.assign(ARR,{
+ // match-3: bright chiptune pop
+ candy:carolArr('candy',{mel:(t,m,d)=>{INS.lead(t,mf(m),d*.9,.035);INS.box(t,mf(m+12),.05)},acc:(t,ch,b,sd)=>{INS.hat(t,b%2?.025:.04);if(b===0||b===4)INS.kick(t,.42);if(b===2||b===6){INS.clap(t,.09);SN(t,.05)}INS.bass(t,mf(ch[b%4===3?2:0]-12),sd*.8,.09)}}),
+ // link-up: calm, rolling piano
+ tiles:carolArr('tiles',{mel:(t,m)=>{INS.piano(t,mf(m),.09,1.2);INS.bell(t,mf(m+12),.015)},acc:(t,ch,b,sd)=>{INS.piano(t,mf(ch[b%3]),.035,.6);if(b===0){INS.pad(t,ch.map(f=>mf(f+12)),sd*8,.012);INS.bass(t,mf(ch[0]-12),sd*6,.08)}if(b%2)INS.hat(t,.018)}}),
+ // snake: minor, driving sixteenths
+ slither:carolArr('slither',{mel:(t,m,d)=>{INS.lead(t,mf(m),d*.8,.04)},acc:(t,ch,b,sd,bar)=>{INS.bass(t,mf(ch[0]-12+(b%2?12:0)),sd*.7,.1);INS.hat(t,.03);INS.hat(t+sd/2,.018);if(b%4===0)INS.kick(t,.45);if(b%4===2){SN(t,.08);INS.snare(t,.08)}if(bar%4===3&&b>=6)INS.tom(t,.18)}}),
+ // hop: springy staccato with a woodblock feel
+ spring:carolArr('spring',{mel:(t,m)=>{INS.box(t,mf(m),.12);INS.piano(t,mf(m-12),.05,.3)},acc:(t,ch,b,sd)=>{if(b%2===0)INS.bass(t,mf(ch[b%4===0?0:2]-12),sd*.6,.1);if(b===0||b===4)INS.kick(t,.35);if(b===2||b===6)INS.clap(t,.08);if(b%2)nz(t,.03,.06,'bandpass',2400,AU.mus)}}),
+ // memory: music-box waltz
+ recall:carolArr('recall',{mel:(t,m)=>{INS.box(t,mf(m),.14);INS.bell(t,mf(m+12),.018)},acc:(t,ch,b,sd)=>{if(b===0){INS.piano(t,mf(ch[0]-12),.08,1.6);INS.pad(t,ch.map(f=>mf(f+12)),sd*6,.012)}if(b===2||b===4)INS.box(t,mf(ch[1]+12),.035)}}),
+ // maths and riddles: a ticking, thinking loop
+ think:carolArr('think',{mel:(t,m)=>{INS.piano(t,mf(m),.07,.9)},acc:(t,ch,b,sd)=>{nz(t,.02,b%2?.03:.05,'highpass',5000,AU.mus);if(b===0){INS.pad(t,ch.map(f=>mf(f)),sd*8,.016);INS.bass(t,mf(ch[0]-12),sd*7,.08)}if(b===4)INS.bass(t,mf(ch[2]-12),sd*3,.05)}}),
+ // cards: lazy swing
+ deal:carolArr('deal',{mel:(t,m,d)=>{INS.lead(t,mf(m),d*.9,.03);INS.piano(t,mf(m),.05,.6)},acc:(t,ch,b,sd)=>{INS.bass(t,mf(ch[b%4]||ch[0])-0,sd*.9,.08);if(b%2===0)nz(t,.08,.035,'highpass',6000,AU.mus);if(b%2)nz(t+sd*.33,.05,.025,'highpass',7000,AU.mus);if(b===2||b===6)INS.piano(t,mf(ch[1]+12),.035,.4)}}),
+ // bumper cars: fast rock
+ crash:carolArr('crash',{mel:(t,m,d)=>{INS.lead(t,mf(m),d*.85,.045);INS.lead(t,mf(m-12),d*.85,.025)},acc:(t,ch,b,sd)=>{INS.bass(t,mf(ch[0]-12),sd*.5,.12);INS.bass(t+sd/2,mf(ch[0]-12),sd*.4,.08);INS.hat(t,.04);if(b%4===0)INS.kick(t,.5);if(b===6)INS.kick(t+sd/2,.35);if(b%4===2){INS.snare(t,.12);SN(t,.08)}}}),
+ // the frozen lake: glass bells
+ glass:carolArr('glass',{mel:(t,m)=>{INS.bell(t,mf(m),.06);INS.box(t,mf(m),.06)},acc:(t,ch,b,sd)=>{if(b===0){INS.pad(t,ch.map(f=>mf(f+12)),sd*6,.02);INS.piano(t,mf(ch[0]-12),.05,2.4)}if(b===3)INS.bell(t,mf(ch[2]+24),.015)}}),
+ // the kitchen: busy, bouncy
+ cook:carolArr('cook',{mel:(t,m,d)=>{INS.box(t,mf(m),.11);INS.lead(t,mf(m-12),d*.8,.02)},acc:(t,ch,b,sd)=>{INS.hat(t,b%2?.025:.04);if(b===0||b===4)INS.kick(t,.4);if(b===2||b===6){INS.clap(t,.09);SLEIGH(t,.04)}if(b%2===0)INS.bass(t,mf(ch[b%4===0?0:1]-12),sd*1.4,.1)}}),
+ // the archive: a slow, curious noir
+ clue:carolArr('clue',{mel:(t,m,d)=>{INS.piano(t,mf(m),.08,1.4);INS.lead(t,mf(m+12),d,.01)},acc:(t,ch,b,sd)=>{if(b===0){INS.bass(t,mf(ch[0]-12),sd*3,.09);INS.pad(t,ch.map(f=>mf(f)),sd*8,.014)}if(b===4)INS.bass(t,mf(ch[2]-12),sd*3,.06);if(b%2)nz(t,.06,.02,'highpass',6000,AU.mus)}})
+});
 // boss: 4/4 synced to the heartbeat (2 beats per heartbeat)
 const BOSSM=[['A4',2],['C5',2],['E5',4],['F5',2],['E5',2],['C5',4],['G5',2],['E5',2],['C5',2],['D5',2],['E5',8]];
 const BOSSMEL={};(()=>{let s=0;BOSSM.forEach(([n,d])=>{BOSSMEL[s]=[nm(n),d];s+=d})})();
@@ -164,6 +202,23 @@ const SMPONLY={uiHover:1,uiClick:1,uiOpen:1,uiClose:1,uiOk:1,uiErr:1,uiToggle:1,
 AU.sfx=function(n,v=1){if(!AU.ok())return;const sm=SMP[n];if(sm&&AU.ps(sm[0],sm[1]*v,sm[2])&&SMPONLY[n])return;const t=AU.c.currentTime+.005,D=AU.sfxG;
  switch(n){
  case'jump':vo('square',380,t,.09,.05*v,D,.003,720);break;
+ case'pop':vo('sine',520+Math.random()*120,t,.09,.09*v,D,.002,1400);nz(t,.04,.08*v,'bandpass',3000,D);break;
+ case'combo':{const k=Math.min(8,Math.max(1,Math.round(v)));[0,4,7,12].slice(0,2+Math.min(2,k>>1)).forEach((s,i)=>vo('square',mf(72+k+s),t+i*.05,.18,.035,D,.002));vo('triangle',mf(84+k),t+.2,.35,.05,D,.002);break}
+ case'swish':nz(t,.16,.12*v,'bandpass',1800,D,5200,2);break;
+ case'whoosh':nz(t,.35,.16*v,'bandpass',600,D,3200,1.5);break;
+ case'thud':vo('sine',120,t,.2,.3*v,D,.002,45);nz(t,.08,.15*v,'lowpass',400,D);break;
+ case'impact':vo('sine',160,t,.3,.45*v,D,.001,40);nz(t,.18,.35*v,'lowpass',1600,D,200);nz(t,.06,.15*v,'highpass',3000,D);break;
+ case'chop':nz(t,.05,.22*v,'bandpass',2600,D);vo('square',240,t,.04,.04*v,D,.001,120);break;
+ case'sizzle':nz(t,.5,.06*v,'highpass',5000,D,8000);break;
+ case'ding':vo('sine',mf(88),t,1.1,.07*v,D,.002);vo('sine',mf(100),t,.7,.025*v,D,.002);break;
+ case'tick':vo('square',1800,t,.02,.03*v,D,.001);break;
+ case'link':[0,7].forEach((k,i)=>vo('triangle',mf(79+k),t+i*.05,.25,.06*v,D,.002));nz(t,.1,.06*v,'highpass',6000,D);break;
+ case'flip':nz(t,.06,.14*v,'bandpass',4200,D,1200,1.5);vo('sine',900,t,.04,.02*v,D,.001,600);break;
+ case'bounce':vo('sine',300,t,.16,.12*v,D,.002,700);break;
+ case'sparkle':[0,5,9,12,16].forEach((k,i)=>vo('sine',mf(91+k),t+i*.035,.4,.025*v,D,.002));break;
+ case'win':[0,4,7,12,16,19,24].forEach((k,i)=>vo('triangle',mf(72+k),t+i*.07,.7,.05*v,D,.002));INS.kick&&vo('sine',150,t,.22,.3*v,D,.002,38);break;
+ case'lose':[7,4,0,-5].forEach((k,i)=>vo('triangle',mf(72+k),t+i*.16,.5,.05*v,D,.003));break;
+ case'serve':[0,7,12].forEach((k,i)=>vo('sine',mf(84+k),t+i*.06,.6,.06*v,D,.002));nz(t,.25,.06*v,'highpass',7000,D);break;
  case'jump2':vo('triangle',620,t,.14,.09*v,D,.003,1250);vo('sine',1250,t+.04,.2,.03*v,D);break;
  case'dash':nz(t,.2,.25*v,'bandpass',2600,D,500,1.2);break;
  case'land':nz(t,.05,.12*v,'lowpass',500,D);break;

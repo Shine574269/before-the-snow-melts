@@ -8,10 +8,10 @@ import { ruleCard } from '../core';
 const BT = () => (window as any).BT;
 const G = 1500, GROUND = 760;
 const STAGES = [
-  { name: '第 1 段 · Deansgate 下坡', len: 7000, amp: 90, freq: 1, ice: false, tip: '按住 → 往前推，上坡要一直按着；← 是刹车。慢慢来，第一段很平缓。' },
+  { name: '第 1 段 · Deansgate 下坡', len: 6000, amp: 70, freq: .9, ice: false, tip: '按住 → 往前推，上坡要一直按着；← 是刹车。慢慢来，第一段很平缓。' },
   { name: '第 2 段 · 城堡区雪丘', len: 9500, amp: 170, freq: 1.3, ice: false, tip: '坡变陡了，冲得快会飞起来。在空中用 ←→ 把雪橇摆平，落地要和坡面差不多平行，不然会翻。' },
   { name: '第 3 段 · 运河边的冰坡', len: 11000, amp: 220, freq: 1.5, ice: true, tip: '冰坡很滑，上坡更难、下坡更快。体温不够了就去撞路上的热可可。' },
-  { name: '第 4 段 · 城堡区陡坡', len: 12500, amp: 260, freq: 1.75, ice: true, tip: '最陡的一段：又冰又陡，飞得更高。空中摆平再落地，能空翻就空翻。' },
+  { name: '第 4 段 · 城堡区陡坡', len: 13000, amp: 300, freq: 1.9, ice: true, tip: '最陡的一段：又冰又陡，飞得更高。空中摆平再落地，能空翻就空翻。' },
 ];
 interface Pick { x: number; k: 'cocoa' | 'flake'; y: number; got?: boolean }
 
@@ -24,7 +24,7 @@ export class HillSled extends Phaser.Scene {
     bt.touchLabels && bt.touchLabels({ jump: null, shoot: null, dash: null, act: null, throw: null, finisher: null, tactic: null, swap: null, swappos: null });
     Object.assign(this, { busy: true, st: 0, warm: 100, flakes: 0, flips: 0, perfect: 0, cp: 0, tm: 0, tricks: 0, trickPts: 0 }); this.tips.clear();
     this.bg = this.add.graphics().setScrollFactor(0).setDepth(-10); this.gr = this.add.graphics().setDepth(0);
-    this.dr = this.add.image(0, 0, 'tDream').setOrigin(.5, .9).setScale(.5).setDepth(5); this.me = this.add.image(0, 0, bt.G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .9).setScale(.5).setDepth(6);
+    this.dr = this.add.image(0, 0, 'tDream').setOrigin(.5, .9).setScale(.5).setDepth(5); this.me = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .9).setScale(.5).setDepth(6);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE', false);
     const stl = (z: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: z + 'px', color: c, stroke: '#101830', strokeThickness: 6 });
     this.hud.t = this.add.text(40, 26, '', stl(26)).setScrollFactor(0).setDepth(100).setLineSpacing(6);
@@ -79,11 +79,11 @@ export class HillSled extends Phaser.Scene {
         if (Math.abs(diff) > 1.25) { this.flip(); return; }
         s.ground = true; s.y = gy; s.speed = Math.max(80, s.vx * Math.cos(a) + s.vy * Math.sin(a));
         { const n = Math.floor((Math.abs(s.spin) + .7) / (Math.PI * 2)); if (n > 0) { this.tricks += n; const pts = n * n * 100; this.trickPts += pts; this.warm = Math.min(100, this.warm + 12 * n); s.speed += 160 * n; bt.AU.sfx('perfect', .7); this.cameras.main.flash(150, 255, 240, 180); this.pop((s.spin < 0 ? '后空翻' : '前空翻') + (n > 1 ? ' ×' + n : '') + '！+' + pts + ' 分 · 体温 +' + 12 * n, '#ffe27a'); } s.spin = 0; }
-        if (Math.abs(diff) < .25) { s.speed += 220; this.perfect++; bt.AU.sfx('perfect', .4); this.pop('漂亮落地！加速', '#9affb0'); } else bt.AU.sfx('hit', .5); s.ang = a; } }
+        if (Math.abs(diff) < .25) { s.speed += 220; this.perfect++; bt.AU.sfx('perfect', .4); this.pop('漂亮落地！加速', '#9affb0'); bt.AU.sfx('combo', 4); } else bt.AU.sfx('thud', .8); s.ang = a; } }
     // warmth, pick-ups, checkpoints, finish
     this.warm -= dt * (S.ice ? 3.2 : 2.6); if (this.warm <= 0) { this.warm = 0; this.flip('冻僵了——体温见底了。路上的热可可要记得撞！'); return; }
     for (const p of this.picks) if (!p.got && Math.abs(p.x - s.x) < 60 && Math.abs((this.h(p.x) - 70) - (s.y - 40)) < 110) { p.got = true; if (p.k === 'cocoa') { this.warm = 100; bt.AU.sfx('pickup', 1); this.pop('热可可！体温回满', '#ffb070'); } else { this.flakes++; bt.AU.sfx('blip', 1300); } }
-    for (let i = this.cp; i < this.checks.length; i++) if (s.x > this.checks[i]) { this.cp = i + 1; bt.AU.sfx('blip', 1000); this.pop('检查点 ✓', '#9affb0'); }
+    for (let i = this.cp; i < this.checks.length; i++) if (s.x > this.checks[i]) { this.cp = i + 1; bt.AU.sfx('ding', .7); this.pop('检查点 ✓', '#9affb0'); }
     if (s.x > S.len - 200) this.stageDone();
     if (s.ground && Math.abs(s.speed) < 20 && this.slope(s.x) < -.35 && !R && !this.tips.has('push')) { this.tips.add('push'); this.showTip('上坡要一直按住 → 往前推！'); }
     const cam = this.cameras.main; cam.scrollX = s.x - 560; cam.scrollY = Phaser.Math.Clamp(s.y - 640, -400, 400);

@@ -32,7 +32,7 @@ export class Festival extends Phaser.Scene {
     this.spots.push({ id: 'fire', x: 1600, y: 1560, label: '烟花台' }); this.add.rectangle(1600, 1600, 360, 40, 0x6a4a3a).setDepth(1600);
     for (let i = 0; i < 26; i++) { const x = 300 + Math.random() * 2600, y = 700 + Math.random() * 900; const c = this.add.image(x, y, Phaser.Utils.Array.GetRandom(['nGran', 'nBusk', 'nKid', 'nGuard', 'nChef', 'nProf'])).setOrigin(.5, .92).setDepth(y).setAlpha(0); this.crowd.push(c); }
     for (let i = 0; i < 90; i++) { const x = 220 + i * 31, y = 620 + Math.sin(i * .4) * 30; const l = this.add.circle(x, y, 8, [0xff4a5a, 0xffd23a, 0x3ac8ff, 0x9aff7a][i % 4]).setDepth(5000).setAlpha(.2); this.bulbs.push(l); }
-    const g = bt.G.gender === 'f' ? 'tMeF' : 'tMe';
+    const g = (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe');
     this.p = { x: 1600, y: 1400, fx: 0, fy: -1, spr: this.add.image(0, 0, g).setOrigin(.5, .92).setScale(1.3) };
     this.d = { x: 1500, y: 1440, spr: this.add.image(0, 0, 'tDream').setOrigin(.5, .92).setScale(1.3) };
     this.cameras.main.startFollow(this.p.spr, true, .12, .12);
@@ -63,7 +63,7 @@ export class Festival extends Phaser.Scene {
     const busy = this.busy || bt.UI.active(); if (!busy) this.move(dt);
     const tx = this.p.x - this.p.fx * 90 - 40, ty = this.p.y - this.p.fy * 60 + 10; this.d.x += (tx - this.d.x) * Math.min(1, dt * 3); this.d.y += (ty - this.d.y) * Math.min(1, dt * 3);
     this.p.spr.setPosition(this.p.x, this.p.y).setDepth(this.p.y).setFlipX(this.p.fx < 0); this.d.spr.setPosition(this.d.x, this.d.y).setDepth(this.d.y);
-    { const t = this.time.now / 1000; autoWalk(this.p, this.p.spr, BT().G.gender === 'f' ? 'tMeF' : 'tMe', t); autoWalk(this.d, this.d.spr, 'tDream', t); }
+    { const t = this.time.now / 1000; autoWalk(this.p, this.p.spr, (BT().G.gender === 'f' ? 'tMeF' : BT().G.gender === 'n' ? 'tMeN' : 'tMe'), t); autoWalk(this.d, this.d.spr, 'tDream', t); }
     if (!busy && !this.lockOn) this.interact();
     // on-screen keypad for the gift-box lock (number keys alone left phones with no way to type)
     if (this.lockOn && !this.pad) { const c = this.pad = this.add.container(0, 0).setDepth(9500); const F = (sz: number, col = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: sz + 'px', color: col });

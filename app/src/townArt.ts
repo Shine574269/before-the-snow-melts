@@ -31,7 +31,7 @@ export function person(g: CanvasRenderingContext2D, o: { coat: string; scarf: st
 function shade(hex: string, k: number) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, gg = n >> 8 & 255, b = n & 255; const f = (c: number) => Math.max(0, Math.min(255, Math.round(k < 0 ? c * (1 + k) : c + (255 - c) * k))); return '#' + [f(r), f(gg), f(b)].map(v => v.toString(16).padStart(2, '0')).join(''); }
 
 export const NPCS: Record<string, any> = {
-  tMe: { coat: '#2f6fd8', scarf: '#3ac8e8', hair: '#3a2418' }, tMeF: { coat: '#2f6fd8', scarf: '#3ac8e8', hair: '#3a2418', long: true },
+  tMe: { coat: '#2f6fd8', scarf: '#3ac8e8', hair: '#3a2418' }, tMeF: { coat: '#2f6fd8', scarf: '#3ac8e8', hair: '#3a2418', long: true }, tMeN: { coat: '#2f6fd8', scarf: '#3ac8e8', hair: '#3a2418', hat: '#3a9a6a', pom: '#ffd23a' },
   tDream: { coat: '#fff4ea', scarf: '#ff4a3a', hair: '#4a2a18', hat: '#ffffff', pom: '#ff8ab8', long: true },
   nGuard: { coat: '#2a3a6a', scarf: '#ffd24a', hair: '#7a7a7a', hat: '#1a2448', pom: '#ffd24a' },
   nGran: { coat: '#a84ac8', scarf: '#ffd8f0', hair: '#e8e8f0', hat: '#7a3aa8', pom: '#ffffff' },
@@ -44,7 +44,7 @@ export const NPCS: Record<string, any> = {
 };
 
 export function makeTownTextures(sc: Phaser.Scene) {
-  for (const k in NPCS) { tex(sc, k, 96, 144, (g) => person(g, NPCS[k])); if (k === 'tMe' || k === 'tMeF' || k === 'tDream') for (let f = 0; f < 4; f++) tex(sc, k + '_w' + f, 96, 144, (g) => person(g, { ...NPCS[k], f })); }
+  for (const k in NPCS) { tex(sc, k, 96, 144, (g) => person(g, NPCS[k])); if (k === 'tMe' || k === 'tMeF' || k === 'tMeN' || k === 'tDream') for (let f = 0; f < 4; f++) tex(sc, k + '_w' + f, 96, 144, (g) => person(g, { ...NPCS[k], f })); }
   // fresh snow ground with sparkles
   tex(sc, 'tSnow', 512, 512, (g, w, h) => {
     g.fillStyle = '#f4f8ff'; g.fillRect(0, 0, w, h);

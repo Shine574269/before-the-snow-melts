@@ -11,7 +11,7 @@ function tex(sc: Phaser.Scene, key: string, w: number, h: number, paint: Paint) 
 }
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 
-function chibi(g: CanvasRenderingContext2D, scarf: string, coat: string, hair: string, girl: boolean, hat: boolean) {
+function chibi(g: CanvasRenderingContext2D, scarf: string, coat: string, hair: string, girl: boolean, hat: boolean, hatC = '#f4f0ea', pomC = '#ff9fbe') {
   // top-down 3/4 view character, 64x72
   g.fillStyle = 'rgba(0,0,20,.35)'; g.beginPath(); g.ellipse(32, 64, 18, 6, 0, 0, 6.283); g.fill();
   const body = g.createLinearGradient(14, 30, 50, 62); body.addColorStop(0, coat); body.addColorStop(1, '#1a1e30');
@@ -20,7 +20,7 @@ function chibi(g: CanvasRenderingContext2D, scarf: string, coat: string, hair: s
   g.fillStyle = '#f6dcc8'; g.beginPath(); g.arc(32, 22, 14, 0, 6.283); g.fill();
   g.fillStyle = hair; g.beginPath(); g.arc(32, 19, 14.5, Math.PI * 1.02, Math.PI * 1.98); g.fill();
   if (girl) { g.fillRect(17, 18, 5, 18); g.fillRect(42, 18, 5, 18); }
-  if (hat) { g.fillStyle = '#f4f0ea'; g.beginPath(); g.arc(32, 15, 15, Math.PI, 0); g.fill(); g.fillStyle = '#ff9fbe'; g.beginPath(); g.arc(32, 0 + 3, 5, 0, 6.283); g.fill(); g.fillStyle = scarf; g.fillRect(17, 14, 30, 4); }
+  if (hat) { g.fillStyle = hatC; g.beginPath(); g.arc(32, 15, 15, Math.PI, 0); g.fill(); g.fillStyle = pomC; g.beginPath(); g.arc(32, 0 + 3, 5, 0, 6.283); g.fill(); g.fillStyle = scarf; g.fillRect(17, 14, 30, 4); }
   g.fillStyle = '#2a2030'; g.beginPath(); g.arc(27, 24, 1.8, 0, 6.283); g.arc(37, 24, 1.8, 0, 6.283); g.fill();
   g.fillStyle = 'rgba(255,120,120,.45)'; g.beginPath(); g.arc(24, 28, 2.6, 0, 6.283); g.arc(40, 28, 2.6, 0, 6.283); g.fill();
 }
@@ -57,6 +57,7 @@ export function makeTextures(sc: Phaser.Scene) {
   });
   glow('gWarm', '#ffb060'); glow('gIce', '#8fd8ff'); glow('gRed', '#ff6a5a');
   tex(sc, 'me', 64, 72, (g) => chibi(g, '#3a9fc8', '#2a4a7a', '#2a1a14', false, false));
+  tex(sc, 'meN', 64, 72, (g) => chibi(g, '#3a9fc8', '#2a4a7a', '#2a1a14', false, true, '#3a9a6a', '#ffd23a'));
   tex(sc, 'meF', 64, 72, (g) => chibi(g, '#3a9fc8', '#2a4a7a', '#2a1a14', true, false));
   tex(sc, 'dream', 64, 72, (g) => chibi(g, '#e2553a', '#efe6da', '#3a2418', true, true));
   tex(sc, 'lantern', 24, 32, (g) => {

@@ -79,7 +79,7 @@ export class Town extends Phaser.Scene {
     N('nProf', 2360, 2280, '路过的教授', [['|教授：曼大的学生？这么晚还没回宿舍？', '|教授：你们知道吗，1948 年曼大造出了世界上第一台能存储程序的计算机——就在那栋楼里。', '|教授：Turing 也在这儿写过程序。……扯远了，圣诞快乐。']]);
     N('nChef', 700, 1040, '中餐馆老板', [['|老板：要不要来点热的？今晚冷。', 'yao|辣椒炒肉，再来个番茄炒蛋。不要香菜。', '|老板：……小姑娘懂行。'], ['|老板：春节再来，整条街都是舞龙。']]);
     // player & Dream
-    const g = bt.G.gender === 'f' ? 'tMeF' : 'tMe';
+    const g = (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe');
     this.p = { x: 760, y: 2120, fx: 0, fy: -1, spr: this.add.image(760, 2120, g).setOrigin(.5, .92).setScale(1.3) };
     this.d = { x: 1120, y: 2060, spr: this.add.image(1120, 2060, 'tDream').setOrigin(.5, .92).setScale(1.3), follow: false };
     this.cameras.main.startFollow(this.p.spr, true, .12, .12);
@@ -114,7 +114,7 @@ export class Town extends Phaser.Scene {
     if (this.tramLight) { this.tramLight.x = this.tram.x + 280; this.tramLight.glow.setPosition(this.tramLight.x, 1400); }
     this.night?.update([{ x: this.p.x, y: this.p.y - 70, r: 200 }, { x: this.d.x, y: this.d.y - 70, r: 150 }]);
     this.d.spr.setPosition(this.d.x, this.d.y).setDepth(this.d.y).setFlipX(this.p.x < this.d.x);
-    { const t = this.time.now / 1000; autoWalk(this.p, this.p.spr, BT().G.gender === 'f' ? 'tMeF' : 'tMe', t); autoWalk(this.d, this.d.spr, 'tDream', t); }
+    { const t = this.time.now / 1000; autoWalk(this.p, this.p.spr, (BT().G.gender === 'f' ? 'tMeF' : BT().G.gender === 'n' ? 'tMeN' : 'tMe'), t); autoWalk(this.d, this.d.spr, 'tDream', t); }
     if (!busy) this.interact();
   }
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
@@ -204,7 +204,7 @@ class RingToss {
     this.c.add(s.add.rectangle(0, 0, W, H, 0x2a1a4a).setOrigin(0));
     this.g = s.add.graphics(); this.c.add(this.g);
     const F = (size: number, color: string) => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: size + 'px', color, stroke: '#1a1030', strokeThickness: 5 });
-    this.c.add(s.add.image(this.ox - 120, this.oy + 6, BT().G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, 1).setScale(.8));
+    this.c.add(s.add.image(this.ox - 120, this.oy + 6, (BT().G.gender === 'f' ? 'tMeF' : BT().G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, 1).setScale(.8));
     this.c.add(s.add.image(this.ox + 130, this.oy + 6, 'tDream').setOrigin(.5, 1).setScale(.8));
     this.t = s.add.text(W / 2, 925, '捞小鸭 · 鱼钩自己左右摆，摆到想要的鸭子那边按 J / 空格（手机：点屏幕）· 越大的奖品拉得越慢', F(26, '#ffe7b0')).setOrigin(.5, 0); this.c.add(this.t);
     this.info = s.add.text(960, 985, '', F(32, '#ffffff')).setOrigin(.5, 0); this.c.add(this.info);
@@ -294,7 +294,7 @@ class Crackers {
     this.s = s; const W = 1920, H = 1080; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(20000);
     this.c.add(s.add.rectangle(0, 0, W, H, 0x241436).setOrigin(0)); this.g = s.add.graphics(); this.c.add(this.g);
     const F = (size: number, color: string, extra: any = {}) => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: size + 'px', color, stroke: '#140a20', strokeThickness: 5, ...extra });
-    this.c.add(s.add.image(560, 540, BT().G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, 1).setScale(1.3));
+    this.c.add(s.add.image(560, 540, (BT().G.gender === 'f' ? 'tMeF' : BT().G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, 1).setScale(1.3));
     this.c.add(s.add.image(1360, 540, 'tDream').setOrigin(.5, 1).setScale(1.3).setFlipX(true));
     this.q = s.add.text(W / 2, 590, '', F(40, '#ffffff', { align: 'center', wordWrap: { width: 1500 } })).setOrigin(.5, 0); this.c.add(this.q);
     for (let i = 0; i < 3; i++) { const t = s.add.text(W / 2, 670 + i * 60, '', F(32, '#ffe7b0')).setOrigin(.5, 0); this.opts.push(t); this.c.add(t); }

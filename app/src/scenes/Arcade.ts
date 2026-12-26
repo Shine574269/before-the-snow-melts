@@ -48,6 +48,8 @@ const GAMES = [
 const MAINLINE = ['dance', 'bump', 'cards']; // played in the story (festival stage, bumper rink, dawn waiting room), so not offered in the arcade
 const HUB = GAMES.filter(g => !MAINLINE.includes(g.k));
 
+// each mini-game has its own original loop
+const GAME_MUS: Record<string, string> = { match: 'candy', link: 'tiles', snake: 'slither', hop: 'spring', memory: 'recall', math: 'think', riddle: 'think', cards: 'deal', bump: 'crash' };
 export class Arcade extends Phaser.Scene {
   constructor() { super('Arcade'); }
   tok = 0; only = ''; played = false; lastScore = 0; lastMsg = ''; cap = 0; from = ''; sel = 0; g!: Phaser.GameObjects.Graphics; texts: Phaser.GameObjects.Text[] = []; mini: Mini | null = null; keys: any; best: Record<string, number> = {}; hint!: Phaser.GameObjects.Text;
@@ -65,7 +67,7 @@ export class Arcade extends Phaser.Scene {
     bt.AU && bt.AU.play('arcade', 1);
     if (this.only) { const i = GAMES.findIndex(g => g.k === this.only); if (i >= 0) this.time.delayedCall(50, () => this.open(i)); }
   }
-  open(i: number) { const k = GAMES[i].k, bt = BT(); this.texts.forEach(t => t.setVisible(false)); this.g.clear();
+  open(i: number) { const k = GAMES[i].k, bt = BT(); this.texts.forEach(t => t.setVisible(false)); this.g.clear(); bt.AU && bt.AU.play(GAME_MUS[k] || 'arcade', .8);
     const done = (score: number, msg: string) => { if (this.res) return; this.played = true; this.lastScore = score; this.lastMsg = msg; { const P: string[] = bt.G.arcadeP || (bt.G.arcadeP = []); if (!P.includes(k) && !MAINLINE.includes(k)) P.push(k); bt.save && bt.save();  }
       const prev = this.best[k] || 0, rec = score > prev; if (rec) { this.best[k] = score; bt.G.arcade = this.best; bt.save && bt.save(); } if (!this.only) bt.coins && bt.coins(Math.min(30, Math.round(score / 50)));
       this.time.delayedCall(900, () => this.showResult(i, score, msg, rec, prev)); };
@@ -112,7 +114,7 @@ class Link implements Mini {
     s.input.on('pointerdown', this.click, this); this.deal(); }
   deal() { const tiles: number[] = []; for (let i = 0; i < this.C * this.R / 2; i++) tiles.push(i % 8, i % 8); Phaser.Utils.Array.Shuffle(tiles); this.b = []; this.off = [];
     for (let y = 0; y < this.R; y++) { this.b.push([]); this.off.push([]); for (let x = 0; x < this.C; x++) { this.b[y].push(tiles[y * this.C + x]); this.off[y].push([0, -600 - y * 60]); } }
-    this.left = tiles.length; this.time = LINK_PAR[this.lv] * 2; this.used = 0; this.combo = 0; this.lastPair = -9; this.pick = null; this.banner = this.msg ? 2.6 : 1.8; this.big.setText((this.msg ? this.msg + '\n\n' : '') + LINK_RULES[this.lv][0] + '\n三星：' + LINK_PAR[this.lv] + ' 秒内连完'); this.msg = ''; }
+    this.left = tiles.length; this.time = Math.round(LINK_PAR[this.lv] * (2 - this.lv * .12)); this.used = 0; this.combo = 0; this.lastPair = -9; this.pick = null; this.banner = this.msg ? 2.6 : 1.8; this.big.setText((this.msg ? this.msg + '\n\n' : '') + LINK_RULES[this.lv][0] + '\n三星：' + LINK_PAR[this.lv] + ' 秒内连完'); this.msg = ''; }
   penalty(sec: number, why: string) { this.used += sec; this.time -= sec; this.combo = 0; BT().UI && BT().UI.toast(why, '+' + sec + ' 秒'); }
   click(p: any) { const x = Math.floor((p.x * W / this.s.scale.width - this.ox) / this.cs), y = Math.floor((p.y * H / this.s.scale.height - this.oy) / this.cs); if (x >= 0 && y >= 0 && x < this.C && y < this.R) { this.cx = x; this.cy = y; this.select(); } }
   at(x: number, y: number) { return x < 0 || y < 0 || x >= this.C || y >= this.R ? -1 : this.b[y][x]; }
@@ -130,7 +132,7 @@ class Link implements Mini {
     if (r === 'mid') for (let y = 0; y < R; y++) { let w = C / 2 - 1; for (let x = C / 2 - 1; x >= 0; x--) if (this.b[y][x] >= 0) this.move(x, y, w--, y); w = C / 2; for (let x = C / 2; x < C; x++) if (this.b[y][x] >= 0) this.move(x, y, w++, y); } }
   select() { if (this.over || this.banner > .6 || this.b[this.cy][this.cx] < 0) return; const bt = BT(); if (!this.pick) { this.pick = [this.cx, this.cy]; bt.AU.sfx('blip', .4); return; }
     const [px, py] = this.pick; if (px === this.cx && py === this.cy) { this.pick = null; return; }
-    if (this.b[py][px] === this.b[this.cy][this.cx]) { const p = this.find([px, py], [this.cx, this.cy]); if (p) { this.b[py][px] = -1; this.b[this.cy][this.cx] = -1; this.left -= 2; this.combo = this.used - this.lastPair < 2.5 ? this.combo + 1 : 0; this.lastPair = this.used; this.score += 10 + Math.min(10, this.combo) * 5; this.path = p; this.pathT = .3; bt.AU.sfx('pickup', .6); this.pick = null; this.shift();
+    if (this.b[py][px] === this.b[this.cy][this.cx]) { const p = this.find([px, py], [this.cx, this.cy]); if (p) { this.b[py][px] = -1; this.b[this.cy][this.cx] = -1; this.left -= 2; this.combo = this.used - this.lastPair < 2.5 ? this.combo + 1 : 0; this.lastPair = this.used; this.score += 10 + Math.min(10, this.combo) * 5; this.path = p; this.pathT = .3; bt.AU.sfx('link', 1); if (this.combo >= 3) bt.AU.sfx('combo', this.combo); this.pick = null; this.shift();
         if (!this.left) { const par = LINK_PAR[this.lv], st = this.used <= par ? 3 : this.used <= par * 1.4 ? 2 : 1, bonus = Math.round(Math.max(0, par * 2 - this.used) * 20); this.score += bonus; this.stars.push(st); this.usedAll.push(this.used);
           const line = '第 ' + (this.lv + 1) + ' 关用时 ' + this.used.toFixed(1) + ' 秒  ' + '★'.repeat(st) + '☆'.repeat(3 - st) + '\n时间奖励 +' + bonus;
           if (this.lv < capOf(this.s, LINK_RULES.length) - 1) { this.lv++; this.msg = line; this.deal(); bt.AU.sfx('perfect', .6); }
@@ -155,7 +157,7 @@ class Link implements Mini {
       g.fillStyle(0x000000, .35).fillRoundedRect(X + 9, Y + 12, cs - 14, cs - 14, 14); g.fillStyle(TILE_BG[v % TILE_BG.length], 1).fillRoundedRect(X + 5, Y + 5 + bob, cs - 10, cs - 10, 14); g.fillStyle(0xffffff, .6).fillRoundedRect(X + 13, Y + 11 + bob, cs - 26, 10, 5); if (on) g.lineStyle(6, 0xffd47a, 1).strokeRoundedRect(X + 3, Y + 3 + bob, cs - 6, cs - 6, 16); icon(g, v, X + cs / 2, Y + cs / 2 + bob, .85); } // light candy tiles so the icons stand off the dark board
     g.lineStyle(5, 0xffd47a, 1).strokeRoundedRect(this.ox + this.cx * cs + 3, this.oy + this.cy * cs + 3, cs - 6, cs - 6, 14);
     if (this.path && this.pathT > 0) { g.lineStyle(6, 0xffffff, this.pathT / .3); g.beginPath(); this.path.forEach(([x, y], i) => { const X = this.ox + x * cs + cs / 2, Y = this.oy + y * cs + cs / 2; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.strokePath(); }
-    this.t.setText(`连连看 · ${LINK_RULES[this.lv][0]}    剩 ${this.left} 个    用时 ${this.used.toFixed(1)} 秒（三星 ${LINK_PAR[this.lv]} 秒 · 限时 ${LINK_PAR[this.lv] * 2}）    分数 ${this.score}${this.combo >= 2 ? '    连击 ×' + this.combo : ''}\n越快分越高 · 点错 +1 秒 · 连不上 +2 秒 · 提示 +5 秒 · ${this.stars.map(n => '★'.repeat(n) + '☆'.repeat(3 - n)).join(' ')}`); }
+    this.t.setText(`连连看 · ${LINK_RULES[this.lv][0]}    剩 ${this.left} 个    用时 ${this.used.toFixed(1)} 秒（三星 ${LINK_PAR[this.lv]} 秒 · 限时 ${Math.round(LINK_PAR[this.lv] * (2 - this.lv * .12))}）    分数 ${this.score}${this.combo >= 2 ? '    连击 ×' + this.combo : ''}\n越快分越高 · 点错 +1 秒 · 连不上 +2 秒 · 提示 +5 秒 · ${this.stars.map(n => '★'.repeat(n) + '☆'.repeat(3 - n)).join(' ')}`); }
   destroy() { this.s.input.off('pointerdown', this.click, this); this.g.destroy(); this.t.destroy(); this.big.destroy(); }
 }
 
@@ -164,14 +166,14 @@ class Link implements Mini {
 type M3Goal = { k: number; n: number } ; type M3Lv = { moves: number; kinds: number; score?: number; collect?: M3Goal[]; ice?: string[] };
 const M3_LV: M3Lv[] = [
   // harder: six or seven kinds, fewer moves; frozen tiles (ice) can't be swapped and don't fall — line them up in a match or blast them to crack the ice
-  { moves: 16, kinds: 6, score: 3200 },
-  { moves: 18, kinds: 6, collect: [{ k: 1, n: 22 }, { k: 2, n: 22 }] },
+  { moves: 20, kinds: 5, score: 2500 },
+  { moves: 20, kinds: 5, collect: [{ k: 1, n: 18 }, { k: 2, n: 18 }] },
   { moves: 20, kinds: 6, ice: ['........', '........', '..1111..', '..1221..', '..1221..', '..1111..', '........', '........'] },
   { moves: 20, kinds: 6, collect: [{ k: 0, n: 26 }], ice: ['22....22', '2......2', '...11...', '..1221..', '..1221..', '...11...', '2......2', '22....22'] },
   { moves: 22, kinds: 7, score: 8500, collect: [{ k: 3, n: 26 }], ice: ['11111111', '1......1', '1.2222.1', '1.2..2.1', '1.2..2.1', '1.2222.1', '1......1', '11111111'] },
   { moves: 22, kinds: 7, collect: [{ k: 4, n: 28 }, { k: 5, n: 28 }], ice: ['........', '.2....2.', '..2..2..', '...22...', '...22...', '..2..2..', '.2....2.', '........'] },
   { moves: 24, kinds: 7, score: 11000, ice: ['22222222', '2......2', '2.1111.2', '2.1..1.2', '2.1..1.2', '2.1111.2', '2......2', '22222222'] },
-  { moves: 25, kinds: 7, score: 9000, collect: [{ k: 0, n: 30 }, { k: 6, n: 30 }], ice: ['2.2..2.2', '.2....2.', '2.2222.2', '..2..2..', '..2..2..', '2.2222.2', '.2....2.', '2.2..2.2'] },
+  { moves: 22, kinds: 7, score: 12000, collect: [{ k: 0, n: 34 }, { k: 6, n: 34 }], ice: ['2.2..2.2', '.2....2.', '2.2222.2', '..2..2..', '..2..2..', '2.2222.2', '.2....2.', '2.2..2.2'] },
 ];
 const KCOL = [0x2f9a44, 0xf2b81c, 0xe0403a, 0xe0a020, 0xe8507a, 0x3a9ae8, 0x8a5ad8, 0xf07a2a]; // vivid colour per tile kind, for bursts
 export const TILE_BG = [0xd8f2dc, 0xfff2c4, 0xffd9dc, 0xffe9bf, 0xffdbe8, 0x5a8ad8, 0xeadcff, 0xffe2cc]; // pastel backing per tile kind
@@ -206,14 +208,14 @@ class Match3 implements Mini {
     return R; }
   hasMove(): number[] | null { const b = this.b; for (let y = 0; y < this.N; y++) for (let x = 0; x < this.N; x++) for (const [dx, dy] of [[1, 0], [0, 1]]) { const nx = x + dx, ny = y + dy; if (nx >= this.N || ny >= this.N || this.ice[y][x] > 0 || this.ice[ny][nx] > 0) continue; if (b[y][x].sp === 4 || b[ny][nx].sp === 4) return [x, y, nx, ny]; [b[y][x], b[ny][nx]] = [b[ny][nx], b[y][x]]; const ok = this.runs().length > 0; [b[y][x], b[ny][nx]] = [b[ny][nx], b[y][x]]; if (ok) return [x, y, nx, ny]; } return null; }
   swap(x1: number, y1: number, x2: number, y2: number) { if (this.over || this.busy > 0 || this.between) return; const b = this.b, A = b[y1][x1], B = b[y2][x2], bt = BT(); this.idle = 0; this.hintM = null;
-    if (this.ice[y1][x1] > 0 || this.ice[y2][x2] > 0) { const [fx, fy] = this.ice[y1][x1] > 0 ? [x1, y1] : [x2, y2]; this.off[fy][fx] = [8, 0]; bt.AU.sfx('hit', .3); this.pop(this.ox + fx * this.cs + this.cs / 2, this.oy + fy * this.cs + 20, '冻住了，不能动！', '#bfe8ff', 26, .6); return; }
+    if (this.ice[y1][x1] > 0 || this.ice[y2][x2] > 0) { const [fx, fy] = this.ice[y1][x1] > 0 ? [x1, y1] : [x2, y2]; this.off[fy][fx] = [8, 0]; bt.AU.sfx('thud', .6); this.pop(this.ox + fx * this.cs + this.cs / 2, this.oy + fy * this.cs + 20, '冻住了，不能动！', '#bfe8ff', 26, .6); return; }
     const anim = () => { this.off[y1][x1] = [(x2 - x1) * this.cs, (y2 - y1) * this.cs]; this.off[y2][x2] = [(x1 - x2) * this.cs, (y1 - y2) * this.cs]; };
     if (A.sp === 4 || B.sp === 4) { // rainbow: clears every tile of the other kind (two rainbows: the whole board)
       this.moves--; const other = A.sp === 4 ? B : A, kill = new Set<string>(); kill.add(x1 + ',' + y1); kill.add(x2 + ',' + y2);
       for (let y = 0; y < this.N; y++) for (let x = 0; x < this.N; x++) if ((other.sp === 4) || b[y][x].k === other.k) kill.add(x + ',' + y);
       bt.AU.sfx('boom', .6); this.clear(kill, null, 1); return; }
     [b[y1][x1], b[y2][x2]] = [B, A]; anim();
-    if (!this.runs().length && !(A.sp && B.sp)) { this.busy = .2; this.s.time.delayedCall(180, () => { [b[y1][x1], b[y2][x2]] = [A, B]; anim(); }); bt.AU.sfx('hit', .3); return; }
+    if (!this.runs().length && !(A.sp && B.sp)) { this.busy = .2; this.s.time.delayedCall(180, () => { [b[y1][x1], b[y2][x2]] = [A, B]; anim(); }); bt.AU.sfx('swish', 1); return; }
     this.moves--; this.busy = .15;
     if (A.sp && B.sp && !this.runs().length) { const kill = new Set<string>([x1 + ',' + y1, x2 + ',' + y2]); this.s.time.delayedCall(150, () => this.clear(kill, null, 1)); return; }
     this.s.time.delayedCall(150, () => this.resolve(1, [[x1, y1], [x2, y2]])); }
@@ -237,7 +239,7 @@ class Match3 implements Mini {
     for (const m of make || []) { b[m.y][m.x] = { k: m.k, sp: m.sp }; this.score += 60; this.fx.push({ x: m.x, y: m.y, t: .6, c: 0xffd47a, kind: 11 }); this.pop(this.ox + m.x * this.cs + this.cs / 2, this.oy + m.y * this.cs + 10, ['', '横条纹！', '竖条纹！', '炸弹！', '彩虹球！'][m.sp], '#ffd47a', 30); }
     if (sn) this.pop(sx / sn, sy / sn, '+' + (this.score - s0), chain >= 2 ? '#ffd47a' : '#ffffff', 34 + Math.min(4, chain) * 4);
     if (chain >= 2) { this.pop(W / 2, this.oy - 40, ['', '', '不错！', '很棒！', '太厉害了！', '无敌了！'][Math.min(5, chain)] + ' ×' + chain, '#ff9ad8', 52, 1.1); if (chain >= 3) this.s.cameras.main.shake(160, .006); }
-    bt.AU.sfx('pickup', Math.min(1, .35 + chain * .12)); if (chain >= 3) bt.AU.sfx('perfect', .4);
+    bt.AU.sfx('pop', 1); if (chain >= 2) bt.AU.sfx('combo', chain);
     this.busy = .3; this.s.time.delayedCall(280, () => { this.fall(); this.s.time.delayedCall(260, () => this.resolve(chain + 1, null)); }); }
   fall() { const b = this.b, N = this.N, cs = this.cs;
     for (let x = 0; x < N; x++) { let bot = N - 1;
@@ -247,7 +249,7 @@ class Match3 implements Mini {
         bot = top - 1; } } }
   settle() { this.busy = 0; const bt = BT();
     if (this.won()) { const stars = 1 + (this.moves >= 3 ? 1 : 0) + (this.moves >= 7 ? 1 : 0); const bonus = this.moves * 150; this.score += bonus; this.total += this.score; this.between = true; this.over = this.lv >= capOf(this.s, M3_LV.length) - 1;
-      this.big.setText('第 ' + (this.lv + 1) + ' 关过了！ ' + '★'.repeat(stars) + '☆'.repeat(3 - stars) + '\n剩余 ' + this.moves + ' 步奖励 ' + bonus + ' 分\n' + (this.over ? (this.lv + 1) + ' 关全部通过！' : '按 J / 点击 进入下一关')); bt.AU.sfx('perfect', .8);
+      this.big.setText('第 ' + (this.lv + 1) + ' 关过了！ ' + '★'.repeat(stars) + '☆'.repeat(3 - stars) + '\n剩余 ' + this.moves + ' 步奖励 ' + bonus + ' 分\n' + (this.over ? (this.lv + 1) + ' 关全部通过！' : '按 J / 点击 进入下一关')); bt.AU.sfx('win', 1);
       if (this.over) this.done(this.total, (this.lv + 1) + ' 关全部通过！'); return; }
     if (this.moves <= 0) { this.total += this.score; this.over = true; this.between = true; this.big.setText('步数用完了……\n停在第 ' + (this.lv + 1) + ' 关'); this.done(this.total, '停在第 ' + (this.lv + 1) + ' 关'); return; }
     if (!this.hasMove()) { const all = this.b.flat(); for (let i = 0; i < 20 && !this.hasMove(); i++) { Phaser.Utils.Array.Shuffle(all); let n = 0; for (let y = 0; y < this.N; y++) for (let x = 0; x < this.N; x++) this.b[y][x] = all[n++]; } bt.UI && bt.UI.toast('没有能消的了', '重新洗牌'); } }
@@ -330,13 +332,13 @@ class Snake implements Mini {
         // magnet: the cocoa slides one cell toward your head every step
         if ((this.fx.magnet || 0) > 0) { const fdx = Math.sign(n[0] - this.food[0]), fdy = Math.sign(n[1] - this.food[1]); const nf: [number, number] = Math.abs(n[0] - this.food[0]) >= Math.abs(n[1] - this.food[1]) ? [this.food[0] + fdx, this.food[1]] : [this.food[0], this.food[1] + fdy]; if (!this.obs.some(([x, y]) => x === nf[0] && y === nf[1])) this.food = nf; }
         const it = this.items.find(i => i.x === n[0] && i.y === n[1]);
-        if (it) { this.items = this.items.filter(i => i !== it); const d = IT[it.k]; BT().AU.sfx('perfect', .5); this.burst(this.cx(n[0]), this.cy(n[1]), d.c, 16); this.pop(this.cx(n[0]), this.cy(n[1]) - 30, d.n, '#fff2a0', 28);
+        if (it) { this.items = this.items.filter(i => i !== it); const d = IT[it.k]; BT().AU.sfx('sparkle', 1.2); this.burst(this.cx(n[0]), this.cy(n[1]), d.c, 16); this.pop(this.cx(n[0]), this.cy(n[1]) - 30, d.n, '#fff2a0', 28);
           if (it.k === 'gold') this.score += 50 * ((this.fx.x2 || 0) > 0 ? 2 : 1); else if (it.k === 'cut') { const cut = Math.floor((this.body.length - 3) / 3); for (let q = 0; q < cut; q++) { const tl = this.body.pop()!; this.burst(this.cx(tl[0]), this.cy(tl[1]), 0xffffff, 4); } this.score += cut * 5; } else this.fx[it.k] = it.k === 'x2' || it.k === 'magnet' ? 8 : 6; }
         if (n[0] === this.food[0] && n[1] === this.food[1]) { this.combo = this.clock - this.lastEat < 3 ? this.combo + 1 : 0; this.lastEat = this.clock; const pts = (10 + this.combo * 5) * ((this.fx.x2 || 0) > 0 ? 2 : 1); this.score += pts;
           this.step = Math.max(.065, this.step * .97); BT().AU.sfx('pickup', .5); this.burst(this.cx(n[0]), this.cy(n[1]), 0x8a4a2a, 10); this.pop(this.cx(n[0]), this.cy(n[1]) - 30, '+' + pts + (this.combo ? '  连吃 ×' + (this.combo + 1) : ''), this.combo ? '#ffd47a' : '#ffffff');
           if (this.body.length % 5 === 0 && this.obs.length < 10) { const o = this.free(); this.obs.push(o); this.pop(this.cx(o[0]), this.cy(o[1]) - 30, '冒出一个雪人！', '#bfe8ff', 24); }
           this.ate++; const needN = 4 + this.stage * 2; if (this.ate >= needN) { this.ate = 0; if (this.stage >= capOf(this.s, 6)) { this.over = true; this.score += 500; BT().AU.sfx('perfect', .8); this.done(this.score, this.stage + ' 关全部通过！长度 ' + this.body.length); break; }
-            this.stage++; this.step = Math.max(.06, this.step * .9); for (let q = 0; q < 2; q++) { const o = this.free(); this.obs.push(o); } this.score += 100 * this.stage; BT().AU.sfx('perfect', .6); this.pop(W / 2, this.oy - 30, '第 ' + this.stage + ' 关！更快了，雪人也更多', '#ffd47a', 40); }
+            this.stage++; this.step = Math.max(.05, this.step * (this.stage >= capOf(this.s, 6) ? .78 : .88)); for (let q = 0; q < (this.stage >= capOf(this.s, 6) ? 5 : 2); q++) { const o = this.free(); this.obs.push(o); } this.score += 100 * this.stage; BT().AU.sfx('perfect', .6); this.pop(W / 2, this.oy - 30, '第 ' + this.stage + ' 关！更快了，雪人也更多', '#ffd47a', 40); }
           this.place(); } else this.body.pop(); } }
     const g = this.g, cs = this.cs, tt = this.s.time.now / 1000, f = this.over ? 1 : Math.min(1, this.acc / this.step); g.clear();
     // a snowy field with a hedge of little pine trees
@@ -379,12 +381,12 @@ class Hop implements Mini {
   get lvl() { return Math.min(6, 1 + Math.floor(this.hops / 7)); }
   // six levels: boxes get narrower and further apart, and from level 4 some of them slide back and forth
   addPlat() { const L = this.plats[this.plats.length - 1], lv = Math.min(6, 1 + Math.floor((this.hops + this.plats.length) / 7)); const w = Phaser.Math.Between(Math.max(70, 110 - lv * 8), Math.max(110, 220 - lv * 18)), x = (L.base ?? L.x) + Phaser.Math.Between(260 + lv * 25, Math.min(780, 560 + lv * 35));
-    const mv = lv >= 4 && Math.random() < .25 + (lv - 4) * .2; this.plats.push({ x, w, c: [0xe84a5a, 0x4ac0ff, 0x8affb0, 0xffd23a, 0xc8a0ff][Phaser.Math.Between(0, 4)], base: x, amp: mv ? 50 + lv * 10 : 0, ph: Math.random() * 6 }); }
+    const mv = lv >= 4 && Math.random() < (lv >= 6 ? 1 : .3 + (lv - 4) * .3); this.plats.push({ x, w, c: [0xe84a5a, 0x4ac0ff, 0x8affb0, 0xffd23a, 0xc8a0ff][Phaser.Math.Between(0, 4)], base: x, amp: mv ? 40 + lv * 14 : 0, ph: Math.random() * 6 }); }
   update(dt: number) { const k = this.s.keys, down = k.J.isDown || k.SPACE.isDown || this.pdown, bt = BT(), GY = 760;
-    if (!this.flying && !this.over) { if (down) { this.charge = Math.min(1.6, this.charge + dt); this.hold = true; } else if (this.hold) { this.hold = false; this.flying = true; const d = this.charge * 520; this.vx = d / .7; this.vy = -900; this.fx = this.px; this.charge = 0; bt.AU.sfx('jump', .6); } }
+    if (!this.flying && !this.over) { if (down) { this.charge = Math.min(1.6, this.charge + dt); this.hold = true; } else if (this.hold) { this.hold = false; this.flying = true; const d = this.charge * 520; this.vx = d / .7; this.vy = -900; this.fx = this.px; this.charge = 0; bt.AU.sfx('jump', .6); bt.AU.sfx('whoosh', .5); } }
     if (this.flying) { this.px += this.vx * dt; this.py += this.vy * dt; this.vy += 2571 * dt; if (this.py >= 0 && this.vy > 0) { this.py = 0; this.flying = false; const p = this.plats.find(q => Math.abs(q.x - this.px) <= q.w / 2 + 12); const cur = this.plats[0];
         if (!p) { this.falling = 1; this.over = true; bt.AU.sfx('crash'); this.s.time.delayedCall(900, () => this.done(this.score, '掉下去了！')); }
-        else if (p !== cur) { const lv0 = this.lvl; this.hops++; p.amp = 0; p.base = p.x; if (this.lvl > lv0) { bt.UI && bt.UI.toast('第 ' + this.lvl + ' 关', this.lvl >= 4 ? '有的盒子会左右移动了' : '盒子更小、更远了'); bt.AU.sfx('perfect', .6); } if (this.hops >= capOf(this.s, 6) * 7) { this.over = true; this.score += 100; this.s.time.delayedCall(600, () => this.done(this.score, capOf(this.s, 6) + ' 关全部跳完了！')); } const center = Math.abs(p.x - this.px) < 18; this.combo = center ? this.combo + 1 : 0; this.score += center ? 2 * this.combo : 1; bt.AU.sfx(center ? 'perfect' : 'blip', .5); while (this.plats[0] !== p) { this.plats.shift(); this.addPlat(); } } } }
+        else if (p !== cur) { const lv0 = this.lvl; this.hops++; p.amp = 0; p.base = p.x; if (this.lvl > lv0) { bt.UI && bt.UI.toast('第 ' + this.lvl + ' 关', this.lvl >= 4 ? '有的盒子会左右移动了' : '盒子更小、更远了'); bt.AU.sfx('win', .8); } if (this.hops >= capOf(this.s, 6) * 7) { this.over = true; this.score += 100; this.s.time.delayedCall(600, () => this.done(this.score, capOf(this.s, 6) + ' 关全部跳完了！')); } const center = Math.abs(p.x - this.px) < 18; this.combo = center ? this.combo + 1 : 0; this.score += center ? 2 * this.combo : 1; bt.AU.sfx(center ? 'perfect' : 'blip', .5); while (this.plats[0] !== p) { this.plats.shift(); this.addPlat(); } } } }
     this.tt += dt; for (let i = 1; i < this.plats.length; i++) { const q = this.plats[i]; if (q.amp) q.x = q.base! + Math.sin(this.tt * 1.6 + q.ph!) * q.amp; }
     if (this.falling > 0) { this.falling += dt; this.py += 900 * dt * this.falling; }
     this.camX += ((this.plats[0].x - 400) - this.camX) * Math.min(1, dt * 4);
@@ -419,13 +421,13 @@ class Bumper implements Mini {
     const L = 240, R = 1680, T = 190, B = 970; if (!this.warned && this.time < 10 && !this.over) { this.warned = true; this.pop(W / 2, H / 2 - 120, '最后 10 秒！', '#ffd23a', 64); bt.AU.sfx('gate', .5); } this.hud -= dt;
     for (const c of this.cars) { c.cd -= dt; c.flash -= dt;
       if (c.name === '你') this.drive(c, (k.UP.isDown || k.W.isDown ? 1 : 0) - (k.DOWN.isDown || k.S.isDown ? 1 : 0), (k.RIGHT.isDown || k.D.isDown ? 1 : 0) - (k.LEFT.isDown || k.A.isDown ? 1 : 0), dt);
-      else { const foes = this.cars.filter(o => o.team !== c.team); const tg = foes.sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]; const want = Math.atan2(tg.y - c.y, tg.x - c.x); const d = Math.atan2(Math.sin(want - c.a), Math.cos(want - c.a)); this.drive(c, Math.abs(d) > 2.2 ? -0.6 : c.team ? .7 + this.round * .1 : .85, Phaser.Math.Clamp(d * 2, -1, 1), dt); }
+      else { const foes = this.cars.filter(o => o.team !== c.team); const tg = foes.sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]; const want = Math.atan2(tg.y - c.y, tg.x - c.x); const d = Math.atan2(Math.sin(want - c.a), Math.cos(want - c.a)); this.drive(c, Math.abs(d) > 2.2 ? -0.6 : c.team ? [0, .72, .86, 1.05][this.round] : .85, Phaser.Math.Clamp(d * 2, -1, 1), dt); }
       if ((c as any).spin) { c.a += (c as any).spin * dt; (c as any).spin *= Math.pow(.03, dt); if (Math.abs((c as any).spin) < .2) (c as any).spin = 0; }
       c.x += (Math.cos(c.a) * c.v + c.kx) * dt; c.y += (Math.sin(c.a) * c.v + c.ky) * dt; c.kx *= Math.pow(.02, dt); c.ky *= Math.pow(.02, dt);
       const sp0 = Math.abs(c.v); let wall = false;
       if (c.x < L + 80 || c.x > R - 80) { c.kx = (c.x < L + 80 ? 1 : -1) * Math.abs(c.v) * .6; c.v *= .3; c.x = Phaser.Math.Clamp(c.x, L + 80, R - 80); wall = true; }
       if (c.y < T + 80 || c.y > B - 80) { c.ky = (c.y < T + 80 ? 1 : -1) * Math.abs(c.v) * .6; c.v *= .3; c.y = Phaser.Math.Clamp(c.y, T + 80, B - 80); wall = true; }
-      if (wall && sp0 > 200) { this.burst(c.x + Math.cos(c.a) * 70, c.y + Math.sin(c.a) * 70, 0xffd23a, 8, 260); bt.AU.sfx('hit', .3); }
+      if (wall && sp0 > 200) { this.burst(c.x + Math.cos(c.a) * 70, c.y + Math.sin(c.a) * 70, 0xffd23a, 8, 260); bt.AU.sfx('impact', .5); }
       // exhaust puffs at speed, skid marks when turning hard
       const spd = Math.abs(c.v); if (spd > 300 && Math.random() < dt * 30) this.parts.push({ x: c.x - Math.cos(c.a) * 80, y: c.y - Math.sin(c.a) * 80, vx: -Math.cos(c.a) * 60 + (Math.random() - .5) * 40, vy: -Math.sin(c.a) * 60 + (Math.random() - .5) * 40, t: .5, c: 0xe8e0ff, r: 8 + Math.random() * 6 });
       if (spd > 260 && Math.abs(c.a - ((c as any).pa ?? c.a)) > dt * 1.6) for (const sd of [-1, 1]) this.skids.push({ x: c.x - Math.cos(c.a) * 50 - Math.sin(c.a) * 40 * sd, y: c.y - Math.sin(c.a) * 50 + Math.cos(c.a) * 40 * sd, t: 1.6 }); (c as any).pa = c.a; }
@@ -433,7 +435,7 @@ class Bumper implements Mini {
       const nx = dx / d, ny = dy / d, o = (150 - d) / 2; a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o;
       const va = Math.cos(a.a) * a.v * nx + Math.sin(a.a) * a.v * ny, vb = -(Math.cos(b.a) * b.v * nx + Math.sin(b.a) * b.v * ny), rel = va + vb; if (rel < 60) continue;
       b.kx += nx * rel * .9; b.ky += ny * rel * .9; a.kx -= nx * rel * .5; a.ky -= ny * rel * .5; a.v *= .35; b.v *= .35; const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; this.sparks.push({ x: mx, y: my, t: .35 }); this.burst(mx, my, 0xfff2a0, Math.min(18, 6 + rel / 40), 300 + rel * .6); this.burst(mx, my, b.col, 6, 260); if (rel > 150) this.rings.push({ x: mx, y: my, t: .45, c: 0xffffff });
-      bt.AU.sfx('hit', Math.min(1, rel / 500)); this.s.cameras.main.shake(70, Math.min(.008, rel / 80000));
+      bt.AU.sfx('impact', Math.min(1.2, rel / 400)); this.s.cameras.main.shake(70, Math.min(.008, rel / 80000));
       if (a.team !== b.team && rel > 150) { const hitter = va >= vb ? a : b, victim = hitter === a ? b : a; if (hitter.cd <= 0) { hitter.cd = .7; victim.flash = .4; (victim as any).spin = (Math.random() < .5 ? -1 : 1) * Math.min(9, rel / 60); if (hitter.team === 0) this.score++; else this.them++; this.hud = .35; this.rings.push({ x: mx, y: my, t: .6, c: hitter.team ? 0xff6a6a : 0x6ac8ff });
           this.pop(mx, my - 60, (hitter.team === 0 ? (rel > 380 ? '超级撞击！ +1' : '砰！ +1') : '被撞了！'), hitter.team === 0 ? '#9affb0' : '#ff8a8a', rel > 380 ? 56 : 44); if (hitter.team === 0 && rel > 380) this.s.cameras.main.flash(90, 255, 255, 220); } } }
     const g = this.g, tt = this.s.time.now / 1000; g.clear();
@@ -495,7 +497,7 @@ class Cards implements Mini {
     const w = this.winner(), partnerWinning = (w[0] % 2) === (p % 2), ls = this.suit(this.trick[0][1]); const winners = L.filter(c => this.beats(c, w[1], ls));
     if (partnerWinning || !winners.length) return L.reduce((a, b) => this.rank(b) < this.rank(a) || (this.suit(a) === this.trump && this.suit(b) !== this.trump) ? b : a); return winners.reduce((a, b) => this.rank(b) < this.rank(a) ? b : a); }
   deal() { this.hands = [[], [], [], []]; const deck = Phaser.Utils.Array.Shuffle([...Array(52).keys()]); for (let i = 0; i < 52; i++) this.hands[i % 4].push(deck[i]); this.hands.forEach(h => h.sort((a, b) => (Math.floor(a / 13) - Math.floor(b / 13)) * 13 + (a % 13) - (b % 13))); this.trump = Phaser.Math.Between(0, 3); this.won = [0, 0]; this.trick = []; this.sel = 0; this.turn = (this.hand - 1) % 4; this.lead = this.turn; this.wait = .8; }
-  play(p: number, c: number) { this.hands[p] = this.hands[p].filter(x => x !== c); this.trick.push([p, c]); BT().AU.sfx('uiHover', .6); this.turn = (p + 1) % 4; this.wait = .55;
+  play(p: number, c: number) { this.hands[p] = this.hands[p].filter(x => x !== c); this.trick.push([p, c]); BT().AU.sfx('flip', 1); this.turn = (p + 1) % 4; this.wait = .55;
     if (this.trick.length === 4) { const w = this.winner()[0]; this.won[w % 2]++; this.msg = this.NAMES[w] + ' 拿下这一墩'; this.wait = 1.2; this.turn = -1; this.s.time.delayedCall(1100, () => { this.trick = []; this.turn = w; this.lead = w; this.msg = '';
         if (!this.hands[0].length) { const win = this.won[0] >= 7; this.hw[win ? 0 : 1]++; this.tricksAll += this.won[0];
           if (this.hw[0] >= 2 || this.hw[1] >= 2 || this.hand >= 3) { this.over = true; const W2 = this.hw[0] >= 2; this.done(this.tricksAll * 50 + this.hw[0] * 300, (W2 ? '三局两胜，你和 Dream 赢了！' : '三局两胜，这次输了……') + '（局数 ' + this.hw[0] + ' : ' + this.hw[1] + '）'); }

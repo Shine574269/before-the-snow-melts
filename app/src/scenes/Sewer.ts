@@ -35,11 +35,11 @@ function buildLevel(n: number): { map: Tile[][]; blobs: [number, number][]; vent
   while (c < W - 26) {
     const k = R.between(0, 5);
     if (k === 0) { pipe(c + 2, R.between(2, 3)); blobs.push([c + 6, 12]); if (n >= 2 && R.frac() < .6) vents.push(c + 2); c += 10; }
-    else if (k === 1) { gap(c + 2, R.between(2, 3)); c += 8; }
+    else if (k === 1) { gap(c + 2, n >= 3 ? 3 : n === 0 ? 2 : R.between(2, 3)); c += 8; }
     else if (k === 2) { row(c + 1, 9, R.pick(['B?B', '?B?B', 'BB?BB', 'B' + R.pick(['M', 'F']) + 'B'])); blobs.push([c + 3, 12], [c + 5, 12]); c += 9; }
     else if (k === 3) { stairs(c + 1, 3); gap(c + 4, 2); stairs(c + 6, 3, true); c += 11; }
     else if (k === 4) { row(c + 1, 9, 'BBBB'); row(c + 5, 6, 'B?BB'); blobs.push([c + 6, 5], [c + 3, 12]); c += 11; }
-    else { for (let i = 0; i < 3; i++) blobs.push([c + 2 + i * 2, 12]); row(c + 3, 9, '?'); c += 9; }
+    else { for (let i = 0; i < (n >= 3 ? 5 : n === 0 ? 2 : 3); i++) blobs.push([c + 2 + i * 2, 12]); row(c + 3, 9, '?'); c += 9; }
     if (c > W * .5 && checks.length < 2) checks.push(c);
   }
   stairs(W - 22, 8); return { map, blobs, vents, len: W, checks };
@@ -58,7 +58,7 @@ export class Sewer extends Phaser.Scene {
     { const bg = this.add.graphics().setScrollFactor(.3, 0).setDepth(-19); for (let i = 0; i < 60; i++) { const x = i * 160; bg.fillStyle(0x1c2650, 1).fillRect(x, 120, 120, 900); bg.fillStyle(0x2a3666, 1).fillRect(x + 10, 140, 100, 12); for (let y = 200; y < 900; y += 90) bg.fillStyle(0x172044, 1).fillRoundedRect(x + 30, y, 60, 50, 25); } }
     this.g = this.add.graphics().setDepth(0);
     this.dr = this.add.image(0, 0, 'tDream').setOrigin(.5, 1).setDepth(9).setScale(.62);
-    this.me = this.add.image(0, 0, bt.G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, 1).setDepth(10);
+    this.me = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, 1).setDepth(10);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,J,K,E', false);
     const st = (s: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: '#0a0f24', strokeThickness: 6 });
     this.hud.t = this.add.text(40, 26, '', st(26)).setScrollFactor(0).setDepth(100).setLineSpacing(6);
@@ -123,11 +123,11 @@ export class Sewer extends Phaser.Scene {
       if (e.k === 'blob') { if (Math.abs(e.x - p.x) > 1400) continue; e.vy = Math.min(e.vy + GRAV * dt, 1500); const h = this.move(e as any, dt); if (h.hitX) e.vx = -h.hitX * 90; else if (!e.vx) e.vx = -90; if (e.y > ROWS * T + 200) e.dead = .01; }
       else if (e.k === 'mitten') { e.vy = Math.min(e.vy + GRAV * dt, 1500); const h = this.move(e as any, dt); if (h.hitX) e.vx = -h.hitX * 160; }
       else if (e.k === 'ball') { e.vy = Math.min(e.vy + GRAV * dt, 1500); const h = this.move(e as any, dt); if (h.hitY === 1) e.vy = -520; if (h.hitX) e.life = 0; e.life! -= dt; if (e.life! <= 0) e.dead = .2;
-        for (const b of this.ents) if (b.k === 'blob' && !b.dead && Math.abs(b.x - e.x) < 44 && Math.abs(b.y - b.h / 2 - e.y) < 44) { b.dead = .4; e.dead = .1; this.flakes += 2; bt.AU.sfx('hit', .6); } }
+        for (const b of this.ents) if (b.k === 'blob' && !b.dead && Math.abs(b.x - e.x) < 44 && Math.abs(b.y - b.h / 2 - e.y) < 44) { b.dead = .4; e.dead = .1; this.flakes += 2; bt.AU.sfx('impact', .5); } }
       else if (e.k === 'coin') { e.y += e.vy * dt; e.vy += GRAV * dt; e.life! -= dt; if (e.life! <= 0) e.dead = .01; }
       // contact with you
       if (e.k === 'blob' && !e.dead && Math.abs(e.x - p.x) < (e.w + p.w) / 2 - 6 && p.y > e.y - e.h && p.y - p.h < e.y) {
-        if (p.vy > 60 && p.y - e.y < -e.h + 34) { e.dead = .5; p.vy = jumpHeld ? -900 : -620; this.flakes++; bt.AU.sfx('hit', .7); }
+        if (p.vy > 60 && p.y - e.y < -e.h + 34) { e.dead = .5; p.vy = jumpHeld ? -900 : -620; this.flakes++; bt.AU.sfx('bounce', 1); bt.AU.sfx('thud', .6); }
         else this.hurt(); }
       if ((e.k === 'mitten' || e.k === 'fire') && !e.dead && Math.abs(e.x - p.x) < 50 && Math.abs(e.y - e.h / 2 - (p.y - p.h / 2)) < 70) { e.dead = .01; bt.AU.sfx('pickup', 1); if (e.k === 'mitten') { p.big = true; this.pop('Dream 的手套：多挨一下！'); } else { p.big = true; p.fire = true; this.pop('Dream 的火苗：按 J 扔火球！', '#ffb070'); } }
     }
@@ -135,7 +135,7 @@ export class Sewer extends Phaser.Scene {
     // steam vents on pipe tops (7-3): on for 1.2 s, off for 1.8 s
     for (const c of this.vents) { const on = ((this.tm + c * .37) % 3) < 1.2; if (!on) continue; let top = 12; while (top > 0 && this.tileAt(c, top) !== 'P') top--; const yTop = top * T; if (p.x > c * T && p.x < (c + 2) * T && p.y <= yTop + 4 && p.y > yTop - 4 * T) this.hurt('被蒸汽烫到了！等白色的蒸汽停下再跳上去。'); }
     // checkpoints, pits, the flag
-    for (let i = this.cp; i < this.checks.length; i++) if (p.x > this.checks[i] * T) { this.cp = i + 1; bt.AU.sfx('blip', 1300); this.pop('检查点 ✓', '#9affb0'); }
+    for (let i = this.cp; i < this.checks.length; i++) if (p.x > this.checks[i] * T) { this.cp = i + 1; bt.AU.sfx('ding', .7); this.pop('检查点 ✓', '#9affb0'); }
     if (p.y > ROWS * T + 120) this.die('掉进坑里了！');
     if (p.x > (this.len - 12) * T) this.levelDone();
     // camera and Dream following your trail a moment behind
@@ -144,7 +144,7 @@ export class Sewer extends Phaser.Scene {
   }
   bump(c: number, r: number) {
     const bt = BT(), t = this.map[r][c], p = this.p;
-    if (t === '?' || t === 'M' || t === 'F') { this.map[r][c] = 'U'; bt.AU.sfx('blip', 900);
+    if (t === '?' || t === 'M' || t === 'F') { this.map[r][c] = 'U'; bt.AU.sfx('pickup', .6);
       if (t === '?') { this.flakes++; this.ents.push({ x: (c + .5) * T, y: r * T, vx: 0, vy: -700, w: 30, h: 30, k: 'coin', life: .5 }); }
       else { const k = t === 'M' || (t === 'F' && !p.big) ? 'mitten' : 'fire'; this.ents.push({ x: (c + .5) * T, y: r * T, vx: k === 'mitten' ? 160 : 0, vy: -300, w: 50, h: 50, k }); } }
     else if (t === 'B') { if (p.big) { this.map[r][c] = ''; bt.AU.sfx('break', .5); this.cameras.main.shake(60, .002); } else bt.AU.sfx('hit', .3); }

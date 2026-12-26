@@ -30,7 +30,7 @@ export class Rooftop extends Phaser.Scene {
       for (let x = -40; x < 1960; x += 70 + (x * 13 % 50)) { const hh = 60 + (x * 31 % 150); sky.fillStyle(0x2e2668, 1).fillRect(x, HOR - hh, 64, hh + 40); for (let wy = HOR - hh + 12; wy < HOR; wy += 22) for (let wx = x + 8; wx < x + 58; wx += 16) if ((wx * wy) % 5 < 2) sky.fillStyle([0xffd87a, 0xff9ab8, 0x8ad8ff][(wx + wy) % 3], .8).fillRect(wx, wy, 6, 8); } }
     this.g = this.add.graphics().setDepth(0);
     this.dr = this.add.image(0, 0, 'tDream').setOrigin(.5, 1).setDepth(40);
-    this.me = this.add.image(0, 0, bt.G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, 1).setDepth(41);
+    this.me = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, 1).setDepth(41);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,K,E,Q,J', false);
     const st = (s: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: '#1a1030', strokeThickness: 6 });
     this.hud.t = this.add.text(40, 26, '', st(26)).setDepth(100).setLineSpacing(6); this.hud.pop = this.add.text(960, 560, '', st(58, '#ffe7b0')).setOrigin(.5).setDepth(100).setAlpha(0);
@@ -60,13 +60,13 @@ export class Rooftop extends Phaser.Scene {
       const script: [Kind, number][] = [['chimney', 0], ['chimney', -1], ['sign', 0], ['sign', 1], ['wall', 0], ['chimney', 1], ['gap', 0], ['sign', -1], ['wall', 1], ['chimney', 0]];
       for (const [k, l] of script) { if (k === 'gap') { add(0, 'gap', 4); flakes(0, 3); } else { add(l, k); flakes(l === 0 ? 1 : 0, 4); } z += 30; }
     } else {
-      const fill = Math.min(.75, .45 + s * .1);
+      const last = s >= SECTIONS - 1, fill = last ? .88 : Math.min(.75, .4 + s * .1); if (last) this.speed = Math.max(this.speed, 34);
       while (z < SECLEN - 20) {
         if (rnd.frac() < .14) { add(0, 'gap', 3.5 + s * .5); flakes(rnd.pick([-1, 0, 1]), 3); z += 26 - s; continue; }
         const free = rnd.pick([-1, 0, 1]); const kinds: Kind[] = ['chimney', 'sign', 'wall'];
         for (const l of [-1, 0, 1]) if (l !== free && rnd.frac() < fill) add(l, rnd.pick(kinds));
         if (rnd.frac() < .5) add(free, rnd.pick(['chimney', 'sign'] as Kind[])); else flakes(free, 4);
-        z += Math.max(17, 26 - s * 2) + rnd.frac() * 6;
+        z += (last ? 15 : Math.max(17, 27 - s * 2.5)) + rnd.frac() * (last ? 4 : 6);
       }
     }
     // star shards: one per section (two in the last), on a lane that takes a jump to reach
@@ -85,7 +85,7 @@ export class Rooftop extends Phaser.Scene {
     const left = JD(k.LEFT) || JD(k.A) || this.edge('left'), right = JD(k.RIGHT) || JD(k.D) || this.edge('right'), jump = JD(k.UP) || JD(k.W) || JD(k.SPACE) || this.edge('jump') || this.edge('up'), down = JD(k.DOWN) || JD(k.S) || JD(k.K) || this.edge('dash') || this.edge('down'), fire = JD(k.E) || JD(k.Q) || this.edge('act');
     if (left) this.lane = Math.max(-1, this.lane - 1); if (right) this.lane = Math.min(1, this.lane + 1);
     this.lx += Phaser.Math.Clamp(this.lane - this.lx, -dt * 9, dt * 9);
-    if (jump && !this.pw.fly) { if (this.h <= 0.001) { this.vy = this.pw.boots > 0 ? 13.5 : 9.2; this.jumps = 1; this.slide = 0; bt.AU.sfx('jump', .5); } else if (this.jumps === 1) { this.vy = 8; this.jumps = 2; bt.AU.sfx('jump', .7); } }
+    if (jump && !this.pw.fly) { if (this.h <= 0.001) { this.vy = this.pw.boots > 0 ? 13.5 : 9.2; this.jumps = 1; this.slide = 0; bt.AU.sfx('jump', .5); } else if (this.jumps === 1) { this.vy = 8; this.jumps = 2; bt.AU.sfx('jump', .7); bt.AU.sfx('whoosh', .4); } }
     if (down) { if (this.h > .05) this.vy = Math.min(this.vy, -12); this.slide = .65; bt.AU.sfx('dash', .4); }
     for (const k2 in this.pw) { const was = this.pw[k2]; this.pw[k2] -= dt; if (was > 0 && this.pw[k2] <= 0) { if (k2 === 'fly') { this.inv = 1.2; this.vy = 0; } this.pop(PW[k2 as Pw].n + ' 结束了', '#c8d4f0'); } }
     if (this.pw.fly > 0) { this.h += (3.2 - this.h) * Math.min(1, dt * 4); this.vy = 0; this.slide = 0; }
@@ -93,7 +93,7 @@ export class Rooftop extends Phaser.Scene {
     this.fireCd -= dt; this.inv -= dt; this.stumbleT -= dt; this.chaseT -= dt; if (this.chaseT <= 0) this.chase = 0;
     if (fire) { if (this.fireCd > 0) bt.bark('手还没热起来……（' + Math.ceil(this.fireCd) + ' 秒）'); else { const w = this.obs.find(o => o.k === 'wall' && !o.melted && o.z > 0 && o.z < 40 && o.lane === this.lane); this.fireCd = 6; if (w) { w.melted = true; bt.AU.sfx('boom', .4); this.cameras.main.flash(120, 255, 170, 90); bt.bark('Dream：烧开了！'); } else bt.bark('Dream：……前面这条道上没有冰墙呀？'); } }
     // like Subway Surfers: it never stops speeding up (only a catch slows you back down a little)
-    const v = this.speed * (this.stumbleT > 0 ? .55 : 1) * (this.pw.fly > 0 ? 1.15 : 1); this.dist += v * dt; this.speed = Math.min(42, this.speed + dt * .3);
+    const v = this.speed * (this.stumbleT > 0 ? .55 : 1) * (this.pw.fly > 0 ? 1.15 : 1); this.dist += v * dt; this.speed = Math.min(this.sec >= SECTIONS - 1 ? 48 : 42, this.speed + dt * (this.sec >= SECTIONS - 1 ? .45 : .3));
     const myLane = Math.round(this.lx);
     for (const o of this.obs) { const pz = o.z; o.z -= v * dt; if (o.done) continue;
       if (o.k !== 'flake' && o.k !== 'shard' && o.k !== 'item' && pz > 0 && pz < 30) this.tip(o.k);

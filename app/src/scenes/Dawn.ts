@@ -11,7 +11,7 @@ export class Dawn extends Phaser.Scene {
   create() {
     const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: null, shoot: null, dash: null, act: '相册', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>E</b> 翻看相册'); this.tok = bt.tok(); makeTownTextures(this); Object.assign(this, { train: { x: 2400, tx: 2400, v: 0, out: false }, flash: 0, stay: false, sun: 0 });
     this.g = this.add.graphics(); this.fx = this.add.graphics().setDepth(40);
-    this.me = this.add.image(-120, GY, bt.G.gender === 'f' ? 'tMeF' : 'tMe').setOrigin(.5, .92).setScale(1.5).setDepth(20);
+    this.me = this.add.image(-120, GY, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .92).setScale(1.5).setDepth(20);
     this.yao = this.add.image(-260, GY, 'tDream').setOrigin(.5, .92).setScale(1.5).setDepth(20);
     this.add.text(960, 265, 'Manchester Piccadilly', { fontFamily: '"Wenkai",serif', fontSize: '40px', color: '#ffffff' }).setOrigin(.5).setDepth(5);
     for (let i = 0; i < 70; i++) this.flakes.push({ x: Math.random() * W, y: Math.random() * H, z: Math.random() });
@@ -95,7 +95,7 @@ export class Dawn extends Phaser.Scene {
   }
   update(_t: number, dms: number) {
     const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .05), t = this.time.now / 1000;
-    autoWalk(this, this.me, bt.G.gender === 'f' ? 'tMeF' : 'tMe', t); autoWalk(this.yao, this.yao, 'tDream', t); this.sun = Math.min(1, this.sun + dt / 120);
+    autoWalk(this, this.me, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe'), t); autoWalk(this.yao, this.yao, 'tDream', t); this.sun = Math.min(1, this.sun + dt / 120);
     if (this.train.out) { this.train.v += dt * 300; this.train.x -= this.train.v * dt; } else this.train.x += (this.train.tx - this.train.x) * Math.min(1, dt * 1.1);
     if (this.stay) { this.stayT += dt; this.lineT -= dt; if (this.lineT <= 0) { this.lineT = Phaser.Math.FloatBetween(16, 26); bt.bark(Phaser.Utils.Array.GetRandom(['雪好像小了。', '听，钟声。', '下学期的设计项目，我们一组吧？', '下次一起打瓦吧，我带你上分。', '冠军赛那天，一起看比赛？', '回国第一件事：吃一盘白菜炒年糕，再来个韭菜炒蛋。', '春节的时候，唐人街有舞龙。一起去看？', '英国人圣诞节吃百果馅饼，我还是更想吃饺子。'])); } if (this.stayT > 8) bt.showStay(); if (!bt.UI.album && (bt.hit('act') || Phaser.Input.Keyboard.JustDown(this.input.keyboard!.addKey('E', false)))) bt.openAlbum(); }
     const g = this.g; g.clear();

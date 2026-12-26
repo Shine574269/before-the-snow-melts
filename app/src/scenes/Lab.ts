@@ -28,7 +28,7 @@ export class Lab extends Phaser.Scene {
     if (this.textures.exists('labFront')) this.add.image(684, 718, 'labFront').setOrigin(0).setDepth(912);
     // soft warm vignette + snow glow from the windows
     const v = this.add.graphics().setDepth(5000); v.fillStyle(0x0a0820, .18); v.fillRect(0, 0, W, 90); v.fillRect(0, H - 40, W, 40);
-    const g = bt.G.gender === 'f' ? 'tMeF' : 'tMe';
+    const g = (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe');
     this.p = { x: MK.spawn[0], y: MK.spawn[1], fx: 1, fy: 0, spr: this.add.image(MK.spawn[0], MK.spawn[1], g).setOrigin(.5, .92).setScale(1.25) };
     const N = (key: string, x: number, y: number, name: string, lines: () => string[], flip = false) => { const spr = this.add.image(x, y, key).setOrigin(.5, .92).setDepth(y).setScale(1.2).setFlipX(flip); this.tweens.add({ targets: spr, scaleY: 1.23, duration: 900 + Math.random() * 300, yoyo: true, repeat: -1 }); this.npcs.push({ x, y, name, lines, spr, n: 0 }); };
     N('nMate1', 560, 470, '实验课坐你旁边的同学', () => this.done.pid
@@ -78,7 +78,7 @@ export class Lab extends Phaser.Scene {
     const busy = this.busy || bt.UI.active();
     if (!busy) this.move(dt);
     this.p.spr.setPosition(this.p.x, this.p.y).setDepth(this.p.y).setFlipX(this.p.fx < 0);
-    autoWalk(this.p, this.p.spr, bt.G.gender === 'f' ? 'tMeF' : 'tMe', this.time.now / 1000);
+    autoWalk(this.p, this.p.spr, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe'), this.time.now / 1000);
     for (const n of this.npcs) n.spr.setFlipX(n.x > this.p.x);
     if (!busy) this.interact(); else this.prompt.setVisible(false);
   }

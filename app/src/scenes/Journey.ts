@@ -26,7 +26,7 @@ export class Journey extends Phaser.Scene {
     this.add.rectangle(0, 0, W, H, 0x060a20, .4).setOrigin(0);
     this.route = this.add.graphics().setDepth(5); this.hud = this.add.graphics().setDepth(50);
     const from = P[Math.max(1, this.n - 1)]; this.party = { x: from[0], y: from[1], fx: 1, fy: 0 };
-    const g = bt.G.gender === 'f' ? 'tMeF' : 'tMe';
+    const g = (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe');
     this.me = this.add.image(from[0] - 20, from[1], g).setOrigin(.5, .92).setScale(.62).setDepth(30); this.yao = this.add.image(from[0] + 22, from[1], 'tDream').setOrigin(.5, .92).setScale(.62).setDepth(30);
     for (let k = 1; k <= 9; k++) { const [x, y] = P[k], nd = bt.jr.NODES[k]; this.txt['n' + k] = this.add.text(x, y + 28, nd[0], { fontFamily: FONT, fontSize: '22px', color: '#ffffff', stroke: '#0a1230', strokeThickness: 6 }).setOrigin(.5, 0).setDepth(20); }
     const st = (size: number, color = '#eef3ff', fam = FONT) => ({ fontFamily: fam, fontSize: size + 'px', color });
@@ -111,7 +111,7 @@ export class Journey extends Phaser.Scene {
     const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .05), t = this.time.now / 1000; this.pulse += dt;
     // party
     const px = this.party.x, py = this.party.y; this.me.setPosition(px - 20, py).setDepth(30); this.yao.setPosition(px + 22, py);
-    const mv = this.walking ? 1 : 0; autoWalk({ ...this.party, fx: mv, fy: 0 }, this.me, bt.G.gender === 'f' ? 'tMeF' : 'tMe', t); autoWalk({ ...this.party, fx: mv, fy: 0 }, this.yao, 'tDream', t);
+    const mv = this.walking ? 1 : 0; autoWalk({ ...this.party, fx: mv, fy: 0 }, this.me, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe'), t); autoWalk({ ...this.party, fx: mv, fy: 0 }, this.yao, 'tDream', t);
     // route
     const g = this.route; g.clear(); for (let k = 1; k < 9; k++) { const [a, b] = P[k], [c, d] = P[k + 1]; const done = k + 1 < this.n || (k + 1 === this.n && !this.walking && false); const segs = 22; for (let s = 0; s < segs; s += 2) { const u0 = s / segs, u1 = (s + 1) / segs; g.lineStyle(done ? 8 : 6, k + 1 < this.n ? 0xffd47a : k + 1 === this.n ? 0xffffff : 0x8a9ac8, k + 1 <= this.n ? .95 : .5); g.lineBetween(a + (c - a) * u0, b + (d - b) * u0, a + (c - a) * u1, b + (d - b) * u1); } }
     for (let k = 1; k <= 9; k++) { const [x, y] = P[k]; const past = k < this.n, cur = k === this.n; const r = cur ? 20 + Math.sin(this.pulse * 4) * 4 : 14; g.fillStyle(0x0a1230, .8).fillCircle(x, y, r + 6); g.fillStyle(past ? 0xffd47a : cur ? 0xffffff : 0x6a7ab0, 1).fillCircle(x, y, r); if (cur) { g.lineStyle(4, 0xffffff, .5).strokeCircle(x, y, r + 14 + Math.sin(this.pulse * 4) * 6); } const gr = (bt.jr.state().grades || {})[k]; if (gr != null && past) { const G = bt.jr.GR[gr]; g.fillStyle(GCOL[G], 1).fillCircle(x + 22, y - 22, 16); } }

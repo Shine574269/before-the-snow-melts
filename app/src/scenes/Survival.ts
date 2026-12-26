@@ -45,7 +45,7 @@ export class Survival extends Phaser.Scene {
     for (const [x, y] of [[900, 3700], [1600, 3400], [1100, 3000], [2000, 2900], [1500, 2600], [2600, 2200], [1600, 2000], [2100, 1500], [1300, 1400]]) mk('shade', x, y);
     for (const [x, y] of [[1700, 2900], [2300, 2700], [1900, 2100], [2500, 1800], [1500, 1700], [2600, 1300]]) mk('moth', x, y);
     mk('tall', 1500, 2300, [[1200, 2350], [2300, 2350], [2300, 1800], [1200, 1800]]); mk('tall', 2400, 1350, [[1500, 1250], [2900, 1250]]);
-    const side = bt.mode() === 'dreamside'; this.side = side; const g = side ? 'tDream' : bt.G.gender === 'f' ? 'tMeF' : 'tMe';
+    const side = bt.mode() === 'dreamside'; this.side = side; const g = side ? 'tDream' : (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe');
     if (side) { this.time.delayedCall(50, () => { this.duo.t1.setText('J  （冰是他的）'); this.duo.t2.setText('K  火焰驱散（耗灯油）'); }); this.lamps.forEach(q => { q.on = false; q.glow.setVisible(false); }); this.shops.forEach(q => q.sign && q.sign.destroy()); this.shops = []; this.shelters.forEach(s => { s.who = null; }); }
     this.p = { x: 560, y: 4200, fx: 0, fy: -1, spr: this.add.image(0, 0, g).setOrigin(.5, .92).setScale(1.2), lan: this.add.image(0, 0, 'lantern').setScale(1.6), pt: 0 };
     this.cameras.main.startFollow(this.p.spr, true, .1, .1);
@@ -193,7 +193,7 @@ export class Survival extends Phaser.Scene {
   drawSnow(dt: number) { const g = this.snow; g.clear(); for (const f of this.flakes) { f.x -= (300 + this.wind * 900) * dt * (.5 + f.z); f.y += (120 + f.z * 200) * dt; if (f.x < 0) f.x += 1920; if (f.y > 1080) f.y -= 1080; g.fillStyle(0xffffff, .5 + f.z * .5).fillRect(f.x, f.y, 2 + f.z * 6 + this.wind * 8, 2 + f.z * 2); } }
   render() {
     const p = this.p, cam = this.cameras.main; p.spr.setPosition(p.x, p.y).setDepth(p.y).setFlipX(p.fx < 0).setAlpha(this.inv > .8 ? .6 : 1);
-    autoWalk(p, p.spr, this.side ? 'tDream' : BT().G.gender === 'f' ? 'tMeF' : 'tMe', this.time.now / 1000); p.lan.setPosition(p.x + 34 * (p.fx < 0 ? -1 : 1), p.y - 70).setDepth(p.y + 1).setVisible(true).setTint(this.lamp ? 0xffffff : 0x5a5a6a);
+    autoWalk(p, p.spr, this.side ? 'tDream' : (BT().G.gender === 'f' ? 'tMeF' : BT().G.gender === 'n' ? 'tMeN' : 'tMe'), this.time.now / 1000); p.lan.setPosition(p.x + 34 * (p.fx < 0 ? -1 : 1), p.y - 70).setDepth(p.y + 1).setVisible(true).setTint(this.lamp ? 0xffffff : 0x5a5a6a);
     const rt = this.dark, L = this.light; rt.clear(); rt.fill(0x05070f, .78 + this.wind * .1);
     const stamp = (x: number, y: number, s: number) => { L.setScale(s); rt.erase(L, x - cam.scrollX, y - cam.scrollY); };
     stamp(p.x, p.y - 60, (this.lamp ? 3.4 * (BT().equipped('lantern2') ? 1.3 : 1) * (.6 + .4 * this.fuel / 100) : 1.1) * this.lightK);
