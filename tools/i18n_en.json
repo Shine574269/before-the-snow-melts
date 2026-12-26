@@ -4397,5 +4397,11 @@
 "半罐灯油 · 灯油 +20": "Half a can of oil · oil +20",
 "一包暖宝宝 · 体温 +25": "A pack of hand warmers · warmth +25",
 "        体温 {0}\\n        灯油 {1}{2}\\n        生命 {3}/5{4}": "        Warmth {0}\\n        Oil {1}{2}\\n        Health {3}/5{4}",
-"\\n        小店 ": "\\n        Shops "
+"\\n        小店 ": "\\n        Shops ",
+"yao|因为正门都被冻住了呀。": "yao|Because the front doors are all frozen shut.",
+"|Dream 刚迈下梯子，脚下一滑，「嘶」了一声。": "|Dream steps off the ladder, slips, and hisses through her teeth.",
+"yao|……脚踝扭了一下。没事，能走。": "yao|...Twisted my ankle. It's fine, I can walk.",
+"me|上来。我背你。": "me|Get on. I'll carry you.",
+"yao|……就这一段啊。不许说我重。": "yao|...Just this bit. And don't you dare say I'm heavy.",
+"|她趴到你背上，两只手搭在你肩膀前面。": "|She climbs onto your back, arms draped over your shoulders."
 }

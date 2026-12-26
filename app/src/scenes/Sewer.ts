@@ -71,7 +71,7 @@ export class Sewer extends Phaser.Scene {
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
     if (s0 > 0) { this.legend(); this.loadLv(Math.min(2, s0)); bt.bark('从 ' + LEVELS[this.lv].name + ' 接着来！'); return; }
     await bt.card('CHAPTER 07', '地下管道', 'Down the Frozen Pipes', 2.8); if (!bt.alive(tok)) return;
-    await bt.say(['|钟楼的正门被冰封死了。Dream 在路边掀开一块铸铁井盖。', 'yao|维多利亚时代的下水道，一直通到市政厅底下。', 'yao|走管道，从地基里钻进去。', 'me|……我们为什么总是在钻洞。', 'yao|因为正门都被冻住了呀。走吧，我跟在你后面。']); if (!bt.alive(tok)) return;
+    await bt.say(['|钟楼的正门被冰封死了。Dream 在路边掀开一块铸铁井盖。', 'yao|维多利亚时代的下水道，一直通到市政厅底下。', 'yao|走管道，从地基里钻进去。', 'me|……我们为什么总是在钻洞。', 'yao|因为正门都被冻住了呀。', '|Dream 刚迈下梯子，脚下一滑，「嘶」了一声。', 'yao|……脚踝扭了一下。没事，能走。', 'me|上来。我背你。', 'yao|……就这一段啊。不许说我重。', '|她趴到你背上，两只手搭在你肩膀前面。']); if (!bt.alive(tok)) return;
     await ruleCard('sewer', ['横版闯关，一共 3 小关，走到每一关尽头的红围巾旗杆就过关。', '← → 跑，空格（或 ↑）跳：按得越久跳得越高。', '从上面踩雪团怪就能踩扁它；侧面碰到会受伤。掉进坑里会从检查点重来。', '从下面顶「?」方块：会掉雪花、Dream 的手套（变大，多挨一下）或她的火苗（按 J 扔火球）。']); if (!bt.alive(tok)) return;
     this.legend(); this.loadLv(0);
   }
@@ -108,7 +108,7 @@ export class Sewer extends Phaser.Scene {
     if (dir) { p.vx += dir * acc * dt; p.face = dir; } else { const s = Math.sign(p.vx); p.vx -= s * Math.min(Math.abs(p.vx), fr * dt); }
     p.vx = Phaser.Math.Clamp(p.vx, -max, max);
     p.coyote = p.g ? .1 : p.coyote - dt; p.buf = jumpDown ? .12 : p.buf - dt;
-    if (p.buf > 0 && p.coyote > 0) { p.vy = -1180; p.g = false; p.coyote = 0; p.buf = 0; bt.AU.sfx('jump', .5); }
+    if (p.buf > 0 && p.coyote > 0) { p.vy = -1320; p.g = false; p.coyote = 0; p.buf = 0; bt.AU.sfx('jump', .5); }
     if (!jumpHeld && p.vy < -420) p.vy = -420; // short hop when you let go early
     p.vy = Math.min(p.vy + GRAV * dt, 1500); p.h = p.big ? 92 : 62;
     const hit = this.move(p as any, dt, (c, r) => this.bump(c, r)); p.g = hit.hitY === 1;
@@ -191,7 +191,7 @@ export class Sewer extends Phaser.Scene {
     // you and Dream
     const p = this.p, sc = p.big ? .78 : .58, run = Math.abs(p.vx) > 40 && p.g ? Math.sin(t * 18) * 3 : 0;
     this.me.setPosition(p.x, p.y + run * 0).setScale(sc).setFlipX(p.face < 0).setAngle(p.g ? run : -6 * p.face).setAlpha(p.inv > 0 && Math.floor(t * 12) % 2 === 0 ? .4 : 1).setTint(p.fire ? 0xffd8c0 : 0xffffff);
-    const d = this.trail[0] || p; this.dr.setPosition(d.x - p.face * 40, d.y).setFlipX(p.face < 0);
+    { const bob = p.g ? Math.abs(run) * 1.2 : -4; this.dr.setPosition(p.x - p.face * 14, p.y - p.h * (p.big ? .62 : .5) + bob).setScale(sc * .92).setFlipX(p.face < 0).setAngle(p.g ? -run * .6 : -8 * p.face).setAlpha(this.me.alpha); } // piggyback: Dream rides on your back, so there is only one body to judge
     this.hud.t.setText(`${LEVELS[this.lv]?.name || ''}    雪花 ${this.flakes}\n状态：${p.fire ? 'Dream 的火苗（J 扔火球）' : p.big ? 'Dream 的手套（多挨一下）' : '普通'}${this.cp ? '    检查点 ' + this.cp : ''}`);
   }
 }
