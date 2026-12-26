@@ -38,8 +38,8 @@ function toTitle(){$('#pauseBtn').hidden=true;AU.useCustom('title');$('#fade').s
 $('#bCal').onclick=()=>openCal();
 setTimeout(()=>keycaps(document.querySelector('header')),0);
 function buildMenu(){const cont=$('#bCont');
- cont.hidden=!(G.savedAt&&G.gender&&!G.done);cont.textContent='继续 · '+(G.last?'第 '+G.last+' 章':'序章')+(CHN[G.last]?'《'+CHN[G.last]+'》':'');
- {const w=$('#who');if(w){const has=G.savedAt&&G.gender;w.hidden=!has;if(has){const d=new Date(G.savedAt),p=n=>String(n).padStart(2,'0');w.textContent='欢迎回来'+(G.name?'，'+G.name:'')+'！上次玩到：'+(G.done?'已经通关':(G.last?'第 '+G.last+' 章':'序章')+(CHN[G.last]?'《'+CHN[G.last]+'》':''))+' · '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 '+p(d.getHours())+':'+p(d.getMinutes())+(G.run&&G.run.play?' · 已玩 '+Math.round(G.run.play/60)+' 分钟':'')+(typeof CLOUD!=='undefined'&&CLOUD?'（存档跟着你的账号）':'（存档在这台电脑的这个浏览器里）')}}}cont.onclick=()=>startCh(G.last);cont.classList.toggle('main',!cont.hidden);$('#bStart').classList.toggle('main',cont.hidden);
+ const hasSave=!!(G.gender&&(G.savedAt||G.last||G.unlocked>1||G.name));cont.hidden=!(hasSave&&!G.done);cont.textContent='继续 · '+(G.last?'第 '+G.last+' 章':'序章')+(CHN[G.last]?'《'+CHN[G.last]+'》':'');
+ {const w=$('#who');if(w){const has=hasSave;w.hidden=!has;if(has){const d=new Date(G.savedAt||Date.now()),p=n=>String(n).padStart(2,'0');w.textContent='欢迎回来'+(G.name?'，'+G.name:'')+'！上次玩到：'+(G.done?'已经通关':(G.last?'第 '+G.last+' 章':'序章')+(CHN[G.last]?'《'+CHN[G.last]+'》':''))+(G.savedAt?' · '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 '+p(d.getHours())+':'+p(d.getMinutes()):'')+(G.run&&G.run.play?' · 已玩 '+Math.round(G.run.play/60)+' 分钟':'')+(typeof CLOUD!=='undefined'&&CLOUD?'（存档跟着你的账号）':'（存档在这台电脑的这个浏览器里）')}}}cont.onclick=()=>startCh(G.last);cont.classList.toggle('main',!cont.hidden);$('#bStart').classList.toggle('main',cont.hidden);
  $('#bStart').textContent=G.unlocked>1?'重新开始':'开始旅程';
  $('#bChap').hidden=!(G.unlocked>1);$('#bChap').onclick=()=>{AU.init();openChapters()};$('#chClose').onclick=()=>{$('#chpanel').hidden=true};$('#bStart').onclick=()=>showPick(true);
  $('#pickBack').onclick=()=>showPick(false);

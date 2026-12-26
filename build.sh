@@ -15,6 +15,15 @@ python3 tools/i18n.py tree app/src app/src_i18n
 (cd app && npx vite build --logLevel warn)
 rm -rf app/src_i18n
 cp app/dist/index.html index.html
+# the bundler puts the big inlined script before <head>, which pushes <meta charset> 8 MB down the file;
+# browsers only look for it in the first 1 KB, so put it right at the top (otherwise a server that sends no charset garbles the Chinese text)
+python3 - <<'PY'
+s=open('index.html',encoding='utf-8').read()
+m='<meta charset="utf-8">'
+s=s.replace(m,'',1)
+i=s.index('>',s.lower().index('<html'))+1
+open('index.html','w',encoding='utf-8').write(s[:i]+m+s[i:])
+PY
 # test build: same game plus a chapter-jump panel (own save, no shared leaderboard)
 python3 - <<'PY'
 s=open('index.html',encoding='utf-8').read()
