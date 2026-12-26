@@ -69,7 +69,7 @@ function Ch1(){
  async function startMini(S){S.control=false;S.p.vx=0;
   await say(['yao|等一下——你看那个套圈摊。奖品是两杯热可可。','me|那老板盯得也太紧了。一个人根本套不中。','yao|所以要两个人。我去跟他聊天，把他的注意力引开。','yao|暗号：我一拽围巾，就是「现在扔」。','me|……这算作弊吧？','yao|这叫多智能体协作。']);
   S.c.mode='script';S.c.fn=c=>{c.x=35.6*TS;c.y=10*TS-13;c.face=1;c.st='idle'};S.p.x=31*TS;S.p.face=1;
-  mini={hits:0,st:'watch',t:1.6,rings:[],cd:0,lines:['这个雪人摆件多少钱？','你们有学生折扣吗？','请问——曼城还是曼联？','这个热可可是用什么巧克力做的？','你的帽子在哪儿买的？好好看！']};owner.st='look';owner.face=-1;
+  mini={hits:0,st:'watch',t:1.6,rings:[],cd:0,lines:['这个雪人摆件多少钱？','你们有学生折扣吗？','请问——约克郡布丁算甜点还是主食？','这个热可可是用什么巧克力做的？','你的帽子在哪儿买的？好好看！']};owner.st='look';owner.face=-1;
   hint('Dream 拽围巾时按 <kbd>空格</kbd> 扔圈 · 套中 3 个',8)}
  function updMini(S,dt){const m=mini;m.t-=dt;m.cd-=dt;for(const r of m.rings)r.t+=dt;m.rings=m.rings.filter(r=>r.t<1.4);
   if(m.st==='watch'&&m.t<=0){m.st='turn';m.t=rand(1.3,2.1);owner.face=1;owner.st='idle';bark(pick(m.lines));pop(S.c.x+4-cam.x,S.c.y-cam.y-4,'暗号！','#ff9a5a');AU.sfx('blip',1200)}
@@ -84,7 +84,7 @@ function Ch1(){
  async function caught(S){S.control=false;chase.on=false;AU.sfx('hurt');cam.shake=3;G.fails++;const tok=sceneTok;await fade(1,.3);if(!alive(tok))return;
   S.p.x=37*TS;S.p.y=10*TS-13;S.p.vx=0;owner.x=S.p.x-100;compTeleport(S,-14);await fade(0,.3);bark(pick(['被逮到了……趁他喘气，再跑一次！','他居然跑得过我们？！','快快快，他又追上来了！']));S.control=true;chase.on=true}
  async function escape(S){chase.on=false;owner.st='idle';S.control=false;S.p.vx=0;AU.play('meet',1.5);
-  await say(['|你们拐进一条小巷，背贴着砖墙，听着脚步声越跑越远。','yao|……哈哈哈哈！你扔圈的时候手一直在抖。','me|那是谁问老板「曼城还是曼联」的？','yao|学术问题。他回答得很认真。干杯，共犯。','|摊主追丢了你们，却在门口塞给你们两个圣诞拉炮。拉开，掉出两顶纸皇冠和一个冷笑话。','yao|「圣诞老人最怕什么天气？」……「没有烟囱的房子」？这算什么天气啊！','|Dream 的手机亮了一下：「妈妈：到机场了吗？」她看了一眼，把手机扣了过去。','yao|……没什么。走吧。']);
+  await say(['|你们拐进一条小巷，背贴着砖墙，听着脚步声越跑越远。','yao|……哈哈哈哈！你扔圈的时候手一直在抖。','me|那是谁问老板「约克郡布丁算甜点还是主食」的？','yao|学术问题。他回答得很认真。干杯，共犯。','|摊主追丢了你们，却在门口塞给你们两个圣诞拉炮。拉开，掉出两顶纸皇冠和一个冷笑话。','yao|「圣诞老人最怕什么天气？」……「没有烟囱的房子」？这算什么天气啊！','|Dream 的手机亮了一下：「妈妈：到机场了吗？」她看了一眼，把手机扣了过去。','yao|……没什么。走吧。']);
   owner.x=-300;S.control=true}
  async function readBoard(S){board.read=true;S.control=false;
   await say(['sys|【通知】暴风雪预警，今夜所有列车停运。明日圣诞节，全线无列车服务。','sys|【城市小知识】1830 年，世界上第一条城际客运铁路从曼彻斯特开出，起点就是今天科学与工业博物馆里的 Liverpool Road 站。','sys|【城市传说】冬至最长的夜里，若市政厅钟楼的大钟停止跳动，曼彻斯特将被大雪永远掩埋。'].concat(met?['yao|钟也会"跳动"？那它就是一个靠时钟信号运行的系统嘛。','me|只是传说。','yao|传说一般都是这么开场的。']:['me|……钟会停止跳动？']));addClue('legend');S.control=true}
