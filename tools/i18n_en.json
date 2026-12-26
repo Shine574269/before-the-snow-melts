@@ -4801,5 +4801,6 @@
 "竖条纹：消一整列": "Vertical stripes: clear a whole column",
 "金色发光：炸开周围 3×3": "Golden glow: blasts the 3×3 around it",
 "彩虹球：和谁换，\\n就消掉全场那一种": "Rainbow ball: swap it with a tile\\nto clear every tile of that kind",
-"四连出条纹 · L/T 形出炸弹 · 五连出彩虹\\n一跳一跳的两块是提示：换它俩就能消\\n冰块：冻住的不能换、也不会掉；让它跟着连成一排，或被特殊块炸到，敲碎一层": "Four in a row makes stripes · an L/T shape makes a bomb · five makes a rainbow\\nTwo tiles bouncing are a hint: swap them to make a match\\nIce: frozen tiles can't be swapped and don't fall; match them in a line, or hit them with a special tile, to crack a layer"
+"四连出条纹 · L/T 形出炸弹 · 五连出彩虹\\n一跳一跳的两块是提示：换它俩就能消\\n冰块：冻住的不能换、也不会掉；让它跟着连成一排，或被特殊块炸到，敲碎一层": "Four in a row makes stripes · an L/T shape makes a bomb · five makes a rainbow\\nTwo tiles bouncing are a hint: swap them to make a match\\nIce: frozen tiles can't be swapped and don't fall; match them in a line, or hit them with a special tile, to crack a layer",
+"📢 名字会出现在排行榜上；在想家地图 · 许愿树留下的城市、留言和愿望，所有玩家都能看到。游戏进度、性别、专业只存在你自己的浏览器里，不会上传。": "📢 Your name appears on the leaderboard, and the city, message and wish you leave on the Homesick Map · Wish Tree can be seen by every player. Your progress, gender and major stay in your own browser and are never uploaded."
 }
