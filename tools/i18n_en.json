@@ -4204,5 +4204,17 @@
 "yao|上！": "yao|Go!",
 "第 4 章有一段手势舞要用电脑摄像头（画面只在你的电脑上识别，不上传）；没有摄像头、或在 Claude 页面里玩，可以改用 1–5 键": "Chapter 4 has a gesture dance that uses your webcam (recognised on your computer, never uploaded); no camera, or playing on the Claude page? Use keys 1–5 instead",
 "Dream：后面不提示啦，看准了再比！": "Dream: no more hints from here — watch, then gesture!",
-"Dream：最后一段，一拍一个！": "Dream: last part — one every beat!"
+"Dream：最后一段，一拍一个！": "Dream: last part — one every beat!",
+"倒赞": "Thumbs down",
+"我爱你": "I love you",
+"双手举高": "Both hands up",
+"双手比心": "Hand heart",
+"手势舞\\n\\n跟着节拍，在手势图标落到圈里的那一刻，摆出同样的手势。\\n先学五个：✋ 张开手 · ✊ 握拳 · ✌️ 比耶 · 👍 点赞 · ☝️ 食指朝上\\n第二段加上 👎 倒赞 · 🤟 我爱你；最后一段要用两只手：🙌 双手举高 · 💗 双手比心\\n\\n": "Gesture Dance\\n\\nOn the beat, make the same gesture the moment its icon reaches the circle.\\nStart with five: ✋ open hand · ✊ fist · ✌️ peace · 👍 thumbs up · ☝️ point up\\nPart two adds 👎 thumbs down · 🤟 I love you; the last part needs both hands: 🙌 both hands up · 💗 hand heart\\n\\n",
+"J  用摄像头玩（画面只在你的电脑上处理，不会上传）\\nK  用键盘玩（1–9 键代替九个手势）": "J  play with the webcam (processed only on your computer, never uploaded)\\nK  play with the keyboard (keys 1–9 for the nine gestures)",
+"这个页面用不了摄像头，用 1–9 键代替九个手势。\\nJ  开始": "This page can't use a camera — keys 1–9 stand in for the nine gestures.\\nJ  start",
+"<b>J</b> 开始 · <b>1</b>–<b>9</b> 九个手势 · <b>Esc</b> 退出": "<b>J</b> start · <b>1</b>–<b>9</b> nine gestures · <b>Esc</b> quit",
+"摄像头没打开（可能是没有授权，或者网络加载不到识别模型）。\\n改用键盘：1–9 键代替九个手势。\\n\\nJ  开始": "The camera didn't open (no permission, or the recognition model couldn't load).\\nUsing the keyboard: keys 1–9 for the nine gestures.\\n\\nJ  start",
+"对着摄像头摆手势 · 也可以按 <b>1</b>–<b>9</b> · <b>Q</b> 开关人声 · <b>Esc</b> 退出": "Gesture at the camera · or press <b>1</b>–<b>9</b> · <b>Q</b> voice on/off · <b>Esc</b> quit",
+"<b>1</b>✋ <b>2</b>✊ <b>3</b>✌️ <b>4</b>👍 <b>5</b>☝️ <b>6</b>👎 <b>7</b>🤟 <b>8</b>🙌 <b>9</b>💗 · <b>Q</b> 人声 · <b>Esc</b> 退出": "<b>1</b>✋ <b>2</b>✊ <b>3</b>✌️ <b>4</b>👍 <b>5</b>☝️ <b>6</b>👎 <b>7</b>🤟 <b>8</b>🙌 <b>9</b>💗 · <b>Q</b> voice · <b>Esc</b> quit",
+"按 1–9": "Press 1–9"
 }
