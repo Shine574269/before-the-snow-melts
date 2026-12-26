@@ -74,7 +74,8 @@ function touchLabels(m){document.querySelectorAll('#touch .acts [data-a]').forEa
 function keyTokens(t){t=t.replace(/<[^>]+>/g,'').trim();const out=[];for(const p of t.split(/[\/\s·,，]+/)){if(!p)continue;if(/^[↑↓←→]+$/.test(p))out.push(...p);else if(/^[A-Z0-9]-[A-Z0-9]$/.test(p)){for(let c=p.charCodeAt(0);c<=p.charCodeAt(2);c++)out.push(String.fromCharCode(c))}else out.push(p.toUpperCase())}return out}
 // the stuck hint (H) only exists where it can say exactly what to do next: the puzzle chapters
 const HINT_ON=['Lab','Mirror','Archive','TrainDef','IceMaze'];
-function hintScene0(){try{return window.__ph.scene.scenes.find(x=>HINT_ON.includes(x.scene.key)&&x.sys.settings.status>=2&&x.sys.settings.status<=6&&typeof x.hintNow==='function')||null}catch(e){return null}}
+// the chapter scene that is running now: one with its own live hint (hintNow), or one with written hints in HINTS (99_main)
+function hintScene0(){try{const on=x=>x.sys.settings.status>=2&&x.sys.settings.status<=6;return window.__ph.scene.scenes.find(x=>HINT_ON.includes(x.scene.key)&&on(x)&&typeof x.hintNow==='function')||window.__ph.scene.scenes.find(x=>on(x)&&typeof HINTS!=='undefined'&&HINTS[x.scene.key])||null}catch(e){return null}}
 function hintOK(){return !!hintScene0()}
 function keySlots(html){const e2=document.getElementById('keyhint2');if(!e2)return;e2.textContent='';
  for(const seg of String(html||'').split(/\s·\s/)){const ks=[];seg.replace(/<(b|kbd)>(.*?)<\/\1>/g,(m,_,k)=>{ks.push(...keyTokens(k));return m});const sp=document.createElement('span');sp.className='slot';sp.innerHTML=seg;sp.dataset.k='|'+ks.join('|')+'|';e2.appendChild(sp)}

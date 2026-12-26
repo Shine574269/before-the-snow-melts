@@ -11,14 +11,14 @@ const STAGES = [
   { name: '第 1 段 · Deansgate 下坡', len: 6000, amp: 70, freq: .9, ice: false, tip: '按住 → 往前推，上坡要一直按着；← 是刹车。慢慢来，第一段很平缓。' },
   { name: '第 2 段 · 城堡区雪丘', len: 9500, amp: 170, freq: 1.3, ice: false, tip: '坡变陡了，冲得快会飞起来。在空中用 ←→ 把雪橇摆平，落地要和坡面差不多平行，不然会翻。' },
   { name: '第 3 段 · 运河边的冰坡', len: 11000, amp: 220, freq: 1.5, ice: true, tip: '冰坡很滑，上坡更难、下坡更快。体温不够了就去撞路上的热可可。' },
-  { name: '第 4 段 · 城堡区陡坡', len: 13000, amp: 300, freq: 1.9, ice: true, tip: '最陡的一段：又冰又陡，飞得更高。空中摆平再落地，能空翻就空翻。' },
+  { name: '第 4 段 · 城堡区陡坡', len: 13000, amp: 250, freq: 1.7, ice: true, tip: '最陡的一段：又冰又陡，飞得更高。空中摆平再落地，能空翻就空翻。' },
 ];
 interface Pick { x: number; k: 'cocoa' | 'flake'; y: number; got?: boolean }
 
 export class HillSled extends Phaser.Scene {
   constructor() { super('HillSled'); }
-  tok = 0; gr!: Phaser.GameObjects.Graphics; bg!: Phaser.GameObjects.Graphics; keys: any; busy = true; st = 0; seed = 0; picks: Pick[] = []; checks: number[] = [];
-  s = { x: 200, y: 0, vx: 0, vy: 0, ang: 0, av: 0, ground: true, speed: 0, spin: 0 }; tricks = 0; trickPts = 0; warm = 100; flakes = 0; flips = 0; perfect = 0; cp = 0; me: any; dr: any; hud: any = {}; tm = 0; tips = new Set<string>(); prevHeld: Record<string, boolean> = {};
+  tok = 0; gr!: Phaser.GameObjects.Graphics; bg!: Phaser.GameObjects.Graphics; keys: any; busy = true; st = 0; seed = 0; picks: Pick[] = []; checks: number[] = []; ramps: number[] = [];
+  s = { x: 200, y: 0, vx: 0, vy: 0, ang: 0, av: 0, ground: true, speed: 0, spin: 0 }; fxp: any[] = []; fchain = 0; flastT = -9; tricks = 0; trickPts = 0; warm = 100; flakes = 0; flips = 0; perfect = 0; cp = 0; me: any; dr: any; hud: any = {}; tm = 0; tips = new Set<string>(); prevHeld: Record<string, boolean> = {};
   create() {
     const bt = BT(); this.tok = bt.tok(); makeTownTextures(this);
     bt.touchLabels && bt.touchLabels({ jump: null, shoot: null, dash: null, act: null, throw: null, finisher: null, tactic: null, swap: null, swappos: null });
@@ -32,7 +32,7 @@ export class HillSled extends Phaser.Scene {
     this.hud.tip = this.add.text(960, 190, '', { ...stl(28), align: 'center', backgroundColor: '#101830cc', padding: { x: 16, y: 8 }, wordWrap: { width: 1300 } }).setOrigin(.5, 0).setScrollFactor(0).setDepth(100).setAlpha(0);
     bt.AU.play('sled', 1); bt.AU.wind(.35); this.intro();
   }
-  legend() { const bt = BT(); bt.keyLegend && bt.keyLegend('<b>→</b> 加速（空中按住：往前翻）· <b>←</b> 刹车（空中按住：往后翻）· 翻满一圈再落稳 = 空翻加分'); }
+  legend() { const bt = BT(); bt.keyLegend && bt.keyLegend('在地上：<b>→</b> 加速　<b>←</b> 刹车 ｜ 在空中：按住 <b>→</b> 往前翻　按住 <b>←</b> 往后翻 ｜ 冲上红白跳台能飞很高，翻满一圈落稳 = 空翻'); }
   async intro() {
     const bt = BT(), tok = this.tok; const s0 = bt.sub ? (bt.sub.get('hillSt') | 0) : 0;
     if (bt.sub && bt.sub.get('iceLv') !== undefined) { this.scene.start('IceMaze', { fromHill: true }); return; }
@@ -44,17 +44,19 @@ export class HillSled extends Phaser.Scene {
     await bt.say(['|你们用摊子上剩下的东西煮了一锅汤：辣椒是她倒的，糖是你加的，醋是不小心碰翻的。']); if (!bt.alive(tok)) return;
     bt.addMem('soup');
     await bt.say(['yao|酸是我想家，甜是今晚，苦是赶不上车，辣是——我就是爱吃辣。', 'yao|好了，吃饱了。……那边停着一架雪橇！', 'me|这东西有刹车吗？', 'yao|有啊——你的脚。坐稳了！']); if (!bt.alive(tok)) return;
-    await ruleCard('hill', ['横着看的雪坡越野，一共 4 段。滑到每段的终点旗就过。', '按住 → 往前推（上坡一定要按住），← 刹车。', '冲得快会飞起来：空中用 ←→ 把雪橇摆平，落地时和坡面差不多平行就没事，歪太多会翻车，从检查点重来。', '空翻：在空中按住 ← 或 → 不放，雪橇会一直转；转满一圈、落地时摆平，就算一个空翻——加分、加速、体温回升。转两圈分数更高，但落地歪了一样会翻车。', '体温会一直往下掉，撞到路上的热可可能补满。雪花顺路捡。']); if (!bt.alive(tok)) return;
+    await ruleCard('hill', ['横着看的雪坡越野，一共 4 段。滑到每段的终点旗就过。', '按住 → 往前推（上坡一定要按住），← 刹车。', '冲得快会飞起来：空中用 ←→ 把雪橇摆平，落地时和坡面差不多平行就没事，歪太多会翻车，从检查点重来。', '空翻：在空中按住 ← 或 → 不放，雪橇会一直转；转满一圈、落地时摆平，就算一个空翻——加分、加速、体温回升。转两圈分数更高，但落地歪了一样会翻车。', '红白相间的是跳台：冲上去会被抛得很高，最适合空翻。', '体温会一直往下掉，撞到路上的热可可能补满。雪花顺路捡。']); if (!bt.alive(tok)) return;
     this.legend(); this.loadSt(0);
   }
   // the hills: a few sines, gentle at the start of every stage, flat at the finish
   h(x: number) { const S = STAGES[this.st], k = this.seed, ramp = Math.min(1, x / 900), end = Math.max(0, Math.min(1, (S.len - x) / 600));
-    const y = Math.sin(x * .0021 * S.freq + k) * S.amp + Math.sin(x * .0047 * S.freq + k * 2) * S.amp * .45 + Math.sin(x * .0009 + k * 3) * S.amp * .8 - x * .02; return GROUND - y * ramp * end - (x * .02) * (1 - ramp * end); }
+    const y = Math.sin(x * .0021 * S.freq + k) * S.amp + Math.sin(x * .0047 * S.freq + k * 2) * S.amp * .45 + Math.sin(x * .0009 + k * 3) * S.amp * .8 - x * .02; return GROUND - y * ramp * end - (x * .02) * (1 - ramp * end) - this.kick(x); }
+  kick(x: number) { for (const r of this.ramps) { const d = x - (r - 260); if (d >= 0 && d <= 260) return 110 * (d / 260) * (d / 260); if (x > r && x < r + 50) return 110 * (1 - (x - r) / 50); } return 0; }
   slope(x: number) { return Math.atan2(this.h(x + 6) - this.h(x - 6), 12); }
   loadSt(n: number, fromCp = false) {
     const bt = BT(); this.st = n; if (bt.sub) bt.sub.set('hillSt', n); this.seed = [.6, 2.1, 4.3, 5.7][n]; const S = STAGES[n];
     if (!fromCp) { this.cp = 0; this.picks = []; for (let x = 900; x < S.len - 500; x += 260) { if ((x / 260 | 0) % 11 === 5) this.picks.push({ x, k: 'cocoa', y: 0 }); else if ((x / 260 | 0) % 3 === 0) this.picks.push({ x, k: 'flake', y: 0 }); } }
     this.checks = [S.len * .35, S.len * .7];
+    this.ramps = []; for (let x = 1700; x < S.len - 900; x += n === 0 ? 2000 : 1500) if (this.checks.every(c => Math.abs(c - x) > 300)) this.ramps.push(x);
     const x0 = this.cp ? this.checks[this.cp - 1] : 200; Object.assign(this.s, { x: x0, y: this.h(x0) - 4, vx: 0, vy: 0, ang: this.slope(x0), av: 0, ground: true, speed: 60 }); this.warm = Math.max(this.warm, 70);
     this.busy = false; this.pop(S.name); this.showTip(S.tip);
   }
@@ -66,15 +68,16 @@ export class HillSled extends Phaser.Scene {
     const R = k.RIGHT.isDown || k.D.isDown || k.UP.isDown || k.W.isDown || bt.held('right'), L = k.LEFT.isDown || k.A.isDown || k.DOWN.isDown || k.S.isDown || bt.held('left');
     if (s.ground) {
       const a = this.slope(s.x), fr = S.ice ? .02 : .06;
-      let acc = -G * Math.sin(a) * .8 + (R ? 900 : 0) - (L ? 1100 * Math.sign(s.speed || 1) : 0) - s.speed * fr * 6;
+      let acc = -G * Math.sin(a) * .8 + (R ? 900 + Math.max(0, -Math.sin(a)) * 1300 : 0) - (L ? 1100 * Math.sign(s.speed || 1) : 0) - s.speed * fr * 6; // pushing always beats the steepest climb
       if (L && Math.abs(s.speed) < 40) { s.speed *= .9; acc = 0; }
-      s.speed = Phaser.Math.Clamp(s.speed + acc * dt, -500, 1500); s.x += Math.cos(a) * s.speed * dt; const ny = this.h(s.x);
+      s.speed = Phaser.Math.Clamp(s.speed + acc * dt, -500, 1500); const px = s.x; s.x += Math.cos(a) * s.speed * dt; const ny = this.h(s.x);
+      { const lip = this.ramps.find(r => px < r && s.x >= r); if (lip !== undefined && s.speed > 200) { s.ground = false; s.vx = Math.cos(a) * s.speed; s.vy = Math.min(Math.sin(a) * s.speed, -(380 + s.speed * .45)); s.av = 0; s.spin = 0; s.y = ny - 4; bt.AU.sfx('whoosh', 1); if (!this.tips.has('ramp')) { this.tips.add('ramp'); this.showTip('飞起来了！按住 → 或 ← 转一圈，落地前松手摆平'); } return; } }
       // leave the ground off a crest when going fast enough that the hill drops away faster than gravity can pull you down
       const curv = (this.h(s.x + 40) - 2 * ny + this.h(s.x - 40)) / 1600; const need = G * Math.cos(a) / Math.max(1, s.speed * s.speed);
       if (s.speed > 380 && curv > need * 1.05) { s.ground = false; s.vx = Math.cos(a) * s.speed; s.vy = Math.sin(a) * s.speed; s.av = 0; s.spin = 0; s.y = ny - 2; }
       else { s.y = ny; s.ang += (a - s.ang) * Math.min(1, dt * 14); }
     } else {
-      s.vy += G * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.av += ((R ? 1 : 0) - (L ? 1 : 0)) * 10 * dt; if (!R && !L) { const ga = this.slope(s.x + s.vx * .2); s.av += Math.atan2(Math.sin(ga - s.ang), Math.cos(ga - s.ang)) * 3 * dt; } s.av *= (1 - dt * 1.2); s.ang += s.av * dt; s.spin += s.av * dt; // hold a key to keep spinning: a full turn in the air is a flip // a gentle self-levelling when you don't steer
+      s.vy += G * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.av += ((R ? 1 : 0) - (L ? 1 : 0)) * 10 * dt; if (!R && !L) { const ga = this.slope(s.x + s.vx * .2); s.av += Math.atan2(Math.sin(ga - s.ang), Math.cos(ga - s.ang)) * 7 * dt; } s.av *= (1 - dt * 1.2); s.ang += s.av * dt; s.spin += s.av * dt; // hold a key to keep spinning: a full turn in the air is a flip // a gentle self-levelling when you don't steer
       const gy = this.h(s.x); if (s.y >= gy) { const a = this.slope(s.x), diff = Math.atan2(Math.sin(s.ang - a), Math.cos(s.ang - a));
         if (Math.abs(diff) > 1.25) { this.flip(); return; }
         s.ground = true; s.y = gy; s.speed = Math.max(80, s.vx * Math.cos(a) + s.vy * Math.sin(a));
@@ -82,7 +85,13 @@ export class HillSled extends Phaser.Scene {
         if (Math.abs(diff) < .25) { s.speed += 220; this.perfect++; bt.AU.sfx('perfect', .4); this.pop('漂亮落地！加速', '#9affb0'); bt.AU.sfx('combo', 4); } else bt.AU.sfx('thud', .8); s.ang = a; } }
     // warmth, pick-ups, checkpoints, finish
     this.warm -= dt * (S.ice ? 3.2 : 2.6); if (this.warm <= 0) { this.warm = 0; this.flip('冻僵了——体温见底了。路上的热可可要记得撞！'); return; }
-    for (const p of this.picks) if (!p.got && Math.abs(p.x - s.x) < 60 && Math.abs((this.h(p.x) - 70) - (s.y - 40)) < 110) { p.got = true; if (p.k === 'cocoa') { this.warm = 100; bt.AU.sfx('pickup', 1); this.pop('热可可！体温回满', '#ffb070'); } else { this.flakes++; bt.AU.sfx('blip', 1300); } }
+    for (const p of this.picks) if (!p.got && Math.abs(p.x - s.x) < 60 && Math.abs((this.h(p.x) - 70) - (s.y - 40)) < 110) { p.got = true; const py = this.h(p.x) - 70;
+        if (p.k === 'cocoa') { this.warm = 100; bt.AU.sfx('serve', 1); bt.AU.sfx('ding', .7); this.pop('热可可！体温回满', '#ffb070'); this.cameras.main.flash(220, 255, 170, 90, false);
+          for (let i = 0; i < 26; i++) { const a = Math.random() * Math.PI * 2, v = 120 + Math.random() * 260; this.fxp.push({ x: p.x, y: py, vx: Math.cos(a) * v + s.vx * .6, vy: Math.sin(a) * v - 120, t: .9 + Math.random() * .4, c: [0xffb070, 0xff7a4a, 0xffe0b0, 0xff9ad0][i % 4], r: 6 + Math.random() * 6, heart: i % 3 === 0 }); }
+          for (let i = 0; i < 8; i++) this.fxp.push({ x: p.x + (Math.random() - .5) * 40, y: py - 20, vx: s.vx * .5 + (Math.random() - .5) * 40, vy: -80 - Math.random() * 80, t: 1.4, c: 0xffffff, r: 14 + Math.random() * 10, steam: true }); }
+        else { this.flakes++; const now = this.tm; this.fchain = now - this.flastT < 1.6 ? this.fchain + 1 : 0; this.flastT = now; bt.AU.sfx('bubble', Math.min(16, this.fchain * 2)); if (this.fchain >= 3 && this.fchain % 3 === 0) { bt.AU.sfx('sparkle', 1); this.pop('雪花连捡 ×' + (this.fchain + 1) + '！', '#bfe8ff'); }
+          this.fxp.push({ x: p.x, y: py, vx: s.vx * .8, vy: 0, t: .5, c: 0xbfe8ff, r: 10, ring: true });
+          for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, v = 160 + Math.random() * 120; this.fxp.push({ x: p.x, y: py, vx: Math.cos(a) * v + s.vx * .7, vy: Math.sin(a) * v, t: .55 + Math.random() * .3, c: i % 2 ? 0xffffff : 0x9ad8ff, r: 4 + Math.random() * 3 }); } } }
     for (let i = this.cp; i < this.checks.length; i++) if (s.x > this.checks[i]) { this.cp = i + 1; bt.AU.sfx('ding', .7); this.pop('检查点 ✓', '#9affb0'); }
     if (s.x > S.len - 200) this.stageDone();
     if (s.ground && Math.abs(s.speed) < 20 && this.slope(s.x) < -.35 && !R && !this.tips.has('push')) { this.tips.add('push'); this.showTip('上坡要一直按住 → 往前推！'); }
@@ -105,6 +114,9 @@ export class HillSled extends Phaser.Scene {
     const x0 = cam.scrollX - 40, x1 = cam.scrollX + 1960, pts: { x: number; y: number }[] = [];
     for (let x = x0; x <= x1; x += 24) pts.push({ x, y: this.h(x) });
     g.fillStyle(S.ice ? 0x7aa8d8 : 0x5a6a9a, 1).fillPoints([...pts, { x: x1, y: 3000 }, { x: x0, y: 3000 }], true);
+    // jump ramps: red and white stripes along the kicker, a little flag on the lip
+    for (const r of this.ramps) { if (r < x0 - 300 || r > x1 + 300) continue; for (let i = 0; i < 10; i++) { const xa = r - 260 + i * 26, xb = xa + 26; g.lineStyle(10, i % 2 ? 0xffffff : 0xe8403a, 1).lineBetween(xa, this.h(xa), xb, this.h(xb)); }
+      const ly = this.h(r - 2); g.lineStyle(4, 0x3a2a1a, 1).lineBetween(r, ly, r, ly - 70); g.fillStyle(0xe8403a, 1).fillTriangle(r, ly - 70, r + 36, ly - 60, r, ly - 50); }
     g.lineStyle(26, S.ice ? 0xc8ecff : 0xf4f8ff, 1).strokePoints(pts, false); g.lineStyle(6, 0xffffff, .8).strokePoints(pts.map(p => ({ x: p.x, y: p.y - 10 })), false);
     // trees, checkpoints, finish flag, pick-ups
     for (let x = Math.floor(x0 / 420) * 420; x < x1; x += 420) { if ((x / 420) % 3 === 1) { const y = this.h(x) + 6; g.fillStyle(0x2a5a4a, 1).fillTriangle(x - 40, y, x, y - 130, x + 40, y); g.fillStyle(0xeef4ff, 1).fillTriangle(x - 18, y - 80, x, y - 130, x + 18, y - 80); } }
@@ -118,6 +130,14 @@ export class HillSled extends Phaser.Scene {
     const a1 = P(-80, -8), a2 = P(80, -8), b1 = P(-80, -30), b2 = P(80, -30); g.fillStyle(0xb03a2a, 1).fillPoints([b1, b2, a2, a1], true);
     g.lineStyle(6, 0xd8c8a8, 1).lineBetween(P(-90, 0).x, P(-90, 0).y, P(90, 0).x, P(90, 0).y); g.lineBetween(P(90, 0).x, P(90, 0).y, P(104, -22).x, P(104, -22).y);
     const pm = P(28, -26), pd = P(-30, -26); this.me.setPosition(pm.x, pm.y).setRotation(s.ang); this.dr.setPosition(pd.x, pd.y).setRotation(s.ang);
+    // pickup effects: sparkles for snowflakes, a warm burst (hearts and steam) for hot cocoa
+    { const dt = 1 / 60; for (const f of this.fxp) { f.t -= dt; f.x += f.vx * dt; f.y += f.vy * dt; if (!f.steam && !f.ring) f.vy += 600 * dt; else if (f.steam) { f.r += 20 * dt; }
+        const al = Math.max(0, Math.min(1, f.t * 2));
+        if (f.ring) g.lineStyle(4, f.c, al).strokeCircle(f.x, f.y, f.r + (0.5 - f.t) * 160);
+        else if (f.steam) g.fillStyle(f.c, al * .35).fillCircle(f.x, f.y, f.r);
+        else if (f.heart) { g.fillStyle(f.c, al).fillCircle(f.x - f.r * .45, f.y, f.r * .55).fillCircle(f.x + f.r * .45, f.y, f.r * .55).fillTriangle(f.x - f.r, f.y + f.r * .15, f.x + f.r, f.y + f.r * .15, f.x, f.y + f.r * 1.1); }
+        else g.fillStyle(f.c, al).fillCircle(f.x, f.y, f.r * al); }
+      this.fxp = this.fxp.filter(f => f.t > 0); }
     this.hud.t.setText(`${S.name}    ${Math.min(100, Math.round(s.x / S.len * 100))}%    雪花 ${this.flakes}    空翻 ${this.tricks}（${this.trickPts} 分）\n体温 ${Math.round(this.warm)}${this.warm < 30 ? '  好冷！去撞热可可' : ''}`);
     const bx = 40, by = 106; g.fillStyle(0x101830, .7).fillRect(cam.scrollX + bx, cam.scrollY + by, 420, 14); g.fillStyle(this.warm < 30 ? 0xff6a5a : 0xffb070, 1).fillRect(cam.scrollX + bx, cam.scrollY + by, 420 * this.warm / 100, 14);
   }

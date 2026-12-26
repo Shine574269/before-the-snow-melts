@@ -9,7 +9,7 @@ const BT = () => (window as any).BT;
 const CW = 13, CH = 9, CS = 96, OX = (1920 - CW * CS) / 2, OY = 160;
 type C = '.' | '#' | 'S' | 'E' | 'G';
 const DIRS: [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-const LV = [{ name: '第 1 片冰面', lo: 2, hi: 4, rock: .12 }, { name: '第 2 片冰面', lo: 6, hi: 8, rock: .14 }, { name: '第 3 片冰面', lo: 8, hi: 12, rock: .16 }, { name: '第 4 片冰面', lo: 10, hi: 14, rock: .17 }, { name: '第 5 片冰面', lo: 14, hi: 20, rock: .19 }];
+const LV = [{ name: '第 1 片冰面', lo: 4, hi: 6, rock: .12 }, { name: '第 2 片冰面', lo: 7, hi: 9, rock: .14 }, { name: '第 3 片冰面', lo: 10, hi: 13, rock: .16 }, { name: '第 4 片冰面', lo: 14, hi: 17, rock: .18 }, { name: '第 5 片冰面', lo: 19, hi: 24, rock: .2 }];
 // slide from (x, y) in direction d: rocks and the shore stop you before them, soft snow and the pier stop you on them
 function slide(g: C[][], x: number, y: number, d: number) { const [dx, dy] = DIRS[d]; const path: [number, number][] = []; for (;;) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= CW || ny >= CH || g[ny][nx] === '#') break; x = nx; y = ny; path.push([x, y]); if (g[y][x] === 'S' || g[y][x] === 'E') break; } return { x, y, path }; }
 function solve(g: C[][], sx: number, sy: number) { const key = (x: number, y: number) => x + ',' + y; const prev = new Map<string, [string, number] | null>([[key(sx, sy), null]]); let q: [number, number][] = [[sx, sy]];
@@ -28,7 +28,11 @@ function makeLevel(n: number) { const L = LV[n];
   for (let tries = 0; tries < 4000; tries++) { const R = new Phaser.Math.RandomDataGenerator(['ice' + n + ':' + tries]); const g: C[][] = [];
     for (let y = 0; y < CH; y++) { const row: C[] = []; for (let x = 0; x < CW; x++) { const f = R.frac(); row.push(f < L.rock ? '#' : f < L.rock + .035 ? 'S' : '.'); } g.push(row); }
     const sx = R.between(0, 2), sy = CH - 1 - R.between(0, 1), ex = CW - 1 - R.between(0, 2), ey = R.between(0, 1); g[sy][sx] = '.'; g[ey][ex] = 'E';
-    const sol = solve(g, sx, sy); if (!sol || sol.length < L.lo || sol.length > L.hi) continue;
+    let sol = solve(g, sx, sy); if (!sol) continue;
+    // hill-climb towards a longer puzzle: flip single cells (rock ↔ ice, now and then soft snow), keep the change if the shortest route gets longer
+    { const target = R.between(L.lo, L.hi); for (let it = 0; it < 700 && sol.length < target; it++) { const x = R.between(0, CW - 1), y = R.between(0, CH - 1); if ((x === sx && y === sy) || (x === ex && y === ey)) continue;
+        const old = g[y][x]; g[y][x] = old === '#' ? '.' : (R.frac() < .85 ? '#' : 'S'); const s2 = solve(g, sx, sy); if (s2 && (s2.length > sol.length || (s2.length === sol.length && R.frac() < .3))) sol = s2; else g[y][x] = old; } }
+    if (sol.length < L.lo || sol.length > L.hi) continue;
     // gifts on cells the shortest route slides over (so you meet them), plus one off the route for the curious
     let x = sx, y = sy; const cells: [number, number][] = []; for (const d of sol) { const r = slide(g, x, y, d); cells.push(...r.path.slice(0, -1)); x = r.x; y = r.y; }
     const on = cells.filter(([a, b]) => g[b][a] === '.'); R.shuffle(on); on.slice(0, 2).forEach(([a, b]) => g[b][a] = 'G');
@@ -74,12 +78,12 @@ export class IceMaze extends Phaser.Scene {
   restartLv() { this.x = this.sx; this.y = this.sy; this.moves = 0; this.hist = []; this.got = new Set(); this.anim = null; }
   pop(t: string, c = '#ffe7b0') { const p = this.hud.pop; p.setText(t).setColor(c).setAlpha(1).setScale(1.1); this.tweens.killTweensOf(p); this.tweens.add({ targets: p, alpha: 0, scale: 1, duration: 1300, delay: 600 }); }
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
-  hintNow() { const s = solveAll(this.g, this.x, this.y, this.got) || solve(this.g, this.x, this.y); if (!s) return '从这里到不了码头了——按 R 重来，或者按 Z 撤销几步。'; const N = ['↑', '→', '↓', '←']; return '下一步按 ' + N[s[0]] + (s.length > 1 ? '，之后 ' + s.slice(1, 4).map(d => N[d]).join(' ') + (s.length > 4 ? ' …' : '') : '') + '（从这里还要 ' + s.length + ' 步）'; }
+  hintNow() { if (!this.g || this.busy) return null; const s = solveAll(this.g, this.x, this.y, this.got) || solve(this.g, this.x, this.y); if (!s) return '从这里到不了码头了——按 R 重来，或者按 Z 撤销几步。'; const N = ['「上」', '「右」', '「下」', '「左」']; return '下一步按方向键 ' + N[s[0]] + (s.length > 1 ? '，之后 ' + s.slice(1, 4).map(d => N[d]).join(' ') + (s.length > 4 ? ' …' : '') : '') + '（从这里还要 ' + s.length + ' 步）'; }
   update(_t: number, dms: number) { const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .05); this.tm += dt; if (!bt.paused() && !this.busy && !bt.UI.active()) this.step(dt); this.draw(); }
   step(dt: number) {
     const bt = BT(), k = this.keys, JD = Phaser.Input.Keyboard.JustDown;
     let d = -1; if (JD(k.UP) || JD(k.W) || this.edge('up')) d = 0; else if (JD(k.RIGHT) || JD(k.D) || this.edge('right')) d = 1; else if (JD(k.DOWN) || JD(k.S) || this.edge('down')) d = 2; else if (JD(k.LEFT) || JD(k.A) || this.edge('left')) d = 3;
-    if (this.anim) { if (d >= 0) this.queued = d; this.anim.t += dt * 13; { const upto = Math.min(this.anim.path.length, Math.floor(this.anim.t + .5)); for (let i = 0; i < upto; i++) { const [a, b] = this.anim.path[i]; if (this.g[b][a] === 'G' && !this.got.has(a + ',' + b)) { this.got.add(a + ',' + b); bt.AU.sfx('pickup', .6); } } } if (this.anim.t >= this.anim.path.length) { const last = this.anim.path[this.anim.path.length - 1]; this.x = last[0]; this.y = last[1]; this.anim = null; bt.AU.sfx('hit', .35); if (this.g[this.y][this.x] === 'E') { this.queued = -1; this.levelDone(); } } return; }
+    if (this.anim) { if (d >= 0) this.queued = d; this.anim.t += dt * 13; { const upto = Math.min(this.anim.path.length, Math.floor(this.anim.t + .5)); for (let i = 0; i < upto; i++) { const [a, b] = this.anim.path[i]; if (this.g[b][a] === 'G' && !this.got.has(a + ',' + b)) { this.got.add(a + ',' + b); bt.AU.sfx('ding', .7); bt.AU.sfx('sparkle', .8); } } } if (this.anim.t >= this.anim.path.length) { const last = this.anim.path[this.anim.path.length - 1]; this.x = last[0]; this.y = last[1]; this.anim = null; bt.AU.sfx('hit', .35); if (this.g[this.y][this.x] === 'E') { this.queued = -1; this.levelDone(); } } return; }
     if (d < 0 && this.queued >= 0) { d = this.queued; } this.queued = -1;
     if (JD(k.Z) || JD(k.BACKSPACE) || this.edge('jump')) { const h = this.hist.pop(); if (h) { this.x = h.x; this.y = h.y; this.got = new Set(h.got); this.moves = Math.max(0, this.moves - 1); bt.AU.sfx('uiHover'); } return; }
     if (JD(k.R) || this.edge('dash')) { this.restartLv(); bt.AU.sfx('uiOpen'); return; }

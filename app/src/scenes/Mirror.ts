@@ -147,7 +147,7 @@ export class Mirror extends Phaser.Scene {
   recalcHint() { this.hintSeq = (this.L.rule === 'echo' ? this.solveEchoFrom() : this.solve()) || []; this.showHint(); }
   stepHint(a: string) { if (!this.hintOn) return; if (this.hintSeq[0] === a) { this.hintSeq.shift(); this.showHint(); } else this.recalcHint(); }
   showHint() { if (!this.hintT) return; if (!this.hintOn) { this.hintT.setText(''); return; }
-    const NAME: Record<string, string> = { up: '↑', down: '↓', left: '←', right: '→', swap: '空格', rec: 'E', reset: 'R' }; const seq = this.hintSeq;
+    const NAME: Record<string, string> = { up: '上', down: '下', left: '左', right: '右', swap: '空格', rec: 'E', reset: 'R' }; const seq = this.hintSeq;
     if (!seq.length) { const won = this.at(this.p, this.find(this.L.L, 'G')) && this.at(this.d, this.find(this.L.R, 'G')); if (won) { this.hintOn = false; this.hintT.setText(''); } else this.hintT.setText('提示：从这里走不通——按 R 重来这一层'); return; }
     const out: string[] = []; for (let i = 0; i < seq.length && out.length < 9;) { let j = i; while (j < seq.length && seq[j] === seq[i]) j++; out.push(NAME[seq[i]] + (j - i > 1 ? '×' + (j - i) : '')); i = j; }
     this.hintT.setText('提示 · 下一步：【' + out[0] + '】  然后 ' + out.slice(1).join(' ') + (out.length >= 9 ? ' …' : '') + '（还剩 ' + seq.length + ' 步）'); }
