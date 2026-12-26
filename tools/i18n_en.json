@@ -4366,5 +4366,18 @@
 "    连吃 ×": "    streak ×",
 "贪吃蛇    长度 {0}    分数 {1}{2}    {3}\\n🍪+50  ❄️变慢  ⭐穿墙穿身  🧲吸可可  🔔双倍  ✂️剪尾  · 每 5 节冒个雪人": "Snake    length {0}    score {1}{2}    {3}\\n🍪+50  ❄️slow  ⭐pass-through  🧲pull cocoa  🔔double  ✂️trim  · snowman every 5",
 "浅蓝色的方块是冰块，和墙一样走不过去：用炸弹炸开，或者按 E 让 Dream 融掉你身边一圈的冰块（要等一会儿才能再用）。": "The light-blue blocks are ice blocks — like walls, you can't walk through them: blast them with a bomb, or press E and Dream melts the ice around you (it needs a while to recharge).",
-"这是冰块，走不过去——放个雪球炸弹炸开它，或者按 E 让我融掉。": "That's an ice block, you can't walk through — drop a snowball bomb to break it, or press E and I'll melt it."
+"这是冰块，走不过去——放个雪球炸弹炸开它，或者按 E 让我融掉。": "That's an ice block, you can't walk through — drop a snowball bomb to break it, or press E and I'll melt it.",
+"每节车厢有 3 份礼物，藏在发光的冰块里：炸开后走上去捡，每份 +150 分、回 1 颗心；一节的 3 份全捡到，心回满、Dream 的融冰马上能再用；三节 9 份全找回有成就。": "Each car hides 3 gifts in the glowing ice blocks: blast them open and walk over to pick up — each is +150 points and restores 1 heart; get all 3 in a car and your hearts refill and Dream's melt is ready again; find all 9 across the three cars for an achievement.",
+"别的冰块里可能有道具：雪球 = 多放一颗炸弹 · 火苗 = 炸得更远 · 靴子 = 跑得更快。": "Other ice blocks may hold power-ups: snowball = one more bomb · flame = longer blasts · boots = run faster.",
+"这节的礼物全找回来了！心回满 · Dream 融冰马上能用": "All gifts in this car found! Hearts full · Dream's melt ready",
+"三份礼物都在！我手也暖起来了——融冰随时可以用。": "All three gifts! My hands are warm again — melt whenever you need.",
+"找回一份礼物！+1 心": "Found a gift! +1 heart",
+"（已满）": " (full)",
+" · 这节 ": " · this car ",
+"yao|九份礼物，一份不落。Piccadilly 那边的小朋友，明天早上都能拆到了。": "yao|Nine gifts, not one missing. The kids at Piccadilly will all have something to open tomorrow morning.",
+" 份，送到 Piccadilly 能让 ": " gifts back — that's ",
+" 个小朋友开心一早上。": " kids at Piccadilly with a happy morning.",
+"yao|礼物一份都没捡到？……算了，人没事就好。": "yao|Not a single gift? ...Never mind, as long as you're OK.",
+"{0}    {1}{2}    雪魇剩 {3}\\n礼物 {4} / {5}（共 {6}）· 炸弹 {7} · 威力 {8} · Dream 融冰 {9}": "{0}    {1}{2}    wraiths left {3}\\nGifts {4} / {5} (total {6}) · bombs {7} · range {8} · Dream's melt {9}",
+" 只）· 发光的冰块里有礼物（捡到回心）": " left) · glowing ice holds gifts (they heal you)"
 }
