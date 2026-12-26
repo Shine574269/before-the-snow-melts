@@ -153,7 +153,7 @@ export class Kitchen implements Game {
   ST = { crates: { x: 300, y: 300 }, board: { x: 730, y: 300 }, sink: { x: 1700, y: 720 }, pass: { x: 960, y: 960 }, door: { x: 160, y: 900 }, plates: { x: 1700, y: 940 } };
   tut = false; need = 6; extra = 0; counters = [560, 760, 1160, 1360].map(x => ({ x, y: 640, item: null as any }));
   constructor(s: Phaser.Scene, gender: string, done: Done, tutorial = false) {
-    BT().AU.play('cook', .8); this.tut = tutorial; this.need = tutorial ? 2 : 6; if (tutorial) { this.time = 70; this.evNext = 9999; this.stock = { noodle: 4, meat: 2, veg: 4, chili: 4, broth: 6, milk: 4, cocoa: 4 }; }
+    BT().AU.play('cook', .8); this.tut = tutorial; this.need = tutorial ? 2 : 7; if (tutorial) { this.time = 70; this.evNext = 9999; this.stock = { noodle: 4, meat: 2, veg: 4, chili: 4, broth: 6, milk: 4, cocoa: 4 }; }
     TL({ act: '拿 / 切 / 出餐', tactic: '指挥 Dream', jump: null, shoot: null, dash: null, throw: null, finisher: null, swap: null, swappos: null }, '<b>↑↓←→</b> 走 · <b>E</b> 拿 / 放 / 出餐 · 按住 <b>E</b> 切 / 洗 / 补货 / 灭火 · 炉前 <b>↑↓</b> 调火 · <b>1/2/3</b> 指挥 Dream'); this.s = s; this.done = done; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(30000);
     this.c.add(s.add.rectangle(0, 0, W, H, 0xfff2dc).setOrigin(0)); this.g = s.add.graphics(); this.c.add(this.g);
     for (let i = 0; i < 64; i++) { const tx = s.add.text(0, 0, '', font(24)).setOrigin(.5); this.tl.push(tx); this.c.add(tx); }
@@ -312,13 +312,13 @@ export class Kitchen implements Game {
       const last = this.tl[ti]; T(32, 436 + recs.length * 26, '每道菜（包括热可可）都要：食材放进同一口锅 → 煮到 ✓ → 拿干净盘子去锅边盛 → 送到出餐口', '#9affb0'); if (last) last.setOrigin(0, .5).setFontSize(18); }
     // Dream's job, spelled out on the right and above her head
     { const jobs = ['', '备菜 · 拿菜切菜下锅', '看锅 · 调火盛菜灭火', '后勤 · 洗盘补货'], how = ['', '要切的她全包，你下面/汤底等', '熟了她盛到台面，你端去出餐', '盘子和食材不会断'];
-      g.fillStyle(0x2a3a5a, .92).fillRoundedRect(1520, 380, 380, 190, 16); T(1710, 408, 'Dream 的分工（按 1 / 2 / 3）', '#ffe7b0');
+      g.fillStyle(0x2a3a5a, .92).fillRoundedRect(1520, 380, 380, 222, 16); T(1710, 408, 'Dream 的分工（按 1 / 2 / 3）', '#ffe7b0');
       for (let i = 1; i <= 3; i++) T(1710, 426 + i * 34, (this.dr.task === i ? '▶ ' : '') + i + ' ' + jobs[i], this.dr.task === i ? '#9affb0' : '#c8d0e8');
-      T(1710, 552, how[this.dr.task] || '', '#ffe7b0');
+      T(1710, 578, how[this.dr.task] || '', '#ffe7b0');
       { const d: any = this.dr; if (d.carry) { if (d.carry.plate) plateArt(g, d.carry.dish, d.x, d.y - 172, 1); else food(g, d.carry.ing, d.x, d.y - 170, 1, d.carry.chopped); }
         if (d.prog >= 0) { g.fillStyle(0x000000, .5).fillRoundedRect(d.x - 50, d.y - 236, 100, 12, 6); g.fillStyle(0x9affb0, 1).fillRoundedRect(d.x - 50, d.y - 236, 100 * Math.min(1, d.prog), 12, 6); }
         const under = d.x > 1440 && d.y < 900; /* keep clear of the job panel on the right */ if (d.sayT > 0) { const tx = this.tl[ti]; T(Phaser.Math.Clamp(d.x, 300, W - 300), under ? d.y + 46 : d.y - 272, d.say, '#3a2a1a'); if (tx) { tx.setFontSize(22).setBackgroundColor('#fffbe8').setPadding(10, 6, 10, 6); } }
-        else T(d.x, under ? d.y + 40 : d.y - 262, 'Dream · ' + jobs[d.task].split(' · ')[0], '#ffb060'); } }
+        else T(d.x, under ? d.y + 40 : d.y - 262, 'Dream · ' + jobs[d.task].split(' · ')[0], '#ffb060'); { const lt = this.tl[ti - 1]; if (lt) lt.setBackgroundColor('#1a1030dd').setPadding(10, 4, 10, 4); } } }
     const me = this.me; { const mv = Math.hypot(me.x - this.pmx, me.y - this.pmy) > .5, dv = Math.hypot(this.dr.x - this.dmx, this.dr.y - this.dmy) > .5; this.pmx = me.x; this.pmy = me.y; this.dmx = this.dr.x; this.dmy = this.dr.y;
       const bob = (m: boolean, ph: number) => m ? Math.abs(Math.sin(t * 11 + ph)) * 10 : Math.sin(t * 2.4 + ph) * 2; const work = me.work > 0 ? Math.sin(t * 22) * 4 : 0;
       this.ps.setPosition(me.x, me.y - bob(mv, 0) + work).setScale(1.4 * (mv ? 1 + Math.abs(Math.sin(t * 11)) * .03 : 1), 1.4 * (mv ? 1 - Math.abs(Math.sin(t * 11)) * .04 : 1 + Math.sin(t * 2.4) * .01)).setAngle(mv ? Math.sin(t * 11) * 3 : 0);

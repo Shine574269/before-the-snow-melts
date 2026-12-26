@@ -104,7 +104,7 @@ export class Town extends Phaser.Scene {
   // ---------- update ----------
   update(_t: number, dms: number) {
     const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .05);
-    if (bt.paused()) return;
+    if (bt.paused()) return; if (this.mini && this.obj.visible) this.obj.setVisible(false);
     this.tram.x += this.tram.v * dt; if (this.tram.x > WW + 700) this.tram.x = -700; this.tram.spr.x = this.tram.x;
     if (this.mini) { this.mini.update(dt); return; }
     const busy = this.busy || bt.UI.active();
@@ -183,9 +183,11 @@ export class Town extends Phaser.Scene {
   startMini(m: any) { this.mini = m; this.prompt.setVisible(false); this.obj.setVisible(false); }
   legend() { const bt = BT(); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 走 · <b>E</b> 互动'); }
   endMini() { this.mini = null; this.obj.setVisible(true); }
-  async afterRing(won: string[]) {
+  async afterRing(won: string[], mine = false) {
     const bt = BT(), tok = this.tok; this.busy = true;
-    await bt.say(['|老板一回头，正好看见 Dream 伸手把那只金色小鸭直接「请」出了水槽。', '|老板：喂！你们俩——', 'yao|跑！', 'me|是你作弊的！', 'yao|那也是我们一起赢的！快跑——']);
+    await bt.say(mine
+      ? ['|你把金色小鸭稳稳地拉上了岸。老板瞪圆了眼睛：「这只……十几年没人捞上来过！」', '|老板：不行不行，镇摊之宝不能拿走，换个别的——', 'yao|规矩是你写的：捞到就归我们！', '|老板伸手要抢，Dream 一把抱起小鸭。', 'yao|跑！']
+      : ['|老板一回头，正好看见 Dream 伸手把那只金色小鸭直接「请」出了水槽。', '|老板：喂！你们俩——', 'yao|跑！', 'me|是你作弊的！', 'yao|那也是我们一起赢的！快跑——']);
     if (!bt.alive(tok)) return; bt.addMem('ring'); bt.bond && bt.bond(3);
     await bt.say(['|你们一头钻到隔壁糖果摊的帆布后面。摊主是个戴圣诞帽的老奶奶，看了你们一眼，什么都没问。', '|她把一大盘被撞乱的糖果推过来：「帮我把这盘理好，就当你们一直在这儿。」', 'yao|……成交。', '|（消消乐：交换相邻的两块，横竖连成 3 个一样的就消掉。每关上方有目标和步数，8 关全部完成就能走。）']); if (!bt.alive(tok)) return;
     { const r = await requireMini(this, 'match'); if (!bt.alive(tok)) return; await bt.say([r.score > 6000 ? 'yao|奶奶说她摆了四十年糖果摊，没见过这么快的。' : 'yao|理完了。奶奶塞给我们两颗拐杖糖。', '|门口那个老板跑过去了，没往里看。', 'yao|……走，趁现在！']); if (!bt.alive(tok)) return; }
@@ -196,8 +198,8 @@ export class Town extends Phaser.Scene {
 // ================= hook-a-duck, Gold Miner style: the hook swings by itself, press to shoot it out and reel a duck in =================
 class RingToss {
   s: Town; c: Phaser.GameObjects.Container; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; info: Phaser.GameObjects.Text; tags: Phaser.GameObjects.Text[] = [];
-  ducks: { x: number; y: number; v: number; name: string; item: string; w: number; gold?: boolean; won?: boolean; bob: number; tv?: number; next?: number; dive?: number; diveIn?: number }[] = []; goldMine = false;
-  ox = 960; oy = 250; ang = 0; len = 90; mode: 'swing' | 'out' | 'back' = 'swing'; held: any = null; tries = 8; score = 0; won: string[] = []; done = false; tm = 0; tapQ = false;
+  ducks: { x: number; y: number; v: number; name: string; item: string; w: number; gold?: boolean; won?: boolean; bob: number; tv?: number; next?: number; dive?: number; diveIn?: number; wary?: number }[] = []; goldMine = false;
+  ox = 960; oy = 250; ang = 0; len = 90; tension = 0; yankIn = 0; shake = 0; tLab!: Phaser.GameObjects.Text; mode: 'swing' | 'out' | 'back' = 'swing'; held: any = null; tries = 8; score = 0; won: string[] = []; done = false; tm = 0; tapQ = false;
   constructor(s: Town) {
     this.s = s; const W = 1920, H = 1080;
     this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(20000);
@@ -213,6 +215,7 @@ class RingToss {
     const spots = [[300, 520], [620, 670], [960, 540], [1300, 680], [1620, 520], [460, 770], [1140, 780], [1500, 790]]; Phaser.Utils.Array.Shuffle(spots);
     this.ducks.forEach((d, i) => { d.x = spots[i][0]; d.y = spots[i][1]; d.v = (Math.random() < .5 ? -1 : 1) * (30 + Math.random() * 40); });
     for (let i = 0; i < this.ducks.length; i++) { const tx = s.add.text(0, 0, '', F(22, '#ffffff')).setOrigin(.5); this.tags.push(tx); this.c.add(tx); }
+    this.tLab = s.add.text(0, 0, '', F(24, '#ffffff')).setOrigin(.5).setVisible(false); this.c.add(this.tLab);
     this.c.add(s.add.zone(0, 0, W, H).setOrigin(0).setInteractive().on('pointerdown', () => { this.tapQ = true; }));
     BT().keyLegend && BT().keyLegend('<b>J</b> / <b>空格</b> 放钩（鱼钩自己左右摆）');
     BT().bark('像黄金矿工一样：鱼钩自己在摆，对准了就按 J 甩出去。八次机会！');
@@ -222,7 +225,7 @@ class RingToss {
     const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown, bt = BT(); this.tm += dt;
     for (const d of this.ducks) { if (d.won || d === this.held) continue;
       if (d.gold) { // the prize duck is quick and restless: it picks a new speed and direction every second or so, and now and then ducks under for a moment
-        d.next = (d.next ?? 0) - dt; if (d.next <= 0) { d.next = .6 + Math.random() * .9; d.tv = (Math.random() < .5 ? -1 : 1) * (70 + Math.random() * 170); }
+        d.next = (d.next ?? 0) - dt; if (d.next <= 0) { d.next = .6 + Math.random() * .9; d.tv = (Math.random() < .5 ? -1 : 1) * (70 + Math.random() * 170) * (1 + (d.wary || 0) * .25); }
         d.v += ((d.tv ?? d.v) - d.v) * Math.min(1, dt * 3);
         d.diveIn = (d.diveIn ?? 3 + Math.random() * 3) - dt; if (d.diveIn <= 0 && !(d.dive! > 0)) { d.dive = 1.1; d.diveIn = 4 + Math.random() * 3; } if (d.dive! > 0) d.dive! -= dt; }
       d.x += d.v * dt; if (d.x < 180 || d.x > 1740) { d.v *= -1; if (d.tv) d.tv *= -1; d.x = Phaser.Math.Clamp(d.x, 180, 1740); } }
@@ -231,8 +234,17 @@ class RingToss {
         if (fire && this.tries > 0) { this.mode = 'out'; this.tries--; bt.AU.sfx('uiSelect'); } }
       else if (this.mode === 'out') { this.len += 1000 * dt; const p = this.tip();
         const hit = this.ducks.find(d => !d.won && !(d.gold && (d.dive ?? 0) > 0) && Math.hypot(d.x - p.x, d.y - 10 - p.y) < 56);
-        if (hit) { this.held = hit; this.mode = 'back'; bt.AU.sfx(hit.gold ? 'perfect' : 'pickup', .6); if (hit.gold) bt.bark('钩住金色小鸭了！它好重……慢慢拉！'); }
+        if (hit) { this.held = hit; this.mode = 'back'; bt.AU.sfx(hit.gold ? 'perfect' : 'pickup', .6); if (hit.gold) { this.tension = 0; this.yankIn = .6; bt.bark('钩住金色小鸭了！按住 J 收线；它会猛拽，线变红就松手，不然线会断！'); bt.keyLegend && bt.keyLegend('<b>按住 J</b> / 空格 收线 · 线变红就<b>松手</b>，别让它断'); } }
         else if (p.x < 80 || p.x > 1840 || p.y > 900) { this.mode = 'back'; bt.AU.sfx('miss', .4); } }
+      else if (this.held && this.held.gold) { const d = this.held, pull = k.J.isDown || k.SPACE.isDown || this.s.input.activePointer.isDown; this.tapQ = false;
+        this.yankIn -= dt; if (this.yankIn <= 0) { this.yankIn = .7 + Math.random() * .9; this.tension += 16 + Math.random() * 12; this.len += 30; this.shake = .25; bt.AU.sfx('swish', .7); }
+        if (pull) { this.len -= 300 * dt; this.tension += 38 * dt; } else { this.len += 50 * dt; this.tension = Math.max(0, this.tension - 60 * dt); }
+        this.len = Math.min(this.len, 760); this.shake = Math.max(0, (this.shake || 0) - dt);
+        const p = this.tip(), j = (this.shake || 0) > 0 ? Math.sin(this.tm * 60) * 10 : 0; d.x = p.x + j; d.y = p.y + 30;
+        if (this.tension >= 100) { // snap! the duck flops back into the pond, warier than before
+          this.held = null; this.tension = 0; d.wary = (d.wary || 0) + 1; d.y = Phaser.Math.Clamp(d.y + 120, 520, 790); d.x = Phaser.Math.Clamp(d.x, 200, 1720); d.v = (Math.random() < .5 ? -1 : 1) * 200; d.next = 0; d.dive = 1.1;
+          this.s.cameras.main.shake(180, .006); bt.AU.sfx('break', .8); bt.AU.sfx('lose', .6); bt.bark(['啪——线断了！金色小鸭扑腾着逃回水里，好像更警惕了。', '又断了！它游得更快了……下次早点松手。', '线又断了。Dream：「……要不，我来？」'][Math.min(2, d.wary - 1)]); bt.keyLegend && bt.keyLegend('<b>J</b> / <b>空格</b> 放钩（鱼钩自己左右摆）'); }
+        else if (this.len <= 90) { this.len = 90; this.mode = 'swing'; this.collect(); bt.keyLegend && bt.keyLegend('<b>J</b> / <b>空格</b> 放钩（鱼钩自己左右摆）'); } }
       else { const sp = this.held ? 1000 / this.held.w : 1300; this.len -= sp * dt; if (this.held) { const p = this.tip(); this.held.x = p.x; this.held.y = p.y + 30; }
         if (this.len <= 90) { this.len = 90; this.mode = 'swing'; if (this.held) this.collect(); else if (this.tries <= 0) this.finish(); else bt.bark(Phaser.Utils.Array.GetRandom(['空的！等钩子摆到鸭子那边再按。', '差一点！钩子是直着甩出去的，看准方向。', '鸭子会游，提前一点点按。'])); } }
     }
@@ -243,7 +255,7 @@ class RingToss {
     if (this.done) return; this.done = true; const bt = BT();
     if (!this.goldMine) { bt.bark('金色那只没捞到？……看我的——老板转过去了！'); const gold = this.ducks.find(d => d.gold)!; this.s.time.delayedCall(700, () => { gold.won = true; this.won.push('ringmem'); bt.AU.sfx('perfect', .6); }); }
     const items = this.won.filter(x => x !== 'ringmem'); items.forEach(k => bt.giveItem(k, true)); bt.coins(Math.round(this.score / 20)); if (bt.setDone('manc')) bt.addAch('setmanc');
-    this.s.time.delayedCall(1700, () => { this.c.destroy(); this.s.endMini(); this.s.legend(); this.s.afterRing(this.won); });
+    this.s.time.delayedCall(1700, () => { this.c.destroy(); this.s.endMini(); this.s.legend(); this.s.afterRing(this.won, this.goldMine); });
   }
   duck(x: number, y: number, s: number, gold: boolean, face: number) { const g = this.g, f = face < 0 ? -1 : 1; g.fillStyle(0x000000, .15).fillEllipse(x, y + 34 * s, 110 * s, 20 * s);
     g.fillStyle(gold ? 0xffc21a : 0xffe03a, 1).fillEllipse(x, y + 10 * s, 110 * s, 60 * s); g.fillTriangle(x - f * 55 * s, y, x - f * 80 * s, y - 14 * s, x - f * 48 * s, y + 18 * s);
@@ -263,7 +275,11 @@ class RingToss {
       if (d.gold && (d.dive ?? 0) > 0) { const g = this.g; for (let r = 0; r < 3; r++) g.lineStyle(3, 0xffe27a, .5 - r * .14).strokeEllipse(d.x, y + 30 * s, (60 + r * 30 + (1.1 - d.dive!) * 40) * s, (16 + r * 8) * s); this.tags[i].setPosition(d.x, y + 60 * s).setText('（潜下去了）').setColor('#ffd23a').setVisible(true); return; }
       this.duck(d.x, y, s, !!d.gold, d.v); this.tags[i].setPosition(d.x, y + 60 * s).setText(d.name).setColor(d.gold ? '#ffd23a' : '#ffffff').setVisible(true); });
     // line and claw
-    const p = this.tip(); g.lineStyle(4, 0xffffff, .9).lineBetween(this.ox, this.oy, p.x, p.y); g.fillStyle(0xdfe8ff, 1).fillCircle(this.ox, this.oy, 12);
+    const p = this.tip(), tg = this.held && this.held.gold ? this.tension / 100 : 0;
+    g.lineStyle(4 + tg * 2, tg > .7 ? 0xff4a3a : tg > .4 ? 0xffd23a : 0xffffff, .9).lineBetween(this.ox, this.oy, p.x, p.y);
+    if (this.held && this.held.gold) { const bx = 1380, by = 300; g.fillStyle(0x1a1030, .85).fillRoundedRect(bx - 10, by - 40, 380, 80, 16); g.fillStyle(0x3a2a5a, 1).fillRoundedRect(bx, by, 360, 24, 12);
+      g.fillStyle(tg > .7 ? 0xff4a3a : tg > .4 ? 0xffd23a : 0x6aff9a, 1).fillRoundedRect(bx, by, Math.max(24, 360 * tg), 24, 12); g.lineStyle(3, 0xff4a3a, 1).lineBetween(bx + 360 * .85, by - 6, bx + 360 * .85, by + 30);
+      this.tLab.setPosition(bx + 180, by - 18).setText(tg > .7 ? '快松手！' : '线的张力').setColor(tg > .7 ? '#ff8a7a' : '#ffffff').setVisible(true); } else this.tLab.setVisible(false); g.fillStyle(0xdfe8ff, 1).fillCircle(this.ox, this.oy, 12);
     const a = this.ang, cs = Math.cos(a), sn = Math.sin(a); g.lineStyle(8, 0xdfe8ff, 1);
     g.lineBetween(p.x, p.y, p.x + (sn * 22 + cs * 20), p.y + (cs * 22 - sn * 20)); g.lineBetween(p.x, p.y, p.x + (sn * 22 - cs * 20), p.y + (cs * 22 + sn * 20));
     if (this.mode === 'swing' && !this.done && this.tries > 0) { g.lineStyle(3, 0xffe066, .5); for (let r = 140; r < 700; r += 40) g.lineBetween(this.ox + sn * r, this.oy + cs * r, this.ox + sn * (r + 18), this.oy + cs * (r + 18)); }

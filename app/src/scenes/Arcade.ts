@@ -71,7 +71,7 @@ export class Arcade extends Phaser.Scene {
     const done = (score: number, msg: string) => { if (this.res) return; this.played = true; this.lastScore = score; this.lastMsg = msg; { const P: string[] = bt.G.arcadeP || (bt.G.arcadeP = []); if (!P.includes(k) && !MAINLINE.includes(k)) P.push(k); bt.save && bt.save();  }
       const prev = this.best[k] || 0, rec = score > prev; if (rec) { this.best[k] = score; bt.G.arcade = this.best; bt.save && bt.save(); } if (!this.only) bt.coins && bt.coins(Math.min(30, Math.round(score / 50)));
       this.time.delayedCall(900, () => this.showResult(i, score, msg, rec, prev)); };
-    this.mini = k === 'link' ? new Link(this, done) : k === 'match' ? new Match3(this, done) : k === 'snake' ? new Snake(this, done) : k === 'hop' ? new Hop(this, done) : k === 'bump' ? new Bumper(this, done) : k === 'cards' ? new Cards(this, done) : k === 'memory' ? new Memory(this, done) : k === 'math' ? new Quiz(this, done, MATH, '圣诞奥数', 30) : k === 'riddle' ? new Quiz(this, done, RIDDLE, '脑筋急转弯', 15) : new GestureDance(this, done);
+    this.mini = k === 'link' ? new Link(this, done) : k === 'match' ? new Match3(this, done) : k === 'snake' ? new Snake(this, done) : k === 'hop' ? new Hop(this, done) : k === 'bump' ? new Bumper(this, done) : k === 'cards' ? new Cards(this, done) : k === 'memory' ? new Memory(this, done) : k === 'math' ? new Quiz(this, done, MATH, '圣诞奥数', 26) : k === 'riddle' ? new Quiz(this, done, RIDDLE, '脑筋急转弯', 13) : new GestureDance(this, done);
   }
   // a proper end screen for every game: result, best, and play again / back
   res: Phaser.GameObjects.Container | null = null; resI = -1;
@@ -105,7 +105,7 @@ export class Arcade extends Phaser.Scene {
 
 // ---------- 连连看 ----------
 // four rounds, and from round 2 the tiles move after every match: down, to the left, then in towards the middle
-const LINK_PAR = [60, 70, 75, 80, 85, 90]; // seconds for three stars on each round; twice that is the time limit
+const LINK_PAR = [55, 62, 66, 70, 74, 78]; // seconds for three stars on each round; twice that is the time limit
 const LINK_RULES = [['第 1 关 · 不动', 'none'], ['第 2 关 · 往下掉', 'down'], ['第 3 关 · 往左挤', 'left'], ['第 4 关 · 往中间合拢', 'mid'], ['第 5 关 · 往右挤', 'right'], ['第 6 关 · 往上飘', 'up']];
 class Link implements Mini {
   s: Arcade; done: (n: number, m: string) => void; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; big: Phaser.GameObjects.Text; C = 10; R = 6; cs = 120; ox = 0; oy = 0; b: number[][] = []; off: number[][][] = []; cx = 0; cy = 0; pick: [number, number] | null = null; time = 80; left = 0; path: [number, number][] | null = null; pathT = 0; score = 0; over = false; lv = 0; banner = 0; used = 0; stars: number[] = []; usedAll: number[] = []; combo = 0; lastPair = -9; msg = '';
@@ -166,18 +166,20 @@ class Link implements Mini {
 type M3Goal = { k: number; n: number } ; type M3Lv = { moves: number; kinds: number; score?: number; collect?: M3Goal[]; ice?: string[] };
 const M3_LV: M3Lv[] = [
   // harder: six or seven kinds, fewer moves; frozen tiles (ice) can't be swapped and don't fall — line them up in a match or blast them to crack the ice
-  { moves: 20, kinds: 5, score: 2500 },
+  { moves: 20, kinds: 5, score: 2700 },
   { moves: 20, kinds: 5, collect: [{ k: 1, n: 18 }, { k: 2, n: 18 }] },
-  { moves: 20, kinds: 6, ice: ['........', '........', '..1111..', '..1221..', '..1221..', '..1111..', '........', '........'] },
-  { moves: 20, kinds: 6, collect: [{ k: 0, n: 26 }], ice: ['22....22', '2......2', '...11...', '..1221..', '..1221..', '...11...', '2......2', '22....22'] },
-  { moves: 22, kinds: 7, score: 8500, collect: [{ k: 3, n: 26 }], ice: ['11111111', '1......1', '1.2222.1', '1.2..2.1', '1.2..2.1', '1.2222.1', '1......1', '11111111'] },
-  { moves: 22, kinds: 7, collect: [{ k: 4, n: 28 }, { k: 5, n: 28 }], ice: ['........', '.2....2.', '..2..2..', '...22...', '...22...', '..2..2..', '.2....2.', '........'] },
-  { moves: 24, kinds: 7, score: 11000, ice: ['22222222', '2......2', '2.1111.2', '2.1..1.2', '2.1..1.2', '2.1111.2', '2......2', '22222222'] },
-  { moves: 22, kinds: 7, score: 12000, collect: [{ k: 0, n: 34 }, { k: 6, n: 34 }], ice: ['2.2..2.2', '.2....2.', '2.2222.2', '..2..2..', '..2..2..', '2.2222.2', '.2....2.', '2.2..2.2'] },
+  { moves: 18, kinds: 6, ice: ['........', '........', '..1111..', '..1221..', '..1221..', '..1111..', '........', '........'] },
+  { moves: 18, kinds: 6, collect: [{ k: 0, n: 26 }], ice: ['22....22', '2......2', '...11...', '..1221..', '..1221..', '...11...', '2......2', '22....22'] },
+  { moves: 20, kinds: 7, score: 9300, collect: [{ k: 3, n: 26 }], ice: ['11111111', '1......1', '1.2222.1', '1.2..2.1', '1.2..2.1', '1.2222.1', '1......1', '11111111'] },
+  { moves: 20, kinds: 7, collect: [{ k: 4, n: 28 }, { k: 5, n: 28 }], ice: ['........', '.2....2.', '..2..2..', '...22...', '...22...', '..2..2..', '.2....2.', '........'] },
+  { moves: 22, kinds: 7, score: 12100, ice: ['22222222', '2......2', '2.1111.2', '2.1..1.2', '2.1..1.2', '2.1111.2', '2......2', '22222222'] },
+  { moves: 20, kinds: 7, score: 13200, collect: [{ k: 0, n: 34 }, { k: 6, n: 34 }], ice: ['2.2..2.2', '.2....2.', '2.2222.2', '..2..2..', '..2..2..', '2.2222.2', '.2....2.', '2.2..2.2'] },
 ];
 const KCOL = [0x2f9a44, 0xf2b81c, 0xe0403a, 0xe0a020, 0xe8507a, 0x3a9ae8, 0x8a5ad8, 0xf07a2a]; // vivid colour per tile kind, for bursts
 export const TILE_BG = [0xd8f2dc, 0xfff2c4, 0xffd9dc, 0xffe9bf, 0xffdbe8, 0x5a8ad8, 0xeadcff, 0xffe2cc]; // pastel backing per tile kind
+const M3_LEG_Y = [415, 525, 635, 745];
 class Match3 implements Mini {
+  legRows: Phaser.GameObjects.Text[] = [];
   s: Arcade; done: any; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; big: Phaser.GameObjects.Text; N = 8; cs = 104; ox = 0; oy = 190;
   b: { k: number; sp: number }[][] = []; ice: number[][] = []; off: number[][][] = []; cx = 3; cy = 3; sel: [number, number] | null = null; lv = 0; moves = 0; score = 0; total = 0; got: number[] = []; busy = 0; over = false; idle = 0; hintM: number[] | null = null; fx: { x: number; y: number; t: number; c: number; kind: number; k?: number }[] = []; between = false; dn: [number, number] | null = null;
   parts: { x: number; y: number; vx: number; vy: number; t: number; c: number; r: number }[] = []; pops: Phaser.GameObjects.Text[] = []; popI = 0; leg!: Phaser.GameObjects.Text; rul!: Phaser.GameObjects.Text;
@@ -185,7 +187,9 @@ class Match3 implements Mini {
     BT().keyLegend && BT().keyLegend('拖动 / 点两个相邻的 = 交换 · 方向键 + 按住 <b>J</b> 再按方向 也行 · <b>Esc</b> 退出');
     for (let i = 0; i < 14; i++) this.pops.push(s.add.text(0, 0, '', F(40, '#ffffff')).setOrigin(.5).setStroke('#2a1a4a', 8).setDepth(6).setVisible(false));
     this.rul = s.add.text(60, 130, '玩法：交换相邻的两块，横着或竖着连成 3 个一样的就消掉，上面的会掉下来补上。上方写着这关的目标和剩余步数，步数用完前完成目标就过关，剩下的步数换奖励分；一次消完又连着消，分数翻倍。', F(21, '#ffe7b0', { wordWrap: { width: 450, useAdvancedWrap: true }, lineSpacing: 6 })).setDepth(2);
-    this.leg = s.add.text(70, 330, '特殊块\n\n\n横条纹：消一整行\n\n\n竖条纹：消一整列\n\n\n金色发光：炸开周围 3×3\n\n\n彩虹球：和谁换，\n就消掉全场那一种\n\n四连出条纹 · L/T 形出炸弹\n五连出彩虹\n\n冰块：冻住的不能换、也不会掉，\n让它跟着连成一排\n或者被特殊块炸到，敲碎一层', F(22, '#e8e0ff', { lineSpacing: 4 })).setDepth(2);
+    // legend: one text per icon row, centred on the icon, then the notes underneath
+    this.legRows = [s.add.text(70, 345, '特殊块', F(24, '#ffe7b0')).setOrigin(0, .5).setDepth(2)].concat(['横条纹：消一整行', '竖条纹：消一整列', '金色发光：炸开周围 3×3', '彩虹球：和谁换，\n就消掉全场那一种'].map((t, i) => s.add.text(150, M3_LEG_Y[i], t, F(22, '#e8e0ff', { lineSpacing: 4 })).setOrigin(0, .5).setDepth(2)));
+    this.leg = s.add.text(70, 795, '四连出条纹 · L/T 形出炸弹 · 五连出彩虹\n一跳一跳的两块是提示：换它俩就能消\n冰块：冻住的不能换、也不会掉；让它跟着连成一排，或被特殊块炸到，敲碎一层', F(21, '#e8e0ff', { lineSpacing: 6, wordWrap: { width: 470, useAdvancedWrap: true } })).setDepth(2);
     s.input.on('pointerdown', this.pd, this); s.input.on('pointerup', this.pu, this); this.start(0); }
   get L() { return M3_LV[this.lv]; }
   pop(x: number, y: number, txt: string, col = '#ffffff', size = 40, life = .9) { const t = this.pops[this.popI++ % this.pops.length]; this.s.tweens.killTweensOf(t); t.setPosition(x, y).setText(txt).setColor(col).setFontSize(size).setAlpha(1).setScale(.4).setVisible(true);
@@ -206,6 +210,11 @@ class Match3 implements Mini {
     for (let y = 0; y < N; y++) { let x = 0; while (x < N) { const k = b[y][x].k; let e = x; while (e + 1 < N && k >= 0 && b[y][e + 1].k === k) e++; if (k >= 0 && e - x >= 2) R.push({ cells: Array.from({ length: e - x + 1 }, (_, i) => [x + i, y] as [number, number]), h: true }); x = e + 1; } }
     for (let x = 0; x < N; x++) { let y = 0; while (y < N) { const k = b[y][x].k; let e = y; while (e + 1 < N && k >= 0 && b[e + 1][x].k === k) e++; if (k >= 0 && e - y >= 2) R.push({ cells: Array.from({ length: e - y + 1 }, (_, i) => [x, y + i] as [number, number]), h: false }); y = e + 1; } }
     return R; }
+  // true if the board already has three in a row (used so a reshuffle never leaves a free match lying there)
+  runCell(): [number, number] | null { const b = this.b, N = this.N, same = (x1: number, y1: number, x2: number, y2: number) => b[y1][x1].k >= 0 && b[y1][x1].sp !== 4 && b[y2][x2].sp !== 4 && b[y1][x1].k === b[y2][x2].k;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { if (x + 2 < N && same(x, y, x + 1, y) && same(x, y, x + 2, y)) return [x + 1, y]; if (y + 2 < N && same(x, y, x, y + 1) && same(x, y, x, y + 2)) return [x, y + 1]; } return null; }
+  hasRun() { const b = this.b, N = this.N, same = (x1: number, y1: number, x2: number, y2: number) => b[y1][x1].k >= 0 && b[y1][x1].sp !== 4 && b[y2][x2].sp !== 4 && b[y1][x1].k === b[y2][x2].k;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { if (x + 2 < N && same(x, y, x + 1, y) && same(x, y, x + 2, y)) return true; if (y + 2 < N && same(x, y, x, y + 1) && same(x, y, x, y + 2)) return true; } return false; }
   hasMove(): number[] | null { const b = this.b; for (let y = 0; y < this.N; y++) for (let x = 0; x < this.N; x++) for (const [dx, dy] of [[1, 0], [0, 1]]) { const nx = x + dx, ny = y + dy; if (nx >= this.N || ny >= this.N || this.ice[y][x] > 0 || this.ice[ny][nx] > 0) continue; if (b[y][x].sp === 4 || b[ny][nx].sp === 4) return [x, y, nx, ny]; [b[y][x], b[ny][nx]] = [b[ny][nx], b[y][x]]; const ok = this.runs().length > 0; [b[y][x], b[ny][nx]] = [b[ny][nx], b[y][x]]; if (ok) return [x, y, nx, ny]; } return null; }
   swap(x1: number, y1: number, x2: number, y2: number) { if (this.over || this.busy > 0 || this.between) return; const b = this.b, A = b[y1][x1], B = b[y2][x2], bt = BT(); this.idle = 0; this.hintM = null;
     if (this.ice[y1][x1] > 0 || this.ice[y2][x2] > 0) { const [fx, fy] = this.ice[y1][x1] > 0 ? [x1, y1] : [x2, y2]; this.off[fy][fx] = [8, 0]; bt.AU.sfx('thud', .6); this.pop(this.ox + fx * this.cs + this.cs / 2, this.oy + fy * this.cs + 20, '冻住了，不能动！', '#bfe8ff', 26, .6); return; }
@@ -232,16 +241,16 @@ class Match3 implements Mini {
     while (todo.length) { const key = todo.pop()!; if (done.has(key)) continue; done.add(key); const [x, y] = key.split(',').map(Number), c = b[y][x]; if (c.k < 0) continue;
       const add = (ax: number, ay: number) => { if (ax >= 0 && ay >= 0 && ax < this.N && ay < this.N) todo.push(ax + ',' + ay); };
       if (c.sp === 1) for (let i = 0; i < this.N; i++) add(i, y); if (c.sp === 2) for (let i = 0; i < this.N; i++) add(x, i); if (c.sp === 3) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) add(x + dx, y + dy);
-      if (c.sp) { this.fx.push({ x, y, t: .55, c: 0xffffff, kind: c.sp }); this.s.cameras.main.shake(140, c.sp === 3 ? .009 : .005); } }
+      if (c.sp) { this.fx.push({ x, y, t: .55, c: 0xffffff, kind: c.sp }); this.s.cameras.main.shake(140, c.sp === 3 ? .009 : .005); bt.AU.sfx(c.sp === 3 ? 'boom' : c.sp === 4 ? 'rainbow' : 'laser', c.sp === 3 ? .45 : 1); if (c.sp === 3) bt.AU.sfx('impact', .5); } }
     const s0 = this.score; let sx = 0, sy = 0, sn = 0;
-    for (const key of done) { const [x, y] = key.split(',').map(Number), c = b[y][x]; if (c.k < 0) continue; this.got[c.k] = (this.got[c.k] || 0) + 1; this.score += 20 * chain; if (this.ice[y][x] > 0) { this.ice[y][x]--; this.score += 40; this.got[c.k]--; this.score -= 20 * chain; this.burst(this.ox + x * this.cs + this.cs / 2, this.oy + y * this.cs + this.cs / 2, 0xbfe8ff, 12, 360); this.fx.push({ x, y, t: .4, c: 0xbfe8ff, kind: 12 }); continue; }
+    for (const key of done) { const [x, y] = key.split(',').map(Number), c = b[y][x]; if (c.k < 0) continue; this.got[c.k] = (this.got[c.k] || 0) + 1; this.score += 20 * chain; if (this.ice[y][x] > 0) { this.ice[y][x]--; this.score += 40; this.got[c.k]--; this.score -= 20 * chain; this.burst(this.ox + x * this.cs + this.cs / 2, this.oy + y * this.cs + this.cs / 2, 0xbfe8ff, 12, 360); this.fx.push({ x, y, t: .4, c: 0xbfe8ff, kind: 12 }); bt.AU.sfx('crack', 1); continue; }
       const X = this.ox + x * this.cs + this.cs / 2, Y = this.oy + y * this.cs + this.cs / 2; this.fx.push({ x, y, t: .32, c: 0xffffff, kind: 10, k: c.k }); this.burst(X, Y, KCOL[c.k % KCOL.length], 7); sx += X; sy += Y; sn++; c.k = -1; c.sp = 0; }
-    for (const m of make || []) { b[m.y][m.x] = { k: m.k, sp: m.sp }; this.score += 60; this.fx.push({ x: m.x, y: m.y, t: .6, c: 0xffd47a, kind: 11 }); this.pop(this.ox + m.x * this.cs + this.cs / 2, this.oy + m.y * this.cs + 10, ['', '横条纹！', '竖条纹！', '炸弹！', '彩虹球！'][m.sp], '#ffd47a', 30); }
+    for (const m of make || []) { b[m.y][m.x] = { k: m.k, sp: m.sp }; this.score += 60; this.fx.push({ x: m.x, y: m.y, t: .6, c: 0xffd47a, kind: 11 }); this.pop(this.ox + m.x * this.cs + this.cs / 2, this.oy + m.y * this.cs + 10, ['', '横条纹！', '竖条纹！', '炸弹！', '彩虹球！'][m.sp], '#ffd47a', 30); bt.AU.sfx('charge', 1); }
     if (sn) this.pop(sx / sn, sy / sn, '+' + (this.score - s0), chain >= 2 ? '#ffd47a' : '#ffffff', 34 + Math.min(4, chain) * 4);
     if (chain >= 2) { this.pop(W / 2, this.oy - 40, ['', '', '不错！', '很棒！', '太厉害了！', '无敌了！'][Math.min(5, chain)] + ' ×' + chain, '#ff9ad8', 52, 1.1); if (chain >= 3) this.s.cameras.main.shake(160, .006); }
-    bt.AU.sfx('pop', 1); if (chain >= 2) bt.AU.sfx('combo', chain);
+    { const n = Math.min(10, sn); for (let i = 0; i < n; i++) this.s.time.delayedCall(i * 28, () => bt.AU.sfx('bubble', (chain - 1) * 2 + i)); } bt.AU.sfx('pop', 1); if (chain >= 2) bt.AU.sfx('combo', chain); if (chain >= 4) this.s.time.delayedCall(200, () => bt.AU.sfx('sparkle', 1.2));
     this.busy = .3; this.s.time.delayedCall(280, () => { this.fall(); this.s.time.delayedCall(260, () => this.resolve(chain + 1, null)); }); }
-  fall() { const b = this.b, N = this.N, cs = this.cs;
+  fall() { const b = this.b, N = this.N, cs = this.cs; this.s.time.delayedCall(180, () => BT().AU.sfx('thud', .25));
     for (let x = 0; x < N; x++) { let bot = N - 1;
       while (bot >= 0) { let top = bot; while (top >= 0 && !(this.ice[top][x] > 0 && b[top][x].k >= 0)) top--; // segment (top, bot] has no frozen tile
         let w = bot; for (let y = bot; y > top; y--) if (b[y][x].k >= 0) { if (w !== y) { b[w][x] = b[y][x]; b[y][x] = { k: -1, sp: 0 }; this.off[w][x] = [0, (y - w) * cs]; } w--; }
@@ -252,7 +261,9 @@ class Match3 implements Mini {
       this.big.setText('第 ' + (this.lv + 1) + ' 关过了！ ' + '★'.repeat(stars) + '☆'.repeat(3 - stars) + '\n剩余 ' + this.moves + ' 步奖励 ' + bonus + ' 分\n' + (this.over ? (this.lv + 1) + ' 关全部通过！' : '按 J / 点击 进入下一关')); bt.AU.sfx('win', 1);
       if (this.over) this.done(this.total, (this.lv + 1) + ' 关全部通过！'); return; }
     if (this.moves <= 0) { this.total += this.score; this.over = true; this.between = true; this.big.setText('步数用完了……\n停在第 ' + (this.lv + 1) + ' 关'); this.done(this.total, '停在第 ' + (this.lv + 1) + ' 关'); return; }
-    if (!this.hasMove()) { const all = this.b.flat(); for (let i = 0; i < 20 && !this.hasMove(); i++) { Phaser.Utils.Array.Shuffle(all); let n = 0; for (let y = 0; y < this.N; y++) for (let x = 0; x < this.N; x++) this.b[y][x] = all[n++]; } bt.UI && bt.UI.toast('没有能消的了', '重新洗牌'); } }
+    if (!this.hasMove()) { const all = this.b.flat(); for (let i = 0; i < 40 && (i === 0 || !this.hasMove() || this.hasRun()); i++) { Phaser.Utils.Array.Shuffle(all); let n = 0; for (let y = 0; y < this.N; y++) for (let x = 0; x < this.N; x++) this.b[y][x] = all[n++];
+        // repair: any tile that sits in a ready-made line of three swaps places with a random tile until no line is left
+        for (let r = 0; r < 600; r++) { const c = this.runCell(); if (!c) break; const x2 = Phaser.Math.Between(0, this.N - 1), y2 = Phaser.Math.Between(0, this.N - 1); [this.b[c[1]][c[0]], this.b[y2][x2]] = [this.b[y2][x2], this.b[c[1]][c[0]]]; } } bt.UI && bt.UI.toast('没有能消的了', '重新洗牌'); } }
   next() { if (this.over || !this.between) return; this.start(this.lv + 1); }
   update(dt: number) { const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown; this.busy -= dt; this.idle += dt;
     if (this.between) { if (JD(k.J) || JD(k.SPACE) || JD(k.ENTER)) this.next(); }
@@ -280,8 +291,8 @@ class Match3 implements Mini {
       else if (f.kind === 12) { const u = 1 - f.t / .4; g.lineStyle(4, 0xffffff, 1 - u); for (let i = 0; i < 6; i++) { const a = i * 1.05 + .3; g.lineBetween(X + Math.cos(a) * 10, Y + Math.sin(a) * 10, X + Math.cos(a) * (30 + u * 40), Y + Math.sin(a) * (30 + u * 40)); } }
       else if (f.kind === 11) { const u = 1 - f.t / .6; g.lineStyle(6 * (1 - u) + 1, 0xffd47a, 1 - u).strokeCircle(X, Y, 40 + u * 60); } }
     this.parts = this.parts.filter(p => (p.t -= dt) > 0); for (const p of this.parts) { p.vy += 1100 * dt; p.x += p.vx * dt; p.y += p.vy * dt; g.fillStyle(p.c, Math.min(1, p.t * 2.5)).fillCircle(p.x, p.y, p.r * Math.min(1, p.t * 2 + .3)); }
-    { const lx = 110; [1, 2, 3, 4].forEach((sp, i) => { const ly = 417 + i * 132; const r = 40; g.fillStyle(TILE_BG[0], 1).fillRoundedRect(lx - 40 - r, ly - r, r * 2, r * 2, 14); icon(g, 0, lx - 40, ly, .62); this.special(g, sp, lx - 40, ly, tt, .78); }); }
-    this.leg.setPosition(150, 352);
+    { const lx = 110; [1, 2, 3, 4].forEach((sp, i) => { const ly = M3_LEG_Y[i]; const r = 40; g.fillStyle(TILE_BG[0], 1).fillRoundedRect(lx - 40 - r, ly - r, r * 2, r * 2, 14); icon(g, 0, lx - 40, ly, .62); this.special(g, sp, lx - 40, ly, tt, .78); }); }
+    this.big.setVisible(this.big.text !== '');
     // goals panel
     const L = this.L;
     const lines = [`第 ${this.lv + 1} / ${capOf(this.s, M3_LV.length)} 关`, '剩 ' + this.moves + ' 步', ...(L.score ? [`分数 ${this.score} / ${L.score}`] : ['分数 ' + this.score])];
@@ -296,13 +307,13 @@ class Match3 implements Mini {
       for (let i = 0; i < 4; i++) { const a = tt * 2 + i * Math.PI / 2; g.fillStyle(0xfff2a0, 1).fillCircle(X + Math.cos(a) * 50 * s, Y + Math.sin(a) * 50 * s, 5 * s); } }
     if (sp === 4) { g.fillStyle(0x2a1a4a, 1).fillCircle(X, Y, 38 * s); for (let i = 0; i < 6; i++) { const a = tt * 2 + i * Math.PI / 3; g.fillStyle([0xff5a6a, 0xffd23a, 0x8affb0, 0x6ac8ff, 0xc8a0ff, 0xff9ad8][i], 1).fillCircle(X + Math.cos(a) * 20 * s, Y + Math.sin(a) * 20 * s, 12 * s); } g.fillStyle(0xffffff, 1).fillCircle(X, Y, 10 * s); }
   }
-  destroy() { this.s.input.off('pointerdown', this.pd, this); this.s.input.off('pointerup', this.pu, this); this.g.destroy(); this.t.destroy(); this.big.destroy(); this.pops.forEach(p => p.destroy()); this.leg.destroy(); this.rul.destroy(); }
+  destroy() { this.s.input.off('pointerdown', this.pd, this); this.s.input.off('pointerup', this.pu, this); this.g.destroy(); this.t.destroy(); this.big.destroy(); this.pops.forEach(p => p.destroy()); this.leg.destroy(); this.legRows.forEach(t => t.destroy()); this.rul.destroy(); }
 }
 
 // ---------- 贪吃蛇 ----------
 class Snake implements Mini {
   prev: [number, number][] = [];
-  s: Arcade; done: any; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; C = 26; R = 13; cs = 62; ox = 0; oy = 186; body: [number, number][] = [[6, 6], [5, 6], [4, 6]]; dir: [number, number] = [1, 0]; next: [number, number] = [1, 0]; food: [number, number] = [14, 6]; step = .14; acc = 0; score = 0; over = false;
+  s: Arcade; done: any; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; C = 26; R = 13; cs = 62; ox = 0; oy = 186; body: [number, number][] = [[6, 6], [5, 6], [4, 6]]; dir: [number, number] = [1, 0]; next: [number, number] = [1, 0]; food: [number, number] = [14, 6]; step = .125; acc = 0; score = 0; over = false;
   // power-ups lying on the field; snowmen appear as you grow
   items: { x: number; y: number; k: string; t: number }[] = []; obs: [number, number][] = []; spawnT = 5; fx: Record<string, number> = {}; combo = 0; lastEat = -9; clock = 0; stage = 1; ate = 0;
   parts: { x: number; y: number; vx: number; vy: number; t: number; c: number; r: number }[] = []; pops: Phaser.GameObjects.Text[] = []; popI = 0; icons: Phaser.GameObjects.Text[] = [];
@@ -334,7 +345,7 @@ class Snake implements Mini {
         const it = this.items.find(i => i.x === n[0] && i.y === n[1]);
         if (it) { this.items = this.items.filter(i => i !== it); const d = IT[it.k]; BT().AU.sfx('sparkle', 1.2); this.burst(this.cx(n[0]), this.cy(n[1]), d.c, 16); this.pop(this.cx(n[0]), this.cy(n[1]) - 30, d.n, '#fff2a0', 28);
           if (it.k === 'gold') this.score += 50 * ((this.fx.x2 || 0) > 0 ? 2 : 1); else if (it.k === 'cut') { const cut = Math.floor((this.body.length - 3) / 3); for (let q = 0; q < cut; q++) { const tl = this.body.pop()!; this.burst(this.cx(tl[0]), this.cy(tl[1]), 0xffffff, 4); } this.score += cut * 5; } else this.fx[it.k] = it.k === 'x2' || it.k === 'magnet' ? 8 : 6; }
-        if (n[0] === this.food[0] && n[1] === this.food[1]) { this.combo = this.clock - this.lastEat < 3 ? this.combo + 1 : 0; this.lastEat = this.clock; const pts = (10 + this.combo * 5) * ((this.fx.x2 || 0) > 0 ? 2 : 1); this.score += pts;
+        if (n[0] === this.food[0] && n[1] === this.food[1]) { this.combo = this.clock - this.lastEat < 3 ? this.combo + 1 : 0; this.lastEat = this.clock; const pts = (10 + this.combo * 5) * ((this.fx.x2 || 0) > 0 ? 2 : 1); this.score += pts; BT().AU.sfx('bubble', Math.min(14, this.combo * 2)); if (this.combo >= 2) BT().AU.sfx('combo', this.combo);
           this.step = Math.max(.065, this.step * .97); BT().AU.sfx('pickup', .5); this.burst(this.cx(n[0]), this.cy(n[1]), 0x8a4a2a, 10); this.pop(this.cx(n[0]), this.cy(n[1]) - 30, '+' + pts + (this.combo ? '  连吃 ×' + (this.combo + 1) : ''), this.combo ? '#ffd47a' : '#ffffff');
           if (this.body.length % 5 === 0 && this.obs.length < 10) { const o = this.free(); this.obs.push(o); this.pop(this.cx(o[0]), this.cy(o[1]) - 30, '冒出一个雪人！', '#bfe8ff', 24); }
           this.ate++; const needN = 4 + this.stage * 2; if (this.ate >= needN) { this.ate = 0; if (this.stage >= capOf(this.s, 6)) { this.over = true; this.score += 500; BT().AU.sfx('perfect', .8); this.done(this.score, this.stage + ' 关全部通过！长度 ' + this.body.length); break; }
@@ -380,13 +391,13 @@ class Hop implements Mini {
   pd() { this.pdown = true; } pu() { this.pdown = false; }
   get lvl() { return Math.min(6, 1 + Math.floor(this.hops / 7)); }
   // six levels: boxes get narrower and further apart, and from level 4 some of them slide back and forth
-  addPlat() { const L = this.plats[this.plats.length - 1], lv = Math.min(6, 1 + Math.floor((this.hops + this.plats.length) / 7)); const w = Phaser.Math.Between(Math.max(70, 110 - lv * 8), Math.max(110, 220 - lv * 18)), x = (L.base ?? L.x) + Phaser.Math.Between(260 + lv * 25, Math.min(780, 560 + lv * 35));
+  addPlat() { const L = this.plats[this.plats.length - 1], lv = Math.min(6, 1 + Math.floor((this.hops + this.plats.length) / 7)); const w = Phaser.Math.Between(Math.max(62, 100 - lv * 8), Math.max(100, 200 - lv * 18)), x = (L.base ?? L.x) + Phaser.Math.Between(260 + lv * 25, Math.min(780, 560 + lv * 35));
     const mv = lv >= 4 && Math.random() < (lv >= 6 ? 1 : .3 + (lv - 4) * .3); this.plats.push({ x, w, c: [0xe84a5a, 0x4ac0ff, 0x8affb0, 0xffd23a, 0xc8a0ff][Phaser.Math.Between(0, 4)], base: x, amp: mv ? 40 + lv * 14 : 0, ph: Math.random() * 6 }); }
   update(dt: number) { const k = this.s.keys, down = k.J.isDown || k.SPACE.isDown || this.pdown, bt = BT(), GY = 760;
     if (!this.flying && !this.over) { if (down) { this.charge = Math.min(1.6, this.charge + dt); this.hold = true; } else if (this.hold) { this.hold = false; this.flying = true; const d = this.charge * 520; this.vx = d / .7; this.vy = -900; this.fx = this.px; this.charge = 0; bt.AU.sfx('jump', .6); bt.AU.sfx('whoosh', .5); } }
     if (this.flying) { this.px += this.vx * dt; this.py += this.vy * dt; this.vy += 2571 * dt; if (this.py >= 0 && this.vy > 0) { this.py = 0; this.flying = false; const p = this.plats.find(q => Math.abs(q.x - this.px) <= q.w / 2 + 12); const cur = this.plats[0];
         if (!p) { this.falling = 1; this.over = true; bt.AU.sfx('crash'); this.s.time.delayedCall(900, () => this.done(this.score, '掉下去了！')); }
-        else if (p !== cur) { const lv0 = this.lvl; this.hops++; p.amp = 0; p.base = p.x; if (this.lvl > lv0) { bt.UI && bt.UI.toast('第 ' + this.lvl + ' 关', this.lvl >= 4 ? '有的盒子会左右移动了' : '盒子更小、更远了'); bt.AU.sfx('win', .8); } if (this.hops >= capOf(this.s, 6) * 7) { this.over = true; this.score += 100; this.s.time.delayedCall(600, () => this.done(this.score, capOf(this.s, 6) + ' 关全部跳完了！')); } const center = Math.abs(p.x - this.px) < 18; this.combo = center ? this.combo + 1 : 0; this.score += center ? 2 * this.combo : 1; bt.AU.sfx(center ? 'perfect' : 'blip', .5); while (this.plats[0] !== p) { this.plats.shift(); this.addPlat(); } } } }
+        else if (p !== cur) { const lv0 = this.lvl; this.hops++; p.amp = 0; p.base = p.x; if (this.lvl > lv0) { bt.UI && bt.UI.toast('第 ' + this.lvl + ' 关', this.lvl >= 4 ? '有的盒子会左右移动了' : '盒子更小、更远了'); bt.AU.sfx('win', .8); } if (this.hops >= capOf(this.s, 6) * 7) { this.over = true; this.score += 100; this.s.time.delayedCall(600, () => this.done(this.score, capOf(this.s, 6) + ' 关全部跳完了！')); } const center = Math.abs(p.x - this.px) < 18; this.combo = center ? this.combo + 1 : 0; this.score += center ? 2 * this.combo : 1; bt.AU.sfx('bounce', 1); bt.AU.sfx('thud', .35); if (center) { bt.AU.sfx('ding', .8); if (this.combo >= 2) bt.AU.sfx('combo', this.combo); } while (this.plats[0] !== p) { this.plats.shift(); this.addPlat(); } } } }
     this.tt += dt; for (let i = 1; i < this.plats.length; i++) { const q = this.plats[i]; if (q.amp) q.x = q.base! + Math.sin(this.tt * 1.6 + q.ph!) * q.amp; }
     if (this.falling > 0) { this.falling += dt; this.py += 900 * dt * this.falling; }
     this.camX += ((this.plats[0].x - 400) - this.camX) * Math.min(1, dt * 4);
@@ -421,7 +432,7 @@ class Bumper implements Mini {
     const L = 240, R = 1680, T = 190, B = 970; if (!this.warned && this.time < 10 && !this.over) { this.warned = true; this.pop(W / 2, H / 2 - 120, '最后 10 秒！', '#ffd23a', 64); bt.AU.sfx('gate', .5); } this.hud -= dt;
     for (const c of this.cars) { c.cd -= dt; c.flash -= dt;
       if (c.name === '你') this.drive(c, (k.UP.isDown || k.W.isDown ? 1 : 0) - (k.DOWN.isDown || k.S.isDown ? 1 : 0), (k.RIGHT.isDown || k.D.isDown ? 1 : 0) - (k.LEFT.isDown || k.A.isDown ? 1 : 0), dt);
-      else { const foes = this.cars.filter(o => o.team !== c.team); const tg = foes.sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]; const want = Math.atan2(tg.y - c.y, tg.x - c.x); const d = Math.atan2(Math.sin(want - c.a), Math.cos(want - c.a)); this.drive(c, Math.abs(d) > 2.2 ? -0.6 : c.team ? [0, .72, .86, 1.05][this.round] : .85, Phaser.Math.Clamp(d * 2, -1, 1), dt); }
+      else { const foes = this.cars.filter(o => o.team !== c.team); const tg = foes.sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]; const want = Math.atan2(tg.y - c.y, tg.x - c.x); const d = Math.atan2(Math.sin(want - c.a), Math.cos(want - c.a)); this.drive(c, Math.abs(d) > 2.2 ? -0.6 : c.team ? [0, .8, .94, 1.12][this.round] : .85, Phaser.Math.Clamp(d * 2, -1, 1), dt); }
       if ((c as any).spin) { c.a += (c as any).spin * dt; (c as any).spin *= Math.pow(.03, dt); if (Math.abs((c as any).spin) < .2) (c as any).spin = 0; }
       c.x += (Math.cos(c.a) * c.v + c.kx) * dt; c.y += (Math.sin(c.a) * c.v + c.ky) * dt; c.kx *= Math.pow(.02, dt); c.ky *= Math.pow(.02, dt);
       const sp0 = Math.abs(c.v); let wall = false;

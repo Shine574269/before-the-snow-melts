@@ -8,7 +8,7 @@ const F = (s: number, c = '#ffffff', x: any = {}) => ({ fontFamily: '"Fredoka","
 interface Mini { update(dt: number): void; destroy(): void }
 
 // ---------- 翻牌记忆 · memory: five levels, more pairs, shorter peeks, and from level 4 two cards swap after a miss ----------
-const MEM_LV = [{ c: 4, r: 3, peek: 2.5 }, { c: 4, r: 4, peek: 2.2 }, { c: 5, r: 4, peek: 2 }, { c: 6, r: 4, peek: 1.5, swap: true }, { c: 6, r: 5, peek: .8, swap: true, swap2: true }];
+const MEM_LV = [{ c: 4, r: 3, peek: 2.2 }, { c: 4, r: 4, peek: 1.8 }, { c: 5, r: 4, peek: 1.5 }, { c: 6, r: 4, peek: 1.2, swap: true }, { c: 6, r: 5, peek: .8, swap: true, swap2: true }];
 export class Memory implements Mini {
   s: any; done: any; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; big: Phaser.GameObjects.Text; lv = 0; cards: { k: number; up: boolean; got: boolean; flip: number }[] = []; open: number[] = []; cx = 0; cy = 0; cs = 150; ox = 0; oy = 0;
   peek = 0; wait = 0; miss = 0; used = 0; score = 0; over = false; between = false; stars: number[] = []; combo = 0;

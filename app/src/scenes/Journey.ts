@@ -28,7 +28,7 @@ export class Journey extends Phaser.Scene {
     const from = P[Math.max(1, this.n - 1)]; this.party = { x: from[0], y: from[1], fx: 1, fy: 0 };
     const g = (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe');
     this.me = this.add.image(from[0] - 20, from[1], g).setOrigin(.5, .92).setScale(.62).setDepth(30); this.yao = this.add.image(from[0] + 22, from[1], 'tDream').setOrigin(.5, .92).setScale(.62).setDepth(30);
-    for (let k = 1; k <= 9; k++) { const [x, y] = P[k], nd = bt.jr.NODES[k]; this.txt['n' + k] = this.add.text(x, y + 28, nd[0], { fontFamily: FONT, fontSize: '22px', color: '#ffffff', stroke: '#0a1230', strokeThickness: 6 }).setOrigin(.5, 0).setDepth(20); }
+    for (let k = 1; k <= 9; k++) { const [x, y] = P[k], nd = bt.jr.NODES[k]; const side = k === 5; /* node 5 sits right next to the HUD panel: put its name on the left */ this.txt['n' + k] = this.add.text(side ? x - 30 : x, side ? y : y + 28, nd[0], { fontFamily: FONT, fontSize: '22px', color: '#ffffff', stroke: '#0a1230', strokeThickness: 6 }).setOrigin(side ? 1 : .5, side ? .5 : 0).setDepth(20); }
     const st = (size: number, color = '#eef3ff', fam = FONT) => ({ fontFamily: fam, fontSize: size + 'px', color });
     this.txt.clock = this.add.text(HX - 2, 50, '', st(78, '#ffffff')).setDepth(51);
     this.txt.goal = this.add.text(HX, 146, '', st(24, '#b8c6e8')).setDepth(51);

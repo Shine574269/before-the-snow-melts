@@ -26,11 +26,20 @@ UI.update=function(dt){
  if(UI.lines&&(hit('act')||hit('jump')))UI.adv();
  if(UI.choice){const n=UI.choice.length;if(hit('down'))UI.sel=(UI.sel+1)%n,UI.mark();if(hit('up'))UI.sel=(UI.sel+n-1)%n,UI.mark();
   if(hit('act')||hit('jump'))UI.pick(UI.sel);['n1','n2','n3'].forEach((k,i)=>{if(hit(k)&&i<n)UI.pick(i)})}
- if(UI.barkT>0){UI.barkT-=dt;if(UI.barkT<=0)$('#bark').hidden=true}
+ if(UI.barkT>0){UI.barkT-=dt;if(UI.barkT<=0)$('#bark').hidden=true;else if((UI.barkP=(UI.barkP||0)-dt)<=0){UI.barkP=.12;placeBark()}}
  if(UI.hintT>0){UI.hintT-=dt;if(UI.hintT<=0)$('#hint').hidden=true}
  if(UI.toastT>0){UI.toastT-=dt;if(UI.toastT<=0)$('#toast').hidden=true}
 };
-function bark(t,w='yao',d){const e=$('#bark');e.innerHTML='';if(w){const b=document.createElement('b');b.textContent=(NAMES[w]||w)+'：';e.appendChild(b)}e.appendChild(document.createTextNode(t));e.hidden=false;UI.barkT=d||Math.max(2.2,t.length*.13)}
+// keep the bark line clear of any text the game is drawing: try the usual spot, then a little higher, then near the top
+const BARK_SPOTS=[['bottom','6%'],['bottom','17%'],['top','9%'],['top','24%'],['bottom','28%'],['top','40%']];
+function placeBark(){const e=$('#bark');if(e.hidden||!window.__ph)return;try{
+ const cv=__ph.canvas.getBoundingClientRect(),kx=cv.width/1920,ky=cv.height/1080,R=[];
+ const vis=o=>{let p=o;while(p){if(p.visible===false||p.alpha<.05)return false;p=p.parentContainer}return true};
+ __ph.scene.getScenes(true).forEach(s=>{const cam=s.cameras.main;s.children.list.forEach(function walk(o){if(o.list)o.list.forEach(walk);if(o.type==='Text'&&o.text&&String(o.text).trim()&&vis(o)){const b=o.getBounds();let x=b.x,y=b.y;if(o.scrollFactorX!==0&&!o.parentContainer){x-=cam.scrollX;y-=cam.scrollY}R.push([cv.left+x*kx,cv.top+y*ky,b.width*kx,b.height*ky])}})});
+ const hit=()=>{const r=e.getBoundingClientRect();return R.some(([x,y,w,h])=>Math.min(r.right,x+w)-Math.max(r.left,x)>4&&Math.min(r.bottom,y+h)-Math.max(r.top,y)>4)};
+ for(const [side,v] of BARK_SPOTS){e.style.top=side==='top'?v:'auto';e.style.bottom=side==='bottom'?v:'auto';if(!hit())return}
+ e.style.top='auto';e.style.bottom='6%'}catch(err){}}
+function bark(t,w='yao',d){const e=$('#bark');e.innerHTML='';if(w){const b=document.createElement('b');b.textContent=(NAMES[w]||w)+'：';e.appendChild(b)}e.appendChild(document.createTextNode(t));e.hidden=false;UI.barkT=d||Math.max(2.2,t.length*.13);UI.barkP=0;placeBark()}
 // key hints drawn as real keycaps (Kenney Input Prompts, CC0); anything unrecognised stays as text
 const KCMAP={'←':['arrow_left'],'→':['arrow_right'],'↑':['arrow_up'],'↓':['arrow_down'],'←→':['arrow_left','arrow_right'],'↑↓':['arrow_up','arrow_down'],'WASD':['w','a','s','d'],'空格':['space'],'SPACE':['space'],'ESC':['escape'],'TAB':['tab'],'ENTER':['enter'],'SHIFT':['shift']};
 function kcKeys(t){t=t.replace(/\s+/g,'');const u=t.toUpperCase();if(KCMAP[t])return KCMAP[t];if(KCMAP[u])return KCMAP[u];if(/^[A-Z0-9]$/.test(u))return[u.toLowerCase()];return null}

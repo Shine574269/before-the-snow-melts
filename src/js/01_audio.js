@@ -202,6 +202,11 @@ const SMPONLY={uiHover:1,uiClick:1,uiOpen:1,uiClose:1,uiOk:1,uiErr:1,uiToggle:1,
 AU.sfx=function(n,v=1){if(!AU.ok())return;const sm=SMP[n];if(sm&&AU.ps(sm[0],sm[1]*v,sm[2])&&SMPONLY[n])return;const t=AU.c.currentTime+.005,D=AU.sfxG;
  switch(n){
  case'jump':vo('square',380,t,.09,.05*v,D,.003,720);break;
+ case'bubble':vo('sine',mf(72+v),t,.13,.07,D,.002,mf(86+v));vo('triangle',mf(91+v),t+.02,.06,.02,D,.001);break;
+ case'laser':vo('sawtooth',mf(96),t,.35,.05*v,D,.003,mf(60));nz(t,.3,.1*v,'bandpass',4000,D,800,3);vo('square',mf(84),t,.2,.025*v,D,.002,mf(108));break;
+ case'rainbow':for(let i=0;i<14;i++)vo('sine',mf(72+i*2+(i%3)),t+i*.03,.35,.035*v,D,.002);nz(t,.6,.06*v,'highpass',6000,D);break;
+ case'crack':nz(t,.07,.25*v,'highpass',3000,D);nz(t+.03,.12,.15*v,'bandpass',1800,D,600,4);vo('triangle',1600,t,.05,.03*v,D,.001,900);break;
+ case'charge':vo('triangle',mf(72),t,.3,.05*v,D,.01,mf(96));[0,4,7].forEach((k,i)=>vo('sine',mf(88+k),t+.18+i*.04,.4,.03*v,D,.002));break;
  case'pop':vo('sine',520+Math.random()*120,t,.09,.09*v,D,.002,1400);nz(t,.04,.08*v,'bandpass',3000,D);break;
  case'combo':{const k=Math.min(8,Math.max(1,Math.round(v)));[0,4,7,12].slice(0,2+Math.min(2,k>>1)).forEach((s,i)=>vo('square',mf(72+k+s),t+i*.05,.18,.035,D,.002));vo('triangle',mf(84+k),t+.2,.35,.05,D,.002);break}
  case'swish':nz(t,.16,.12*v,'bandpass',1800,D,5200,2);break;

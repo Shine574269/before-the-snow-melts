@@ -42,7 +42,7 @@ export class Rooftop extends Phaser.Scene {
   async intro() {
     const bt = BT(), tok = this.tok;
     const c0 = bt.sub ? (bt.sub.get('roofSec') | 0) : 0;
-    if (c0 > 0) { this.speed = 22 + c0 * 4; await bt.fade(0, .8); if (!bt.alive(tok)) return; this.legend(); this.startSection(Math.min(SECTIONS - 1, c0)); bt.bark('从第 ' + (this.sec + 1) + ' 段接着跑！'); return; }
+    if (c0 > 0) { this.speed = 24 + c0 * 4; await bt.fade(0, .8); if (!bt.alive(tok)) return; this.legend(); this.startSection(Math.min(SECTIONS - 1, c0)); bt.bark('从第 ' + (this.sec + 1) + ' 段接着跑！'); return; }
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('CHAPTER 02', '屋顶狂奔', 'Run Through the Night', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|你们翻上了市集背后的屋顶。身后，一堵白色的暴风雪墙正吞掉一条又一条街。', 'yao|老板没追上来……但那个追上来了！', '|你伸手扶住屋檐，指尖碰到的雪一下子凝成了冰。', '|Dream 拉住你的手——她的手心烫得吓人。', 'yao|……你的手好冰。我的怎么这么烫？', 'me|先别管了。跑！']); if (!bt.alive(tok)) return;
