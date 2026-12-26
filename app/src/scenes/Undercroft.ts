@@ -72,7 +72,7 @@ export class Undercroft extends Phaser.Scene {
     const bt = BT(), tok = this.tok;
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
     if (bt.mode() === 'endless') { const md = bt.modeData(); await bt.card('ENDLESS', '地牢无尽 · 第 ' + md.floor + ' 层', 'The Undercroft Goes Deeper', 2); if (!bt.alive(tok)) return; this.busy = false; return; }
-    await bt.card('FINAL', '钟楼之心', 'The Heart of the Clock', 2.8); if (!bt.alive(tok)) return;
+    await bt.card('CHAPTER 08 · III', '钟楼之心', 'The Heart of the Clock', 2.8); if (!bt.alive(tok)) return;
     await bt.say(['|记忆锁后面不是钟面，而是一道螺旋楼梯，一直往下，通向钟楼的地基。砖墙上结满了霜。', '|齿轮转动的回声从最深处传上来——钟楼的指针在顶上，钟芯却埋在最下面。', 'yao|守着钟芯的东西，就在最里面那间。', 'yao|我提灯，你开路。别离我太远——灯照不到的地方，什么都可能有。', 'me|你手心那团火，还在吗？', 'yao|在。好像……比刚才更热了。']);
     if (!bt.alive(tok)) return;
     await ruleCard('undercroft', ['你操作的是戴蓝围巾的自己。Dream（红围巾、拿着灯）会自己跟着你打，不用管她。', '只要记住三个键：J 砍（按住蓄力重击），K 闪避，E 让 Dream 放火。', '冰 + 火 = 「融化」：先砍几下，敌人身上变蓝（被冻住），这时按 E 让 Dream 烧，伤害最高。', '清完一个房间，门才会开；跟着带 ★ 的门走到守卫房。其他键（空格弹反、Q 合击……）都是加分项，不会也能通关。']); if (!bt.alive(tok)) return;
@@ -677,11 +677,9 @@ export class Undercroft extends Phaser.Scene {
     this.bond(5); bt.G.bestRank = Math.max(bt.G.bestRank || 0, this.best); bt.save();
     await new Promise(r => this.time.delayedCall(1400, r)); if (!bt.alive(tok)) return;
     await bt.say(['|齿轮守卫碎成了一地黄铜和冰。它身后，那枚裂开的钟芯慢慢合上了。', 'yao|呼……刚才那一下融化，你看到了吗？', 'me|看到了。冰火两重天。', '|你的技能：' + ([...this.skills.keys()].length) + ' 项 · 最高评价：' + RANKS[this.best]]); if (!bt.alive(tok)) return;
-    // this is the last fight now: the old clock-tower ending plays here
-    bt.AU.sfx('toll'); bt.AU.play('resolve', 3);
-    await bt.cg('relight', '钟声重新响起。整座曼彻斯特的灯，一片一片亮了回来。', 7); if (!bt.alive(tok)) return;
-    await bt.say(['|钟声重新响了起来。一下，又一下，和心跳一样的节奏。', '|窗外，整座曼彻斯特的灯，一片一片地亮了回来。', 'yao|……我们，还活着？', 'me|嗯。两个人都在。', '|Dream 口袋里那块停住的怀表，滴答一声，重新走了起来。', 'yao|……它动了。', 'yao|谢谢你今晚陪我把时间修好，搭档。']); if (!bt.alive(tok)) return;
-    bt.addMem('heart'); bt.bond(10); await bt.fade(1, 1.2); bt.nextCh(9);
+    // the clock-tower top is the last fight again: climb up to the five-phase heartbeat boss
+    await bt.say(['|可钟楼还是没有响。头顶传来一声沉闷的「咔」——像是什么东西卡住了指针。', '|机房深处，一道螺旋楼梯一直通向钟楼顶端。', 'yao|上面……还有东西。', 'me|最后一段了。', 'yao|嗯。这次一起上去。']); if (!bt.alive(tok)) return;
+    await bt.fade(1, .8); if (!bt.alive(tok)) return; this.scene.start('Boss');
   }
 
   // ---------- presentation ----------

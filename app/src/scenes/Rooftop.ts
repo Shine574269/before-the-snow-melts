@@ -121,10 +121,39 @@ export class Rooftop extends Phaser.Scene {
     if (this.sec === 1) { await bt.fade(1, .4); if (!bt.alive(tok)) return; await bt.fade(0, .3); await this.atticScene(); if (!bt.alive(tok)) return; }
     if (this.sec + 1 >= SECTIONS) { this.finish(); return; }
     this.startSection(this.sec + 1); }
+  // the music box: a ring closes onto the box; tap as it lands to turn the comb one note further through Silent Night
+  musicBox(): Promise<void> {
+    const bt = BT(), W2 = 1920, H2 = 1080, cx = W2 / 2, cy = 560;
+    const P = bt.carolParse(bt.CAROLS.silent.mel), notes: number[] = P.notes.slice(0, 12).map((n: any) => n.m), need = notes.length;
+    const c = this.add.container(0, 0).setScrollFactor(0).setDepth(30000), g = this.add.graphics(); c.add(this.add.rectangle(0, 0, W2, H2, 0x1a1016, .92).setOrigin(0)); c.add(g);
+    const title = this.add.text(cx, 150, '阁楼 · 修八音盒', { fontFamily: '"Wenkai","Kuaile",serif', fontSize: '52px', color: '#ffe7b0' }).setOrigin(.5); c.add(title);
+    const info = this.add.text(cx, 900, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffffff', align: 'center' }).setOrigin(.5); c.add(info);
+    let ok = 0, miss = 0, t = 0, period = 1.15, flash = 0, judge = '', jt = 0; const prevMus = bt.AU.cur; bt.AU.cur = 'musicbox'; bt.AU.arr = null; // quiet the room so you hear the box
+    return new Promise(res => {
+      const tap = () => { const ph = (t % period) / period, d = Math.min(ph, 1 - ph);
+        if (d < .12) { if (bt.AU.ok && bt.AU.ok()) bt.INS.box(bt.AU.c.currentTime + .01, bt.mf(notes[ok]), .2); ok++; flash = 1; judge = d < .05 ? '完美' : '好'; jt = .5; period = Math.max(.7, period * .96);
+          if (ok >= need) { finish(); } }
+        else { miss++; bt.AU.sfx('miss', .5); judge = ['慢一点……一下一下来。', '诶，拧过头了。', '没事，再来。'][miss % 3]; jt = .9; } };
+      const kd = (e: KeyboardEvent) => { if (['Space', 'KeyE', 'KeyJ', 'Enter'].includes(e.code) && !e.repeat) tap(); };
+      const pd = () => tap();
+      const up = (_: number, dms: number) => { const dt = Math.min(.05, dms / 1000); t += dt; flash = Math.max(0, flash - dt * 3); jt -= dt; const ph = (t % period) / period;
+        g.clear(); g.fillStyle(0xffc86a, .12 + flash * .3).fillCircle(cx, cy, 260);
+        // the box: wooden case, brass comb and cylinder, crank
+        g.fillStyle(0x5a3a26, 1).fillRoundedRect(cx - 170, cy - 40, 340, 150, 16); g.fillStyle(0x7a5038, 1).fillRoundedRect(cx - 170, cy - 110, 340, 80, 16); g.fillStyle(0xc9903c, 1).fillRoundedRect(cx - 120, cy - 20, 240, 40, 10);
+        for (let i = 0; i < 12; i++) g.fillStyle(i < ok ? 0xffe07a : 0xa8783a, 1).fillRect(cx - 110 + i * 19, cy + 30, 12, 50 - i * 2); g.lineStyle(10, 0xd8b04a, 1).lineBetween(cx + 170, cy + 30, cx + 230, cy + 30 + Math.sin(t * 4) * 0); g.fillStyle(0xd8b04a, 1).fillCircle(cx + 236, cy + 30, 14);
+        // the closing ring and the target
+        const r = 60 + (1 - ph) * 240; g.lineStyle(10, 0xffd47a, .3 + .7 * ph).strokeCircle(cx, cy, r); g.lineStyle(6, 0xfff3c4, .9).strokeCircle(cx, cy, 60);
+        for (let i = 0; i < need; i++) g.fillStyle(i < ok ? 0xffd47a : 0x3a2a30, 1).fillCircle(cx - (need - 1) * 18 + i * 36, 260, 12);
+        info.setText((jt > 0 ? judge + '\n' : '\n') + '对上 ' + ok + ' / ' + need + ' 个音 · 光圈收到中间那一圈时按 E / 空格 / J（或点一下）'); };
+      const finish = () => { this.input.keyboard!.off('keydown', kd); this.input.off('pointerdown', pd); this.events.off('update', up); bt.AU.sfx('perfect', .6); this.time.delayedCall(700, () => { c.destroy(); bt.AU.cur = ''; if (prevMus) bt.AU.play(prevMus, 1); if (miss === 0) bt.addAch && bt.addAch('musicbox0'); res(); }); };
+      this.input.keyboard!.on('keydown', kd); this.input.on('pointerdown', pd); this.events.on('update', up);
+    });
+  }
   async atticScene() {
     const bt = BT(), tok = this.tok; this.attic = true; bt.AU.sfx('creak');
     await bt.say(['|一扇半开的天窗。你们钻进了一间堆满旧物的阁楼，暴风雪被关在了外面。', 'yao|……先喘口气。', '|角落里有个落满灰的八音盒，发条断了一半。', 'yao|我来上发条，你帮我按着节拍——它的齿轮卡住了。']); if (!bt.alive(tok)) return;
-    await bt.say(['|她拧着发条，你扶着八音盒，一下、一下。']); if (!bt.alive(tok)) return;
+    await bt.say(['|她拧着发条，你扶着八音盒，一下、一下。', '|（光圈收到八音盒正中的那一刻，按 E / 空格 / J，或者点一下。对上一下，就响一个音。）']); if (!bt.alive(tok)) return;
+    await this.musicBox(); if (!bt.alive(tok)) return;
     await bt.say(['yao|……响了。是《平安夜》。', 'yao|今天是冬至吧。在我们那儿要吃饺子——「冬至不端饺子碗，冻掉耳朵没人管」。', 'yao|九月来了以后就没回过家。', '|阁楼角落有一本旧书，书签夹在一页插图上：两座摆钟挂在同一根木梁上。', 'yao|惠更斯，1665 年。挂在同一根梁上的两座钟，过一夜会自己对上节拍。耦合振子。', 'me|那一座钟自己走呢？', 'yao|有一点扰动就会越走越偏……最后停下来。', '|她把一只红手套塞给你。「借你的。到站再还。」']); if (!bt.alive(tok)) return;
     await bt.say(['|窗外的风声越来越近。', 'yao|它快追上来了。走之前……只来得及再做一件事。']); if (!bt.alive(tok)) return;
     { const c2 = await bt.choose(['用手机把八音盒的旋律录下来', '把书上那页「两座钟」拍下来', '先把天窗钉牢，拖住风雪']); if (!bt.alive(tok)) return; bt.G.cho = bt.G.cho || {}; bt.G.cho.attic = c2; bt.save();
