@@ -4704,7 +4704,6 @@
 "|你是曼大 ": "|You're a University of Manchester ",
 " 的学生。": " student.",
 " 的学生——不是这个实验室的人。": " student — not one of this lab's people.",
-"|你的 Robotics 室友今晚的飞机回家，走之前塞给你一张门禁卡：「帮我把最后一个 PID 实验跑完，拜托拜托，回来请你吃饭！」": "|Your Robotics flatmate flew home tonight and pressed a key card into your hand on the way out: \"Please finish my last PID run for me, I'll buy you dinner when I'm back!\"",
 "|于是，你在一间全是机器人的实验室里，对着一台机械臂发呆。": "|So here you are, in a room full of robots, staring at a robot arm.",
 "开着灯安全，但会引来飞蛾、更费油；按 F 关灯省油，但影子会靠近。怎么分，由你决定。": "The lamp keeps you safe but draws moths and burns oil; press F to switch it off and save oil, but the shades creep closer. How you balance it is up to you.",
 "目标：跟着亮着的路灯（Dream 一路点的）走到最上面的钟楼。右上角的小罗盘一直指着钟楼。": "Goal: follow the lit street lamps (Dream lit them on her way) up to the clock tower at the top. The little compass top-right always points to the tower.",
@@ -4783,5 +4782,6 @@
 "男": "Male",
 "女": "Female",
 "其他": "Other",
-"想怎么写都行（选填）": "Write it however you like (optional)"
+"想怎么写都行（选填）": "Write it however you like (optional)",
+"|你的 Robotics 朋友今晚的飞机回家，走之前塞给你一张门禁卡：「帮我把最后一个 PID 实验跑完，拜托拜托，回来请你吃饭！」": "|Your Robotics friend flew home tonight and pressed a key card into your hand on the way out: \"Please finish my last PID run for me, I'll buy you dinner when I'm back!\""
 }
