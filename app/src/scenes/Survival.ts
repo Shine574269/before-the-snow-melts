@@ -63,7 +63,7 @@ export class Survival extends Phaser.Scene {
       this.busy = false; return; }
     await bt.card('CHAPTER 06', '失散', 'Alone in the Blizzard', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|雪崩过后，你一个人醒在陌生的街口。', '|Dream 不见了。手里只剩她塞给你的提灯。', '|风雪里，远处有一盏灯亮着。又一盏。——是她点的吗？', 'me|……Dream？']); if (!bt.alive(tok)) return;
-    await ruleCard('surv', ['Dream 不在身边，但她的火在你手里的提灯里。这一章，冰和火变成了三样要分配的资源：体温、灯油、光。', '按 J：冰封。把身边的怪物冻住几秒——但寒气会带走你的体温。', '按 K：把灯油倒进提灯里猛烧一阵，体温大幅回升——但灯油是照明用的。', '开着灯安全，但会引来飞蛾、更费油；关了灯省油，但影子会靠近。怎么分，由你决定。']); if (!bt.alive(tok)) return;
+    await ruleCard('surv', ['Dream 不在身边，但她的火在你手里的提灯里。这一章，冰和火变成了三样要分配的资源：体温、灯油、光。', '按 J：冰封。把身边的怪物冻住几秒——但寒气会带走你的体温。', '按 K：把灯油倒进提灯里猛烧一阵，体温大幅回升——但灯油是照明用的。', '开着灯安全，但会引来飞蛾、更费油；按 F 关灯省油，但影子会靠近。怎么分，由你决定。', '目标：跟着亮着的路灯（Dream 一路点的）走到最上面的钟楼。右上角的小罗盘一直指着钟楼。', '冷了就进有火桶的避风处（怪物进不来）；路边的「废弃小店」站在门口按住 E 能搜到灯油、药和材料——9 家全搜完是本章挑战。红眼睛的高个子打不过，关灯绕开它。']); if (!bt.alive(tok)) return;
     this.busy = false; this.tip('temp', '好冷……体温在往下掉。前面有个避风处，里面有火。');
   }
   tip(id: string, line: string) { if (this.tips.has(id)) return; this.tips.add(id); BT().bark(line, 'me'); }
