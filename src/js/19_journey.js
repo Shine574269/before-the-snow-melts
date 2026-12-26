@@ -7,7 +7,7 @@ function jrBase(){return G.arrive!=null?G.arrive:23*60+48}
 function jrDeadline(){return 28*60+36-jrBase()}
 const JR_NODES={1:['Oxford Road 站','末班车','hTree'],2:['北区屋顶','屋顶狂奔','hLights'],3:['Deansgate 雪坡','雪坡越野 · 冰湖','hSled'],4:['Albert Square','圣诞庆典','hWreath'],5:['维多利亚车场','列车泡泡堂','hLoco'],6:['安科茨','失散','hSnowPile'],7:['Deansgate 下水道','地下管道','hLantern'],8:['市政厅钟楼','共享心跳','hLamp'],9:['Piccadilly','在雪融化之前','hCabin']};
 // par: rough minutes a first playthrough takes; base: story minutes the chapter costs at grade A; cold/bat: drain
-const JR_CH={1:{par:14,base:24,cold:8,bat:6},2:{par:7,base:18,cold:18,bat:4},3:{par:7,base:16,cold:20,bat:4},4:{par:12,base:26,cold:6,bat:8},5:{par:9,base:20,cold:12,bat:6},6:{par:9,base:22,cold:14,bat:18},7:{par:16,base:24,cold:-6,bat:10},8:{par:14,base:22,cold:-4,bat:8}};
+const JR_CH={1:{par:14,base:24,cold:8,bat:6},2:{par:7,base:18,cold:18,bat:4},3:{par:7,base:16,cold:20,bat:4},4:{par:12,base:26,cold:6,bat:8},5:{par:9,base:20,cold:12,bat:6},6:{par:9,base:22,cold:14,bat:18},7:{par:16,base:24,cold:-6,bat:10},8:{par:22,base:22,cold:-4,bat:8}};
 const GRADES=['C','B','A','S'];
 // detours. t = minutes, warm/bat/coins/bond deltas; legs = which legs (target chapter) may offer it; fixed = always offered there
 const DETOUR={
