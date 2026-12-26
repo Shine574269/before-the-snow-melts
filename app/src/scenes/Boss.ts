@@ -1,6 +1,7 @@
 // FINAL — 共享心跳 · The Stilled Bell. Five phases that test everything learned tonight:
 // 1 fight alone · 2 the breaking tower · 3 protect Dream · 4 one shared heartbeat · 5 the last sync that relights the city.
 import Phaser from 'phaser';
+import { ruleCard } from '../core';
 import { makeTextures } from '../textures';
 import { Night } from '../night';
 import { punch, impact, edgeFlash, slowmo } from '../fx';
@@ -53,6 +54,7 @@ export class Boss extends Phaser.Scene {
     const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('FINAL', '共享心跳', 'One Heartbeat', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|钟楼顶端。停摆的大钟悬在半空，钟面裂成了冰。', '|一道冰墙从地板里升起，把 Dream 隔在了另一边。', 'yao|它想把我们分开！', 'yao|先靠你自己——把它打下来！我就在这边！']); if (!bt.alive(tok)) return;
+    await ruleCard('boss', ['最后一战，一共五个阶段，每个阶段上方会写这一段要做什么、用哪些键。', '基本键：方向键 / WASD 走 · J 冰霜剑（按住蓄力）· K 冲刺（贴着子弹擦过会慢动作）· 空格 弹反 · L 扔雪球。', '第一阶段你一个人打；第二阶段地板会碎，看清楚再走；第三阶段先把冻住的 Dream 救出来（靠近她连按 J 砍碎冰）。', '第四、五阶段你们共享一条命、不能离太远：跟着心跳的节拍，在 Dream 身边按 Q 合击，E 让 Dream 放火。', '卡住了按 H 看提示。']); if (!bt.alive(tok)) return;
     this.phase = 1; this.banner('第一阶段 · 独立作战'); this.busy = false;
     bt.hint('<kbd>WASD</kbd> 移动 · <kbd>J</kbd> 冰霜剑（按住蓄力）· <kbd>L</kbd> 雪球 · <kbd>K</kbd> 冲刺（擦弹慢动作）· <kbd>空格</kbd> 弹反', 8);
   }

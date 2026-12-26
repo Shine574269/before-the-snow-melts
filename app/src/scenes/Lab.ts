@@ -53,7 +53,7 @@ export class Lab extends Phaser.Scene {
       if (Object.keys(saved).length) { await bt.fade(0, .8); if (!bt.alive(tok)) return; await bt.say(['|你回到实验室，上次做到的都还在。']); if (!bt.alive(tok)) return; this.busy = false; this.setObj(this.done.pid ? '23:48 的末班车！去门口（有时间的话可以四处看看）' : '去周三实验课常坐的那张桌子，把 PID 调好'); return; } }
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('PROLOGUE', '实验室的最后一夜', 'Last Night in the Lab', 2.8); if (!bt.alive(tok)) return;
-    await bt.say(['|平安夜，晚上十一点零五分。工程楼的机器人实验室。', '|窗外的雪越下越大。你借了实验室的机械臂，想在放假前亲手把 Week 9 讲的 PID 调一遍。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。']); if (!bt.alive(tok)) return;
+    { const who = bt.who ? bt.who() : { robo: true, label: 'Robotics 硕士' }; await bt.say(who.robo ? ['|平安夜，晚上十一点零五分。曼彻斯特大学，工程楼的机器人实验室。', '|你是曼大 ' + who.label + ' 的学生。', '|窗外的雪越下越大。你借了实验室的机械臂，想在放假前亲手把 Week 9 讲的 PID 调一遍。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。'] : ['|平安夜，晚上十一点零五分。曼彻斯特大学，工程楼的机器人实验室。', '|你是曼大 ' + who.label + ' 的学生——不是这个实验室的人。', '|你的 Robotics 室友今晚的飞机回家，走之前塞给你一张门禁卡：「帮我把最后一个 PID 实验跑完，拜托拜托，回来请你吃饭！」', '|于是，你在一间全是机器人的实验室里，对着一台机械臂发呆。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。']); } if (!bt.alive(tok)) return;
     this.busy = false; this.setObj('去周三实验课常坐的那张桌子，把 PID 调好');
   }
   setObj(t: string) { this.obj.setText('◆ ' + t).setVisible(!!t); }

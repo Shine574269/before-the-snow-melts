@@ -58,9 +58,9 @@ function openChapters(){const grid=$('#chpanel .chgrid');grid.textContent='';con
   if(!lock&&g&&g[1].length){const n=g[1].filter(x=>ach.includes(x)).length;const pr=document.createElement('i');pr.className='pr';pr.textContent='挑战 '+n+'/'+g[1].length;b.appendChild(pr)}
   b.onclick=()=>{$('#chpanel').hidden=true;if(G.run)G.run.full=false;startCh(i)};grid.appendChild(b)}
  $('#chpanel').hidden=false}
-function showPick(on){{const n=$('#pickName');if(n&&on){n.value=G.name||''}}$('#pick').hidden=!on;document.querySelector('#menu nav').hidden=on;$('#menu h2').hidden=false;if(on){PICK.sel=G.gender==='f'?1:0;markPick()}}
+function showPick(on){{const mo=document.querySelector('#menu .more'),bl=$('#bLang'),w=$('#who');if(mo)mo.hidden=on;if(bl)bl.hidden=on;if(w)w.hidden=on||!(G.savedAt&&G.gender)}{const n=$('#pickName');if(n&&on){n.value=G.name||'';const m=$('#pickMajor');if(m)m.value=G.major&&G.major!=='Robotics'?G.major:'';const d=$('#pickDeg');if(d)d.value=G.deg||'硕士'}}$('#pick').hidden=!on;document.querySelector('#menu nav').hidden=on;$('#menu h2').hidden=false;if(on){PICK.sel=G.gender==='f'?1:0;markPick()}}
 const PICK={sel:0};function markPick(){document.querySelectorAll('#pick .opts button').forEach((b,i)=>b.classList.toggle('sel',i===PICK.sel))}
-function pickGender(g){{const v=String(($('#pickName')||{}).value||'').trim().slice(0,12);if(v)G.name=v}G.gender=g;runReset();G.mem=[];G.clues=[];G.snowman=false;G.fails=0;G.done=false;save();showPick(false);startCh(0)}
+function pickGender(g){{const v=String(($('#pickName')||{}).value||'').trim().slice(0,12);if(v)G.name=v;const mj=String(($('#pickMajor')||{}).value||'').trim().slice(0,24);G.major=mj||'Robotics';G.deg=(($('#pickDeg')||{}).value)||'硕士'}G.gender=g;runReset();G.mem=[];G.clues=[];G.snowman=false;G.fails=0;G.done=false;save();showPick(false);startCh(0)}
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;realT+=dt;
  try{
