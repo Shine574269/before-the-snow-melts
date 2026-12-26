@@ -1,6 +1,7 @@
 // CHAPTER 05 — 列车上的雪球泡泡堂 · a top-down Bomberman-style chapter across three freight cars.
 // Drop snowball bombs: they burst in a cross, break ice blocks, freeze snow wraiths. Clear a car and the door opens.
 import Phaser from 'phaser';
+import { requireMini } from './Arcade';
 import { makeTownTextures } from '../townArt';
 import { ruleCard } from '../core';
 
@@ -141,7 +142,10 @@ export class TrainDef extends Phaser.Scene {
   }
   async nextCar() {
     const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('perfect', .6);
-    if (this.car < 2) { await bt.fade(1, .3); if (!bt.alive(tok)) return; this.car++; this.loadCar(); await bt.fade(0, .3); return; }
+    if (this.car < 2) {
+      if (this.car === 0) { await bt.say(['|车厢连接处的门上趴着一个旧式的列车员机器人，眼睛是两个小灯泡。', '|机器人：「哔——通过本门需回答问题。题型：脑筋急转弯。」', 'yao|……这辆车是谁设计的。', '|（脑筋急转弯：选一个答案，答得越快分越高。别想太正经。）']); if (!bt.alive(tok)) return; await requireMini(this, 'riddle', 2); if (!bt.alive(tok)) return; await bt.say(['|机器人：「哔。答对的人类可以通过。答错的人类……也可以通过。」', 'yao|那问这个干嘛！']); if (!bt.alive(tok)) return; }
+      if (this.car === 1) { await bt.say(['|下一道门上，又是那个机器人。它换了一副眼镜。', '|机器人：「哔——第二道门。题型：小学奥数。」', 'me|它是不是升级了。', 'yao|鸡兔同笼！我小学被这个折磨了三年。', '|（圣诞奥数：四选一，答完会讲解，答得越快分越高。）']); if (!bt.alive(tok)) return; await requireMini(this, 'math', 2); if (!bt.alive(tok)) return; await bt.say(['|机器人：「哔。您的数学老师会为您骄傲。」', 'yao|……我的数学老师从来没为我骄傲过。']); if (!bt.alive(tok)) return; }
+      await bt.fade(1, .3); if (!bt.alive(tok)) return; this.car++; this.loadCar(); await bt.fade(0, .3); return; }
     this.win();
   }
   hintNow() {

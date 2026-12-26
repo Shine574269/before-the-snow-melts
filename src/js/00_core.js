@@ -43,7 +43,10 @@ $('#stage').addEventListener('pointerdown',()=>AU.init());
 // ---- save ----
 const G={run:{play:0,perf:0,joints:0,full:false},gender:'m',unlocked:1,mem:[],fails:0,snowman:false,last:1};
 const SAVEK=window.__DEV?'btsm1-dev':'btsm1';
-function save(){try{localStorage.setItem(SAVEK,JSON.stringify(G))}catch(e){}}
+function save(){G.savedAt=Date.now();try{localStorage.setItem(SAVEK,JSON.stringify(G))}catch(e){}cloudSave()}
+// inside the Claude page, also keep a private copy of the save under this viewer's account, so it survives a cleared browser or another device
+let CLOUD=null,cloudT=0;function cloudSave(){if(!CLOUD||Date.now()-cloudT<15000)return;cloudT=Date.now();try{CLOUD.db.doc('data/users/'+CLOUD.uid+'/save').set({g:JSON.stringify(G),at:G.savedAt}).catch(()=>{})}catch(e){}}
+async function cloudInit(){if(!window.claude||!window.claude.use)return;try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const uid=await user.id();CLOUD={db,uid};const s=await db.doc('data/users/'+uid+'/save').get();if(s&&s.exists){const d=s.data();if(d&&d.at>(G.savedAt||0)){Object.assign(G,JSON.parse(d.g));try{localStorage.setItem(SAVEK,JSON.stringify(G))}catch(e){}typeof buildMenu==='function'&&buildMenu()}}}catch(e){}}
 function load(d){try{const s=d&&d.G?d.G:JSON.parse(localStorage.getItem(SAVEK)||'null');if(s)Object.assign(G,s)}catch(e){}}
 
 // ---- timers & scene ----
@@ -101,7 +104,7 @@ const MEM={
  firework:{f:'酸甜苦辣',n:'没放完的那支烟花',d:'Albert Square 的圣诞庆典：雪球、热汤、音乐会、心形的烟花。Dream 说「要是时间能停在这一刻就好了」——下一秒，钟真的停了。'},
  photo:{f:'甜',n:'一张失焦的极光照片',d:'雪橇飞起来的那一秒，曼彻斯特的天空亮了。Dream说：失焦才证明那一刻是真的，不是摆拍。'},
  glove:{f:'苦',n:'一只手套',d:'失散的森林里，沿途的灯都是Dream点亮的。手套里夹着一张纸条：「我往钟楼去了。跟着灯走。」'},
- arcade:{f:'辣',n:'一串游戏厅奖券',d:'圣诞游戏厅赢来的奖券，长长一串拖到地上。Dream 打牌时一直在桌子底下给你比暗号——你一个都没看懂，还是赢了。'},
+ arcade:{f:'辣',n:'一串雪球蛇奖券',d:'庆典上雪球蛇摊赢来的奖券，长长一串拖到地上。Dream 一直在旁边喊「左！左！你的左！」——你一个都没听懂，还是赢了。'},
  trip:{f:'甜',n:'一封邀请函',d:'「从今往后，和我一起去环游世界吧。」目的地一栏是空的——世界上的地方太多了，一张纸写不下。上面盖着一个红色的「已接受」。'},
  heart:{f:'甜',n:'重新跳动的钟芯',d:'市政厅的大钟重新对上了节拍。两个人，一条生命值。咚——咚——咚。它现在还是温的。'}
 };

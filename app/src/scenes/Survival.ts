@@ -1,6 +1,7 @@
 // CHAPTER 06 — 失散 · alone in the blizzard. Body heat, lantern fuel and health pull against each other.
 // Light drives the shades away but draws the moths in; the tall one can only be avoided.
 import Phaser from 'phaser';
+import { requireMini } from './Arcade';
 import { DuoHud, reaction, ruleCard } from '../core';
 import { prop, makeTownTextures, building , autoWalk } from '../townArt';
 
@@ -108,7 +109,8 @@ export class Survival extends Phaser.Scene {
     if (Math.hypot(p.x - TOWER.x, p.y - 760) < 260 && !this.ended) { if (this.side) this.sideEnd(); else this.ambush(); }
   }
   async loot(s: any) {
-    const bt = BT(), tok = this.tok; s.done = true; bt.AU.sfx('pickup', .6); if (s.sign) s.sign.setText('✓ 搜过了').setColor('#9aa8c8'); this.searched = (this.searched || 0) + 1;
+    const bt = BT(), tok = this.tok; s.done = true; bt.AU.sfx('pickup', .6);
+    if (!this.linked) { this.linked = true; this.busy = true; await bt.say(['|店里的货架被风吹倒了，东西全混在一起。', 'me|……灯油肯定在里面。先把一样的两两理出来。', '|（连连看：两个一样的图案，路线最多拐两个弯就能连掉。越快分越高，完成 3 关就能找到东西。）']); if (!bt.alive(tok)) return; await requireMini(this, 'link', 3); if (!bt.alive(tok)) return; this.busy = false; } if (s.sign) s.sign.setText('✓ 搜过了').setColor('#9aa8c8'); this.searched = (this.searched || 0) + 1;
     { const M = this.mat; const got: string[] = []; const keys = ['wood', 'cloth', 'oil']; const sure = keys[Phaser.Math.Between(0, 2)]; for (const k of keys) if (k === sure || Math.random() < .55) { const n = 1 + (Math.random() < .35 ? 1 : 0); M[k] += n; got.push({ wood: '木条', cloth: '布', oil: '油' }[k] + ' +' + n); }
       this.time.delayedCall(1200, () => bt.UI.toast('材料（第 ' + this.searched + ' / ' + this.shopTot + ' 家）', got.join(' · ') + '（按 V 制作火把、暖宝宝、灯油瓶）')); }
     if (this.searched >= this.shopTot) { bt.addAch && bt.addAch('scavenger'); this.time.delayedCall(2400, () => bt.UI.toast('搜遍了全部小店', '本章挑战完成')); }
@@ -154,7 +156,7 @@ export class Survival extends Phaser.Scene {
     const shut = () => { this.input.keyboard!.off('keydown', close); c.destroy(); this.panel = null; }; const close = (e: KeyboardEvent) => { if (e.code === 'KeyC' || e.code === 'Escape') shut(); }; this.input.keyboard!.on('keydown', close);
     (c.list[0] as any).setInteractive().on('pointerdown', shut);
   }
-  side = false; litN = 0; searched = 0; shopTot = 9; mat: Record<string, number> = { wood: 1, cloth: 1, oil: 0 }; bench: any = null; torches: any[] = [];
+  side = false; linked = false; litN = 0; searched = 0; shopTot = 9; mat: Record<string, number> = { wood: 1, cloth: 1, oil: 0 }; bench: any = null; torches: any[] = [];
   // 制作: scarce materials, three recipes, each one a different trade (a permanent light on the map / heat now / fuel later)
   RECIPES = [{ n: '火把', need: { wood: 1, cloth: 1 }, d: '插在脚下：一处永久的光和暖，影子不敢靠近' }, { n: '暖宝宝', need: { cloth: 1, oil: 1 }, d: '体温 +40' }, { n: '灯油瓶', need: { oil: 2 }, d: '灯油 +35' }];
   toggleBench() { if (this.bench) { this.bench.destroy(); this.bench = null; return; } const st = { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#ffe7b0', stroke: '#0a0c18', strokeThickness: 6, lineSpacing: 12 } as any;
