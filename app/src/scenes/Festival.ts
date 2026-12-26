@@ -52,7 +52,7 @@ export class Festival extends Phaser.Scene {
     if (!bt.alive(tok)) return; this.busy = false; this.setObj();
   }
   legend() { const b = BT(); b.keyLegend && b.keyLegend('<b>↑↓←→</b> 走 · <b>E</b> 互动 · 小游戏按键看屏幕上方说明'); (window as any).__noClock = false; b.AU && b.AU.play('fest', 1); this.setObj(); }
-  setObj() { const n = ['snow', 'cook', 'music', 'dance', 'bump'].filter(k => this.done[k]).length; this.obj.setVisible(true); { const a = Math.min(3, ((BT().G.arcadeP) || []).length); this.obj.setText((n < 5 ? `◆ 庆典项目 ${n}/5：雪球对决 · 合作厨房 · 广场音乐会 · 舞台手势舞 · 碰碰车` : '◆ 去广场南边的烟花台') + `\n◇ 圣诞游戏厅 ${a}/3（可以跳过：会少一件纪念品和挑战分）`); } const lit = .2 + n * .16; this.bulbs.forEach(l => l.setAlpha(lit)); this.crowd.forEach((c, i) => c.setAlpha(i < n * 6 ? 1 : 0)); }
+  setObj() { const n = ['snow', 'cook', 'music', 'dance', 'bump'].filter(k => this.done[k]).length; this.obj.setVisible(true); { const a = Math.min(3, ((BT().G.arcadeP) || []).filter((k: string) => !['dance', 'bump', 'cards'].includes(k)).length); this.obj.setText((n < 5 ? `◆ 庆典项目 ${n}/5：雪球对决 · 合作厨房 · 广场音乐会 · 舞台手势舞 · 碰碰车` : '◆ 去广场南边的烟花台') + `\n◇ 圣诞游戏厅 ${a}/3（可以跳过：会少一件纪念品和挑战分）`); } const lit = .2 + n * .16; this.bulbs.forEach(l => l.setAlpha(lit)); this.crowd.forEach((c, i) => c.setAlpha(i < n * 6 ? 1 : 0)); }
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
   update(_t: number, dms: number) {
     const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .05); if (bt.paused()) return;
