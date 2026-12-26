@@ -2,7 +2,9 @@
 // Between chapters you see the map of Manchester: what time it is (Dream's airport train leaves Piccadilly at 04:36),
 // how warm you are, how much battery is left, and a detour to choose. Each chapter ends with a grade that costs or
 // saves time. Warmth / battery / bond then shape the next chapter (see jrMods) and the ending (see Dawn).
-const JR_DEADLINE=288; // minutes after 23:48 → 04:36
+// the night clock starts when you reach Oxford Road (saved by the prologue; 23:48 if unknown) and runs to 04:36
+function jrBase(){return G.arrive!=null?G.arrive:23*60+48}
+function jrDeadline(){return 28*60+36-jrBase()}
 const JR_NODES={1:['Oxford Road 站','末班车','hTree'],2:['北区屋顶','屋顶狂奔','hLights'],3:['Deansgate 雪坡','雪坡越野 · 冰湖','hSled'],4:['Albert Square','圣诞庆典','hWreath'],5:['维多利亚车场','列车泡泡堂','hLoco'],6:['安科茨','失散','hSnowPile'],7:['Deansgate 下水道','地下管道','hLantern'],8:['市政厅钟楼','共享心跳','hLamp'],9:['Piccadilly','在雪融化之前','hCabin']};
 // par: rough minutes a first playthrough takes; base: story minutes the chapter costs at grade A; cold/bat: drain
 const JR_CH={1:{par:14,base:24,cold:8,bat:6},2:{par:7,base:18,cold:18,bat:4},3:{par:7,base:16,cold:20,bat:4},4:{par:12,base:26,cold:6,bat:8},5:{par:9,base:20,cold:12,bat:6},6:{par:9,base:22,cold:14,bat:18},7:{par:16,base:24,cold:-6,bat:10},8:{par:14,base:22,cold:-4,bat:8}};
@@ -29,7 +31,7 @@ const DETOUR={
 const JR_LEG={2:['coop','cat','busker','lab'],3:['noodle','snowball','bakery'],4:['busker','coop','gran','valorant'],5:['bakery','cat','noodle'],6:['library'],7:['valorant','coop','bakery','gran'],8:['phone'],9:['stars']};
 const JR_FAST={2:'tram',3:'shortcut',4:'taxi',5:'tram',6:'shortcut',7:'taxi',8:'shortcut',9:'tram'};
 function jrNew(){return{t:0,warm:80,bat:70,grades:{},log:[],minWarm:80}}
-function jrClock(t){const m=(23*60+48+Math.round(t))%(24*60);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function jrClock(t){const m=(jrBase()+Math.round(t))%(24*60);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
 function jrOn(){return !(typeof MODE!=='undefined'&&MODE)}
 // called from startCh: remember how this chapter began so it can be graded
 function jrBegin(n){if(!G.jr)G.jr=jrNew();G.jrStart={n,at:Date.now(),fails:G.fails||0,ach:(G.ach||[]).slice(),bond:G.bond||0,coins:G.coins||0,hints:G.hintN||0}}
@@ -54,6 +56,6 @@ function jrMods(){const J=G.jr;if(!J||!jrOn())return{hp:0,temp:1,light:1,hints:0
  if(J.warm<=10){hp-=2;temp=1.4;tags.push('冻僵了：生命 −2，体温掉得更快')}else if(J.warm<30){hp-=1;temp=1.2;tags.push('冷得发抖：生命 −1')}else if(J.warm>=75){hp+=1;tags.push('身上暖和：生命 +1')}
  if(J.bat<=5){light=.6;tags.push('手机没电了：手电照不远')}else if(J.bat<25){light=.8;tags.push('电量不足：手电范围变小')}
  if((G.bond||0)>=70)tags.push('默契很高：Dream 会更主动地配合你');
- return{hp,temp,light,warm:J.warm,bat:J.bat,late:Math.max(0,J.t-JR_DEADLINE),tags}}
+ return{hp,temp,light,warm:J.warm,bat:J.bat,late:Math.max(0,J.t-jrDeadline()),tags}}
 // replaces the straight cut between chapters with the map, when it makes sense
 function jrRoute(prev,n){if(!jrOn())return false;if(!(n>=1&&n<=9))return false;if(n===1)return prev===0||prev===1;return prev===n-1||(n===9&&prev===8)}

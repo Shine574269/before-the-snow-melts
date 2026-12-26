@@ -1,6 +1,6 @@
 // Real-looking snowfall over the Phaser canvas: hand-drawn six-armed crystals (several designs), soft out-of-focus
 // flakes close to the camera and tiny far ones. Density is set per scene; indoor scenes get none.
-const LEVEL: Record<string, number> = { Town: .8, Rooftop: .9, HillSled: .8, IceMaze: .6, Festival: .7, Survival: .5, Dawn: .55, WishTree: .35, Journey: .5, Sled: .7 };
+const LEVEL: Record<string, number> = { Town: .8, Rooftop: .3, HillSled: .8, IceMaze: .6, Festival: .7, Survival: .5, Dawn: .55, WishTree: .35, Journey: .5, Sled: .7 };
 type Fl = { x: number; y: number; z: number; r: number; ph: number; spin: number; a: number; kind: number; vx: number };
 const IMGS: HTMLCanvasElement[] = [];
 
