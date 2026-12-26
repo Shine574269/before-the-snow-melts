@@ -101,7 +101,7 @@ export class GestureDance implements Mini {
       if (this.voiceOn) this.voice(tt, mf(n.m - 12 + (pass ? 12 : 0)) , dur, drop ? .2 : .17, pass ? ((sy && (sy.s.toLowerCase().match(/[aeiou]/) || ['a'])[0]) || 'a') : (ZH_V[sy && sy.s] || 'a'));
       I.bell(tt, mf(n.m + 12), drop ? .035 : .025); if (drop) I.box(tt, mf(n.m), .05); }
     // shout the next gesture one beat early, like a dance game caller
-    const nx = this.phase() === 0 && this.notes.find(n => !n.hit && n.t > this.tt + SPB * .6 && n.t < this.tt + SPB * 1.6); if (nx && this.voiceOn && nx !== (this as any).called) { (this as any).called = nx; this.say(GS[nx.g].n); }
+    // (no spoken call-outs: the gesture names are on screen)
   }
   say(text: string) { try { const ss = window.speechSynthesis; if (!ss) return; ss.cancel(); const u = new SpeechSynthesisUtterance(text); const en = !/[\u4e00-\u9fff]/.test(text); u.lang = en ? 'en-GB' : 'zh-CN'; u.rate = 1.5; u.pitch = 1.2; u.volume = .9; ss.speak(u); } catch (e) { } }
   phase(t = this.tt) { const b = t / SPB; return b < 72 ? 0 : b < 104 ? 1 : 2; }
