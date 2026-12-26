@@ -77,7 +77,7 @@ export class Festival extends Phaser.Scene {
     if (!hit(nx, this.p.y)) this.p.x = nx; if (!hit(this.p.x, ny)) this.p.y = ny;
   }
   interact() {
-    const p = this.p; const s = this.spots.find(q => Math.hypot(q.x - p.x, q.y - p.y) < 140 && !(this.done[q.id] && q.id !== 'fire' && q.id !== 'arcade'));
+    const p = this.p; const s = this.spots.find(q => (Math.hypot(q.x - p.x, q.y - p.y) < 140 || Math.hypot(q.x - p.x, q.y - 240 - p.y) < 150 || (Math.abs(q.x - p.x) < 170 && Math.abs(q.y - 120 - p.y) < 150)) && !(this.done[q.id] && q.id !== 'fire' && q.id !== 'arcade'));
     const firelock = s?.id === 'fire' && ['snow', 'cook', 'music', 'dance'].some(k => !this.done[k]);
     this.prompt.setVisible(!!s).setText(s ? (firelock ? '烟花台 · 先把四个庆典项目都玩一遍' : s.label + '  ·  E') : '');
     if (s && !firelock && (Phaser.Input.Keyboard.JustDown(this.keys.E) || this.edge('act'))) this.start(s.id);
