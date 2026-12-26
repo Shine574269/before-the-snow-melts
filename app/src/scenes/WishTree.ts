@@ -54,7 +54,7 @@ export class WishTree extends Phaser.Scene {
   wishForm() {
     const bt = BT(), card = el('div', this.dom.root, 'card'); card.style.cssText = 'right:50px;top:200px;width:560px';
     el('h3', card, '', '我的圣诞愿望'); const ta = el('textarea', card); ta.placeholder = '比如：希望明年的这个时候，大家都拿到了想要的 offer。'; ta.value = (this.mine && this.mine.wish) || ''; const cnt = el('div', card, 'count'); limit(ta, 120, cnt);
-    el('label', card, '', '署名（可以写昵称）'); const nm = el('input', card); nm.value = (this.mine && this.mine.name) || bt.homes.name() || ''; limit(nm, 12);
+    el('label', card, '', '署名（可以写昵称）'); const nm = el('input', card); nm.value = (this.mine && this.mine.name) || bt.homes.name() || ''; limit(nm, 20);
     el('p', card, '', '同学们都能看到你的署名和这个愿望。');
     const row = el('div', card, 'row'); const skip = el('button', row, '', '不写了'); const ok = el('button', row, 'main', '挂上去');
     skip.onclick = () => { card.remove(); this.setPhase('show'); };

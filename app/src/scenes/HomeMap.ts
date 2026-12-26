@@ -67,7 +67,7 @@ export class HomeMap extends Phaser.Scene {
     const near = city || (this.nearestCity(lat, lon)?.[0] ?? ''); const bt = BT();
     const card = el('div', this.dom.root, 'card'); card.style.cssText = 'left:50%;bottom:110px;transform:translateX(-50%);width:820px'; this.form = card;
     el('h3', card, '', '钉在这里？');
-    el('label', card, '', '你的名字（会显示在图钉上，可以写昵称）'); const nm = el('input', card); nm.value = (this.mine && this.mine.name) || bt.homes.name() || ''; limit(nm, 12);
+    el('label', card, '', '你的名字（会显示在图钉上，可以写昵称）'); const nm = el('input', card); nm.value = (this.mine && this.mine.name) || bt.homes.name() || ''; limit(nm, 20);
     el('label', card, '', '这是哪里（城市、省份或者国家都行）'); const ct = el('input', card); ct.value = (this.mine && this.pend && this.mine.city && !city && Math.hypot(this.mine.lat - lat, this.mine.lon - lon) < .5) ? this.mine.city : near; limit(ct, 30);
     el('label', card, '', '关于家，你最想念的一件事'); const ms = el('textarea', card); ms.placeholder = '比如：楼下那家早餐店的豆浆油条。'; ms.value = (this.mine && this.mine.msg) || ''; const cnt = el('div', card, 'count'); limit(ms, 120, cnt);
     el('p', card, '', '同学们都能看到你的名字、这个地点和这句话。');

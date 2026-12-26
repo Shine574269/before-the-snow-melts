@@ -28,7 +28,7 @@ async function boardInit(){lbLoadLocal();renderBoard();
   db.collection('scores').limit(300).onSnapshot(s=>{BOARD.rows=s.docs.map(d=>Object.assign({id:d.id},d.data()));renderBoard()},()=>{})}catch(e){}}
 // each player keeps one best entry per difficulty: {name, d:{story|normal|hard:{score,mins,mem,fails,at}}}
 function entries(r){const out=[];if(r.d&&typeof r.d==='object'){for(const k in DRANK){const e=r.d[k];if(e&&typeof e.score==='number')out.push(Object.assign({diff:k,name:r.name,id:r.id},e))}}else if(typeof r.score==='number')out.push({diff:r.diff||'normal',name:r.name,id:r.id,score:r.score,mins:r.mins,mem:r.mem,fails:r.fails,at:r.at});return out}
-async function submitScore(name){const sc=runScore(),dk=runDiff(),nm=String(name||'').trim().slice(0,12)||'匿名同学',e={score:sc.total,mins:sc.mins,mem:G.mem.length,fails:G.fails||0,at:Date.now(),ch:Object.fromEntries(Object.entries((G.run&&G.run.ch)||{}).map(([k,v])=>[k,Math.round(v/60)]))};
+async function submitScore(name){const sc=runScore(),dk=runDiff(),nm=String(name||'').trim().slice(0,20)||'匿名同学',e={score:sc.total,mins:sc.mins,mem:G.mem.length,fails:G.fails||0,at:Date.now(),ch:Object.fromEntries(Object.entries((G.run&&G.run.ch)||{}).map(([k,v])=>[k,Math.round(v/60)]))};
  if(BOARD.live&&BOARD.sheet){try{await sheetLoad(new URLSearchParams({a:'submit',id:BOARD.uid,name:nm,diff:dk,score:e.score,mins:e.mins,mem:e.mem,fails:e.fails}).toString());return'ok'}catch(_){BOARD.live=false}}
  if(BOARD.live&&BOARD.uid){const mine=BOARD.rows.find(r=>r.id===BOARD.uid);const d={};if(mine)for(const x of entries(mine))d[x.diff]={score:x.score,mins:x.mins|0,mem:x.mem|0,fails:x.fails|0,at:x.at|0,ch:x.ch||{}};
   if(d[dk]&&d[dk].score>=e.score&&mine.name===nm)return'kept';if(!d[dk]||d[dk].score<e.score)d[dk]=e;
@@ -46,7 +46,7 @@ function showBoard(){$('#lbPanel').hidden=false;renderBoard();renderRewards(null
 // ---- 想家地图 & 许愿树: everyone's home pin, a memory of home, a Christmas wish and the tree they drew ----
 const HOMES={list:[],mode:'local'};
 function homesLocal(){try{return JSON.parse(localStorage.getItem('btsm-homes')||'[]')}catch(e){return[]}}
-function homeClean(r){return{id:String(r.id||''),name:String(r.name||'').slice(0,12),city:String(r.city||'').slice(0,30),lat:+r.lat||0,lon:+r.lon||0,msg:String(r.msg||'').slice(0,120),wish:String(r.wish||'').slice(0,120),tree:(+r.tree|0)%3,at:+r.at||0}}
+function homeClean(r){return{id:String(r.id||''),name:String(r.name||'').slice(0,20),city:String(r.city||'').slice(0,30),lat:+r.lat||0,lon:+r.lon||0,msg:String(r.msg||'').slice(0,120),wish:String(r.wish||'').slice(0,120),tree:(+r.tree|0)%3,at:+r.at||0}}
 async function homesLoad(){
  if(!window.__DEV&&(!window.claude||!window.claude.use)&&SHEET_URL){try{const r=await fetch(SHEET_URL+'?a=homes',{redirect:'follow'});const j=await r.json();if(j&&j.ok&&Array.isArray(j.homes)){HOMES.mode='sheet';HOMES.list=j.homes.map(homeClean);return HOMES.list}}catch(e){}}
  if(window.claude&&window.claude.use){try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(db&&user){HOMES.db=db;HOMES.uid=await user.id();const s=await db.collection('homes').limit(300).get();HOMES.mode='db';HOMES.list=s.docs.map(d=>homeClean(Object.assign({},d.data(),{id:d.id})));return HOMES.list}}catch(e){}}
