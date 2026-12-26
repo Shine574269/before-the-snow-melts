@@ -517,13 +517,16 @@ function postFX(dt){
 const UI={lines:null,i:0,shown:0,full:'',done:null,barkT:0,hintT:0,toastT:0,choice:null,blipN:0};
 const NAMES={yao:'Dream',me:(__EN?'You':'你'),sys:(__EN?'Notice':'告示')};
 UI.active=()=>!!UI.lines||!!UI.choice;
-UI.reset=function(){UI.lines=null;UI.choice=null;$('#dlg').hidden=true;$('#choices').hidden=true;$('#bark').hidden=true;$('#hint').hidden=true;$('#hud').innerHTML='';$('#card').hidden=true;$('#album').hidden=true;$('#stay').hidden=true;$('#endtx').hidden=true};
-function say(lines){return new Promise(res=>{UI.lines=lines.map(l=>{const k=l.indexOf('|');return k<0?{w:'',t:l}:{w:l.slice(0,k),t:l.slice(k+1)}});UI.i=-1;UI.done=res;UI.adv(true)})}
+UI.reset=function(){UI.lines=null;UI.queue=[];UI.choice=null;$('#dlg').hidden=true;$('#choices').hidden=true;$('#bark').hidden=true;$('#hint').hidden=true;$('#hud').innerHTML='';$('#card').hidden=true;$('#album').hidden=true;$('#stay').hidden=true;$('#endtx').hidden=true};
+// a new conversation that starts while one is on screen waits its turn, instead of replacing it (which left the first one's story hanging)
+UI.queue=[];
+function say(lines){return new Promise(res=>{if(UI.lines){UI.queue.push({lines,res});return}sayNow(lines,res)})}
+function sayNow(lines,res){UI.lines=lines.map(l=>{const k=l.indexOf('|');return k<0?{w:'',t:l}:{w:l.slice(0,k),t:l.slice(k+1)}});UI.i=-1;UI.done=res;UI.adv(true)}
 UI.adv=function(force){
  if(!UI.lines)return;
  if(!force&&UI.shown<UI.full.length){UI.shown=UI.full.length;return}
  UI.i++;
- if(UI.i>=UI.lines.length){UI.lines=null;$('#dlg').hidden=true;showPortrait('',''); const d=UI.done;UI.done=null;IN.hit={};d&&d();return}
+ if(UI.i>=UI.lines.length){UI.lines=null;$('#dlg').hidden=true;showPortrait('',''); const d=UI.done;UI.done=null;IN.hit={};d&&d();const q=UI.queue.shift();if(q)sayNow(q.lines,q.res);return}
  const L=UI.lines[UI.i],nmEl=$('#dlg .nm'),tx=$('#dlg .tx');
  $('#dlg').hidden=false;nmEl.hidden=!L.w;nmEl.textContent=NAMES[L.w]||L.w;nmEl.className='nm '+L.w;
  showPortrait(L.w,L.t);tx.className='tx'+(L.w?'':' nar');UI.full=L.t;UI.shown=0;tx.textContent='';
