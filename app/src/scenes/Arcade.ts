@@ -32,40 +32,57 @@ const GAMES = [
   { k: 'cards', n: '对家打牌', d: '你和 Dream 是对家一队，13 墩里拿下 7 墩就赢。', col: 0xc8a0ff },
   { k: 'dance', n: '手势舞', d: '跟着节拍做手势：摄像头认你的手（没摄像头就用 1–5 键）。', col: 0xff6a7a },
 ];
+const HUB = GAMES.filter(g => g.k !== 'dance'); // the gesture dance is played on the festival stage, not picked in the arcade
 
 export class Arcade extends Phaser.Scene {
   constructor() { super('Arcade'); }
   tok = 0; only = ''; played = false; lastScore = 0; from = ''; sel = 0; g!: Phaser.GameObjects.Graphics; texts: Phaser.GameObjects.Text[] = []; mini: Mini | null = null; keys: any; best: Record<string, number> = {}; hint!: Phaser.GameObjects.Text;
-  init(d: any) { this.from = d && d.from || ''; this.only = d && d.only || ''; this.played = false; }
+  init(d: any) { this.from = d && d.from || ''; this.only = d && d.only || ''; this.played = false; this.res = null; }
   create() {
     const bt = BT(); this.tok = bt.tok ? bt.tok() : 0; makeTownTextures(this); this.mini = null; this.texts = []; this.best = bt.G.arcade || {};
     this.add.rectangle(0, 0, W, H, 0x1a1236).setOrigin(0); this.g = this.add.graphics();
     this.keys = this.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,J,K,L,E,Q,SPACE,ENTER,ESC,BACKSPACE,H,Z,R,ONE,TWO,THREE,FOUR,FIVE,SIX,SEVEN,EIGHT,NINE', false);
     this.texts.push(this.add.text(W / 2, 60, '圣诞游戏厅', F(64, '#ffe7b0')).setOrigin(.5, 0));
-    GAMES.forEach((gm, i) => { const x = 330 + (i % 4) * 420, y = 300 + Math.floor(i / 4) * 360; this.texts.push(this.add.text(x, y + 60, gm.n, F(40)).setOrigin(.5)); this.texts.push(this.add.text(x, y + 150, '', F(22, '#c8d4f0', { align: 'center', wordWrap: { width: 340 } })).setOrigin(.5, 0)); });
+    HUB.forEach((gm, i) => { const x = 330 + (i % 4) * 420, y = 300 + Math.floor(i / 4) * 360; this.texts.push(this.add.text(x, y + 60, gm.n, F(40)).setOrigin(.5)); this.texts.push(this.add.text(x, y + 150, '', F(22, '#c8d4f0', { align: 'center', wordWrap: { width: 340 } })).setOrigin(.5, 0)); });
     this.hint = this.add.text(W / 2, 1010, '←→↑↓ 选游戏 · J / 回车 开始 · E / Esc ' + (this.from ? '回到市集' : '回标题'), F(26, '#9fb0d8')).setOrigin(.5); this.texts.push(this.hint);
     if (this.from === 'Festival') { const n = (bt.G.arcadeP || []).length; this.texts.push(this.add.text(W / 2, 150, n >= 3 ? '已经玩过 3 种，奖券拿到啦——想玩就继续玩' : `玩满 3 种不同的游戏，可以换一串奖券（纪念品 + 本章挑战分）· 已玩 ${n} / 3 · 不玩也能继续主线`, F(24, '#ffd47a')).setOrigin(.5)); }
     bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选游戏 · <b>J</b> 开始 · <b>E</b> 离开');
-    this.input.on('pointerdown', (p: any) => { if (this.mini) return; const x = p.x * W / this.scale.width, y = p.y * H / this.scale.height; GAMES.forEach((gm, i) => { const cx = 330 + (i % 4) * 420, cy = 300 + Math.floor(i / 4) * 360; if (Math.abs(x - cx) < 190 && Math.abs(y - cy - 90) < 150) { if (this.sel === i) this.open(i); else this.sel = i; } }); });
+    this.input.on('pointerdown', (p: any) => { if (this.mini) return; const x = p.x * W / this.scale.width, y = p.y * H / this.scale.height; HUB.forEach((gm, i) => { const cx = 330 + (i % 4) * 420, cy = 300 + Math.floor(i / 4) * 360; if (Math.abs(x - cx) < 190 && Math.abs(y - cy - 90) < 150) { if (this.sel === i) this.open(i); else this.sel = i; } }); });
     bt.AU && bt.AU.play('arcade', 1);
     if (this.only) { const i = GAMES.findIndex(g => g.k === this.only); if (i >= 0) this.time.delayedCall(50, () => this.open(i)); }
   }
   open(i: number) { const k = GAMES[i].k, bt = BT(); this.texts.forEach(t => t.setVisible(false)); this.g.clear();
-    const done = (score: number, msg: string) => { this.played = true; this.lastScore = score; { const P: string[] = bt.G.arcadeP || (bt.G.arcadeP = []); if (!P.includes(k)) P.push(k); bt.save && bt.save(); if (P.length >= 3 && this.from === 'Festival' && !(bt.G.mem || []).includes('arcade')) this.time.delayedCall(2200, () => { bt.addMem && bt.addMem('arcade'); bt.addAch && bt.addAch('arcade3'); }); } if (this.only) { bt.UI && bt.UI.toast(GAMES[i].n + ' · ' + score + ' 分', msg); this.time.delayedCall(2600, () => this.leave()); return; } const prev = this.best[k] || 0; if (score > prev) { this.best[k] = score; bt.G.arcade = this.best; bt.save && bt.save(); } bt.coins && bt.coins(Math.min(30, Math.round(score / 50))); this.time.delayedCall(1800, () => { this.mini?.destroy(); this.mini = null; this.texts.forEach(t => t.setVisible(true)); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选游戏 · <b>J</b> 开始 · <b>E</b> 离开'); bt.AU && bt.AU.play('arcade', 1); }); bt.UI && bt.UI.toast(GAMES[i].n + ' · ' + score + ' 分', msg + (score > prev ? ' · 新纪录！' : '')); };
+    const done = (score: number, msg: string) => { if (this.res) return; this.played = true; this.lastScore = score; { const P: string[] = bt.G.arcadeP || (bt.G.arcadeP = []); if (!P.includes(k)) P.push(k); bt.save && bt.save(); if (P.length >= 3 && this.from === 'Festival' && !(bt.G.mem || []).includes('arcade')) this.time.delayedCall(2200, () => { bt.addMem && bt.addMem('arcade'); bt.addAch && bt.addAch('arcade3'); }); }
+      const prev = this.best[k] || 0, rec = score > prev; if (rec) { this.best[k] = score; bt.G.arcade = this.best; bt.save && bt.save(); } if (!this.only) bt.coins && bt.coins(Math.min(30, Math.round(score / 50)));
+      this.time.delayedCall(900, () => this.showResult(i, score, msg, rec, prev)); };
     this.mini = k === 'link' ? new Link(this, done) : k === 'match' ? new Match3(this, done) : k === 'snake' ? new Snake(this, done) : k === 'hop' ? new Hop(this, done) : k === 'bump' ? new Bumper(this, done) : k === 'cards' ? new Cards(this, done) : new GestureDance(this, done);
   }
+  // a proper end screen for every game: result, best, and play again / back
+  res: Phaser.GameObjects.Container | null = null; resI = -1;
+  showResult(i: number, score: number, msg: string, rec: boolean, prev: number) { if (this.res || !this.mini) return; const bt = BT(); this.resI = i;
+    const c = this.res = this.add.container(0, 0).setDepth(9000), F2 = (sz: number, col = '#ffffff') => F(sz, col, { align: 'center' });
+    c.add(this.add.rectangle(0, 0, W, H, 0x000000, .55).setOrigin(0)); c.add(this.add.rectangle(W / 2, H / 2, 900, 560, 0x1e1848, .97).setStrokeStyle(6, GAMES[i].col));
+    c.add(this.add.text(W / 2, 300, GAMES[i].n + ' · 结束', F2(56, '#ffe7b0')).setOrigin(.5)); c.add(this.add.text(W / 2, 400, msg, F2(34)).setOrigin(.5));
+    c.add(this.add.text(W / 2, 500, score + ' 分', F2(84, '#9affb0')).setOrigin(.5)); c.add(this.add.text(W / 2, 590, rec ? (prev ? '新纪录！（之前 ' + prev + '）' : '第一次的成绩') : '最高 ' + this.best[GAMES[i].k], F2(28, rec ? '#ffd47a' : '#c8d4f0')).setOrigin(.5));
+    const back = this.only ? (this.from ? '继续' : '回标题') : '回游戏厅';
+    const b1 = this.add.text(W / 2 - 200, 710, '↻ 再玩一次（J）', F2(32)).setOrigin(.5).setPadding(22, 12, 22, 12).setBackgroundColor('#3a5a9a').setInteractive({ useHandCursor: true }).on('pointerdown', () => this.closeResult(true));
+    const b2 = this.add.text(W / 2 + 200, 710, back + '（E）', F2(32)).setOrigin(.5).setPadding(22, 12, 22, 12).setBackgroundColor('#5a3a6a').setInteractive({ useHandCursor: true }).on('pointerdown', () => this.closeResult(false)); c.add([b1, b2]);
+    bt.keyLegend && bt.keyLegend('<b>J</b> 再玩一次 · <b>E</b> ' + back); bt.AU.sfx(rec ? 'perfect' : 'gate', .6); }
+  closeResult(again: boolean) { const i = this.resI; this.res?.destroy(); this.res = null; this.mini?.destroy(); this.mini = null; if (again) { this.open(i); return; }
+    if (this.only) { this.leave(); return; } this.texts.forEach(t => t.setVisible(true)); const bt = BT(); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选游戏 · <b>J</b> 开始 · <b>E</b> 离开'); bt.AU && bt.AU.play('arcade', 1); }
   quitGame() { if (this.only) { this.leave(); return; } this.mini?.destroy(); this.mini = null; this.texts.forEach(t => t.setVisible(true)); const bt = BT(); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选游戏 · <b>J</b> 开始 · <b>E</b> 离开'); }
   leave() { const bt = BT(); this.mini?.destroy(); this.mini = null; if (this.from) { this.game.events.emit('arcade-done', { played: this.played, score: this.lastScore }); this.scene.stop(); this.scene.resume(this.from); const s: any = this.scene.get(this.from); s && s.legend && s.legend(); } else (window as any).__toTitle && (window as any).__toTitle(); }
   update(_t: number, dms: number) {
     const dt = Math.min(dms / 1000, .05), k = this.keys, JD = Phaser.Input.Keyboard.JustDown, bt = BT();
     if (bt.paused && bt.paused()) return;
+    if (this.res) { if (JD(k.J) || JD(k.ENTER) || JD(k.SPACE)) this.closeResult(true); else if (JD(k.E) || JD(k.ESC)) this.closeResult(false); return; }
     if (this.mini) { if (JD(k.ESC)) { this.quitGame(); return; } this.mini.update(dt); return; }
-    if (JD(k.LEFT) || JD(k.A)) this.sel = (this.sel + GAMES.length - 1) % GAMES.length; if (JD(k.RIGHT) || JD(k.D)) this.sel = (this.sel + 1) % GAMES.length;
-    if (JD(k.UP) || JD(k.W)) this.sel = Math.max(0, this.sel - 4); if (JD(k.DOWN) || JD(k.S)) this.sel = Math.min(GAMES.length - 1, this.sel + 4);
+    if (JD(k.LEFT) || JD(k.A)) this.sel = (this.sel + HUB.length - 1) % HUB.length; if (JD(k.RIGHT) || JD(k.D)) this.sel = (this.sel + 1) % HUB.length;
+    if (JD(k.UP) || JD(k.W)) this.sel = Math.max(0, this.sel - 4); if (JD(k.DOWN) || JD(k.S)) this.sel = Math.min(HUB.length - 1, this.sel + 4);
     if (JD(k.J) || JD(k.ENTER) || JD(k.SPACE)) { this.open(this.sel); return; } if (JD(k.E) || JD(k.ESC)) { this.leave(); return; }
     const g = this.g, t = this.time.now / 1000; g.clear();
     for (let i = 0; i < 30; i++) g.fillStyle([0xffd23a, 0xff8ad8, 0x8affc0, 0x9fd8ff][i % 4], .5 + .5 * Math.sin(t * 3 + i)).fillCircle(60 + i * 62, 180 + Math.sin(i) * 10, 7);
-    GAMES.forEach((gm, i) => { const x = 330 + (i % 4) * 420, y = 300 + Math.floor(i / 4) * 360, on = i === this.sel; g.fillStyle(on ? 0x2e2660 : 0x221a46, 1).fillRoundedRect(x - 190, y - 40, 380, 300, 24); g.lineStyle(on ? 6 : 3, gm.col, on ? 1 : .5).strokeRoundedRect(x - 190, y - 40, 380, 300, 24);
+    HUB.forEach((gm, i) => { const x = 330 + (i % 4) * 420, y = 300 + Math.floor(i / 4) * 360, on = i === this.sel; g.fillStyle(on ? 0x2e2660 : 0x221a46, 1).fillRoundedRect(x - 190, y - 40, 380, 300, 24); g.lineStyle(on ? 6 : 3, gm.col, on ? 1 : .5).strokeRoundedRect(x - 190, y - 40, 380, 300, 24);
       const tx = this.texts[1 + i * 2 + 1]; tx.setText(gm.d + (this.best[gm.k] ? '\n最高分 ' + this.best[gm.k] : '')); icon(g, i, x, y + 6, .9); });
   }
 }
