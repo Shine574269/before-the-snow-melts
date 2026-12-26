@@ -4199,5 +4199,8 @@
 "\\n礼物没捡齐，只有 1 颗星": "\\nNot all gifts collected — only 1 star",
 "{0}（{1} / {2}）    步数 {3}    捡齐礼物最少 {4} 步\\n礼物 {5} / {6}（三星要捡齐礼物、步数不超过最少步数）    星星 {7}": "{0} ({1} / {2})    moves {3}    fewest with all gifts {4}\\ngifts {5} / {6} (3 stars: all gifts, no more than the fewest moves)    stars {7}",
 "yao|极光？曼彻斯特平时根本看不到——要碰上特别大的太阳风暴才行，几年都不一定有一次。": "yao|An aurora? You basically never see one in Manchester — it takes a huge solar storm, and that might not happen for years.",
-"yao|……今晚连时间都不对劲，多一道极光好像也不奇怪了。先过湖，等会儿好好看！": "yao|...Then again, even time is acting strange tonight, so an aurora hardly seems odd. Cross the lake first — we'll look properly after!"
+"yao|……今晚连时间都不对劲，多一道极光好像也不奇怪了。先过湖，等会儿好好看！": "yao|...Then again, even time is acting strange tonight, so an aurora hardly seems odd. Cross the lake first — we'll look properly after!",
+"|（这一段要用电脑的摄像头：浏览器会问你要不要允许，点「允许」就行，画面只在你的电脑上识别、不会上传。没有摄像头的话，用 1 到 5 键代替五个手势。）": "|(This part uses your computer's camera: the browser will ask for permission — click \"Allow\". The video is recognised on your own computer and never uploaded. No camera? Keys 1 to 5 stand in for the five gestures.)",
+"yao|上！": "yao|Go!",
+"第 4 章有一段手势舞要用电脑摄像头（画面只在你的电脑上识别，不上传）；没有摄像头、或在 Claude 页面里玩，可以改用 1–5 键": "Chapter 4 has a gesture dance that uses your webcam (recognised on your computer, never uploaded); no camera, or playing on the Claude page? Use keys 1–5 instead"
 }
