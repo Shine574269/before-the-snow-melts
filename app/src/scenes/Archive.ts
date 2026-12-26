@@ -1,6 +1,7 @@
 // The clock tower's top room: a memory lock that asks whether you remember the journey,
 // then an evidence board where you connect clues and testimonies yourself.
 import Phaser from 'phaser';
+import { requireMini } from './Arcade';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080;
@@ -36,6 +37,7 @@ export class Archive extends Phaser.Scene {
     const bt = BT(), tok = this.tok; await bt.fade(0, .6); if (!bt.alive(tok)) return;
     await bt.say(['|钟楼顶层的门上没有锁孔，只有一圈发光的相框。', 'yao|记忆锁……它在问我们：还记得今晚吗？']); if (!bt.alive(tok)) return;
     let mistakes = 0; mistakes += await this.recognise(); if (!bt.alive(tok)) return; mistakes += await this.melody(); if (!bt.alive(tok)) return; mistakes += await this.order(); if (!bt.alive(tok)) return; mistakes += await this.detail(); if (!bt.alive(tok)) return;
+    { this.frame('第五道锁 · 翻牌记忆'); await bt.say(['|最后一圈相框忽然全部翻了过去，背面朝外。', 'yao|它要我们把一样的两两找出来……今晚见过的东西，你记得住吗？', '|（翻牌记忆：先看几秒记住位置，再两张两张翻开，一样的就消掉。完成 3 关开锁。）']); if (!bt.alive(tok)) return; const r = await requireMini(this, 'memory', 3); if (!bt.alive(tok)) return; if (/★ (\d+)/.test(r.msg) && +RegExp.$1 < 6) mistakes++; }
     if (bt.G.run) bt.G.run.memg = Math.max(0, 4 - mistakes);
     await bt.say(['|咔哒。门开了。', mistakes === 0 ? 'yao|一次都没错。……你记得比我还清楚。' : 'yao|有几处记岔了。不过没关系，我记得。']); if (!bt.alive(tok)) return;
     await this.board();

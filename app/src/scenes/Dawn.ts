@@ -38,9 +38,9 @@ export class Dawn extends Phaser.Scene {
     await bt.say(['yao|……原来才过去了几个小时。']); if (!ok()) return;
     if ((bt.G.mem || []).includes('soup')) { await bt.say(['yao|对了，还有这个。', '|她从背包里拿出保温杯，倒了两小杯。还是温的。', 'yao|……咦？怎么只剩甜味了？', 'me|其他味道，路上都尝过了吧。']); if (!ok()) return; }
     // one last game while the train is still twenty minutes away
-    await bt.say(['|离发车还有二十分钟。', '|候车厅角落的长椅上，两个穿着雪人和驯鹿玩偶服的人在打牌——圣诞市集刚下班的吉祥物。', 'yao|……是碰碰车场上那两个！', '|驯鹿抬头：「哟，撞我们的那对。三缺一……不对，二缺二。来不来？」', 'yao|来！我们一队。', 'me|你会打？', 'yao|对家打牌，13 墩拿 7 墩就赢。我看你出牌，你看我出牌——今晚我们不是一直这样吗。']); if (!ok()) return;
+    await bt.say(['|离发车还有二十分钟。', '|候车厅角落的长椅上，两个穿着雪人和驯鹿玩偶服的人在打牌——圣诞市集刚下班的吉祥物。', 'yao|……是碰碰车场上那两个！', '|驯鹿抬头：「哟，撞我们的那对。三缺一……不对，二缺二。来不来？」', 'yao|来！我们一队。', 'me|你会打？', 'yao|对家打牌，三局两胜，每局 13 墩拿 7 墩就赢。我看你出牌，你看我出牌——今晚我们不是一直这样吗。']); if (!ok()) return;
     { const r: any = await this.arcade('cards'); if (!ok()) return; if (bt.G.run && r && r.score) bt.G.run.pts = (bt.G.run.pts || 0) + r.score;
-      await bt.say(r && r.score >= 700 ? ['|雪人把头套摘下来，叹了口气：「你们俩是不是串通好了。」', 'yao|没有。我们就是知道对方要出什么。', 'me|……一晚上练出来的。'] : ['|驯鹿笑得鹿角直晃：「下次再来！」', 'yao|输了。不过最后那一墩，你接得真好。', 'me|是你牌出得好。']); if (!ok()) return; }
+      await bt.say(r && String(r.msg || '').includes('赢了') ? ['|雪人把头套摘下来，叹了口气：「你们俩是不是串通好了。」', 'yao|没有。我们就是知道对方要出什么。', 'me|……一晚上练出来的。'] : ['|驯鹿笑得鹿角直晃：「下次再来！」', 'yao|输了。不过最后那一墩，你接得真好。', 'me|是你牌出得好。']); if (!ok()) return; }
     await bt.say(['yao|那边有一台老式拍照机！最后拍一张吧。', 'me|现在？', 'yao|就现在。三、二——']); if (!ok()) return;
     for (let i = 0; i < 4; i++) { bt.AU.sfx('photo'); this.flash = 1; await this.wait(.7); } if (!ok()) return; bt.addMem('booth');
     { const ch = bt.G.cho || {}, m = ch.meet ?? 0;
@@ -83,6 +83,7 @@ export class Dawn extends Phaser.Scene {
     await bt.say(['yao|等等，走之前还有一件事。', '|大厅中央立着一棵光秃秃的圣诞树，旁边一块小白板：「用代码画一棵树，再挂上你的愿望」。', 'yao|……这一看就是我们系的人干的。', 'yao|实验室那棵树顶还空着呢，就在这里补上吧。']); if (!ok()) return;
     await this.overlay('WishTree'); if (!ok()) return; bt.AU.play('farewell', 2);
     await bt.say(['yao|我也挂了一张。', 'yao|九月那天凌晨，我对着钟楼许的愿是「让时间停下来」——差点把整座城冻住。', 'yao|这次换一个往前走的。', 'me|写了什么？', 'yao|不告诉你。……好吧，一半：「希望下学期 lab 大家都顺顺利利」。另一半是秘密。']); if (!ok()) return;
+    await bt.say(['yao|说起来……一年的硕士真的很短。九月才来，转眼一个学期就没了，明年这个时候，大家就散在世界各地了。', 'me|嗯。', 'yao|可是人生很长啊。', 'yao|一年很短，但我希望——我们能做一辈子的朋友。', 'me|……一辈子很长。', 'yao|所以才要从今晚开始算。']); if (!ok()) return;
     await bt.say(['yao|那——就到这里吧。', 'yao|梦结束了，也不代表发生过的事情就不存在了。', 'yao|……对了，这个给你。差点忘了。']); if (!ok()) return;
     await this.overlay('Invite'); if (!ok()) return;
     await bt.say(['yao|不是梦里的那种冒险——是真的。', 'yao|地图上那么多图钉，我们一个一个去。', 'yao|一路顺风，队友。', 'yao|下学期实验室见。别再把小车撞墙了。', 'me|……你也是。']); if (!ok()) return;

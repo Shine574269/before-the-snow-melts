@@ -1,5 +1,5 @@
 // 手势舞 · gesture dance. The camera reads your hand (MediaPipe gesture recogniser, loaded from a CDN at run time);
-// it needs a camera; without one (or inside the Claude page, which has none) the part is skipped.
+// it needs a camera, and the story can't go on without it (the festival's fireworks wait for the dance).
 import Phaser from 'phaser';
 import type { Mini } from './Arcade';
 
@@ -42,8 +42,8 @@ export class GestureDance implements Mini {
     this.s = s; this.done = done; this.g = s.add.graphics(); this.t = s.add.text(40, 30, '', F(28)); this.big = s.add.text(W / 2, 460, '', F(40, '#ffffff', { align: 'center', lineSpacing: 14, wordWrap: { width: 1500 } })).setOrigin(.5);
     for (let i = 0; i < 40; i++) this.pool.push(s.add.text(0, 0, '', F(30)).setOrigin(.5).setVisible(false));
     const canCam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && !(window as any).claude;
-    this.big.setText('手势舞\n\n跟着节拍，在手势图标落到圈里的那一刻，摆出同样的手势。\n先学五个：✋ 张开手 · ✊ 握拳 · ✌️ 比耶 · 👍 点赞 · ☝️ 食指朝上\n第二段加上 👎 倒赞 · 🤟 我爱你；最后一段要用两只手：🙌 双手举高 · 💗 双手比心\n\n' + (canCam ? 'J  打开摄像头开始（画面只在你的电脑上处理，不会上传）' : '这里用不了摄像头（在 Claude 页面里玩，或者这台电脑没有摄像头），\n手势舞这一段只能跳过，不计分。\nJ  跳过这一段') + '\n\nEsc 退出');
-    BT().keyLegend && BT().keyLegend(canCam ? '<b>J</b> 打开摄像头 · <b>Esc</b> 退出' : '<b>J</b> 跳过这一段');
+    this.big.setText('手势舞\n\n跟着节拍，在手势图标落到圈里的那一刻，摆出同样的手势。\n先学五个：✋ 张开手 · ✊ 握拳 · ✌️ 比耶 · 👍 点赞 · ☝️ 食指朝上\n第二段加上 👎 倒赞 · 🤟 我爱你；最后一段要用两只手：🙌 双手举高 · 💗 双手比心\n\n' + (canCam ? 'J  打开摄像头开始（画面只在你的电脑上处理，不会上传）' : '这里打不开摄像头。\n手势舞必须用摄像头才能继续：请换一台带摄像头的电脑，\n或者检查浏览器有没有禁止这个网页使用摄像头。\n\nEsc 先回到市集') + '\n\nEsc 退出');
+    BT().keyLegend && BT().keyLegend(canCam ? '<b>J</b> 打开摄像头 · <b>Esc</b> 退出' : '<b>Esc</b> 回到市集');
     (this as any).canCam = canCam;
   }
   async startCam() {
@@ -57,7 +57,7 @@ export class GestureDance implements Mini {
       const fs = await mp.FilesetResolver.forVisionTasks(url + '/wasm');
       this.rec = await mp.GestureRecognizer.createFromOptions(fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task', delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 2 });
       if (this.dead) return this.stopCam(); this.cam = true; this.begin();
-    } catch (e) { this.stopCam(); this.big.setText('摄像头没打开（可能是没有点「允许」，或者网络加载不到识别模型）。\n\nJ  再试一次（浏览器问的时候点「允许」）\nK  跳过这一段（不计分）'); this.mode = 'menu'; (this as any).camFail = true; BT().keyLegend && BT().keyLegend('<b>J</b> 再试一次 · <b>K</b> 跳过'); }
+    } catch (e) { this.stopCam(); this.big.setText('摄像头没打开（可能是没有点「允许」，或者网络加载不到识别模型）。\n手势舞必须用摄像头才能继续。\n\nJ  再试一次（浏览器问的时候点「允许」）· Esc 先回到市集'); this.mode = 'menu'; (this as any).camFail = true; BT().keyLegend && BT().keyLegend('<b>J</b> 再试一次 · <b>Esc</b> 回到市集'); }
   }
   skip() { (this.s as any).played = true; (this.s as any).lastScore = 0; (this.s as any).leave(); } // no camera: this part is skipped, scored 0
   stopCam() { try { this.stream?.getTracks().forEach(t => t.stop()); } catch (e) { } this.video?.remove(); this.video = null; this.stream = null; try { this.rec?.close(); } catch (e) { } this.rec = null; }
@@ -122,7 +122,7 @@ export class GestureDance implements Mini {
   }
   update(dt: number) {
     const k = (this.s as any).keys, JD = Phaser.Input.Keyboard.JustDown, bt = BT();
-    if (this.mode === 'menu') { if (JD(k.J) || JD(k.SPACE) || JD(k.ENTER)) { if ((this as any).canCam) this.startCam(); else this.skip(); } else if (JD(k.K) && (this as any).camFail) this.skip(); this.draw(); return; }
+    if (this.mode === 'menu') { if (JD(k.J) || JD(k.SPACE) || JD(k.ENTER)) { if ((this as any).canCam) this.startCam(); } this.draw(); return; }
     if (this.mode === 'loading') { this.draw(); return; }
     if (this.cam && this.rec && this.video && this.video.readyState >= 2 && this.video.currentTime !== this.lastVid) { this.lastVid = this.video.currentTime; try { const r = this.rec.recognizeForVideo(this.video, performance.now()); const G = (r && r.gestures) || [], LM = (r && r.landmarks) || [];
         let name = ''; const best = G.map((g: any) => g && g[0]).filter((c: any) => c && c.categoryName !== 'None' && c.score > .55).sort((a: any, b: any) => b.score - a.score)[0]; if (best) name = best.categoryName;
