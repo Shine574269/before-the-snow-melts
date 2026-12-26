@@ -4777,5 +4777,11 @@
 "请用电脑打开": "Please open this on a computer",
 "这个游戏要用键盘玩，第 4 章还要用摄像头。手机和平板上没法完整通关。": "This game is played with a keyboard, and chapter 4 also needs a camera. It can't be finished on a phone or tablet.",
 "全屏": "Fullscreen",
-"仍然打开看看": "Open it anyway"
+"仍然打开看看": "Open it anyway",
+"性别（选填，想怎么写都行）": "Gender (optional, write it however you like)",
+"性别（选填）": "Gender (optional)",
+"男": "Male",
+"女": "Female",
+"其他": "Other",
+"想怎么写都行（选填）": "Write it however you like (optional)"
 }
