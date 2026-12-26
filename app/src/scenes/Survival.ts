@@ -32,7 +32,8 @@ export class Survival extends Phaser.Scene {
     if (q('gran') === 'done') { this.shelters.push({ x: 1450, y: 3260, who: 'gran' }); this.add.image(1520, 3240, 'nGran').setOrigin(.5, .92).setDepth(3240); }
     if (bt.hasItem('coupon')) { this.shelters.push({ x: 2420, y: 2480, who: 'chef' }); this.add.image(2490, 2460, 'nChef').setOrigin(.5, .92).setDepth(2460); }
     const shopSpots: [number, number, string][] = [[800, 3600, 'fuel'], [1300, 2850, 'note1'], [2050, 3300, 'med'], [1800, 2300, 'glove'], [2900, 2900, 'fuel'], [2300, 1700, 'note2'], [1000, 1900, 'warm'], [3100, 1500, 'fuel'], [1900, 1250, 'med']];
-    for (const [x, y, item] of shopSpots) { const g = this.add.graphics().setDepth(y); g.fillStyle(0x7a5a8a, 1).fillRoundedRect(x - 70, y - 100, 140, 100, 10).fillStyle(0xffe8a0, .25).fillRect(x - 50, y - 80, 100, 50); this.add.text(x, y - 120, '废弃小店', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '22px', color: '#ffe7b0', backgroundColor: '#2a2040aa', padding: { x: 6, y: 2 } }).setOrigin(.5).setDepth(y + 1); this.shops.push({ x, y, item, done: false }); }
+    for (const [x, y, item] of shopSpots) { const g = this.add.graphics().setDepth(y); g.fillStyle(0x7a5a8a, 1).fillRoundedRect(x - 70, y - 100, 140, 100, 10).fillStyle(0xffe8a0, .25).fillRect(x - 50, y - 80, 100, 50); const sign = this.add.text(x, y - 120, '🏪 废弃小店', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '24px', color: '#ffe7b0', backgroundColor: '#2a2040dd', padding: { x: 8, y: 3 } }).setOrigin(.5).setDepth(5001); this.shops.push({ x, y, item, done: false, sign }); }
+    this.searched = 0; this.shopTot = this.shops.length; // signs sit above the darkness so you can spot them from afar
     const L = [[620, 3900], [640, 3400], [1000, 3200], [1450, 3000], [1700, 2700], [2100, 2550], [2250, 2100], [1900, 1850], [1700, 1500], [2000, 1300], [2300, 1100], [2400, 800]];
     { const R2 = new Phaser.Math.RandomDataGenerator(['props']); for (let i = 0; i < 40; i++) { const x = R2.between(300, WW - 300), y = R2.between(600, WH - 300); if (this.solid.some(b => x + 90 > b.x && x - 90 < b.x + b.w && y + 40 > b.y && y - 160 < b.y + b.h)) continue; prop(this, R2.pick(['hSnowman', 'hSnowman2', 'hSnowPile', 'hSnowPile', 'hPine', 'hRocks', 'hSled']), x, y, R2.realInRange(.6, .9)); } }
     L.forEach(([x, y], i) => { this.add.image(x, y, 'tLamp').setOrigin(.5, 1).setDepth(y); const glow = this.add.image(x, y - 170, 'tGlow').setDepth(4000).setBlendMode(Phaser.BlendModes.ADD).setScale(1.6); this.lamps.push({ x, y: y - 170, on: true, glow, i }); });
@@ -44,7 +45,7 @@ export class Survival extends Phaser.Scene {
     for (const [x, y] of [[1700, 2900], [2300, 2700], [1900, 2100], [2500, 1800], [1500, 1700], [2600, 1300]]) mk('moth', x, y);
     mk('tall', 1500, 2300, [[1200, 2350], [2300, 2350], [2300, 1800], [1200, 1800]]); mk('tall', 2400, 1350, [[1500, 1250], [2900, 1250]]);
     const side = bt.mode() === 'dreamside'; this.side = side; const g = side ? 'tDream' : bt.G.gender === 'f' ? 'tMeF' : 'tMe';
-    if (side) { this.time.delayedCall(50, () => { this.duo.t1.setText('J  （冰是他的）'); this.duo.t2.setText('K  火焰驱散（耗灯油）'); }); this.lamps.forEach(q => { q.on = false; q.glow.setVisible(false); }); this.shops = []; this.shelters.forEach(s => { s.who = null; }); }
+    if (side) { this.time.delayedCall(50, () => { this.duo.t1.setText('J  （冰是他的）'); this.duo.t2.setText('K  火焰驱散（耗灯油）'); }); this.lamps.forEach(q => { q.on = false; q.glow.setVisible(false); }); this.shops.forEach(q => q.sign && q.sign.destroy()); this.shops = []; this.shelters.forEach(s => { s.who = null; }); }
     this.p = { x: 560, y: 4200, fx: 0, fy: -1, spr: this.add.image(0, 0, g).setOrigin(.5, .92).setScale(1.2), lan: this.add.image(0, 0, 'lantern').setScale(1.6), pt: 0 };
     this.cameras.main.startFollow(this.p.spr, true, .1, .1);
     this.snow = this.add.graphics().setScrollFactor(0).setDepth(6000); for (let i = 0; i < 260; i++) this.flakes.push({ x: Math.random() * 1920, y: Math.random() * 1080, z: Math.random() });
@@ -101,21 +102,23 @@ export class Survival extends Phaser.Scene {
     // search shops
     const shop = this.shops.find(s => !s.done && Math.hypot(s.x - p.x, s.y - p.y) < 120);
     this.hud.p.setText(shop ? '按住 E 搜索废弃小店' : shelter ? '避风处 · 体温回升中' : '');
-    if (shop && (k.E.isDown || bt.held('act'))) { shop.t = (shop.t || 0) + dt; if (shop.t > 1.6) this.loot(shop); } else if (shop) shop.t = 0;
+    if (shop && (k.E.isDown || bt.held('act'))) { shop.t = (shop.t || 0) + dt; this.hud.p.setText('搜索中… ' + '▮'.repeat(Math.ceil(shop.t / 1.1 * 10)) + '▯'.repeat(Math.max(0, 10 - Math.ceil(shop.t / 1.1 * 10)))); if (shop.t > 1.1) this.loot(shop); } else if (shop) shop.t = 0;
     // phases & ending
     const prog = 1 - (p.y - 600) / 3600; this.phase = prog > .75 ? 3 : prog > .45 ? 2 : prog > .2 ? 1 : 0;
     if (Math.hypot(p.x - TOWER.x, p.y - 760) < 260 && !this.ended) { if (this.side) this.sideEnd(); else this.ambush(); }
   }
   async loot(s: any) {
-    const bt = BT(), tok = this.tok; s.done = true; bt.AU.sfx('pickup', .6);
-    { const M = this.mat; const got: string[] = []; for (const k of ['wood', 'cloth', 'oil']) if (Math.random() < .6) { const n = 1 + (Math.random() < .3 ? 1 : 0); M[k] += n; got.push({ wood: '木条', cloth: '布', oil: '油' }[k] + ' +' + n); } if (got.length) this.time.delayedCall(1200, () => bt.UI.toast('材料', got.join(' · ') + '（按 V 制作）')); }
+    const bt = BT(), tok = this.tok; s.done = true; bt.AU.sfx('pickup', .6); if (s.sign) s.sign.setText('✓ 搜过了').setColor('#9aa8c8'); this.searched = (this.searched || 0) + 1;
+    { const M = this.mat; const got: string[] = []; const keys = ['wood', 'cloth', 'oil']; const sure = keys[Phaser.Math.Between(0, 2)]; for (const k of keys) if (k === sure || Math.random() < .55) { const n = 1 + (Math.random() < .35 ? 1 : 0); M[k] += n; got.push({ wood: '木条', cloth: '布', oil: '油' }[k] + ' +' + n); }
+      this.time.delayedCall(1200, () => bt.UI.toast('材料（第 ' + this.searched + ' / ' + this.shopTot + ' 家）', got.join(' · ') + '（按 V 制作火把、暖宝宝、灯油瓶）')); }
+    if (this.searched >= this.shopTot) { bt.addAch && bt.addAch('scavenger'); this.time.delayedCall(2400, () => bt.UI.toast('搜遍了全部小店', '本章挑战完成')); }
     const L: Record<string, () => Promise<void>> = {
       fuel: async () => { this.fuel = Math.min(100, this.fuel + 45); bt.UI.toast('找到了', '灯油 +45'); },
       med: async () => { this.hp = Math.min(5, this.hp + 2); bt.UI.toast('找到了', '急救包 · 生命 +2'); },
       warm: async () => { this.temp = Math.min(100, this.temp + 40); bt.UI.toast('找到了', '暖宝宝 · 体温 +40'); },
       glove: async () => { this.busy = true; await bt.say(['|柜台上放着一只红色的手套。', '|是 Dream 借你的那只……不，这是另一只。她把自己剩下的那只也留在这儿了。', '|手套里塞着一张纸条：「戴上。别冻着。」']); bt.addMem('glove'); const c = await bt.choose(['戴上。（体温回满）', '揣进口袋，留着当面还给她。']); bt.G.cho = bt.G.cho || {}; bt.G.cho.glove = c; bt.save(); if (c === 0) this.temp = 100; else { bt.bond(3); bt.bark('……手冻得发疼。但还是想亲手还给她。'); } this.busy = false; },
-      note1: async () => { this.busy = true; await bt.say(['|门上贴着一张纸条，字迹被冻得有点抖。', '|「这边好黑。我把灯一盏一盏点着，你应该看得到吧。顺着灯走。」', '|「其实我有点怕黑。……不许笑。」']); this.busy = false; },
-      note2: async () => { this.busy = true; await bt.say(['|一张旧一点的纸条，像是在口袋里放了很久。', '|「九月刚到曼城那晚，时差倒不过来，宿舍里一个人都不认识。」', '|「凌晨的时候我走到市政厅底下，对着钟楼说了一句话……那天钟好像也停了一下。还是我记错了？」', '|下面一行新写的字：「……骗你的，不怕黑。快点来。」']); bt.addClue('lastyear'); this.busy = false; },
+      note1: async () => { this.fuel = Math.min(100, this.fuel + 20); bt.UI.toast('还找到了', '半罐灯油 · 灯油 +20'); this.busy = true; await bt.say(['|门上贴着一张纸条，字迹被冻得有点抖。', '|「这边好黑。我把灯一盏一盏点着，你应该看得到吧。顺着灯走。」', '|「其实我有点怕黑。……不许笑。」']); this.busy = false; },
+      note2: async () => { this.temp = Math.min(100, this.temp + 25); bt.UI.toast('还找到了', '一包暖宝宝 · 体温 +25'); this.busy = true; await bt.say(['|一张旧一点的纸条，像是在口袋里放了很久。', '|「九月刚到曼城那晚，时差倒不过来，宿舍里一个人都不认识。」', '|「凌晨的时候我走到市政厅底下，对着钟楼说了一句话……那天钟好像也停了一下。还是我记错了？」', '|下面一行新写的字：「……骗你的，不怕黑。快点来。」']); bt.addClue('lastyear'); this.busy = false; },
     };
     await L[s.item](); if (!bt.alive(tok)) return;
   }
@@ -151,7 +154,7 @@ export class Survival extends Phaser.Scene {
     const shut = () => { this.input.keyboard!.off('keydown', close); c.destroy(); this.panel = null; }; const close = (e: KeyboardEvent) => { if (e.code === 'KeyC' || e.code === 'Escape') shut(); }; this.input.keyboard!.on('keydown', close);
     (c.list[0] as any).setInteractive().on('pointerdown', shut);
   }
-  side = false; litN = 0; mat: Record<string, number> = { wood: 1, cloth: 1, oil: 0 }; bench: any = null; torches: any[] = [];
+  side = false; litN = 0; searched = 0; shopTot = 9; mat: Record<string, number> = { wood: 1, cloth: 1, oil: 0 }; bench: any = null; torches: any[] = [];
   // 制作: scarce materials, three recipes, each one a different trade (a permanent light on the map / heat now / fuel later)
   RECIPES = [{ n: '火把', need: { wood: 1, cloth: 1 }, d: '插在脚下：一处永久的光和暖，影子不敢靠近' }, { n: '暖宝宝', need: { cloth: 1, oil: 1 }, d: '体温 +40' }, { n: '灯油瓶', need: { oil: 2 }, d: '灯油 +35' }];
   toggleBench() { if (this.bench) { this.bench.destroy(); this.bench = null; return; } const st = { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#ffe7b0', stroke: '#0a0c18', strokeThickness: 6, lineSpacing: 12 } as any;
@@ -196,7 +199,7 @@ export class Survival extends Phaser.Scene {
     for (const s of this.shelters) stamp(s.x, s.y - 40, 2.6);
     const g = this.hud.g; g.clear(); const bar = (y: number, v: number, c: number) => { g.fillStyle(0x10141f, .8).fillRect(40, y, 360, 18); g.fillStyle(c, 1).fillRect(40, y, 360 * v, 18); };
     bar(50, this.temp / 100, this.temp < 30 ? 0x6ab8ff : 0xffb060); bar(100, this.fuel / 100, 0xffd47a); bar(150, this.hp / 5, 0xff6a7a);
-    this.hud.t.setText(`        体温 ${Math.round(this.temp)}\n        灯油 ${Math.round(this.fuel)}${this.lamp ? '' : '（灯已关）'}\n        生命 ${this.hp}/5`).setPosition(400, 40);
+    this.hud.t.setText(`        体温 ${Math.round(this.temp)}\n        灯油 ${Math.round(this.fuel)}${this.lamp ? '' : '（灯已关）'}\n        生命 ${this.hp}/5${this.shopTot ? '\n        小店 ' + this.searched + '/' + this.shopTot : ''}`).setPosition(400, 40);
     // where to go: an arrow next to you pointing at the clock tower, and one line saying what matters right now
     { const ang2 = Math.atan2(TOWER.y - p.y, TOWER.x - p.x), dist = Math.hypot(TOWER.x - p.x, TOWER.y - p.y); const cam = this.cameras.main, sx = p.x - cam.scrollX, sy = p.y - cam.scrollY - 60;
       if (dist > 500 && !this.busy) { const ax = sx + Math.cos(ang2) * 170, ay = sy + Math.sin(ang2) * 170; g.fillStyle(0xffd47a, .9).fillTriangle(ax + Math.cos(ang2) * 26, ay + Math.sin(ang2) * 26, ax + Math.cos(ang2 + 2.4) * 20, ay + Math.sin(ang2 + 2.4) * 20, ax + Math.cos(ang2 - 2.4) * 20, ay + Math.sin(ang2 - 2.4) * 20); }
