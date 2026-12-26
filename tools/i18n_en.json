@@ -4193,5 +4193,9 @@
 "后空翻": "Backflip",
 "前空翻": "Front flip",
 " 分 · 体温 +": " pts · warmth +",
-"{0}    {1}%    雪花 {2}    空翻 {3}（{4} 分）\\n体温 {5}{6}": "{0}    {1}%    snowflakes {2}    flips {3} ({4} pts)\\nwarmth {5}{6}"
+"{0}    {1}%    雪花 {2}    空翻 {3}（{4} 分）\\n体温 {5}{6}": "{0}    {1}%    snowflakes {2}    flips {3} ({4} pts)\\nwarmth {5}{6}",
+"推错了按 Z 撤销一步，或者按 R 重来。评分：到码头 1 星；捡齐这片冰面上的全部礼物 2 星；捡齐礼物、步数还不超过「最少步数」3 星。最少步数已经算上了捡齐所有礼物。": "Pushed the wrong way? Z undoes a move, R restarts. Stars: reach the pier for 1; collect every gift on this ice for 2; collect every gift without going over the \"fewest moves\" for 3. The fewest moves already includes picking up all the gifts.",
+" 步（捡齐礼物最少 ": " moves (fewest with all gifts: ",
+"\\n礼物没捡齐，只有 1 颗星": "\\nNot all gifts collected — only 1 star",
+"{0}（{1} / {2}）    步数 {3}    捡齐礼物最少 {4} 步\\n礼物 {5} / {6}（三星要捡齐礼物、步数不超过最少步数）    星星 {7}": "{0} ({1} / {2})    moves {3}    fewest with all gifts {4}\\ngifts {5} / {6} (3 stars: all gifts, no more than the fewest moves)    stars {7}"
 }
