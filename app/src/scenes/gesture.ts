@@ -9,7 +9,12 @@ const F = (s: number, c = '#ffffff', x: any = {}) => ({ fontFamily: '"Fredoka","
 const GS = [
   { k: 'Open_Palm', e: '✋', n: '张开手' }, { k: 'Closed_Fist', e: '✊', n: '握拳' }, { k: 'Victory', e: '✌️', n: '比耶' },
   { k: 'Thumb_Up', e: '👍', n: '点赞' }, { k: 'Pointing_Up', e: '☝️', n: '食指朝上' },
+  // added in the second part
+  { k: 'Thumb_Down', e: '👎', n: '倒赞' }, { k: 'ILoveYou', e: '🤟', n: '我爱你' },
+  // two hands, in the last part
+  { k: 'BOTH_OPEN', e: '🙌', n: '双手举高' }, { k: 'HEART', e: '💗', n: '双手比心' },
 ];
+const POOL = [5, 7, 9]; // how many gestures each part of the song draws from
 const BPM = 116, SPB = 60 / BPM;
 // sung lyrics, one syllable per note of the Jingle Bells chorus (public domain). Pass 1: our own Chinese words; pass 2 (the drop): the 1857 English chorus.
 const LYR_ZH = ['雪在下，雪在下，手举高一点', '握拳再张开，点赞给你，一起指向星空', '雪在下，雪在下，和你一起跳', '钟声响起来，冬夜不冷，圣诞快乐呀'];
@@ -33,8 +38,8 @@ export class GestureDance implements Mini {
     this.s = s; this.done = done; this.g = s.add.graphics(); this.t = s.add.text(40, 30, '', F(28)); this.big = s.add.text(W / 2, 460, '', F(40, '#ffffff', { align: 'center', lineSpacing: 14, wordWrap: { width: 1500 } })).setOrigin(.5);
     for (let i = 0; i < 40; i++) this.pool.push(s.add.text(0, 0, '', F(30)).setOrigin(.5).setVisible(false));
     const canCam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && !(window as any).claude;
-    this.big.setText('手势舞\n\n跟着节拍，在手势图标落到圈里的那一刻，摆出同样的手势。\n五个手势：✋ 张开手 · ✊ 握拳 · ✌️ 比耶 · 👍 点赞 · ☝️ 食指朝上\n\n' + (canCam ? 'J  用摄像头玩（画面只在你的电脑上处理，不会上传）\nK  用键盘玩（1–5 键代替五个手势）' : '这个页面用不了摄像头，用 1–5 键代替五个手势。\nJ  开始') + '\n\nEsc 退出');
-    BT().keyLegend && BT().keyLegend(canCam ? '<b>J</b> 摄像头 · <b>K</b> 键盘 · <b>Esc</b> 退出' : '<b>J</b> 开始 · <b>1</b>–<b>5</b> 五个手势 · <b>Esc</b> 退出');
+    this.big.setText('手势舞\n\n跟着节拍，在手势图标落到圈里的那一刻，摆出同样的手势。\n先学五个：✋ 张开手 · ✊ 握拳 · ✌️ 比耶 · 👍 点赞 · ☝️ 食指朝上\n第二段加上 👎 倒赞 · 🤟 我爱你；最后一段要用两只手：🙌 双手举高 · 💗 双手比心\n\n' + (canCam ? 'J  用摄像头玩（画面只在你的电脑上处理，不会上传）\nK  用键盘玩（1–9 键代替九个手势）' : '这个页面用不了摄像头，用 1–9 键代替九个手势。\nJ  开始') + '\n\nEsc 退出');
+    BT().keyLegend && BT().keyLegend(canCam ? '<b>J</b> 摄像头 · <b>K</b> 键盘 · <b>Esc</b> 退出' : '<b>J</b> 开始 · <b>1</b>–<b>9</b> 九个手势 · <b>Esc</b> 退出');
     (this as any).canCam = canCam;
   }
   async startCam() {
@@ -46,18 +51,18 @@ export class GestureDance implements Mini {
       const url = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
       const mp: any = await import(/* @vite-ignore */ url + '/vision_bundle.mjs'); if (this.dead) return this.stopCam();
       const fs = await mp.FilesetResolver.forVisionTasks(url + '/wasm');
-      this.rec = await mp.GestureRecognizer.createFromOptions(fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task', delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 1 });
+      this.rec = await mp.GestureRecognizer.createFromOptions(fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task', delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 2 });
       if (this.dead) return this.stopCam(); this.cam = true; this.begin();
-    } catch (e) { this.stopCam(); this.big.setText('摄像头没打开（可能是没有授权，或者网络加载不到识别模型）。\n改用键盘：1–5 键代替五个手势。\n\nJ  开始'); this.mode = 'menu'; (this as any).canCam = false; BT().keyLegend && BT().keyLegend('<b>J</b> 开始 · <b>1</b>–<b>5</b> 五个手势 · <b>Esc</b> 退出'); }
+    } catch (e) { this.stopCam(); this.big.setText('摄像头没打开（可能是没有授权，或者网络加载不到识别模型）。\n改用键盘：1–9 键代替九个手势。\n\nJ  开始'); this.mode = 'menu'; (this as any).canCam = false; BT().keyLegend && BT().keyLegend('<b>J</b> 开始 · <b>1</b>–<b>5</b> 五个手势 · <b>Esc</b> 退出'); }
   }
   stopCam() { try { this.stream?.getTracks().forEach(t => t.stop()); } catch (e) { } this.video?.remove(); this.video = null; this.stream = null; try { this.rec?.close(); } catch (e) { } this.rec = null; }
   begin() {
     this.mode = 'play'; this.big.setText(''); this.tt = -3; const bt = BT();
-    BT().keyLegend && BT().keyLegend(this.cam ? '对着摄像头摆手势 · 也可以按 <b>1</b>–<b>5</b> · <b>Q</b> 开关人声 · <b>Esc</b> 退出' : '<b>1</b> ✋ · <b>2</b> ✊ · <b>3</b> ✌️ · <b>4</b> 👍 · <b>5</b> ☝️ · <b>Q</b> 开关人声 · <b>Esc</b> 退出');
+    BT().keyLegend && BT().keyLegend(this.cam ? '对着摄像头摆手势 · 也可以按 <b>1</b>–<b>9</b> · <b>Q</b> 开关人声 · <b>Esc</b> 退出' : '<b>1</b>✋ <b>2</b>✊ <b>3</b>✌️ <b>4</b>👍 <b>5</b>☝️ <b>6</b>👎 <b>7</b>🤟 <b>8</b>🙌 <b>9</b>💗 · <b>Q</b> 人声 · <b>Esc</b> 退出');
     // a prompt every two beats; from bar 9 on, some come one beat apart
     const R = new Phaser.Math.RandomDataGenerator(['dance' + Date.now()]); let prev = -1;
     for (let b = 8; b < 8 + 32 * 4; b++) { if (b % 32 === 30 || b % 32 === 31) continue; const want = b < 72 ? b % 2 === 0 : b < 104 ? (b % 2 === 0 || R.frac() < .5) : true; if (!want) continue;
-      let gi; do { gi = R.between(0, 4); } while (gi === prev); prev = gi; this.notes.push({ t: b * SPB, g: gi, hit: 0 }); }
+      const pool = POOL[b < 72 ? 0 : b < 104 ? 1 : 2]; let gi; do { gi = R.between(0, pool - 1); if (pool > 5 && R.frac() < .45) gi = R.between(pool - 2, pool - 1); } while (gi === prev); prev = gi; this.notes.push({ t: b * SPB, g: gi, hit: 0 }); }
     const A = bt.AU; A.cur = 'dance'; A.arr = null; if (A.c) { const gn = A.mus.gain; gn.cancelScheduledValues(A.c.currentTime); gn.setTargetAtTime(.65, A.c.currentTime, .05); }
   }
   jb: any = null; nb: AudioBuffer | null = null; voiceOn = true; lyr: Phaser.GameObjects.Text[] = []; lyrLine = -1;
@@ -112,10 +117,15 @@ export class GestureDance implements Mini {
   }
   update(dt: number) {
     const k = (this.s as any).keys, JD = Phaser.Input.Keyboard.JustDown, bt = BT();
-    const nums = [k.ONE, k.TWO, k.THREE, k.FOUR, k.FIVE]; nums.forEach((q: any, i: number) => { if (q && JD(q)) { this.keyG = i; this.keyT = this.s.time.now / 1000; } });
+    const nums = [k.ONE, k.TWO, k.THREE, k.FOUR, k.FIVE, k.SIX, k.SEVEN, k.EIGHT, k.NINE]; nums.forEach((q: any, i: number) => { if (q && JD(q)) { this.keyG = i; this.keyT = this.s.time.now / 1000; } });
     if (this.mode === 'menu') { if (JD(k.J) || JD(k.SPACE) || JD(k.ENTER)) { if ((this as any).canCam) this.startCam(); else this.begin(); } else if (JD(k.K) && (this as any).canCam) this.begin(); this.draw(); return; }
     if (this.mode === 'loading') { this.draw(); return; }
-    if (this.cam && this.rec && this.video && this.video.readyState >= 2 && this.video.currentTime !== this.lastVid) { this.lastVid = this.video.currentTime; try { const r = this.rec.recognizeForVideo(this.video, performance.now()); const c = r && r.gestures && r.gestures[0] && r.gestures[0][0]; if (c && c.categoryName !== 'None' && c.score > .55) { if (c.categoryName !== this.seen || this.s.time.now / 1000 - this.seenT > .5) this.formed = this.tt; this.seen = c.categoryName; this.seenT = this.s.time.now / 1000; } } catch (e) { } }
+    if (this.cam && this.rec && this.video && this.video.readyState >= 2 && this.video.currentTime !== this.lastVid) { this.lastVid = this.video.currentTime; try { const r = this.rec.recognizeForVideo(this.video, performance.now()); const G = (r && r.gestures) || [], LM = (r && r.landmarks) || [];
+        let name = ''; const best = G.map((g: any) => g && g[0]).filter((c: any) => c && c.categoryName !== 'None' && c.score > .55).sort((a: any, b: any) => b.score - a.score)[0]; if (best) name = best.categoryName;
+        if (LM.length >= 2) { const [A, B] = LM, dd = (p: any, q: any) => Math.hypot(p.x - q.x, p.y - q.y), cats = G.map((g: any) => g && g[0] && g[0].categoryName);
+          if (cats[0] === 'Open_Palm' && cats[1] === 'Open_Palm') name = 'BOTH_OPEN';
+          else if (dd(A[8], B[8]) < .09 && dd(A[4], B[4]) < .09 && A[8].y < A[4].y && B[8].y < B[4].y) name = 'HEART'; } // index tips touching above touching thumbs
+        if (name) { if (name !== this.seen || this.s.time.now / 1000 - this.seenT > .5) this.formed = this.tt; this.seen = name; this.seenT = this.s.time.now / 1000; } } catch (e) { } }
     if (k.Q && JD(k.Q)) { this.voiceOn = !this.voiceOn; BT().UI && BT().UI.toast('人声和口令', this.voiceOn ? '开' : '关'); }
     if (this.mode === 'play') {
       this.tt += dt; this.jt -= dt; const lat = (bt.G.lat || 0) + (this.cam ? .12 : 0), now = this.tt - lat;
@@ -149,7 +159,7 @@ export class GestureDance implements Mini {
     g.fillStyle(0xe86a3a, 1).fillRoundedRect(dx - 70, dy - 40 + bob, 140, 220, 50); g.fillStyle(0xffe0c8, 1).fillCircle(dx, dy - 100 + bob, 62); g.fillStyle(0x2a1a1a, 1).fillEllipse(dx, dy - 140 + bob, 140, 60);
     g.fillStyle(0xd8303a, 1).fillRect(dx - 70, dy - 30 + bob, 140, 22);
     if (show && PH === 0) { P(dx - 150, dy - 110 + bob * 1.5, show.e, 90); P(dx, dy + 200, 'Dream：下一个是「' + show.n + '」', 28, '#ffe7b0'); } else if (PH > 0) P(dx, dy + 200, PH === 1 ? 'Dream：后面不提示啦，看准了再比！' : 'Dream：最后一段，一拍一个！', 28, '#ffb0d8');
-    const cur = this.current(); P(LX, LY + 190, cur >= 0 ? '你现在：' + GS[cur].e + ' ' + GS[cur].n : (this.cam ? '把手放进摄像头画面里' : '按 1–5'), 30, '#ffffff');
+    const cur = this.current(); P(LX, LY + 190, cur >= 0 ? '你现在：' + GS[cur].e + ' ' + GS[cur].n : (this.cam ? '把手放进摄像头画面里' : '按 1–9'), 30, '#ffffff');
     if (this.jt > 0) P(LX, LY - 170, this.judge, 56, this.judge === 'MISS' ? '#ff8a8a' : '#fff2a0');
     this.t.setText(`手势舞    分数 ${this.score}    连击 ${this.combo}    ${this.tt < 0 ? '准备……' + Math.ceil(-this.tt) : ''}`);
     this.karaoke();

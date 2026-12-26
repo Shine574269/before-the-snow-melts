@@ -40,7 +40,7 @@ export class Arcade extends Phaser.Scene {
   create() {
     const bt = BT(); this.tok = bt.tok ? bt.tok() : 0; makeTownTextures(this); this.mini = null; this.texts = []; this.best = bt.G.arcade || {};
     this.add.rectangle(0, 0, W, H, 0x1a1236).setOrigin(0); this.g = this.add.graphics();
-    this.keys = this.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,J,K,L,E,Q,SPACE,ENTER,ESC,BACKSPACE,H,Z,R,ONE,TWO,THREE,FOUR,FIVE', false);
+    this.keys = this.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,J,K,L,E,Q,SPACE,ENTER,ESC,BACKSPACE,H,Z,R,ONE,TWO,THREE,FOUR,FIVE,SIX,SEVEN,EIGHT,NINE', false);
     this.texts.push(this.add.text(W / 2, 60, '圣诞游戏厅', F(64, '#ffe7b0')).setOrigin(.5, 0));
     GAMES.forEach((gm, i) => { const x = 330 + (i % 4) * 420, y = 300 + Math.floor(i / 4) * 360; this.texts.push(this.add.text(x, y + 60, gm.n, F(40)).setOrigin(.5)); this.texts.push(this.add.text(x, y + 150, '', F(22, '#c8d4f0', { align: 'center', wordWrap: { width: 340 } })).setOrigin(.5, 0)); });
     this.hint = this.add.text(W / 2, 1010, '←→↑↓ 选游戏 · J / 回车 开始 · E / Esc ' + (this.from ? '回到市集' : '回标题'), F(26, '#9fb0d8')).setOrigin(.5); this.texts.push(this.hint);
