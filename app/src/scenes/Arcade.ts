@@ -92,7 +92,7 @@ export class Arcade extends Phaser.Scene {
 const LINK_RULES = [['第 1 关 · 不动', 'none'], ['第 2 关 · 往下掉', 'down'], ['第 3 关 · 往左挤', 'left'], ['第 4 关 · 往中间合拢', 'mid']];
 class Link implements Mini {
   s: Arcade; done: (n: number, m: string) => void; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; big: Phaser.GameObjects.Text; C = 10; R = 6; cs = 120; ox = 0; oy = 0; b: number[][] = []; off: number[][][] = []; cx = 0; cy = 0; pick: [number, number] | null = null; time = 80; left = 0; path: [number, number][] | null = null; pathT = 0; score = 0; over = false; lv = 0; banner = 0;
-  constructor(s: Arcade, done: any) { this.s = s; this.done = done; this.g = s.add.graphics(); this.t = s.add.text(40, 30, '', F(28)); this.big = s.add.text(W / 2, H / 2, '', F(64, '#ffe7b0')).setOrigin(.5).setDepth(5); this.ox = (W - this.C * this.cs) / 2; this.oy = 220;
+  constructor(s: Arcade, done: any) { this.s = s; this.done = done; this.g = s.add.graphics(); this.t = s.add.text(40, 30, '', F(28)); this.big = s.add.text(W / 2, H / 2, '', F(64, '#ffe7b0', { align: 'center' })).setOrigin(.5).setBackgroundColor('#140f30f2').setPadding(48, 28, 48, 28).setDepth(5); this.ox = (W - this.C * this.cs) / 2; this.oy = 220;
     BT().keyLegend && BT().keyLegend('<b>↑↓←→</b> 移动 · <b>J</b> 选中 · 也可以直接点 · <b>H</b> 提示 · <b>Esc</b> 退出');
     s.input.on('pointerdown', this.click, this); this.deal(); }
   deal() { const tiles: number[] = []; for (let i = 0; i < this.C * this.R / 2; i++) tiles.push(i % 8, i % 8); Phaser.Utils.Array.Shuffle(tiles); this.b = []; this.off = [];
@@ -117,11 +117,11 @@ class Link implements Mini {
         else if (!this.anyPair()) { const v: number[] = []; this.b.forEach(r => r.forEach(c => c >= 0 && v.push(c))); Phaser.Utils.Array.Shuffle(v); let i = 0; this.b = this.b.map(r => r.map(c => c >= 0 ? v[i++] : -1)); }
         return; } }
     this.pick = [this.cx, this.cy]; bt.AU.sfx('hit', .3); }
-  update(dt: number) { const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown; this.banner -= dt; this.big.setAlpha(Math.max(0, Math.min(1, this.banner * 2)));
+  update(dt: number) { const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown; this.banner -= dt; this.big.setAlpha(Math.max(0, Math.min(1, this.banner * 2))).setVisible(this.big.text !== '');
     if (!this.over && this.banner <= 0) { this.time -= dt; if (this.time <= 0) { this.over = true; this.done(this.score, '时间到！到了第 ' + (this.lv + 1) + ' 关'); } }
     if (JD(k.LEFT) || JD(k.A)) this.cx = Math.max(0, this.cx - 1); if (JD(k.RIGHT) || JD(k.D)) this.cx = Math.min(this.C - 1, this.cx + 1); if (JD(k.UP) || JD(k.W)) this.cy = Math.max(0, this.cy - 1); if (JD(k.DOWN) || JD(k.S)) this.cy = Math.min(this.R - 1, this.cy + 1);
     if (JD(k.J) || JD(k.SPACE)) this.select(); if (JD(k.H)) { const p = this.anyPair(); if (p) { this.pick = p[0]; this.cx = p[1][0]; this.cy = p[1][1]; } }
-    const g = this.g, cs = this.cs, tt = this.s.time.now / 1000; g.clear(); this.pathT -= dt;
+    this.big.setVisible(this.big.text !== ''); const g = this.g, cs = this.cs, tt = this.s.time.now / 1000; g.clear(); this.pathT -= dt;
     g.fillStyle(0x16123a, 1).fillRoundedRect(this.ox - 20, this.oy - 20, this.C * cs + 40, this.R * cs + 40, 24);
     const rule = LINK_RULES[this.lv][1]; g.fillStyle(0xffd47a, .5 + .3 * Math.sin(tt * 4)); // an arrow showing which way the tiles move
     if (rule === 'down') g.fillTriangle(this.ox - 60, this.oy + this.R * cs - 30, this.ox - 80, this.oy + this.R * cs - 70, this.ox - 40, this.oy + this.R * cs - 70);
@@ -140,19 +140,29 @@ class Link implements Mini {
 // 4 in a row → a striped tile (clears its row or column) · L / T shape → a bomb (3×3) · 5 in a row → a rainbow (swap it to clear one kind)
 type M3Goal = { k: number; n: number } ; type M3Lv = { moves: number; kinds: number; score?: number; collect?: M3Goal[]; ice?: string[] };
 const M3_LV: M3Lv[] = [
-  { moves: 20, kinds: 5, score: 2500 },
-  { moves: 22, kinds: 5, collect: [{ k: 1, n: 18 }, { k: 2, n: 18 }] },
-  { moves: 24, kinds: 5, ice: ['........', '........', '..1111..', '..1111..', '..1111..', '..1111..', '........', '........'] },
-  { moves: 24, kinds: 6, collect: [{ k: 0, n: 22 }], ice: ['22....22', '2......2', '........', '...11...', '...11...', '........', '2......2', '22....22'] },
-  { moves: 26, kinds: 6, score: 7000, collect: [{ k: 3, n: 28 }], ice: ['11111111', '1......1', '1.2222.1', '1.2..2.1', '1.2..2.1', '1.2222.1', '1......1', '11111111'] },
+  // harder: six or seven kinds, fewer moves; frozen tiles (ice) can't be swapped and don't fall — line them up in a match or blast them to crack the ice
+  { moves: 16, kinds: 6, score: 3200 },
+  { moves: 18, kinds: 6, collect: [{ k: 1, n: 22 }, { k: 2, n: 22 }] },
+  { moves: 20, kinds: 6, ice: ['........', '........', '..1111..', '..1221..', '..1221..', '..1111..', '........', '........'] },
+  { moves: 20, kinds: 6, collect: [{ k: 0, n: 26 }], ice: ['22....22', '2......2', '...11...', '..1221..', '..1221..', '...11...', '2......2', '22....22'] },
+  { moves: 22, kinds: 7, score: 8500, collect: [{ k: 3, n: 26 }], ice: ['11111111', '1......1', '1.2222.1', '1.2..2.1', '1.2..2.1', '1.2222.1', '1......1', '11111111'] },
 ];
+const KCOL = [0x2f9a44, 0xf2b81c, 0xe0403a, 0xe0a020, 0xe8507a, 0x3a9ae8, 0x8a5ad8, 0xf07a2a]; // vivid colour per tile kind, for bursts
+const TILE_BG = [0xd8f2dc, 0xfff2c4, 0xffd9dc, 0xffe9bf, 0xffdbe8, 0xdcefff, 0xeadcff, 0xffe2cc]; // pastel backing per tile kind
 class Match3 implements Mini {
   s: Arcade; done: any; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; big: Phaser.GameObjects.Text; N = 8; cs = 104; ox = 0; oy = 190;
-  b: { k: number; sp: number }[][] = []; ice: number[][] = []; off: number[][][] = []; cx = 3; cy = 3; sel: [number, number] | null = null; lv = 0; moves = 0; score = 0; total = 0; got: number[] = []; busy = 0; over = false; idle = 0; hintM: number[] | null = null; fx: { x: number; y: number; t: number; c: number; kind: number }[] = []; between = false; dn: [number, number] | null = null;
-  constructor(s: Arcade, done: any) { this.s = s; this.done = done; this.g = s.add.graphics(); this.t = s.add.text(40, 30, '', F(28, '#ffffff', { lineSpacing: 6 })); this.big = s.add.text(W / 2, H / 2, '', F(54, '#ffe7b0', { align: 'center', lineSpacing: 14 })).setOrigin(.5).setDepth(5); this.ox = (W - this.N * this.cs) / 2;
+  b: { k: number; sp: number }[][] = []; ice: number[][] = []; off: number[][][] = []; cx = 3; cy = 3; sel: [number, number] | null = null; lv = 0; moves = 0; score = 0; total = 0; got: number[] = []; busy = 0; over = false; idle = 0; hintM: number[] | null = null; fx: { x: number; y: number; t: number; c: number; kind: number; k?: number }[] = []; between = false; dn: [number, number] | null = null;
+  parts: { x: number; y: number; vx: number; vy: number; t: number; c: number; r: number }[] = []; pops: Phaser.GameObjects.Text[] = []; popI = 0; leg!: Phaser.GameObjects.Text; rul!: Phaser.GameObjects.Text;
+  constructor(s: Arcade, done: any) { this.s = s; this.done = done; this.g = s.add.graphics(); this.t = s.add.text(40, 30, '', F(28, '#ffffff', { lineSpacing: 6 })); this.big = s.add.text(W / 2, H / 2, '', F(54, '#ffe7b0', { align: 'center', lineSpacing: 14 })).setOrigin(.5).setBackgroundColor('#140f30f2').setPadding(48, 28, 48, 28).setDepth(5); this.ox = (W - this.N * this.cs) / 2;
     BT().keyLegend && BT().keyLegend('拖动 / 点两个相邻的 = 交换 · 方向键 + 按住 <b>J</b> 再按方向 也行 · <b>Esc</b> 退出');
+    for (let i = 0; i < 14; i++) this.pops.push(s.add.text(0, 0, '', F(40, '#ffffff')).setOrigin(.5).setStroke('#2a1a4a', 8).setDepth(6).setVisible(false));
+    this.rul = s.add.text(60, 130, '玩法：交换相邻的两块，横着或竖着连成 3 个一样的就消掉，上面的会掉下来补上。上方写着这关的目标和剩余步数，步数用完前完成目标就过关，剩下的步数换奖励分；一次消完又连着消，分数翻倍。', F(21, '#ffe7b0', { wordWrap: { width: 450, useAdvancedWrap: true }, lineSpacing: 6 })).setDepth(2);
+    this.leg = s.add.text(70, 330, '特殊块\n\n\n横条纹：消一整行\n\n\n竖条纹：消一整列\n\n\n金色发光：炸开周围 3×3\n\n\n彩虹球：和谁换，\n就消掉全场那一种\n\n四连出条纹 · L/T 形出炸弹\n五连出彩虹\n\n冰块：冻住的不能换、也不会掉，\n让它跟着连成一排\n或者被特殊块炸到，敲碎一层', F(22, '#e8e0ff', { lineSpacing: 4 })).setDepth(2);
     s.input.on('pointerdown', this.pd, this); s.input.on('pointerup', this.pu, this); this.start(0); }
   get L() { return M3_LV[this.lv]; }
+  pop(x: number, y: number, txt: string, col = '#ffffff', size = 40, life = .9) { const t = this.pops[this.popI++ % this.pops.length]; this.s.tweens.killTweensOf(t); t.setPosition(x, y).setText(txt).setColor(col).setFontSize(size).setAlpha(1).setScale(.4).setVisible(true);
+    this.s.tweens.add({ targets: t, scale: 1, duration: 160, ease: 'Back.Out' }); this.s.tweens.add({ targets: t, y: y - 70, alpha: 0, delay: life * 500, duration: life * 600, onComplete: () => t.setVisible(false) }); }
+  burst(x: number, y: number, c: number, n = 8, sp = 420) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = sp * (.4 + Math.random() * .8); this.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 200, t: .5 + Math.random() * .35, c, r: 5 + Math.random() * 7 }); } }
   rnd() { return Phaser.Math.Between(0, this.L.kinds - 1); }
   start(lv: number) { this.lv = lv; this.moves = this.L.moves; this.score = 0; this.got = []; this.b = []; this.ice = []; this.off = []; this.over = false; this.between = false; this.sel = null;
     for (let y = 0; y < this.N; y++) { this.b.push([]); this.ice.push([]); this.off.push([]); for (let x = 0; x < this.N; x++) { let k; do { k = this.rnd(); } while ((x > 1 && this.b[y][x - 1].k === k && this.b[y][x - 2].k === k) || (y > 1 && this.b[y - 1][x].k === k && this.b[y - 2][x].k === k)); this.b[y].push({ k, sp: 0 }); this.ice[y].push(this.L.ice ? +(this.L.ice[y][x] === '.' ? 0 : this.L.ice[y][x]) : 0); this.off[y].push([0, -700 - (this.N - y) * 40]); } }
@@ -168,8 +178,9 @@ class Match3 implements Mini {
     for (let y = 0; y < N; y++) { let x = 0; while (x < N) { const k = b[y][x].k; let e = x; while (e + 1 < N && k >= 0 && b[y][e + 1].k === k) e++; if (k >= 0 && e - x >= 2) R.push({ cells: Array.from({ length: e - x + 1 }, (_, i) => [x + i, y] as [number, number]), h: true }); x = e + 1; } }
     for (let x = 0; x < N; x++) { let y = 0; while (y < N) { const k = b[y][x].k; let e = y; while (e + 1 < N && k >= 0 && b[e + 1][x].k === k) e++; if (k >= 0 && e - y >= 2) R.push({ cells: Array.from({ length: e - y + 1 }, (_, i) => [x, y + i] as [number, number]), h: false }); y = e + 1; } }
     return R; }
-  hasMove(): number[] | null { const b = this.b; for (let y = 0; y < this.N; y++) for (let x = 0; x < this.N; x++) for (const [dx, dy] of [[1, 0], [0, 1]]) { const nx = x + dx, ny = y + dy; if (nx >= this.N || ny >= this.N) continue; if (b[y][x].sp === 4 || b[ny][nx].sp === 4) return [x, y, nx, ny]; [b[y][x], b[ny][nx]] = [b[ny][nx], b[y][x]]; const ok = this.runs().length > 0; [b[y][x], b[ny][nx]] = [b[ny][nx], b[y][x]]; if (ok) return [x, y, nx, ny]; } return null; }
+  hasMove(): number[] | null { const b = this.b; for (let y = 0; y < this.N; y++) for (let x = 0; x < this.N; x++) for (const [dx, dy] of [[1, 0], [0, 1]]) { const nx = x + dx, ny = y + dy; if (nx >= this.N || ny >= this.N || this.ice[y][x] > 0 || this.ice[ny][nx] > 0) continue; if (b[y][x].sp === 4 || b[ny][nx].sp === 4) return [x, y, nx, ny]; [b[y][x], b[ny][nx]] = [b[ny][nx], b[y][x]]; const ok = this.runs().length > 0; [b[y][x], b[ny][nx]] = [b[ny][nx], b[y][x]]; if (ok) return [x, y, nx, ny]; } return null; }
   swap(x1: number, y1: number, x2: number, y2: number) { if (this.over || this.busy > 0 || this.between) return; const b = this.b, A = b[y1][x1], B = b[y2][x2], bt = BT(); this.idle = 0; this.hintM = null;
+    if (this.ice[y1][x1] > 0 || this.ice[y2][x2] > 0) { const [fx, fy] = this.ice[y1][x1] > 0 ? [x1, y1] : [x2, y2]; this.off[fy][fx] = [8, 0]; bt.AU.sfx('hit', .3); this.pop(this.ox + fx * this.cs + this.cs / 2, this.oy + fy * this.cs + 20, '冻住了，不能动！', '#bfe8ff', 26, .6); return; }
     const anim = () => { this.off[y1][x1] = [(x2 - x1) * this.cs, (y2 - y1) * this.cs]; this.off[y2][x2] = [(x1 - x2) * this.cs, (y1 - y2) * this.cs]; };
     if (A.sp === 4 || B.sp === 4) { // rainbow: clears every tile of the other kind (two rainbows: the whole board)
       this.moves--; const other = A.sp === 4 ? B : A, kill = new Set<string>(); kill.add(x1 + ',' + y1); kill.add(x2 + ',' + y2);
@@ -193,12 +204,21 @@ class Match3 implements Mini {
     while (todo.length) { const key = todo.pop()!; if (done.has(key)) continue; done.add(key); const [x, y] = key.split(',').map(Number), c = b[y][x]; if (c.k < 0) continue;
       const add = (ax: number, ay: number) => { if (ax >= 0 && ay >= 0 && ax < this.N && ay < this.N) todo.push(ax + ',' + ay); };
       if (c.sp === 1) for (let i = 0; i < this.N; i++) add(i, y); if (c.sp === 2) for (let i = 0; i < this.N; i++) add(x, i); if (c.sp === 3) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) add(x + dx, y + dy);
-      if (c.sp) this.fx.push({ x, y, t: .45, c: 0xffffff, kind: c.sp }); }
-    for (const key of done) { const [x, y] = key.split(',').map(Number), c = b[y][x]; if (c.k < 0) continue; this.got[c.k] = (this.got[c.k] || 0) + 1; this.score += 20 * chain; if (this.ice[y][x] > 0) { this.ice[y][x]--; this.score += 40; } this.fx.push({ x, y, t: .3, c: 0xffffff, kind: 0 }); c.k = -1; c.sp = 0; }
-    for (const m of make || []) { b[m.y][m.x] = { k: m.k, sp: m.sp }; this.score += 60; }
+      if (c.sp) { this.fx.push({ x, y, t: .55, c: 0xffffff, kind: c.sp }); this.s.cameras.main.shake(140, c.sp === 3 ? .009 : .005); } }
+    const s0 = this.score; let sx = 0, sy = 0, sn = 0;
+    for (const key of done) { const [x, y] = key.split(',').map(Number), c = b[y][x]; if (c.k < 0) continue; this.got[c.k] = (this.got[c.k] || 0) + 1; this.score += 20 * chain; if (this.ice[y][x] > 0) { this.ice[y][x]--; this.score += 40; this.got[c.k]--; this.score -= 20 * chain; this.burst(this.ox + x * this.cs + this.cs / 2, this.oy + y * this.cs + this.cs / 2, 0xbfe8ff, 12, 360); this.fx.push({ x, y, t: .4, c: 0xbfe8ff, kind: 12 }); continue; }
+      const X = this.ox + x * this.cs + this.cs / 2, Y = this.oy + y * this.cs + this.cs / 2; this.fx.push({ x, y, t: .32, c: 0xffffff, kind: 10, k: c.k }); this.burst(X, Y, KCOL[c.k % KCOL.length], 7); sx += X; sy += Y; sn++; c.k = -1; c.sp = 0; }
+    for (const m of make || []) { b[m.y][m.x] = { k: m.k, sp: m.sp }; this.score += 60; this.fx.push({ x: m.x, y: m.y, t: .6, c: 0xffd47a, kind: 11 }); this.pop(this.ox + m.x * this.cs + this.cs / 2, this.oy + m.y * this.cs + 10, ['', '横条纹！', '竖条纹！', '炸弹！', '彩虹球！'][m.sp], '#ffd47a', 30); }
+    if (sn) this.pop(sx / sn, sy / sn, '+' + (this.score - s0), chain >= 2 ? '#ffd47a' : '#ffffff', 34 + Math.min(4, chain) * 4);
+    if (chain >= 2) { this.pop(W / 2, this.oy - 40, ['', '', '不错！', '很棒！', '太厉害了！', '无敌了！'][Math.min(5, chain)] + ' ×' + chain, '#ff9ad8', 52, 1.1); if (chain >= 3) this.s.cameras.main.shake(160, .006); }
     bt.AU.sfx('pickup', Math.min(1, .35 + chain * .12)); if (chain >= 3) bt.AU.sfx('perfect', .4);
     this.busy = .3; this.s.time.delayedCall(280, () => { this.fall(); this.s.time.delayedCall(260, () => this.resolve(chain + 1, null)); }); }
-  fall() { const b = this.b, N = this.N; for (let x = 0; x < N; x++) { let w = N - 1; for (let y = N - 1; y >= 0; y--) if (b[y][x].k >= 0) { if (w !== y) { b[w][x] = b[y][x]; b[y][x] = { k: -1, sp: 0 }; this.off[w][x] = [0, (y - w) * this.cs]; } w--; } for (let y = w; y >= 0; y--) { b[y][x] = { k: this.rnd(), sp: 0 }; this.off[y][x] = [0, -(w + 1) * this.cs - 40]; } } }
+  fall() { const b = this.b, N = this.N, cs = this.cs;
+    for (let x = 0; x < N; x++) { let bot = N - 1;
+      while (bot >= 0) { let top = bot; while (top >= 0 && !(this.ice[top][x] > 0 && b[top][x].k >= 0)) top--; // segment (top, bot] has no frozen tile
+        let w = bot; for (let y = bot; y > top; y--) if (b[y][x].k >= 0) { if (w !== y) { b[w][x] = b[y][x]; b[y][x] = { k: -1, sp: 0 }; this.off[w][x] = [0, (y - w) * cs]; } w--; }
+        for (let y = w; y > top; y--) { b[y][x] = { k: this.rnd(), sp: 0 }; this.off[y][x] = [0, -(w - top) * cs - 40]; }
+        bot = top - 1; } } }
   settle() { this.busy = 0; const bt = BT();
     if (this.won()) { const stars = 1 + (this.moves >= 3 ? 1 : 0) + (this.moves >= 7 ? 1 : 0); const bonus = this.moves * 150; this.score += bonus; this.total += this.score; this.between = true; this.over = this.lv >= M3_LV.length - 1;
       this.big.setText('第 ' + (this.lv + 1) + ' 关过了！ ' + '★'.repeat(stars) + '☆'.repeat(3 - stars) + '\n剩余 ' + this.moves + ' 步奖励 ' + bonus + ' 分\n' + (this.over ? '五关全部通过！' : '按 J / 点击 进入下一关')); bt.AU.sfx('perfect', .8);
@@ -213,21 +233,42 @@ class Match3 implements Mini {
       if (this.idle > 6 && !this.hintM && this.busy <= 0) this.hintM = this.hasMove(); }
     const g = this.g, cs = this.cs, tt = this.s.time.now / 1000; g.clear();
     g.fillStyle(0x16123a, 1).fillRoundedRect(this.ox - 16, this.oy - 16, this.N * cs + 32, this.N * cs + 32, 22);
-    for (let y = 0; y < this.N; y++) for (let x = 0; x < this.N; x++) { const X = this.ox + x * cs, Y = this.oy + y * cs; g.fillStyle((x + y) % 2 ? 0x2a2458 : 0x30296a, 1).fillRect(X, Y, cs, cs); const iv = this.ice[y][x]; if (iv) { g.fillStyle(0xbfe8ff, iv === 2 ? .55 : .3).fillRect(X + 3, Y + 3, cs - 6, cs - 6); g.lineStyle(2, 0xffffff, .6).lineBetween(X + 14, Y + 20, X + 34, Y + 12).lineBetween(X + cs - 30, Y + cs - 16, X + cs - 14, Y + cs - 28); if (iv === 2) g.lineStyle(3, 0xffffff, .8).strokeRect(X + 6, Y + 6, cs - 12, cs - 12); } }
+    for (let y = 0; y < this.N; y++) for (let x = 0; x < this.N; x++) { const X = this.ox + x * cs, Y = this.oy + y * cs; g.fillStyle((x + y) % 2 ? 0x1c1840 : 0x221d4c, 1).fillRect(X, Y, cs, cs); }
     for (let y = 0; y < this.N; y++) for (let x = 0; x < this.N; x++) { const c = this.b[y][x], o = this.off[y][x]; o[0] *= Math.pow(.0008, dt); o[1] *= Math.pow(.0008, dt); if (Math.abs(o[0]) < .5) o[0] = 0; if (Math.abs(o[1]) < .5) o[1] = 0; if (c.k < 0) continue;
       const X = this.ox + x * cs + cs / 2 + o[0], Y = this.oy + y * cs + cs / 2 + o[1], hint = this.hintM && ((this.hintM[0] === x && this.hintM[1] === y) || (this.hintM[2] === x && this.hintM[3] === y)), sc = hint ? 1 + .08 * Math.sin(tt * 8) : 1;
-      if (c.sp === 4) { for (let i = 0; i < 6; i++) { const a = tt * 2 + i * Math.PI / 3; g.fillStyle([0xff5a6a, 0xffd23a, 0x8affb0, 0x6ac8ff, 0xc8a0ff, 0xff9ad8][i], 1).fillCircle(X + Math.cos(a) * 18, Y + Math.sin(a) * 18, 12); } g.fillStyle(0xffffff, 1).fillCircle(X, Y, 10); continue; }
-      icon(g, c.k, X, Y, .9 * sc);
-      if (c.sp === 1 || c.sp === 2) { g.lineStyle(4, 0xffffff, .85); for (let i = -1; i <= 1; i++) { if (c.sp === 1) g.lineBetween(X - 40, Y + i * 14, X + 40, Y + i * 14); else g.lineBetween(X + i * 14, Y - 40, X + i * 14, Y + 40); } }
-      if (c.sp === 3) { g.lineStyle(5, 0xffd47a, .5 + .4 * Math.sin(tt * 6)).strokeCircle(X, Y, 44); } }
+      if (c.sp === 4) { this.special(g, 4, X, Y, tt, sc); continue; }
+      { const r = (cs - 14) / 2 * sc; g.fillStyle(0x000000, .3).fillRoundedRect(X - r, Y - r + 5, r * 2, r * 2, 18); g.fillStyle(TILE_BG[c.k % TILE_BG.length], 1).fillRoundedRect(X - r, Y - r, r * 2, r * 2, 18); g.fillStyle(0xffffff, .55).fillRoundedRect(X - r + 8, Y - r + 6, r * 2 - 16, 10, 5); } // a light candy tile behind each icon
+      icon(g, c.k, X, Y, .8 * sc);
+      this.special(g, c.sp, X, Y, tt);
+      { const iv = this.ice[y][x]; if (iv) { const r = cs / 2 - 4; g.fillStyle(0xcfefff, iv === 2 ? .72 : .5).fillRoundedRect(X - r, Y - r, r * 2, r * 2, 12); g.lineStyle(iv === 2 ? 6 : 4, 0xffffff, .9).strokeRoundedRect(X - r, Y - r, r * 2, r * 2, 12);
+          g.lineStyle(3, 0xffffff, .8).lineBetween(X - r + 12, Y - r + 26, X - r + 34, Y - r + 12).lineBetween(X + r - 30, Y + r - 14, X + r - 12, Y + r - 30); if (iv === 2) g.lineStyle(3, 0x9ad0f0, .9).lineBetween(X - 10, Y - r + 4, X + 6, Y).lineBetween(X + 6, Y, X - 4, Y + r - 6); } } }
     g.lineStyle(5, 0xffd47a, 1).strokeRoundedRect(this.ox + this.cx * cs + 3, this.oy + this.cy * cs + 3, cs - 6, cs - 6, 12); if (this.sel) g.lineStyle(4, 0xffffff, 1).strokeRoundedRect(this.ox + this.sel[0] * cs + 8, this.oy + this.sel[1] * cs + 8, cs - 16, cs - 16, 10);
-    this.fx = this.fx.filter(f => (f.t -= dt) > 0); for (const f of this.fx) { const X = this.ox + f.x * cs + cs / 2, Y = this.oy + f.y * cs + cs / 2; if (f.kind === 1) g.fillStyle(0xffffff, f.t * 2).fillRect(this.ox, Y - 10, this.N * cs, 20); else if (f.kind === 2) g.fillStyle(0xffffff, f.t * 2).fillRect(X - 10, this.oy, 20, this.N * cs); else if (f.kind === 3) g.fillStyle(0xffd47a, f.t * 2).fillCircle(X, Y, cs * 1.6 * (1 - f.t)); else g.fillStyle(0xffffff, f.t * 2.5).fillCircle(X, Y, 44 * (1.3 - f.t)); }
+    this.fx = this.fx.filter(f => (f.t -= dt) > 0); for (const f of this.fx) { const X = this.ox + f.x * cs + cs / 2, Y = this.oy + f.y * cs + cs / 2;
+      if (f.kind === 1) { const w = 60 * f.t / .55; g.fillStyle(0xffd47a, f.t).fillRect(this.ox, Y - w, this.N * cs, w * 2); g.fillStyle(0xffffff, f.t * 1.6).fillRect(this.ox, Y - w / 3, this.N * cs, w * 2 / 3); }
+      else if (f.kind === 2) { const w = 60 * f.t / .55; g.fillStyle(0xffd47a, f.t).fillRect(X - w, this.oy, w * 2, this.N * cs); g.fillStyle(0xffffff, f.t * 1.6).fillRect(X - w / 3, this.oy, w * 2 / 3, this.N * cs); }
+      else if (f.kind === 3) { const u = 1 - f.t / .55; g.fillStyle(0xffd47a, f.t).fillCircle(X, Y, cs * 1.7 * u); g.lineStyle(10 * f.t + 2, 0xffffff, f.t * 1.5).strokeCircle(X, Y, cs * 1.9 * u); }
+      else if (f.kind === 4) { const u = 1 - f.t / .55; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + u * 3; g.lineStyle(6, [0xff5a6a, 0xffd23a, 0x8affb0, 0x6ac8ff, 0xc8a0ff, 0xff9ad8][i % 6], f.t * 1.6).lineBetween(X, Y, X + Math.cos(a) * 900 * u, Y + Math.sin(a) * 900 * u); } }
+      else if (f.kind === 10) { const u = f.t / .32; g.fillStyle(0xffffff, u * .8).fillCircle(X, Y, 48 * (1.4 - u * .4)); if (f.k !== undefined && f.k >= 0) icon(g, f.k, X, Y, .8 * (.3 + u * .9)); }
+      else if (f.kind === 12) { const u = 1 - f.t / .4; g.lineStyle(4, 0xffffff, 1 - u); for (let i = 0; i < 6; i++) { const a = i * 1.05 + .3; g.lineBetween(X + Math.cos(a) * 10, Y + Math.sin(a) * 10, X + Math.cos(a) * (30 + u * 40), Y + Math.sin(a) * (30 + u * 40)); } }
+      else if (f.kind === 11) { const u = 1 - f.t / .6; g.lineStyle(6 * (1 - u) + 1, 0xffd47a, 1 - u).strokeCircle(X, Y, 40 + u * 60); } }
+    this.parts = this.parts.filter(p => (p.t -= dt) > 0); for (const p of this.parts) { p.vy += 1100 * dt; p.x += p.vx * dt; p.y += p.vy * dt; g.fillStyle(p.c, Math.min(1, p.t * 2.5)).fillCircle(p.x, p.y, p.r * Math.min(1, p.t * 2 + .3)); }
+    { const lx = 110; [1, 2, 3, 4].forEach((sp, i) => { const ly = 417 + i * 132; const r = 40; g.fillStyle(TILE_BG[0], 1).fillRoundedRect(lx - 40 - r, ly - r, r * 2, r * 2, 14); icon(g, 0, lx - 40, ly, .62); this.special(g, sp, lx - 40, ly, tt, .78); }); }
+    this.leg.setPosition(150, 352);
     // goals panel
     const L = this.L;
     const lines = [`第 ${this.lv + 1} / ${M3_LV.length} 关`, '剩 ' + this.moves + ' 步', ...(L.score ? [`分数 ${this.score} / ${L.score}`] : ['分数 ' + this.score])];
     this.t.setText('消消乐    ' + lines.join('    ') + '    总分 ' + (this.total + (this.between ? 0 : this.score)) + '\n' + ((L.collect || []).map(c => ICON_N[c.k] + ' ' + Math.min(c.n, this.got[c.k] || 0) + '/' + c.n).concat(L.ice ? ['冰块还剩 ' + this.iceLeft()] : []).join('    ') || '到目标分就过关'));
   }
-  destroy() { this.s.input.off('pointerdown', this.pd, this); this.s.input.off('pointerup', this.pu, this); this.g.destroy(); this.t.destroy(); this.big.destroy(); }
+  // what each special tile looks like: candy stripes with arrows, a glowing gold wrapper, a rainbow ball
+  special(g: Phaser.GameObjects.Graphics, sp: number, X: number, Y: number, tt: number, s = 1) {
+    if (sp === 1 || sp === 2) { const h = sp === 1; for (let i = -1; i <= 1; i += 2) { g.fillStyle(0xd8303a, .9); if (h) g.fillRect(X - 42 * s, Y + i * 22 * s - 4 * s, 84 * s, 8 * s); else g.fillRect(X + i * 22 * s - 4 * s, Y - 42 * s, 8 * s, 84 * s); }
+      g.fillStyle(0xd8303a, 1); const A = (ax: number, ay: number, dx: number, dy: number) => g.fillTriangle(ax + dx * 12 * s, ay + dy * 12 * s, ax - dy * 9 * s, ay + dx * 9 * s, ax + dy * 9 * s, ay - dx * 9 * s);
+      const w = 4 * Math.sin(tt * 6) * s; if (h) { A(X - 44 * s - w, Y, -1, 0); A(X + 44 * s + w, Y, 1, 0); } else { A(X, Y - 44 * s - w, 0, -1); A(X, Y + 44 * s + w, 0, 1); } }
+    if (sp === 3) { const p = .5 + .5 * Math.sin(tt * 6); g.lineStyle(8 * s, 0xffc83a, .5 + .5 * p).strokeRoundedRect(X - 46 * s, Y - 46 * s, 92 * s, 92 * s, 18 * s); g.lineStyle(14 * s, 0xffc83a, .15 + .2 * p).strokeRoundedRect(X - 52 * s, Y - 52 * s, 104 * s, 104 * s, 22 * s);
+      for (let i = 0; i < 4; i++) { const a = tt * 2 + i * Math.PI / 2; g.fillStyle(0xfff2a0, 1).fillCircle(X + Math.cos(a) * 50 * s, Y + Math.sin(a) * 50 * s, 5 * s); } }
+    if (sp === 4) { g.fillStyle(0x2a1a4a, 1).fillCircle(X, Y, 38 * s); for (let i = 0; i < 6; i++) { const a = tt * 2 + i * Math.PI / 3; g.fillStyle([0xff5a6a, 0xffd23a, 0x8affb0, 0x6ac8ff, 0xc8a0ff, 0xff9ad8][i], 1).fillCircle(X + Math.cos(a) * 20 * s, Y + Math.sin(a) * 20 * s, 12 * s); } g.fillStyle(0xffffff, 1).fillCircle(X, Y, 10 * s); }
+  }
+  destroy() { this.s.input.off('pointerdown', this.pd, this); this.s.input.off('pointerup', this.pu, this); this.g.destroy(); this.t.destroy(); this.big.destroy(); this.pops.forEach(p => p.destroy()); this.leg.destroy(); this.rul.destroy(); }
 }
 
 // ---------- 贪吃蛇 ----------
