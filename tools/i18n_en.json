@@ -4364,5 +4364,7 @@
 "砰！ +1": "Bam! +1",
 "被撞了！": "Got hit!",
 "    连吃 ×": "    streak ×",
-"贪吃蛇    长度 {0}    分数 {1}{2}    {3}\\n🍪+50  ❄️变慢  ⭐穿墙穿身  🧲吸可可  🔔双倍  ✂️剪尾  · 每 5 节冒个雪人": "Snake    length {0}    score {1}{2}    {3}\\n🍪+50  ❄️slow  ⭐pass-through  🧲pull cocoa  🔔double  ✂️trim  · snowman every 5"
+"贪吃蛇    长度 {0}    分数 {1}{2}    {3}\\n🍪+50  ❄️变慢  ⭐穿墙穿身  🧲吸可可  🔔双倍  ✂️剪尾  · 每 5 节冒个雪人": "Snake    length {0}    score {1}{2}    {3}\\n🍪+50  ❄️slow  ⭐pass-through  🧲pull cocoa  🔔double  ✂️trim  · snowman every 5",
+"浅蓝色的方块是冰块，和墙一样走不过去：用炸弹炸开，或者按 E 让 Dream 融掉你身边一圈的冰块（要等一会儿才能再用）。": "The light-blue blocks are ice blocks — like walls, you can't walk through them: blast them with a bomb, or press E and Dream melts the ice around you (it needs a while to recharge).",
+"这是冰块，走不过去——放个雪球炸弹炸开它，或者按 E 让我融掉。": "That's an ice block, you can't walk through — drop a snowball bomb to break it, or press E and I'll melt it."
 }
