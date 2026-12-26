@@ -11,6 +11,7 @@ const STAGES = [
   { name: '第 1 段 · Deansgate 下坡', len: 7000, amp: 90, freq: 1, ice: false, tip: '按住 → 往前推，上坡要一直按着；← 是刹车。慢慢来，第一段很平缓。' },
   { name: '第 2 段 · 城堡区雪丘', len: 9500, amp: 170, freq: 1.3, ice: false, tip: '坡变陡了，冲得快会飞起来。在空中用 ←→ 把雪橇摆平，落地要和坡面差不多平行，不然会翻。' },
   { name: '第 3 段 · 运河边的冰坡', len: 11000, amp: 220, freq: 1.5, ice: true, tip: '冰坡很滑，上坡更难、下坡更快。体温不够了就去撞路上的热可可。' },
+  { name: '第 4 段 · 城堡区陡坡', len: 12500, amp: 260, freq: 1.75, ice: true, tip: '最陡的一段：又冰又陡，飞得更高。空中摆平再落地，能空翻就空翻。' },
 ];
 interface Pick { x: number; k: 'cocoa' | 'flake'; y: number; got?: boolean }
 
@@ -36,14 +37,14 @@ export class HillSled extends Phaser.Scene {
     const bt = BT(), tok = this.tok; const s0 = bt.sub ? (bt.sub.get('hillSt') | 0) : 0;
     if (bt.sub && bt.sub.get('iceLv') !== undefined) { this.scene.start('IceMaze', { fromHill: true }); return; }
     await bt.fade(0, .6); if (!bt.alive(tok)) return;
-    if (s0 > 0) { this.legend(); this.loadSt(Math.min(2, s0)); bt.bark('从' + STAGES[this.st].name + '接着滑！'); return; }
+    if (s0 > 0) { this.legend(); this.loadSt(Math.min(STAGES.length - 1, s0)); bt.bark('从' + STAGES[this.st].name + '接着滑！'); return; }
     await bt.card('CHAPTER 03', '雪坡越野', 'Down the Snowy Hills', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|Deansgate 的尽头，积雪已经堆到了二楼窗台，整条街变成了一道一道的雪坡。路边的热汤摊没人看着，炉子冻得点不着火。', 'yao|我来。', '|Dream 拢起双手凑到炉口。她的手心里亮起一小团橘色的火——炉子「噗」地一声着了。', 'me|……你刚才是怎么做到的？', 'yao|我外婆说，心里有火的人不会被冻住。', 'yao|……别问。我自己也不知道。今晚之前它从来没这样过。', 'yao|既然炉子着了——做碗汤再走。酸甜苦辣都要有，不放香菜。']); if (!bt.alive(tok)) return;
     bt.addClue('fire');
     await bt.say(['|你们用摊子上剩下的东西煮了一锅汤：辣椒是她倒的，糖是你加的，醋是不小心碰翻的。']); if (!bt.alive(tok)) return;
     bt.addMem('soup');
     await bt.say(['yao|酸是我想家，甜是今晚，苦是赶不上车，辣是——我就是爱吃辣。', 'yao|好了，吃饱了。……那边停着一架雪橇！', 'me|这东西有刹车吗？', 'yao|有啊——你的脚。坐稳了！']); if (!bt.alive(tok)) return;
-    await ruleCard('hill', ['横着看的雪坡越野，一共 3 段。滑到每段的终点旗就过。', '按住 → 往前推（上坡一定要按住），← 刹车。', '冲得快会飞起来：空中用 ←→ 把雪橇摆平，落地时和坡面差不多平行就没事，歪太多会翻车，从检查点重来。', '空翻：在空中按住 ← 或 → 不放，雪橇会一直转；转满一圈、落地时摆平，就算一个空翻——加分、加速、体温回升。转两圈分数更高，但落地歪了一样会翻车。', '体温会一直往下掉，撞到路上的热可可能补满。雪花顺路捡。']); if (!bt.alive(tok)) return;
+    await ruleCard('hill', ['横着看的雪坡越野，一共 4 段。滑到每段的终点旗就过。', '按住 → 往前推（上坡一定要按住），← 刹车。', '冲得快会飞起来：空中用 ←→ 把雪橇摆平，落地时和坡面差不多平行就没事，歪太多会翻车，从检查点重来。', '空翻：在空中按住 ← 或 → 不放，雪橇会一直转；转满一圈、落地时摆平，就算一个空翻——加分、加速、体温回升。转两圈分数更高，但落地歪了一样会翻车。', '体温会一直往下掉，撞到路上的热可可能补满。雪花顺路捡。']); if (!bt.alive(tok)) return;
     this.legend(); this.loadSt(0);
   }
   // the hills: a few sines, gentle at the start of every stage, flat at the finish
@@ -51,7 +52,7 @@ export class HillSled extends Phaser.Scene {
     const y = Math.sin(x * .0021 * S.freq + k) * S.amp + Math.sin(x * .0047 * S.freq + k * 2) * S.amp * .45 + Math.sin(x * .0009 + k * 3) * S.amp * .8 - x * .02; return GROUND - y * ramp * end - (x * .02) * (1 - ramp * end); }
   slope(x: number) { return Math.atan2(this.h(x + 6) - this.h(x - 6), 12); }
   loadSt(n: number, fromCp = false) {
-    const bt = BT(); this.st = n; if (bt.sub) bt.sub.set('hillSt', n); this.seed = [.6, 2.1, 4.3][n]; const S = STAGES[n];
+    const bt = BT(); this.st = n; if (bt.sub) bt.sub.set('hillSt', n); this.seed = [.6, 2.1, 4.3, 5.7][n]; const S = STAGES[n];
     if (!fromCp) { this.cp = 0; this.picks = []; for (let x = 900; x < S.len - 500; x += 260) { if ((x / 260 | 0) % 11 === 5) this.picks.push({ x, k: 'cocoa', y: 0 }); else if ((x / 260 | 0) % 3 === 0) this.picks.push({ x, k: 'flake', y: 0 }); } }
     this.checks = [S.len * .35, S.len * .7];
     const x0 = this.cp ? this.checks[this.cp - 1] : 200; Object.assign(this.s, { x: x0, y: this.h(x0) - 4, vx: 0, vy: 0, ang: this.slope(x0), av: 0, ground: true, speed: 60 }); this.warm = Math.max(this.warm, 70);
@@ -91,7 +92,7 @@ export class HillSled extends Phaser.Scene {
     await bt.say(['|' + why, 'yao|没事，从检查点再来！在空中按 ←→ 摆平。']); if (!bt.alive(tok)) return; await bt.fade(1, .2); if (!bt.alive(tok)) return; this.loadSt(this.st, true); await bt.fade(0, .2); }
   async stageDone() { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('perfect', .6); this.pop(STAGES[this.st].name + ' 完成！', '#9affb0');
     await new Promise(r => this.time.delayedCall(1300, r)); if (!bt.alive(tok)) return;
-    if (this.st < 2) { await bt.fade(1, .3); if (!bt.alive(tok)) return; this.loadSt(this.st + 1); await bt.fade(0, .3); return; }
+    if (this.st < STAGES.length - 1) { await bt.fade(1, .3); if (!bt.alive(tok)) return; this.loadSt(this.st + 1); await bt.fade(0, .3); return; }
     bt.coins(15 + this.flakes + Math.round(this.trickPts / 50)); if (this.flips === 0) bt.addAch('nocrash');
     await bt.say(['|雪橇冲下最后一道冰坡，一路滑到了运河边。', 'yao|呼……我们刚才……飞起来了好几次吧？', 'yao|雪花捡了 ' + this.flakes + ' 片，漂亮落地 ' + this.perfect + ' 次。', '|可前面的路被雪埋了，只能横穿 Castlefield 那片冻住的运河湖。']); if (!bt.alive(tok)) return;
     await bt.fade(1, .4); if (!bt.alive(tok)) return; if (bt.sub) bt.sub.set('iceLv', 0); this.scene.start('IceMaze', { fromHill: true }); }

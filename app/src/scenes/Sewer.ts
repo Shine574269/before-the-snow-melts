@@ -13,11 +13,12 @@ interface Ent { x: number; y: number; vx: number; vy: number; w: number; h: numb
 const LEVELS = [
   { name: '7-1 · 下水道入口', ice: false, tip: '踩到雪团怪的头上就能踩扁它；从侧面碰到会受伤。头顶有「?」的方块，从下面顶它！' },
   { name: '7-2 · 结冰的暗河', ice: true, tip: '这一关地面结冰，停下来会滑一段——提前松手。拿到火苗以后按 J 扔火球。' },
-  { name: '7-3 · 钟楼地基', ice: false, tip: '最后一关：管道里会喷蒸汽（白色的柱子），等它停了再过。终点就是市政厅的地基。' },
+  { name: '7-3 · 蒸汽管道', ice: false, tip: '管道里会喷蒸汽（白色的柱子），等它停了再过。' },
+  { name: '7-4 · 钟楼地基', ice: true, tip: '最后一关：地面结冰又有蒸汽，提前松手、看准再跳。终点就是市政厅的地基。' },
 ];
 // level maps are generated from a short recipe so every jump is known to be possible (max gap 3 tiles, max step 3 tiles)
 function buildLevel(n: number): { map: Tile[][]; blobs: [number, number][]; vents: number[]; len: number; checks: number[] } {
-  const W = [150, 170, 190][n], map: Tile[][] = []; for (let r = 0; r < ROWS; r++) { map.push(new Array(W).fill('')); }
+  const W = [150, 170, 190, 210][n], map: Tile[][] = []; for (let r = 0; r < ROWS; r++) { map.push(new Array(W).fill('')); }
   const ground = (c0: number, c1: number) => { for (let c = c0; c < c1; c++) { map[13][c] = '#'; map[14][c] = '#'; } };
   const blobs: [number, number][] = [], vents: number[] = [], checks: number[] = [];
   const R = new Phaser.Math.RandomDataGenerator(['sewer' + n]);
@@ -33,7 +34,7 @@ function buildLevel(n: number): { map: Tile[][]; blobs: [number, number][]; vent
   let c = 66; checks.push(c);
   while (c < W - 26) {
     const k = R.between(0, 5);
-    if (k === 0) { pipe(c + 2, R.between(2, 3)); blobs.push([c + 6, 12]); if (n === 2 && R.frac() < .6) vents.push(c + 2); c += 10; }
+    if (k === 0) { pipe(c + 2, R.between(2, 3)); blobs.push([c + 6, 12]); if (n >= 2 && R.frac() < .6) vents.push(c + 2); c += 10; }
     else if (k === 1) { gap(c + 2, R.between(2, 3)); c += 8; }
     else if (k === 2) { row(c + 1, 9, R.pick(['B?B', '?B?B', 'BB?BB', 'B' + R.pick(['M', 'F']) + 'B'])); blobs.push([c + 3, 12], [c + 5, 12]); c += 9; }
     else if (k === 3) { stairs(c + 1, 3); gap(c + 4, 2); stairs(c + 6, 3, true); c += 11; }
@@ -73,7 +74,7 @@ export class Sewer extends Phaser.Scene {
     if (s0 > 0) { this.legend(); this.loadLv(Math.min(2, s0)); bt.bark('从 ' + LEVELS[this.lv].name + ' 接着来！'); return; }
     await bt.card('CHAPTER 07', '地下管道', 'Down the Frozen Pipes', 2.8); if (!bt.alive(tok)) return;
     await bt.say(['|钟楼的正门被冰封死了。Dream 在路边掀开一块铸铁井盖。', 'yao|维多利亚时代的下水道，一直通到市政厅底下。', 'yao|走管道，从地基里钻进去。', 'me|……我们为什么总是在钻洞。', 'yao|因为正门都被冻住了呀。', '|Dream 刚迈下梯子，脚下一滑，「嘶」了一声。', 'yao|……脚踝扭了一下。没事，能走。', 'me|上来。我背你。', 'yao|……就这一段啊。不许说我重。', '|她趴到你背上，两只手搭在你肩膀前面。']); if (!bt.alive(tok)) return;
-    await ruleCard('sewer', ['横版闯关，一共 3 小关，走到每一关尽头的红围巾旗杆就过关。', '← → 跑，空格（或 ↑）跳：按得越久跳得越高。', '从上面踩雪团怪就能踩扁它；侧面碰到会受伤。掉进坑里会从检查点重来。', '从下面顶「?」方块：会掉雪花、Dream 的手套（变大，多挨一下）或她的火苗（按 J 扔火球）。']); if (!bt.alive(tok)) return;
+    await ruleCard('sewer', ['横版闯关，一共 4 小关，走到每一关尽头的红围巾旗杆就过关。', '← → 跑，空格（或 ↑）跳：按得越久跳得越高。', '从上面踩雪团怪就能踩扁它；侧面碰到会受伤。掉进坑里会从检查点重来。', '从下面顶「?」方块：会掉雪花、Dream 的手套（变大，多挨一下）或她的火苗（按 J 扔火球）。']); if (!bt.alive(tok)) return;
     this.legend(); this.loadLv(0);
   }
   loadLv(n: number, fromCp = false) {
@@ -155,8 +156,8 @@ export class Sewer extends Phaser.Scene {
     await bt.say(['|' + why, 'yao|没事，从检查点再来！']); if (!bt.alive(tok)) return; this.p.big = false; this.p.fire = false; await bt.fade(1, .2); if (!bt.alive(tok)) return; this.cameras.main.scrollX = Math.max(0, (this.cp ? this.checks[this.cp - 1] * T : 0) - 600); this.loadLv(this.lv, true); await bt.fade(0, .2); }
   async levelDone() { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('perfect', .6); this.pop(LEVELS[this.lv].name + ' 过关！', '#9affb0');
     await new Promise(r => this.time.delayedCall(1200, r)); if (!bt.alive(tok)) return;
-    if (this.lv === 0) { await bt.say(['|管道尽头是一条结了半边冰的地下河，水面上漂着一排装礼物的木箱。', 'yao|跳过去。一个一个踩着箱子跳——我在你背上，别晃。', '|（跳一跳：按住 J / 空格 / 鼠标蓄力，松开起跳，落在下一个箱子上；落在正中间加分。跳完 3 关就到对岸。）']); if (!bt.alive(tok)) return; await requireMini(this, 'hop', 3); if (!bt.alive(tok)) return; await bt.say(['yao|……到岸了。你刚才那一下差点把我甩进河里。', 'me|是你在背上乱动。']); if (!bt.alive(tok)) return; }
-    if (this.lv < 2) { await bt.fade(1, .3); if (!bt.alive(tok)) return; this.cameras.main.scrollX = 0; this.loadLv(this.lv + 1); await bt.fade(0, .3); return; }
+    if (this.lv === 0) { await bt.say(['|管道尽头是一条结了半边冰的地下河，水面上漂着一排装礼物的木箱。', 'yao|跳过去。一个一个踩着箱子跳——我在你背上，别晃。', '|（跳一跳：按住 J / 空格 / 鼠标蓄力，松开起跳，落在下一个箱子上；落在正中间加分。跳完 6 关就到对岸。）']); if (!bt.alive(tok)) return; await requireMini(this, 'hop'); if (!bt.alive(tok)) return; await bt.say(['yao|……到岸了。你刚才那一下差点把我甩进河里。', 'me|是你在背上乱动。']); if (!bt.alive(tok)) return; }
+    if (this.lv < LEVELS.length - 1) { await bt.fade(1, .3); if (!bt.alive(tok)) return; this.cameras.main.scrollX = 0; this.loadLv(this.lv + 1); await bt.fade(0, .3); return; }
     this.finish(); }
   async finish() {
     const bt = BT(), tok = this.tok; this.ended = true; bt.bond(3); bt.coins(20 + this.flakes); if (this.deaths === 0) bt.addAch('ss');

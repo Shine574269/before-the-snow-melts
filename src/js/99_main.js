@@ -19,9 +19,9 @@ const RUN_LIMIT=7200;let rcT=0;
 function runTimed(){return !!(G.run&&G.run.full&&!(typeof MODE!=='undefined'&&MODE))}
 function runLeft(){return Math.max(0,RUN_LIMIT-((G.run&&G.run.play)||0))}
 function fmtLeft(s){s=Math.ceil(s);return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-function runClockUI(){{const k2=$('#keyhint2');if(k2){k2.hidden=!(S&&S.isCh&&!PAUSED);document.body.classList.toggle('inch',!!(S&&S.isCh));if(!k2.childElementCount)keySlots($('#keyhint').innerHTML)}}const el=$('#runClock');if(!el)return;const on=S&&S.isCh&&runTimed()&&G.last<9;el.hidden=!on;if(!on)return;const l=runLeft();el.textContent=(PAUSED?'已暂停 · ':'剩余 ')+fmtLeft(l);el.classList.toggle('low',l<600&&!PAUSED)}
+function runClockUI(){{const k2=$('#keyhint2');if(k2){k2.hidden=!(S&&S.isCh&&!PAUSED);document.body.classList.toggle('inch',!!(S&&S.isCh));if(!k2.childElementCount)keySlots($('#keyhint').innerHTML)}}const el=$('#runClock');if(!el)return;const on=S&&S.isCh&&runTimed()&&G.last<9;el.hidden=!on;if(!on)return;el.textContent=(PAUSED?'已暂停 · ':'用时 ')+fmtLeft((G.run&&G.run.play)||0);el.classList.remove('low')}
 setInterval(runClockUI,500);
-function runLimit(){if(!runTimed()||G.run.timeout||G.last>=9)return;const l=runLeft();if(l>600)G.run.warn10=false;if(l<=600&&!G.run.warn10){G.run.warn10=true;UI.toast&&UI.toast('还剩 10 分钟','时间到了会直接进入结局')}
+function runLimit(){return; /* no time limit any more */ if(!runTimed()||G.run.timeout||G.last>=9)return;const l=runLeft();if(l>600)G.run.warn10=false;if(l<=600&&!G.run.warn10){G.run.warn10=true;UI.toast&&UI.toast('还剩 10 分钟','时间到了会直接进入结局')}
  if(l<=0){G.run.timeout=true;save();(async()=>{const tok=sceneTok;await fade(1,.8);if(!alive(tok))return;G.unlocked=9;G.last=9;save();startCh(9)})()}}
 function startCh(n){chapterCheckpoint(n);jrBegin(n);AU.init();AU.useCustom('c'+n);$('#fade').style.transition='none';$('#fade').style.opacity=1;$('#menu').hidden=true;G.last=n;save();go(CHS[n]);S.isCh=true;$('#pauseBtn').hidden=false}
 window.__go=startCh;window.__dbg={get S(){return S},HB,AU,G,UI};
