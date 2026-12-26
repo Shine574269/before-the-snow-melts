@@ -155,7 +155,8 @@ export class Lab extends Phaser.Scene {
   async leave() {
     const bt = BT(), tok = this.tok, ok = () => bt.alive(tok); this.leaving = true;
     const extra = ['bot', 'quiz'].filter(k => k === 'quiz' ? this.quizBest > 0 : this.done[k]).length;
-    await bt.say(['|你把机械臂回到零位，关掉显示器，按下了实验室的总电源。', ...(extra >= 2 ? ['|今晚做的事比 coursework 多得多。不过，挺开心的。'] : []), '|管理员在门口晃了晃钥匙：「23:38，快跑。」', 'me|谢谢！圣诞快乐！']); if (!ok()) return;
+    await bt.say(['|你把机械臂回到零位，关掉显示器，按下了实验室的总电源。', ...(extra >= 2 ? ['|今晚做的事比 coursework 多得多。不过，挺开心的。'] : []), `|管理员在门口晃了晃钥匙：「23:${String(this.minute).padStart(2, '0')} 了，快跑。」`, 'me|谢谢！圣诞快乐！']); if (!ok()) return;
+    bt.G.arrive = 23 * 60 + this.minute + 12; bt.save && bt.save(); // the walk through the snow takes about twelve minutes
     bt.AU.sfx('door'); await bt.fade(1, .8); if (!ok()) return;
     await bt.say(['|你冲出工程楼。Oxford Road 上的雪已经没过了鞋面。', '|站台就在前面——']); if (!ok()) return;
     bt.nextCh(1);
@@ -284,9 +285,11 @@ class PidGame implements Mini {
 type BLv = { name: string; m: string[]; max: number; pmax?: number; par: number; tip: string };
 const BLVS: BLv[] = [
   { name: '热身', m: ['.......', '.......', 'S..g..D', '.......', '.......'], max: 8, par: 6, tip: '↑ 前进 · ← → 原地转向。把礼物捡上，停在充电桩上。' },
-  { name: '绕路', m: ['..g....', '.#.#...', 'S..#.D.', '.#...#.', '.......'], max: 16, par: 13, tip: '礼物不在最短的路上——想清楚绕哪边。' },
+  { name: '绕路', m: ['..g....', '.#.#...', 'S..#.D.', '.#...#.', '.......'], max: 12, par: 12, tip: '礼物不在最短的路上，主程序也刚好只够——一步都不能浪费。' },
   { name: '函数 P', m: ['.....D.', '...g.#.', '....#..', '..g#...', 'S.#....'], max: 5, pmax: 4, par: 9, tip: '主程序只有 5 格！把重复的动作写进 P（按 C 切换到 P 那一行），主程序里按 F 调用它。' },
-  { name: '冰面', m: ['S~~~~..', '#####.#', 'g~~~~..', '#####.#', '......D'], max: 16, pmax: 4, par: 12, tip: '冰面（浅蓝）上会一直滑，直到前面被挡住。滑过去，再滑回来。' },
+  { name: '冰面', m: ['S~~~~..', '#####.#', 'g~~~~..', '#####.#', '......D'], max: 8, pmax: 3, par: 11, tip: '冰面（浅蓝）上会一直滑，直到前面被挡住。滑过去，再滑回来。主程序只有 8 格。' },
+  { name: '冰之螺旋', m: ['S~~~~~g', '.~~~~.~', '~.~~D~~', '~.~~~.~', 'g~~~~~.'], max: 9, pmax: 2, par: 11, tip: '主程序 9 格，P 只有 2 格。冰面会一路滑到拐角——每个拐角做的事都一样。' },
+  { name: '终极快递', m: ['D.#.~~g', '.~....~', '#.~...~', 'g~g#~##', 'S#...~.'], max: 9, pmax: 4, par: 13, tip: '三份礼物，主程序 9 格，P 4 格。先找出路线里反复出现的那一段，再写进 P。' },
 ];
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 class BotGame implements Mini {
@@ -295,7 +298,7 @@ class BotGame implements Mini {
   constructor(sc: Lab) { this.sc = sc; this.P = new Panel(sc, 'TurtleBot · 圣诞快递（Path Planning · Week 11）', '↑ 前进 · ← → 转向 · ↓ 删除 · F 调用 P · C 切换行 · J / 空格 运行 · E 离开');
     this.title = this.P.text(1180, 186, '', 30, '#ffe7b0'); this.info = this.P.text(1180, 236, '', 24, '#dfe8ff', { lineSpacing: 10 });
     BT().touchLabels && BT().touchLabels({ jump: '运行', act: '离开', dash: '删除', throw: '调用 P', tactic: '切换行', shoot: null, finisher: null, swap: null, swappos: null });
-    this.stars = (this.sc as any).botStars || BLVS.map(() => 0); this.lv = Math.min(BLVS.length - 1, (BT().sub && BT().sub.get('botLv')) | 0); this.load(); }
+    { const sv = (this.sc as any).botStars || []; this.stars = BLVS.map((_, i) => sv[i] | 0); } this.lv = Math.min(BLVS.length - 1, (BT().sub && BT().sub.get('botLv')) | 0); this.load(); }
   get L() { return BLVS[this.lv]; }
   cell(x: number, y: number) { const m = this.L.m; return y < 0 || y >= m.length || x < 0 || x >= m[0].length ? '#' : m[y][x]; }
   load() { const m = this.L.m; for (let y = 0; y < m.length; y++) for (let x = 0; x < m[y].length; x++) if (m[y][x] === 'S') Object.assign(this.bot, { x, y, d: 0, ax: x, ay: y, ad: 0 }); this.ri = -1; this.got.clear(); this.trail = []; this.say(); }
