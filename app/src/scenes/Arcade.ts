@@ -129,7 +129,7 @@ class Link implements Mini {
     if (rule === 'mid') { const mx = this.ox + this.C * cs / 2, y0 = this.oy - 50; g.fillTriangle(mx - 10, y0, mx - 40, y0 - 18, mx - 40, y0 + 18).fillTriangle(mx + 10, y0, mx + 40, y0 - 18, mx + 40, y0 + 18); }
     for (let y = 0; y < this.R; y++) for (let x = 0; x < this.C; x++) { const o = this.off[y][x]; o[0] *= Math.pow(.0005, dt); o[1] *= Math.pow(.0005, dt); if (Math.abs(o[0]) < .5) o[0] = 0; if (Math.abs(o[1]) < .5) o[1] = 0;
       const v = this.b[y][x], X = this.ox + x * cs + o[0], Y = this.oy + y * cs + o[1]; if (v < 0) continue; const on = this.pick && this.pick[0] === x && this.pick[1] === y, bob = on ? Math.sin(tt * 10) * 3 : 0;
-      g.fillStyle(0x000000, .25).fillRoundedRect(X + 9, Y + 11, cs - 14, cs - 14, 14); g.fillStyle(on ? 0x4a3a8a : 0x2a2458, 1).fillRoundedRect(X + 5, Y + 5 + bob, cs - 10, cs - 10, 14); g.fillStyle(0xffffff, .06).fillRoundedRect(X + 5, Y + 5 + bob, cs - 10, 24, 12); icon(g, v, X + cs / 2, Y + cs / 2 + bob, .95); }
+      g.fillStyle(0x000000, .35).fillRoundedRect(X + 9, Y + 12, cs - 14, cs - 14, 14); g.fillStyle(TILE_BG[v % TILE_BG.length], 1).fillRoundedRect(X + 5, Y + 5 + bob, cs - 10, cs - 10, 14); g.fillStyle(0xffffff, .6).fillRoundedRect(X + 13, Y + 11 + bob, cs - 26, 10, 5); if (on) g.lineStyle(6, 0xffd47a, 1).strokeRoundedRect(X + 3, Y + 3 + bob, cs - 6, cs - 6, 16); icon(g, v, X + cs / 2, Y + cs / 2 + bob, .85); } // light candy tiles so the icons stand off the dark board
     g.lineStyle(5, 0xffd47a, 1).strokeRoundedRect(this.ox + this.cx * cs + 3, this.oy + this.cy * cs + 3, cs - 6, cs - 6, 14);
     if (this.path && this.pathT > 0) { g.lineStyle(6, 0xffffff, this.pathT / .3); g.beginPath(); this.path.forEach(([x, y], i) => { const X = this.ox + x * cs + cs / 2, Y = this.oy + y * cs + cs / 2; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.strokePath(); }
     this.t.setText(`连连看 · ${LINK_RULES[this.lv][0]}    剩 ${this.left} 个    时间 ${Math.max(0, Math.ceil(this.time))}    分数 ${this.score}`); }
@@ -148,7 +148,7 @@ const M3_LV: M3Lv[] = [
   { moves: 22, kinds: 7, score: 8500, collect: [{ k: 3, n: 26 }], ice: ['11111111', '1......1', '1.2222.1', '1.2..2.1', '1.2..2.1', '1.2222.1', '1......1', '11111111'] },
 ];
 const KCOL = [0x2f9a44, 0xf2b81c, 0xe0403a, 0xe0a020, 0xe8507a, 0x3a9ae8, 0x8a5ad8, 0xf07a2a]; // vivid colour per tile kind, for bursts
-const TILE_BG = [0xd8f2dc, 0xfff2c4, 0xffd9dc, 0xffe9bf, 0xffdbe8, 0xdcefff, 0xeadcff, 0xffe2cc]; // pastel backing per tile kind
+const TILE_BG = [0xd8f2dc, 0xfff2c4, 0xffd9dc, 0xffe9bf, 0xffdbe8, 0x5a8ad8, 0xeadcff, 0xffe2cc]; // pastel backing per tile kind
 class Match3 implements Mini {
   s: Arcade; done: any; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; big: Phaser.GameObjects.Text; N = 8; cs = 104; ox = 0; oy = 190;
   b: { k: number; sp: number }[][] = []; ice: number[][] = []; off: number[][][] = []; cx = 3; cy = 3; sel: [number, number] | null = null; lv = 0; moves = 0; score = 0; total = 0; got: number[] = []; busy = 0; over = false; idle = 0; hintM: number[] | null = null; fx: { x: number; y: number; t: number; c: number; kind: number; k?: number }[] = []; between = false; dn: [number, number] | null = null;
