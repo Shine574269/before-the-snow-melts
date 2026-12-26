@@ -3,16 +3,20 @@
 // GET ?a=submit&id&name&diff&score&mins&mem&fails -> keeps each player's best score per difficulty
 // GET ?a=homes                     -> {ok, homes:[{id,name,city,lat,lon,msg,wish,tree,at}]}   (second sheet "homes")
 // GET ?a=home&id&name&city&lat&lon&msg&wish&tree -> saves this player's home pin and wish, one row per player
+// GET ?a=load&key                  -> {ok, g, at}   a player's saved progress (third sheet "saves")
+// POST {a:'save', key, ch, g}      -> stores it. key is a hash of name + gender + major made in the game;
+//                                     the progress JSON has the name, gender and major taken out before it is sent
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.a === 'home' || p.a === 'homes') return homes(p);
+  if (p.a === 'load') return loadSave(p);
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
   if (sh.getLastRow() === 0) sh.appendRow(['id', 'name', 'diff', 'score', 'mins', 'mem', 'fails', 'at']);
   if (p.a === 'submit') {
     var lock = LockService.getScriptLock(); lock.waitLock(10000);
     try {
       var id = String(p.id || '').slice(0, 40), diff = ['story', 'normal', 'hard'].indexOf(p.diff) >= 0 ? p.diff : 'normal';
-      var name = String(p.name || '').replace(/[<>]/g, '').slice(0, 12) || '?';
+      var name = String(p.name || '').replace(/[<>]/g, '').slice(0, 20) || '?';
       var score = Math.max(0, Math.min(99999, Math.floor(+p.score || 0)));
       var row = [id, name, diff, score, Math.floor(+p.mins || 0), Math.floor(+p.mem || 0), Math.floor(+p.fails || 0), new Date()];
       var data = sh.getDataRange().getValues(), found = -1;
@@ -37,7 +41,7 @@ function homes(p) {
     try {
       var id = clean(p.id, 40);
       if (id) {
-        var row = [id, clean(p.name, 12), clean(p.city, 30), Math.max(-90, Math.min(90, +p.lat || 0)), Math.max(-180, Math.min(180, +p.lon || 0)), clean(p.msg, 120), clean(p.wish, 120), Math.max(0, Math.min(2, Math.floor(+p.tree || 0))), new Date()];
+        var row = [id, clean(p.name, 20), clean(p.city, 30), Math.max(-90, Math.min(90, +p.lat || 0)), Math.max(-180, Math.min(180, +p.lon || 0)), clean(p.msg, 120), clean(p.wish, 120), Math.max(0, Math.min(2, Math.floor(+p.tree || 0))), new Date()];
         var data = sh.getDataRange().getValues(), found = -1;
         for (var i = 1; i < data.length; i++) if (data[i][0] === id) { found = i; break; }
         if (found < 0) sh.appendRow(row); else sh.getRange(found + 1, 1, 1, 9).setValues([row]);
@@ -47,4 +51,30 @@ function homes(p) {
   var v = sh.getDataRange().getValues(), out = [];
   for (var j = 1; j < v.length; j++) out.push({ id: v[j][0], name: v[j][1], city: v[j][2], lat: v[j][3], lon: v[j][4], msg: v[j][5], wish: v[j][6], tree: v[j][7], at: v[j][8] ? new Date(v[j][8]).getTime() : 0 });
   return ContentService.createTextOutput(JSON.stringify({ ok: true, homes: out.slice(-300) })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function savesSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName('saves') || ss.insertSheet('saves');
+  if (sh.getLastRow() === 0) sh.appendRow(['key', 'chapter', 'progress', 'at']);
+  return sh;
+}
+function json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function loadSave(p) {
+  var key = String(p.key || '').replace(/[^a-z0-9]/g, '').slice(0, 40); if (!key) return json({ ok: false });
+  var sh = savesSheet(), v = sh.getDataRange().getValues();
+  for (var i = 1; i < v.length; i++) if (v[i][0] === key) return json({ ok: true, g: v[i][2], at: v[i][3] ? new Date(v[i][3]).getTime() : 0 });
+  return json({ ok: true, g: null });
+}
+function doPost(e) {
+  var d = {}; try { d = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { return json({ ok: false }); }
+  if (d.a !== 'save') return json({ ok: false });
+  var key = String(d.key || '').replace(/[^a-z0-9]/g, '').slice(0, 40), g = String(d.g || '');
+  if (!key || g.length > 45000) return json({ ok: false });
+  try { JSON.parse(g); } catch (err) { return json({ ok: false }); }
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var sh = savesSheet(), v = sh.getDataRange().getValues(), row = [key, Math.max(0, Math.min(12, Math.floor(+d.ch || 0))), g, new Date()];
+    for (var i = 1; i < v.length; i++) if (v[i][0] === key) { sh.getRange(i + 1, 1, 1, 4).setValues([row]); return json({ ok: true }); }
+    sh.appendRow(row); return json({ ok: true });
+  } finally { lock.releaseLock(); }
 }

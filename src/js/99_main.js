@@ -38,7 +38,7 @@ function toTitle(){$('#pauseBtn').hidden=true;AU.useCustom('title');$('#fade').s
 $('#bCal').onclick=()=>openCal();
 setTimeout(()=>keycaps(document.querySelector('header')),0);
 function buildMenu(){const cont=$('#bCont');
- const hasSave=!!(G.gender&&(G.savedAt||G.last||G.unlocked>1||G.name));cont.hidden=!(hasSave&&!G.done);cont.textContent='继续 · '+(G.last?'第 '+G.last+' 章':'序章')+(CHN[G.last]?'《'+CHN[G.last]+'》':'');
+ const hasSave=!!(HAD_SAVE||G.savedAt||G.name);cont.hidden=!(hasSave&&!G.done);cont.textContent='继续 · '+(G.last?'第 '+G.last+' 章':'序章')+(CHN[G.last]?'《'+CHN[G.last]+'》':'');
  {const w=$('#who');if(w){const has=hasSave;w.hidden=!has;if(has){const d=new Date(G.savedAt||Date.now()),p=n=>String(n).padStart(2,'0');w.textContent='欢迎回来'+(G.name?'，'+G.name:'')+'！上次玩到：'+(G.done?'已经通关':(G.last?'第 '+G.last+' 章':'序章')+(CHN[G.last]?'《'+CHN[G.last]+'》':''))+(G.savedAt?' · '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 '+p(d.getHours())+':'+p(d.getMinutes()):'')+(G.run&&G.run.play?' · 已玩 '+Math.round(G.run.play/60)+' 分钟':'')+(typeof CLOUD!=='undefined'&&CLOUD?'（存档跟着你的账号）':'（存档在这台电脑的这个浏览器里）')}}}cont.onclick=()=>startCh(G.last);cont.classList.toggle('main',!cont.hidden);$('#bStart').classList.toggle('main',cont.hidden);
  $('#bStart').textContent=G.unlocked>1?'重新开始':'开始旅程';
  $('#bChap').hidden=!(G.unlocked>1);$('#bChap').onclick=()=>{AU.init();openChapters()};$('#chClose').onclick=()=>{$('#chpanel').hidden=true};$('#bStart').onclick=()=>showPick(true);
@@ -60,7 +60,20 @@ function openChapters(){const grid=$('#chpanel .chgrid');grid.textContent='';con
  $('#chpanel').hidden=false}
 function showPick(on){{const mo=document.querySelector('#menu .more'),bl=$('#bLang'),w=$('#who');if(mo)mo.hidden=on;if(bl)bl.hidden=on;if(w)w.hidden=on||!(G.savedAt&&G.gender)}{const n=$('#pickName');if(n&&on){n.value=G.name||'';{const sx=$('#pickSex'),ss=$('#pickSexSel');if(ss&&sx){const v=G.sex||'',std=['','男','女'].includes(v);ss.value=std?v:'其他';sx.value=std?'':v;sx.hidden=std;ss.onchange=()=>{sx.hidden=ss.value!=='其他';if(!sx.hidden)sx.focus()}}}const m=$('#pickMajor');if(m)m.value=G.major&&G.major!=='Robotics'?G.major:'';const d=$('#pickDeg');if(d){const i=['本科','硕士','博士'].indexOf(G.deg||'硕士');d.selectedIndex=i<0?1:i}}}$('#pick').hidden=!on;document.querySelector('#menu nav').hidden=on;$('#menu h2').hidden=false;if(on){PICK.sel=G.gender==='f'?1:0;markPick()}}
 const PICK={sel:0};function markPick(){document.querySelectorAll('#pick .opts button').forEach((b,i)=>b.classList.toggle('sel',i===PICK.sel))}
-function pickGender(g){{const v=String(($('#pickName')||{}).value||'').trim().slice(0,20);if(v)G.name=v;const mj=String(($('#pickMajor')||{}).value||'').trim().slice(0,60);G.major=mj||'Robotics';G.deg=(($('#pickDeg')||{}).value)||'硕士';{const sel=(($('#pickSexSel')||{}).value)||'',own=String(($('#pickSex')||{}).value||'').trim().slice(0,24);G.sex=sel==='其他'?(own||'其他'):sel}}G.gender=g;runReset();G.mem=[];G.clues=[];G.snowman=false;G.fails=0;G.done=false;save();showPick(false);startCh(0)}
+let PICKING=false;
+// the person typed name + gender + major: if that person already has a save (on this browser or, on the GitHub build, in the cloud), offer to carry on
+async function pickGender(g){if(PICKING)return;PICKING=true;try{
+ const n=String(($('#pickName')||{}).value||'').trim().slice(0,20),mj=String(($('#pickMajor')||{}).value||'').trim().slice(0,60)||'Robotics',dg=(($('#pickDeg')||{}).value)||'硕士';
+ let sx;{const sel=(($('#pickSexSel')||{}).value)||'',own=String(($('#pickSex')||{}).value||'').trim().slice(0,24);sx=sel==='其他'?(own||'其他'):sel}
+ const k=idKey(n,sx,mj),cur=idKey(G.name,G.sex,G.major);let found=null;
+ if(k){{const l=slotsGet()[k];if(l)try{found=JSON.parse(l)}catch(e){}}if(!found&&k===cur&&HAD_SAVE)found=JSON.parse(JSON.stringify(G));
+  if(sheetOn()){const st=$('#pickFind');if(st){st.hidden=false;st.textContent='正在找你的存档……'}const c=await idCloudGet(k);if(st)st.hidden=true;if(c&&(!found||(c.savedAt||0)>(found.savedAt||0)))found=c}}
+ if(found&&(found.last>1||found.unlocked>1||found.done||(found.mem&&found.mem.length))){const ch=await askResume(n,found);if(ch==='resume'){const keep=JSON.parse(G0);for(const x of Object.keys(G))delete G[x];Object.assign(G,keep,found,{name:n,sex:sx,major:mj,deg:dg,gender:g});HAD_SAVE=true;save();showPick(false);startCh(found.done?0:(G.last||0));return}if(ch!=='new')return}
+ // a different person on this browser starts from a clean slate (their own unlocks, album and achievements)
+ if(k!==cur&&(G.name||HAD_SAVE)){const keep=JSON.parse(G0);for(const x of Object.keys(G))if(x!=='set'&&x!=='lang')delete G[x];Object.assign(G,keep)}
+ if(n)G.name=n;G.major=mj;G.deg=dg;G.sex=sx;
+ G.gender=g;runReset();G.mem=[];G.clues=[];G.snowman=false;G.fails=0;G.done=false;HAD_SAVE=true;save();showPick(false);startCh(0)}finally{PICKING=false}}
+function askResume(n,f){return new Promise(res=>{const b=$('#pickResume');if(!b){res('new');return}b.hidden=false;$('#prTxt').textContent='找到「'+(n||'你')+'」的存档：'+(f.done?'已经通关':(f.last?'第 '+f.last+' 章':'序章')+(CHN[f.last]?'《'+CHN[f.last]+'》':''))+'。要接着玩吗？';const done=v=>{b.hidden=true;res(v)};$('#prGo').onclick=()=>done('resume');$('#prNew').onclick=()=>done('new');$('#prBack').onclick=()=>done('back')})}
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;realT+=dt;
  try{

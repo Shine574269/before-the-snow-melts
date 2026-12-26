@@ -42,12 +42,25 @@ $('#stage').addEventListener('pointerdown',()=>AU.init());
 
 // ---- save ----
 const G={run:{play:0,perf:0,joints:0,full:false},gender:'m',unlocked:1,mem:[],fails:0,snowman:false,last:1};
+const G0=JSON.stringify(G); // a fresh player's state, used when a different person starts on this browser
+let HAD_SAVE=false;
 const SAVEK=window.__DEV?'btsm1-dev':'btsm1';
-function save(){G.savedAt=Date.now();try{localStorage.setItem(SAVEK,JSON.stringify(G))}catch(e){}cloudSave()}
+function save(){G.savedAt=Date.now();try{localStorage.setItem(SAVEK,JSON.stringify(G))}catch(e){}cloudSave();slotPut()}
+// ---- saves belong to a person (name + gender + major), not to a browser ----
+// each person gets a slot here, and on the GitHub build a copy in the shared sheet keyed by a hash of the three,
+// so typing the same three on another computer picks the game up again. Name, gender and major themselves are not uploaded with it.
+const SLOTK=window.__DEV?'btsm-slots-dev':'btsm-slots';
+function idKey(n,s,m){n=String(n||'').trim().toLowerCase();if(!n)return'';const t=n+'|'+String(s||'').trim().toLowerCase()+'|'+String(m||'').trim().toLowerCase().replace(/\s+/g,' ');let a=5381,b=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a,33)^c;b=Math.imul(b,31)^c}return'k'+(a>>>0).toString(36)+(b>>>0).toString(36)}
+function slotsGet(){try{return JSON.parse(localStorage.getItem(SLOTK)||'{}')||{}}catch(e){return{}}}
+function slotPut(){const k=idKey(G.name,G.sex,G.major);if(!k)return;try{const s=slotsGet();s[k]=JSON.stringify(G);localStorage.setItem(SLOTK,JSON.stringify(s))}catch(e){}idCloudPush(k)}
+function sheetOn(){try{return !window.__DEV&&!(window.claude&&window.claude.use)&&!!SHEET_URL}catch(e){return false}}
+let idCloudT=0,idCloudQ=0;
+function idCloudPush(k){if(!sheetOn())return;const go=()=>{idCloudT=Date.now();idCloudQ=0;const g=Object.assign({},G);delete g.name;delete g.sex;delete g.major;delete g.deg;try{fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'save',key:k,ch:G.last||0,g:JSON.stringify(g)})}).catch(()=>{})}catch(e){}};const wait=15000-(Date.now()-idCloudT);if(wait<=0)go();else if(!idCloudQ)idCloudQ=setTimeout(go,wait)}
+async function idCloudGet(k){if(!sheetOn())return null;try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),6000);const r=await fetch(SHEET_URL+'?a=load&key='+encodeURIComponent(k),{redirect:'follow',signal:ctl.signal});clearTimeout(t);const j=await r.json();if(j&&j.ok&&j.g){const g=JSON.parse(j.g);if(!g.savedAt)g.savedAt=+j.at||0;return g}}catch(e){}return null}
 // inside the Claude page, also keep a private copy of the save under this viewer's account, so it survives a cleared browser or another device
 let CLOUD=null,cloudT=0;function cloudSave(){if(!CLOUD||Date.now()-cloudT<15000)return;cloudT=Date.now();try{CLOUD.db.doc('data/users/'+CLOUD.uid+'/save').set({g:JSON.stringify(G),at:G.savedAt}).catch(()=>{})}catch(e){}}
 async function cloudInit(){if(!window.claude||!window.claude.use)return;try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const uid=await user.id();CLOUD={db,uid};const s=await db.doc('data/users/'+uid+'/save').get();if(s&&s.exists){const d=s.data();if(d&&d.at>(G.savedAt||0)){Object.assign(G,JSON.parse(d.g));try{localStorage.setItem(SAVEK,JSON.stringify(G))}catch(e){}typeof buildMenu==='function'&&buildMenu()}}}catch(e){}}
-function load(d){try{const s=d&&d.G?d.G:JSON.parse(localStorage.getItem(SAVEK)||'null');if(s)Object.assign(G,s)}catch(e){}}
+function load(d){try{const s=d&&d.G?d.G:JSON.parse(localStorage.getItem(SAVEK)||'null');if(s){Object.assign(G,s);HAD_SAVE=true}}catch(e){}}
 
 // ---- timers & scene ----
 let timers=[],S=null,sceneTok=0,timeScale=1,realT=0;
