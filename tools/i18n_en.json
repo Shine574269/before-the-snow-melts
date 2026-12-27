@@ -5321,5 +5321,10 @@
 " 秒，对话和走路不算）": " s; talking and walking not counted)",
 "清完了！用时 ": "Cleared! Time ",
 " 秒 · 门开了，走到右边的门": " s · the door is open, walk to the right",
-"{0}    {1}{2}    雪魇剩 {3}    清怪用时 {4} 秒\\n礼物 {5} / {6}（共 {7}）· 炸弹 {8} · 威力 {9} · Dream 融冰 {10}": "{0}    {1}{2}    wraiths left {3}    clearing time {4} s\\nGifts {5} / {6} (total {7}) · bombs {8} · range {9} · Dream's melt {10}"
+"{0}    {1}{2}    雪魇剩 {3}    清怪用时 {4} 秒\\n礼物 {5} / {6}（共 {7}）· 炸弹 {8} · 威力 {9} · Dream 融冰 {10}": "{0}    {1}{2}    wraiths left {3}    clearing time {4} s\\nGifts {5} / {6} (total {7}) · bombs {8} · range {9} · Dream's melt {10}",
+"列车泡泡堂：四节车厢的清怪用时加起来不超过 150 秒（对话和走路不算）": "Train bomber: clear all four cars with a total clearing time of 150 s or less (talking and walking not counted)",
+"清车能手": "Speed Sweeper",
+"列车泡泡堂四节车厢的清怪用时加起来不超过 150 秒": "Clear the train bomber's four cars with a total clearing time of 150 s or less",
+"每节车厢有 3 份礼物，藏在发光的冰块里：炸开后走上去捡，每份回 1 颗心；一节的 3 份全捡到，心回满、Dream 的融冰马上能再用。礼物只是帮你，不算分，也不用全捡。": "Each car has 3 gifts frozen in glowing ice blocks: blast them open and walk over to pick them up, each restores 1 heart; collect all 3 in a car for full hearts and Dream's melt ready again. Gifts only help: they don't score, and you don't need them all.",
+"评分只看「清怪用时」：每节车厢从开始到雪魇全部冻碎的时间，对话和走路不算。": "You're graded only on clearing time: from the start of each car until every wraith is frozen, talking and walking not counted."
 }

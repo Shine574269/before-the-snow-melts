@@ -48,7 +48,7 @@ export class TrainDef extends Phaser.Scene {
     await bt.card('CHAPTER 05', '列车上的雪球泡泡堂', 'Snowball Bombers on the Christmas Train', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|你们穿过停摆的城市，在 Castlefield 的高架桥下跳上了一列货运列车。', '|四节车厢里装着今晚要送去 Piccadilly 的圣诞礼物——可是雪魇已经钻进去了，还把礼物冻进了冰块里。', 'yao|它们怕冷又怕火。你的雪球一炸，它们就冻住碎掉。', 'yao|我在车厢门口帮你。冰块太多堵住路了就按 E，我把你身边的冰块全融了。', 'me|一节一节清过去。']);
     if (!bt.alive(tok)) return;
-    await ruleCard('trainbomb', ['按 J 或空格，在脚下放一颗雪球炸弹。2 秒后它会往上下左右炸开（十字形）。', '十字范围里的冰块会碎、雪魇会被冻碎——你自己站在里面也会掉一颗心。放完马上躲到旁边的格子里。', '每节车厢有 3 份礼物，藏在发光的冰块里：炸开后走上去捡，每份 +150 分、回 1 颗心；一节的 3 份全捡到，心回满、Dream 的融冰马上能再用；四节 12 份全找回有成就。', '别的冰块里可能有道具：雪球 = 多放一颗炸弹 · 火苗 = 炸得更远 · 靴子 = 跑得更快。', '一节车厢的雪魇全部清掉，右边的门就会打开，走过去进下一节。三颗心用完就重来这一节。', '浅蓝色的方块是冰块，和墙一样走不过去：用炸弹炸开，或者按 E 让 Dream 融掉你身边一圈的冰块（要等一会儿才能再用）。']); if (!bt.alive(tok)) return;
+    await ruleCard('trainbomb', ['按 J 或空格，在脚下放一颗雪球炸弹。2 秒后它会往上下左右炸开（十字形）。', '十字范围里的冰块会碎、雪魇会被冻碎——你自己站在里面也会掉一颗心。放完马上躲到旁边的格子里。', '每节车厢有 3 份礼物，藏在发光的冰块里：炸开后走上去捡，每份回 1 颗心；一节的 3 份全捡到，心回满、Dream 的融冰马上能再用。礼物只是帮你，不算分，也不用全捡。', '评分只看「清怪用时」：每节车厢从开始到雪魇全部冻碎的时间，对话和走路不算。', '别的冰块里可能有道具：雪球 = 多放一颗炸弹 · 火苗 = 炸得更远 · 靴子 = 跑得更快。', '一节车厢的雪魇全部清掉，右边的门就会打开，走过去进下一节。三颗心用完就重来这一节。', '浅蓝色的方块是冰块，和墙一样走不过去：用炸弹炸开，或者按 E 让 Dream 融掉你身边一圈的冰块（要等一会儿才能再用）。']); if (!bt.alive(tok)) return;
     if ((bt.G.cho || {}).wish === 2) { this.p.maxB = 2; await bt.say(['me|我刚才查过这趟车的货单——中间那节有一箱备用的雪球。', 'yao|……你烟花底下问我飞机怎么办，原来是真的在想这些。', '|【你的选择】开局就能同时放 2 颗炸弹']); if (!bt.alive(tok)) return; }
     { const c0 = bt.sub ? (bt.sub.get('car') | 0) : 0; this.car = Math.min(2, c0); if (c0 > 0) bt.bark('从第 ' + (c0 + 1) + ' 节车厢接着来！'); }
     this.loadCar();
@@ -106,7 +106,8 @@ export class TrainDef extends Phaser.Scene {
     for (const b of this.bombs) b.t -= dt;
     for (const b of this.bombs.filter(b => b.t <= 0)) this.explode(b);
     for (const x of this.blasts) x.t -= dt; this.blasts = this.blasts.filter(x => x.t > 0);
-    const inBlast = (c: number, r: number) => this.blasts.some(x => x.c === c && x.r === r && x.t > .25);
+    const inBlast = (c: number, r: number) => this.blasts.some(x => x.c === c && x.r === r && x.t > .08);
+    const foeInBlast = (f: any) => { const m = CS * .32; for (const [ox, oy] of [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]]) if (inBlast(this.col(f.x + ox), this.row(f.y + oy))) return true; return false; };
     // foes: walk cell to cell, avoid bombs, fast ones chase you
     for (const f of this.foes) { if (f.dead) continue; f.hurt -= dt; f.t += dt;
       const fc = this.col(f.x), fr = this.row(f.y), atCenter = Math.abs(f.x - this.cx(fc)) < 4 && Math.abs(f.y - this.cy(fr)) < 4;
@@ -116,12 +117,12 @@ export class TrainDef extends Phaser.Scene {
         if (!pick) pick = opts.length ? opts[Math.floor(Math.random() * opts.length)] : [0, 0]; f.dx = pick[0]; f.dy = pick[1]; }
       const nx = f.x + f.dx * f.sp * dt, ny = f.y + f.dy * f.sp * dt; const nc = this.col(nx + f.dx * 49), nr = this.row(ny + f.dy * 49);
       if ((nc !== fc || nr !== fr) && this.solidAt(nc, nr, true)) { f.x = this.cx(fc); f.y = this.cy(fr); f.dx = f.dy = 0; } else { f.x = nx; f.y = ny; }
-      if (inBlast(this.col(f.x), this.row(f.y)) && f.hurt <= 0) { f.hp--; f.hurt = .8; bt.AU.sfx('impact', .6); if (f.hp <= 0) { f.dead = true; bt.addKill && bt.addKill(160, 40, f.kind === 'boss' ? 600 : f.kind === 'armor' ? 250 : 120); this.pop(f.kind === 'boss' ? '首领冻碎了！' : '冻碎！', '#bfe8ff'); } else this.pop(f.kind === 'boss' ? '首领还剩 ' + f.hp + ' 下！' : '冰甲碎了！再来一次！', '#9fd8ff'); }
+      if (foeInBlast(f) && f.hurt <= 0) { f.hp--; f.hurt = .8; bt.AU.sfx('impact', .6); if (f.hp <= 0) { f.dead = true; bt.addKill && bt.addKill(160, 40, f.kind === 'boss' ? 600 : f.kind === 'armor' ? 250 : 120); this.pop(f.kind === 'boss' ? '首领冻碎了！' : '冻碎！', '#bfe8ff'); } else this.pop(f.kind === 'boss' ? '首领还剩 ' + f.hp + ' 下！' : '冰甲碎了！再来一次！', '#9fd8ff'); }
       if (!f.dead && Math.hypot(f.x - p.x, f.y - p.y) < 52) this.hurt(f.kind === 'boss' ? '被首领撞到了！' : '被雪魇碰到了！'); }
     if (inBlast(this.col(p.x), this.row(p.y))) this.hurt('被自己的炸弹炸到了！放完要躲开十字线。');
     // pick ups: gifts and power-ups lie where their ice block was
     const key = this.col(p.x) + ',' + this.row(p.y);
-    if (this.gifts.has(key) && this.map[this.row(p.y)][this.col(p.x)] === 0) { this.gifts.delete(key); this.giftN++; const T: any = this; T.carGot++; bt.AU.sfx('pickup', .8); bt.addKill && bt.addKill(160, 40, 150);
+    if (this.gifts.has(key) && this.map[this.row(p.y)][this.col(p.x)] === 0) { this.gifts.delete(key); this.giftN++; const T: any = this; T.carGot++; bt.AU.sfx('pickup', .8); /* gifts help (hearts, Dream's melt) but add no score */
       if (T.carGot >= T.carTot) { p.hp = 3; this.meltCd = 0; bt.AU.sfx('perfect', .7); this.pop('这节的礼物全找回来了！心回满 · Dream 融冰马上能用', '#ffd47a'); bt.bark('三份礼物都在！我手也暖起来了——融冰随时可以用。'); }
       else { if (p.hp < 3) p.hp++; this.pop('找回一份礼物！+1 心' + (p.hp >= 3 ? '（已满）' : '') + ' · 这节 ' + T.carGot + ' / ' + T.carTot, '#9affb0'); } }
     const pu = this.pups.get(key); if (pu && this.map[this.row(p.y)][this.col(p.x)] === 0) { this.pups.delete(key); bt.AU.sfx('pickup', 1); if (pu === 'bomb') { p.maxB = Math.min(4, p.maxB + 1); this.pop('可以同时放 ' + p.maxB + ' 颗炸弹了'); } else if (pu === 'fire') { p.range = Math.min(6, p.range + 1); this.pop('炸得更远了（' + p.range + ' 格）'); } else { p.sp = Math.min(470, p.sp + 45); this.pop('跑得更快了'); } }
@@ -173,7 +174,7 @@ export class TrainDef extends Phaser.Scene {
     return null;
   }
   async win() {
-    const bt = BT(), tok = this.tok; if (bt.giveItem && !(bt.hasItem && bt.hasItem('steady'))) bt.giveItem('steady'); this.done = true; this.busy = true; this.cameras.main.flash(500, 255, 240, 220); bt.bond(5); if (this.giftN >= 12) bt.addAch('steamturret');
+    const bt = BT(), tok = this.tok; if (bt.giveItem && !(bt.hasItem && bt.hasItem('steady'))) bt.giveItem('steady'); this.done = true; this.busy = true; this.cameras.main.flash(500, 255, 240, 220); bt.bond(5); if (this.giftN >= 12) bt.addAch('steamturret'); if (this.killT > 0 && this.killT <= 150) bt.addAch('trainfast');
     await bt.say(['|首领碎掉的地方，叮当一声掉下一枚黄铜齿轮。上面刻着一只蜜蜂——曼彻斯特的标志。', 'yao|这是……钟楼里的零件？它们是从钟里出来的。', (this.giftN >= 12 ? 'yao|十二份礼物，一份不落。Piccadilly 那边的小朋友，明天早上都能拆到了。' : this.giftN ? 'yao|礼物找回来 ' + this.giftN + ' 份，送到 Piccadilly 能让 ' + this.giftN + ' 个小朋友开心一早上。' : 'yao|礼物一份都没捡到？……算了，人没事就好。'), 'yao|列车马上就要过运河上的那座桥了，过了桥就是——']); if (!bt.alive(tok)) return; bt.addClue('gear');
     bt.AU.sfx('rumble'); this.cameras.main.shake(1200, .02); await bt.say(['yao|……那是什么声音？', '|山坡上的积雪整片滑了下来，直直冲向桥面。', 'me|Dream！抓紧——']); if (!bt.alive(tok)) return;
     await bt.fade(1, .4, '#f4f8ff'); bt.nextCh(6);
