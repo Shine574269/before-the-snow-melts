@@ -349,7 +349,7 @@ class Match3 implements Mini {
 // ---------- 贪吃蛇 ----------
 class Snake implements Mini {
   prev: [number, number][] = [];
-  s: Arcade; done: any; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; C = 26; R = 13; cs = 62; ox = 0; oy = 186; body: [number, number][] = [[6, 6], [5, 6], [4, 6]]; dir: [number, number] = [1, 0]; next: [number, number] = [1, 0]; food: [number, number] = [14, 6]; step = .125; acc = 0; score = 0; over = false;
+  s: Arcade; done: any; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; C = 26; R = 13; cs = 62; ox = 0; oy = 186; body: [number, number][] = [[6, 6], [5, 6], [4, 6]]; dir: [number, number] = [1, 0]; next: [number, number] = [1, 0]; food: [number, number] = [14, 6]; step = .15; acc = 0; score = 0; over = false;
   // power-ups lying on the field; snowmen appear as you grow
   items: { x: number; y: number; k: string; t: number }[] = []; obs: [number, number][] = []; spawnT = 5; fx: Record<string, number> = {}; combo = 0; lastEat = -9; clock = 0; stage = 1; ate = 0;
   parts: { x: number; y: number; vx: number; vy: number; t: number; c: number; r: number }[] = []; pops: Phaser.GameObjects.Text[] = []; popI = 0; icons: Phaser.GameObjects.Text[] = [];
@@ -382,10 +382,10 @@ class Snake implements Mini {
         if (it) { this.items = this.items.filter(i => i !== it); const d = IT[it.k]; BT().AU.sfx('sparkle', 1.2); this.burst(this.cx(n[0]), this.cy(n[1]), d.c, 16); this.pop(this.cx(n[0]), this.cy(n[1]) - 30, d.n, '#fff2a0', 28);
           if (it.k === 'gold') this.score += 50 * ((this.fx.x2 || 0) > 0 ? 2 : 1); else if (it.k === 'cut') { const cut = Math.floor((this.body.length - 3) / 3); for (let q = 0; q < cut; q++) { const tl = this.body.pop()!; this.burst(this.cx(tl[0]), this.cy(tl[1]), 0xffffff, 4); } this.score += cut * 5; } else this.fx[it.k] = it.k === 'x2' || it.k === 'magnet' ? 8 : 6; }
         if (n[0] === this.food[0] && n[1] === this.food[1]) { this.combo = this.clock - this.lastEat < 3 ? this.combo + 1 : 0; this.lastEat = this.clock; const pts = (10 + this.combo * 5) * ((this.fx.x2 || 0) > 0 ? 2 : 1); this.score += pts; BT().AU.sfx('bubble', Math.min(14, this.combo * 2)); if (this.combo >= 2) BT().AU.sfx('combo', this.combo);
-          this.step = Math.max(.065, this.step * .97); BT().AU.sfx('pickup', .5); this.burst(this.cx(n[0]), this.cy(n[1]), 0x8a4a2a, 10); this.pop(this.cx(n[0]), this.cy(n[1]) - 30, '+' + pts + (this.combo ? '  连吃 ×' + (this.combo + 1) : ''), this.combo ? '#ffd47a' : '#ffffff');
+          this.step = Math.max(.085, this.step * .985); BT().AU.sfx('pickup', .5); this.burst(this.cx(n[0]), this.cy(n[1]), 0x8a4a2a, 10); this.pop(this.cx(n[0]), this.cy(n[1]) - 30, '+' + pts + (this.combo ? '  连吃 ×' + (this.combo + 1) : ''), this.combo ? '#ffd47a' : '#ffffff');
           if (this.body.length % 5 === 0 && this.obs.length < 10) { const o = this.free(); this.obs.push(o); this.pop(this.cx(o[0]), this.cy(o[1]) - 30, '冒出一个雪人！', '#bfe8ff', 24); }
           this.ate++; const needN = 4 + this.stage * 2; if (this.ate >= needN) { this.ate = 0; if (this.stage >= capOf(this.s, 6)) { this.over = true; this.score += 500; BT().AU.sfx('perfect', .8); this.done(this.score, this.stage + ' 关全部通过！长度 ' + this.body.length); break; }
-            this.stage++; this.step = Math.max(.05, this.step * (this.stage >= capOf(this.s, 6) ? .78 : .88)); for (let q = 0; q < (this.stage >= capOf(this.s, 6) ? 5 : 2); q++) { const o = this.free(); this.obs.push(o); } this.score += 100 * this.stage; BT().AU.sfx('perfect', .6); this.pop(W / 2, this.oy - 30, '第 ' + this.stage + ' 关！更快了，雪人也更多', '#ffd47a', 40); }
+            this.stage++; this.step = Math.max(.07, this.step * (this.stage >= capOf(this.s, 6) ? .86 : .93)); for (let q = 0; q < (this.stage >= capOf(this.s, 6) ? 5 : 2); q++) { const o = this.free(); this.obs.push(o); } this.score += 100 * this.stage; BT().AU.sfx('perfect', .6); this.pop(W / 2, this.oy - 30, '第 ' + this.stage + ' 关！更快了，雪人也更多', '#ffd47a', 40); }
           this.place(); } else this.body.pop(); } }
     const g = this.g, cs = this.cs, tt = this.s.time.now / 1000, f = this.over ? 1 : Math.min(1, this.acc / this.step); g.clear();
     // a snowy field with a hedge of little pine trees
@@ -468,7 +468,7 @@ class Bumper implements Mini {
     const L = 240, R = 1680, T = 190, B = 970; if (!this.warned && this.time < 10 && !this.over) { this.warned = true; this.pop(W / 2, H / 2 - 120, '最后 10 秒！', '#ffd23a', 64); bt.AU.sfx('gate', .5); } this.hud -= dt;
     for (const c of this.cars) { c.cd -= dt; c.flash -= dt;
       if (c.name === '你') this.drive(c, (k.UP.isDown || k.W.isDown ? 1 : 0) - (k.DOWN.isDown || k.S.isDown ? 1 : 0), (k.RIGHT.isDown || k.D.isDown ? 1 : 0) - (k.LEFT.isDown || k.A.isDown ? 1 : 0), dt);
-      else { const foes = this.cars.filter(o => o.team !== c.team); const tg = foes.sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]; const want = Math.atan2(tg.y - c.y, tg.x - c.x); const d = Math.atan2(Math.sin(want - c.a), Math.cos(want - c.a)); this.drive(c, Math.abs(d) > 2.2 ? -0.6 : c.team ? [0, .8, .94, 1.12][this.round] : .85, Phaser.Math.Clamp(d * 2, -1, 1), dt); }
+      else { const foes = this.cars.filter(o => o.team !== c.team); const tg = foes.sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]; const want = Math.atan2(tg.y - c.y, tg.x - c.x); const d = Math.atan2(Math.sin(want - c.a), Math.cos(want - c.a)); this.drive(c, Math.abs(d) > 2.2 ? -0.6 : c.team ? [0, .66, .78, .9][this.round] : .85, Phaser.Math.Clamp(d * 2, -1, 1), dt); }
       if ((c as any).spin) { c.a += (c as any).spin * dt; (c as any).spin *= Math.pow(.03, dt); if (Math.abs((c as any).spin) < .2) (c as any).spin = 0; }
       c.x += (Math.cos(c.a) * c.v + c.kx) * dt; c.y += (Math.sin(c.a) * c.v + c.ky) * dt; c.kx *= Math.pow(.02, dt); c.ky *= Math.pow(.02, dt);
       const sp0 = Math.abs(c.v); let wall = false;

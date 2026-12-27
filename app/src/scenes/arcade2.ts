@@ -116,7 +116,7 @@ export class Quiz implements Mini {
     for (let i = 0; i < 4; i++) { const p = this.pos(i), o = this.ops[i]; o.setVisible(show); if (!show) continue; const oi = this.order[i], isA = oi === this.Q.a, done = this.answered !== -1;
       const col = done ? (isA ? 0x8affb0 : i === this.answered ? 0xff9a9a : 0xd8d4e8) : i === this.sel ? 0xffe7a0 : 0xf4f0ff;
       g.fillStyle(0x000000, .3).fillRoundedRect(p.x - 330, p.y - 56, 660, 120, 20); g.fillStyle(col, 1).fillRoundedRect(p.x - 330, p.y - 62, 660, 120, 20); if (i === this.sel && !done) g.lineStyle(6, 0xffd47a, 1).strokeRoundedRect(p.x - 334, p.y - 66, 668, 128, 22);
-      o.setText((i + 1) + '　' + this.Q.o[oi]).setPosition(p.x, p.y); }
+      o.setText(String(this.Q.o[oi])).setPosition(p.x, p.y); }
     if (show && this.answered === -1) { const u = this.tl / Math.max(1, Math.round(this.limit * [1, .8, .6][this.lv] || this.limit)); g.fillStyle(0x2a2458, 1).fillRoundedRect(W / 2 - 500, 440, 1000, 14, 7); g.fillStyle(u > .3 ? 0x8affb0 : 0xff8a8a, 1).fillRoundedRect(W / 2 - 500, 440, 1000 * u, 14, 7); }
     this.t.setText(`${this.title} · 第 ${this.lv + 1} / ${capOf(this.s, this.set.length)} 轮 · 第 ${Math.min(this.qi + 1, this.set[this.lv].length)} / ${this.set[this.lv].length} 题    答对 ${this.right}    分数 ${this.score}${this.streak >= 2 ? '    连对 ×' + this.streak : ''}\n答得越快分越高 · 连对有加成`); }
   destroy() { this.s.input.off('pointerdown', this.click, this); this.g.destroy(); this.t.destroy(); this.qt.destroy(); this.ops.forEach(o => o.destroy()); this.why.destroy(); this.big.destroy(); }

@@ -144,7 +144,7 @@ export class GestureDance implements Mini {
         const lo = n.first ? -.7 : -.35, hi = n.first ? .8 : .45;
         if (d > lo && d < hi && cur === n.g && fresh) { n.hit = 1; const pf = Math.abs(d) < .15; if (pf) this.perfect++; else this.good++; this.combo++; this.best = Math.max(this.best, this.combo); this.score += (pf ? 100 : 60) + Math.min(50, this.combo * 2); this.judge = pf ? 'PERFECT' : 'GOOD'; this.jt = .5; if (cur === this.keyG) this.keyT = -9; }
         else if (d >= hi) { n.hit = 2; this.combo = 0; this.judge = 'MISS'; this.jt = .5; } }
-      if (this.notes.length && now > this.notes[this.notes.length - 1].t + 1.5) { this.mode = 'end'; this.stopCam(); const all = this.notes.length, ok = this.perfect + this.good; this.big.setText(`跳完了！\n\n跟上了 ${ok} / ${all} 个手势 · 最长连击 ${this.best}\nPERFECT ${this.perfect} · GOOD ${this.good}`); this.done(this.score, ok >= all * .8 ? 'Dream：你跳得比我还齐！' : 'Dream：再来一遍，这次我放慢一点？'); bt.AU.play('fest', 1); }
+      if (this.notes.length && now > this.notes[this.notes.length - 1].t + 1.5) { this.mode = 'end'; this.stopCam(); const all = this.notes.length, ok = this.perfect + this.good; this.big.setText(`跳完了！\n\n跟上了 ${ok} / ${all} 个手势 · 最长连击 ${this.best}\nPERFECT ${this.perfect} · GOOD ${this.good}`); (window as any).__danceAcc = all ? ok / all : 0; this.done(this.score, ok >= all * .8 ? 'Dream：你跳得比我还齐！' : 'Dream：再来一遍，这次我放慢一点？'); bt.AU.play('fest', 1); }
     }
     this.draw();
   }

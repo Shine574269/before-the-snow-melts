@@ -104,7 +104,8 @@ export class Festival extends Phaser.Scene {
     this.obj.setVisible(false);
   }
   async finish(id: string, r: any) {
-    const bt = BT(), tok = this.tok; this.mg = null; this.done[id] = r; this.obj.setVisible(true); if (bt.G.run) bt.G.run.pts = (bt.G.run.pts || 0) + (r.score || 0); bt.coins(Math.max(5, Math.round((r.score || 0) / 30)));
+    const bt = BT(), tok = this.tok; this.mg = null; this.done[id] = r;
+    { const q = id === 'snow' ? (r.win ? 1 : .55) : id === 'cook' ? Math.min(1, (r.served || 0) / 7) : id === 'music' ? (r.acc || 0) : id === 'snake' ? Math.min(1, (r.score || 0) / 1500) : id === 'bump' ? Math.min(1, Math.max(0, r.score || 0) / 800) : id === 'dance' ? ((window as any).__danceAcc ?? .7) : null; if (q !== null) { const Q = bt.G.festQ = bt.G.festQ || {}; Q[id] = Math.max(Q[id] || 0, q); bt.save(); } } this.obj.setVisible(true); if (bt.G.run) bt.G.run.pts = (bt.G.run.pts || 0) + (r.score || 0); bt.coins(Math.max(5, Math.round((r.score || 0) / 30)));
     if (id === 'snow') { if (r.win) bt.addAch('snowking'); await bt.say(r.win ? ['yao|……我输了？', 'yao|可以啊，有点东西。热可可我请。', 'me|要大杯的。'] : ['yao|赢啦！热可可，大杯，谢谢。', 'me|你是不是一直在偷看我怎么扔？', 'yao|这叫「在线学习」。机器人课没学过吗？']); }
     if (id === 'cook') { await bt.say(r.served >= 6 ? ['yao|老板回来看着收银箱愣了三秒。', 'yao|他说要给我们发工资——我说用两碗汤抵。', 'me|又没放香菜吧。', 'yao|当然。'] : ['yao|老板回来看到厨房的样子，表情很复杂。', 'me|至少没烧起来。', 'yao|烧起来过。']); }
     if (id === 'snake') { bt.addMem && bt.addMem('arcade'); if ((r.score || 0) >= 1500) bt.addAch('snake3'); await bt.say([r.score > 1500 ? 'yao|那个小孩看我们的眼神，像在看神仙。' : 'yao|雪人比我想的多……不过赢了！', '|摊主塞给你们一串奖券，上面印着一只雪球蛇。']); }
