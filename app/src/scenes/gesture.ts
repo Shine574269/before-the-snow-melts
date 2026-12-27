@@ -10,11 +10,11 @@ const GS = [
   { k: 'Open_Palm', e: '✋', n: '张开手' }, { k: 'Closed_Fist', e: '✊', n: '握拳' }, { k: 'Victory', e: '✌️', n: '比耶' },
   { k: 'Thumb_Up', e: '👍', n: '点赞' }, { k: 'Pointing_Up', e: '☝️', n: '食指朝上' },
   // added in the second part
-  { k: 'Thumb_Down', e: '👎', n: '倒赞' }, { k: 'ILoveYou', e: '🤟', n: '我爱你' },
+  { k: 'Thumb_Down', e: '👎', n: '倒赞' },
   // two hands, in the last part
   { k: 'BOTH_OPEN', e: '🙌', n: '双手举高' }, { k: 'HEART', e: '💗', n: '双手比心' },
 ];
-const POOL = [5, 7, 9]; // how many gestures each part of the song draws from
+const POOL = [5, 6, 8]; // how many gestures each part of the song draws from
 const BPM = 116, SPB = 60 / BPM;
 // sung lyrics, one syllable per note of the Jingle Bells chorus (public domain). Pass 1: our own Chinese words; pass 2 (the drop): the 1857 English chorus.
 const LYR_ZH = ['雪在下，雪在下，手举高一点', '握拳再张开，点赞给你，一起指向星空', '雪在下，雪在下，和你一起跳', '钟声响起来，冬夜不冷，圣诞快乐呀'];
@@ -37,12 +37,12 @@ const CH = [[48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59]];
 export class GestureDance implements Mini {
   s: Phaser.Scene; done: (n: number, m: string) => void; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; big: Phaser.GameObjects.Text; pool: Phaser.GameObjects.Text[] = [];
   mode: 'menu' | 'loading' | 'play' | 'end' = 'menu'; cam = false; video: HTMLVideoElement | null = null; stream: MediaStream | null = null; rec: any = null; seen = ''; seenT = 0; formed = -99; lastVid = -1;
-  notes: { t: number; g: number; hit: number }[] = []; tt = -3; beat = -1; score = 0; combo = 0; best = 0; perfect = 0; good = 0; judge = ''; jt = 0; keyG = -1; keyT = -9; dead = false;
+  notes: { t: number; g: number; hit: number; first?: boolean }[] = []; tt = -3; beat = -1; score = 0; combo = 0; best = 0; perfect = 0; good = 0; judge = ''; jt = 0; keyG = -1; keyT = -9; dead = false;
   constructor(s: Phaser.Scene, done: any) {
     this.s = s; this.done = done; this.g = s.add.graphics(); this.t = s.add.text(40, 30, '', F(28)); this.big = s.add.text(W / 2, 460, '', F(40, '#ffffff', { align: 'center', lineSpacing: 14, wordWrap: { width: 1500 } })).setOrigin(.5);
     for (let i = 0; i < 40; i++) this.pool.push(s.add.text(0, 0, '', F(30)).setOrigin(.5).setVisible(false));
     const canCam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && !(window as any).claude;
-    this.big.setText('手势舞\n\n跟着节拍，在手势图标落到圈里的那一刻，摆出同样的手势。\n先学五个：✋ 张开手 · ✊ 握拳 · ✌️ 比耶 · 👍 点赞 · ☝️ 食指朝上\n第二段加上 👎 倒赞 · 🤟 我爱你；最后一段要用两只手：🙌 双手举高 · 💗 双手比心\n\n' + (canCam ? 'J  打开摄像头开始（画面只在你的电脑上处理，不会上传）' : '这里打不开摄像头。\n手势舞必须用摄像头才能继续：请换一台带摄像头的电脑，\n或者检查浏览器有没有禁止这个网页使用摄像头。\n\nEsc 先回到市集') + '\n\nEsc 退出');
+    this.big.setText('手势舞\n\n跟着节拍，在手势图标落到圈里的那一刻，摆出同样的手势。\n先学五个：✋ 张开手 · ✊ 握拳 · ✌️ 比耶 · 👍 点赞 · ☝️ 食指朝上\n第二段加上 👎 倒赞；最后一段要用两只手：🙌 双手举高 · 💗 双手比心\n\n' + (canCam ? 'J  打开摄像头开始（画面只在你的电脑上处理，不会上传）' : '这里打不开摄像头。\n手势舞必须用摄像头才能继续：请换一台带摄像头的电脑，\n或者检查浏览器有没有禁止这个网页使用摄像头。\n\nEsc 先回到市集') + '\n\nEsc 退出');
     BT().keyLegend && BT().keyLegend(canCam ? '<b>J</b> 打开摄像头 · <b>Esc</b> 退出' : '<b>Esc</b> 回到市集');
     (this as any).canCam = canCam;
   }
@@ -63,14 +63,17 @@ export class GestureDance implements Mini {
   stopCam() { try { this.stream?.getTracks().forEach(t => t.stop()); } catch (e) { } this.video?.remove(); this.video = null; this.stream = null; try { this.rec?.close(); } catch (e) { } this.rec = null; }
   begin() {
     this.mode = 'play'; this.big.setText(''); this.tt = -3; const bt = BT();
-    BT().keyLegend && BT().keyLegend('对着摄像头摆手势 · <b>Q</b> 开关人声 · <b>Esc</b> 退出');
+    BT().keyLegend && BT().keyLegend('对着摄像头摆手势 · <b>Esc</b> 退出');
     // a prompt every two beats; from bar 9 on, some come one beat apart
     const R = new Phaser.Math.RandomDataGenerator(['dance' + Date.now()]); let prev = -1;
     for (let b = 8; b < 8 + 32 * 4; b++) { if (b % 32 === 30 || b % 32 === 31) continue; const want = b < 72 ? b % 2 === 0 : b < 104 ? (b % 2 === 0 || R.frac() < .5) : true; if (!want) continue;
       const pool = POOL[b < 72 ? 0 : b < 104 ? 1 : 2]; let gi; do { gi = R.between(0, pool - 1); if (pool > 5 && R.frac() < .45) gi = R.between(pool - 2, pool - 1); } while (gi === prev); prev = gi; this.notes.push({ t: b * SPB, g: gi, hit: 0 }); }
+    // the first time each gesture appears it is easier: nothing else within two beats of it, a wider window, shown early and labelled "new"
+    { const seen = new Set<number>(); for (const n of this.notes) if (!seen.has(n.g)) { seen.add(n.g); n.first = true; }
+      this.notes = this.notes.filter(n => n.first || !this.notes.some(f => f.first && f !== n && Math.abs(f.t - n.t) < 2 * SPB - .01)); }
     const A = bt.AU; A.cur = 'dance'; A.arr = null; if (A.c) { const gn = A.mus.gain; gn.cancelScheduledValues(A.c.currentTime); gn.setTargetAtTime(.65, A.c.currentTime, .05); }
   }
-  jb: any = null; nb: AudioBuffer | null = null; voiceOn = true; lyr: Phaser.GameObjects.Text[] = []; lyrLine = -1;
+  warned = -1; jb: any = null; nb: AudioBuffer | null = null; voiceOn = true; lyr: Phaser.GameObjects.Text[] = []; lyrLine = -1;
   musicOld(b: number) { const bt = BT(), A = bt.AU, I = bt.INS, mf = bt.mf; if (!(A.ok && A.ok()) || b < 0) return; if (!this.jb) { const C = bt.CAROLS.jingle, P = bt.carolParse(C.mel), M: any = {}; P.notes.forEach((n: any) => M[n.s] = n); this.jb = { C, M, len: P.len }; }
     const bar = b >> 2, J = this.jb, jc = bt.CH[J.C.ch[bar % J.C.ch.length]], t0 = A.c.currentTime + .02, ch = jc ? [jc[0], jc[1] + 12, jc[2] + 12] : CH[bar % 4];
     I.kick(t0, .55); if (b % 2) { I.clap(t0, .22); I.snare(t0, .1); } if (b % 4 === 3) I.kick(t0 + SPB * .5, .3);
@@ -130,15 +133,15 @@ export class GestureDance implements Mini {
           if (cats[0] === 'Open_Palm' && cats[1] === 'Open_Palm') name = 'BOTH_OPEN';
           else if (dd(A[8], B[8]) < .09 && dd(A[4], B[4]) < .09 && A[8].y < A[4].y && B[8].y < B[4].y) name = 'HEART'; } // index tips touching above touching thumbs
         if (name) { if (name !== this.seen || this.s.time.now / 1000 - this.seenT > .5) this.formed = this.tt; this.seen = name; this.seenT = this.s.time.now / 1000; } } catch (e) { } }
-    if (k.Q && JD(k.Q)) { this.voiceOn = !this.voiceOn; BT().UI && BT().UI.toast('人声和口令', this.voiceOn ? '开' : '关'); }
     if (this.mode === 'play') {
       this.tt += dt; this.jt -= dt; const lat = (bt.G.lat || 0) + (this.cam ? .12 : 0), now = this.tt - lat;
       const b = Math.floor(this.tt / SPB); if (b > this.beat) { this.beat = b; this.music(b); }
       const cur = this.current();
       for (const n of this.notes) { if (n.hit) continue; const d = now - n.t;
-        const fresh = this.formed >= n.t - .6 - lat; // a gesture must be made for this beat, not held from before
-        if (d > -.3 && d < .35 && cur === n.g && fresh) { n.hit = 1; const pf = Math.abs(d) < .15; if (pf) this.perfect++; else this.good++; this.combo++; this.best = Math.max(this.best, this.combo); this.score += (pf ? 100 : 60) + Math.min(50, this.combo * 2); this.judge = pf ? 'PERFECT' : 'GOOD'; this.jt = .5; if (cur === this.keyG) this.keyT = -9; }
-        else if (d >= .35) { n.hit = 2; this.combo = 0; this.judge = 'MISS'; this.jt = .5; } }
+        const fresh = n.first || this.formed >= n.t - .6 - lat; // a gesture must be made for this beat, not held from before (new gestures excepted)
+        const lo = n.first ? -.7 : -.35, hi = n.first ? .8 : .45;
+        if (d > lo && d < hi && cur === n.g && fresh) { n.hit = 1; const pf = Math.abs(d) < .15; if (pf) this.perfect++; else this.good++; this.combo++; this.best = Math.max(this.best, this.combo); this.score += (pf ? 100 : 60) + Math.min(50, this.combo * 2); this.judge = pf ? 'PERFECT' : 'GOOD'; this.jt = .5; if (cur === this.keyG) this.keyT = -9; }
+        else if (d >= hi) { n.hit = 2; this.combo = 0; this.judge = 'MISS'; this.jt = .5; } }
       if (this.notes.length && now > this.notes[this.notes.length - 1].t + 1.5) { this.mode = 'end'; this.stopCam(); const all = this.notes.length, ok = this.perfect + this.good; this.big.setText(`跳完了！\n\n跟上了 ${ok} / ${all} 个手势 · 最长连击 ${this.best}\nPERFECT ${this.perfect} · GOOD ${this.good}`); this.done(this.score, ok >= all * .8 ? 'Dream：你跳得比我还齐！' : 'Dream：再来一遍，这次我放慢一点？'); bt.AU.play('fest', 1); }
     }
     this.draw();
@@ -151,18 +154,21 @@ export class GestureDance implements Mini {
     for (let i = 0; i < 6; i++) { g.fillStyle([0xff6a9a, 0x6ac8ff, 0xffd23a][i % 3], .08 + pulse * .12).fillTriangle(160 + i * 320, 0, 60 + i * 320, 900, 260 + i * 320, 900); }
     g.fillStyle(0x2a1a50, 1).fillRect(0, 880, W, 200);
     if (this.mode !== 'play') return;
-    const LX = 420, LY = 640, PH = this.phase(), SPD = [520, 760, 900][PH], AHEAD = [4, 1.25, .9][PH]; // judgement circle and scroll speed (px/s)
+    const LX = 420, LY = 640, PH = this.phase(), SPD = [520, 760, 900][PH], AHEAD = [4, 1.6, 1.2][PH]; // judgement circle and scroll speed (px/s)
     g.lineStyle(8, 0xffd47a, .9).strokeCircle(LX, LY, 86); g.fillStyle(0xffd47a, .12 + pulse * .2).fillCircle(LX, LY, 86);
     g.fillStyle(0xffffff, .06).fillRect(LX, LY - 70, W - LX, 140);
     const now = this.tt - (BT().G.lat || 0) - (this.cam ? .12 : 0);
     if (PH > 0) { const edge = LX + AHEAD * SPD; g.fillStyle(0x1a1040, .85).fillRect(edge, LY - 80, W - edge, 160); g.lineStyle(3, 0xff8ad8, .5 + .3 * Math.sin(t * 8)).lineBetween(edge, LY - 80, edge, LY + 80); }
-    for (const n of this.notes) { const ahead = n.t - now, x = LX + ahead * SPD; if (x < LX - 160 || ahead > AHEAD || n.hit === 1) continue; const gs = GS[n.g], a = PH > 0 ? Phaser.Math.Clamp((AHEAD - ahead) / .25, 0, 1) : 1; g.fillStyle(n.hit === 2 ? 0x553344 : 0x3a2a7a, a).fillCircle(x, LY, 70); g.lineStyle(4, 0xffffff, .7 * a).strokeCircle(x, LY, 70); const e = P(x, LY - 4, gs.e, 64); e && e.setAlpha(a); const nn = P(x, LY + 104, gs.n, 26, '#e8dcff'); nn && nn.setAlpha(a); }
+    for (const n of this.notes) { const ahead = n.t - now, x = LX + ahead * SPD, lim = n.first ? Math.max(AHEAD, 3) : AHEAD; if (x < LX - 160 || ahead > lim || n.hit === 1) continue; const gs = GS[n.g], a = PH > 0 && !n.first ? Phaser.Math.Clamp((AHEAD - ahead) / .25, 0, 1) : 1; if (n.first && n.hit !== 2) { g.lineStyle(6, 0x9affb0, .8 + .2 * Math.sin(t * 10)).strokeCircle(x, LY, 80); P(x, LY - 112, '新动作！', 24, '#9affb0'); } g.fillStyle(n.hit === 2 ? 0x553344 : 0x3a2a7a, a).fillCircle(x, LY, 70); g.lineStyle(4, 0xffffff, .7 * a).strokeCircle(x, LY, 70); const e = P(x, LY - 4, gs.e, 64); e && e.setAlpha(a); const nn = P(x, LY + 104, gs.n, 26, '#e8dcff'); nn && nn.setAlpha(a); }
     // Dream dances the gesture that is due next
     const due = this.notes.find(n => !n.hit); const show = due ? GS[due.g] : null;
     const dx = 1500, dy = 330, bob = Math.sin(t * Math.PI * 2 * BPM / 60) * 12;
     g.fillStyle(0xe86a3a, 1).fillRoundedRect(dx - 70, dy - 40 + bob, 140, 220, 50); g.fillStyle(0xffe0c8, 1).fillCircle(dx, dy - 100 + bob, 62); g.fillStyle(0x2a1a1a, 1).fillEllipse(dx, dy - 140 + bob, 140, 60);
     g.fillStyle(0xd8303a, 1).fillRect(dx - 70, dy - 30 + bob, 140, 22);
-    if (show && PH === 0) { P(dx - 150, dy - 110 + bob * 1.5, show.e, 90); P(dx, dy + 200, 'Dream：下一个是「' + show.n + '」', 28, '#ffe7b0'); } else if (PH > 0) P(dx, dy + 200, PH === 1 ? 'Dream：后面不提示啦，看准了再比！' : 'Dream：最后一段，一拍一个！', 28, '#ffb0d8');
+    const nextTwo = this.notes.find(n => !n.hit && (GS[n.g].k === 'BOTH_OPEN' || GS[n.g].k === 'HEART') && n.t - now < 3.2 && n.t - now > -.3);
+    if (nextTwo) { const tw = GS[nextTwo.g]; const bw = 1240; g.fillStyle(0x3a1050, .92).fillRoundedRect(W / 2 - bw / 2, 150, bw, 96, 20); g.lineStyle(4, 0xff8ad8, .7 + .3 * Math.sin(t * 9)).strokeRoundedRect(W / 2 - bw / 2, 150, bw, 96, 20); P(W / 2, 198, tw.e + ' 双手动作来了：' + tw.n + '——两只手都放进画面里！', 28, '#ffd0f0'); if (this.warned !== nextTwo.t) { this.warned = nextTwo.t; BT().AU.sfx('charge', .8); } }
+    const newSay = !!(due && due.first && PH > 0 && due.t - now < 3); if (newSay) { P(dx - 150, dy - 110 + bob * 1.5, GS[due!.g].e, 90); P(dx, dy + 200, 'Dream：新动作「' + GS[due!.g].n + '」，跟我做！', 28, '#9affb0'); }
+    if (newSay) { } else if (show && PH === 0) { P(dx - 150, dy - 110 + bob * 1.5, show.e, 90); P(dx, dy + 200, 'Dream：下一个是「' + show.n + '」', 28, '#ffe7b0'); } else if (PH > 0) P(dx, dy + 200, PH === 1 ? 'Dream：后面不提示啦，看准了再比！' : 'Dream：最后一段，一拍一个！', 28, '#ffb0d8');
     const cur = this.current(); P(LX, LY + 190, cur >= 0 ? '你现在：' + GS[cur].e + ' ' + GS[cur].n : '把手放进摄像头画面里', 30, '#ffffff');
     if (this.jt > 0) P(LX, LY - 170, this.judge, 56, this.judge === 'MISS' ? '#ff8a8a' : '#fff2a0');
     this.t.setText(`手势舞    分数 ${this.score}    连击 ${this.combo}    ${this.tt < 0 ? '准备……' + Math.ceil(-this.tt) : ''}`);

@@ -4923,5 +4923,12 @@
 "雪花连捡 ×": "Snowflake streak ×",
 "在地上：<b>→</b> 加速　<b>←</b> 刹车 ｜ 在空中：按住 <b>→</b> 往前翻　按住 <b>←</b> 往后翻 ｜ 冲上红白跳台能飞很高，翻满一圈落稳 = 空翻": "On the ground: <b>→</b> speed up　<b>←</b> brake ｜ In the air: hold <b>→</b> to flip forward　hold <b>←</b> to flip back ｜ Hit the red-and-white ramps to fly high; a full turn and a level landing = a flip",
 "飞起来了！按住 → 或 ← 转一圈，落地前松手摆平": "You're flying! Hold → or ← for a full turn, then let go to level out before you land",
-"红白相间的是跳台：冲上去会被抛得很高，最适合空翻。": "The red-and-white stripes are jump ramps: hit one and you get thrown high, perfect for flips."
+"红白相间的是跳台：冲上去会被抛得很高，最适合空翻。": "The red-and-white stripes are jump ramps: hit one and you get thrown high, perfect for flips.",
+"新动作！": "New move!",
+" 双手动作来了：": " Two-hand move coming: ",
+"——两只手都放进画面里！": " (get both hands in the picture!)",
+"Dream：新动作「": "Dream: new move \"",
+"」，跟我做！": "\", copy me!",
+"手势舞\\n\\n跟着节拍，在手势图标落到圈里的那一刻，摆出同样的手势。\\n先学五个：✋ 张开手 · ✊ 握拳 · ✌️ 比耶 · 👍 点赞 · ☝️ 食指朝上\\n第二段加上 👎 倒赞；最后一段要用两只手：🙌 双手举高 · 💗 双手比心\\n\\n": "Gesture Dance\\n\\nOn the beat, make the same gesture the moment its icon reaches the circle.\\nStart with five: ✋ open hand · ✊ fist · ✌️ peace · 👍 thumbs up · ☝️ point up\\nPart two adds 👎 thumbs down; the last part needs both hands: 🙌 both hands up · 💗 hand heart\\n\\n",
+"对着摄像头摆手势 · <b>Esc</b> 退出": "Make the gestures at the camera · <b>Esc</b> quit"
 }
