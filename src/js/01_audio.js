@@ -209,6 +209,7 @@ AU.sfx=function(n,v=1){if(!AU.ok())return;const sm=SMP[n];if(sm&&AU.ps(sm[0],sm[
  case'charge':vo('triangle',mf(72),t,.3,.05*v,D,.01,mf(96));[0,4,7].forEach((k,i)=>vo('sine',mf(88+k),t+.18+i*.04,.4,.03*v,D,.002));break;
  case'pop':vo('sine',520+Math.random()*120,t,.09,.09*v,D,.002,1400);nz(t,.04,.08*v,'bandpass',3000,D);break;
  case'combo':{const k=Math.min(8,Math.max(1,Math.round(v)));[0,4,7,12].slice(0,2+Math.min(2,k>>1)).forEach((s,i)=>vo('square',mf(72+k+s),t+i*.05,.18,.035,D,.002));vo('triangle',mf(84+k),t+.2,.35,.05,D,.002);break}
+ case'praise':{const k=Math.min(5,Math.max(2,Math.round(v)));const arp=[[0,4,7],[0,4,7,12],[0,4,7,12,16],[0,4,7,12,16,19]][k-2];arp.forEach((s2,i)=>{vo('triangle',mf(76+s2),t+i*.06,.3,.06,D,.003);vo('sine',mf(88+s2),t+i*.06,.22,.025,D,.002)});const e=t+arp.length*.06;vo('square',mf(88+(k>=4?7:4)),e,.5,.035,D,.004);vo('triangle',mf(76+12),e,.6,.05,D,.004);if(k>=3)for(let i=0;i<8;i++)vo('sine',mf(96+((i*5)%12)),e+.05+i*.04,.18,.02,D,.001);if(k>=4){nz(e,.5,.08,'highpass',5000,D);vo('sawtooth',mf(52),e,.5,.03,D,.01,mf(64))}if(k>=5){[0,4,7,12].forEach((s2,i)=>vo('square',mf(64+s2),e+.25,.8,.025,D,.01));nz(e+.2,.9,.06,'bandpass',2500,D,8000,1)}break}
  case'swish':nz(t,.16,.12*v,'bandpass',1800,D,5200,2);break;
  case'whoosh':nz(t,.35,.16*v,'bandpass',600,D,3200,1.5);break;
  case'thud':vo('sine',120,t,.2,.3*v,D,.002,45);nz(t,.08,.15*v,'lowpass',400,D);break;

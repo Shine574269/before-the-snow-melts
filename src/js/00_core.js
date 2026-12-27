@@ -75,7 +75,9 @@ function keyTokens(t){t=t.replace(/<[^>]+>/g,'').trim();const out=[];for(const p
 // the stuck hint (H) only exists where it can say exactly what to do next: the puzzle chapters
 const HINT_ON=['Lab','Mirror','Archive','TrainDef','IceMaze'];
 // the chapter scene that is running now: one with its own live hint (hintNow), or one with written hints in HINTS (99_main)
-function hintScene0(){try{const on=x=>x.sys.settings.status>=2&&x.sys.settings.status<=6;return window.__ph.scene.scenes.find(x=>HINT_ON.includes(x.scene.key)&&on(x)&&typeof x.hintNow==='function')||window.__ph.scene.scenes.find(x=>on(x)&&typeof HINTS!=='undefined'&&HINTS[x.scene.key])||null}catch(e){return null}}
+// hints only where you can actually get stuck (puzzles, finding the way); none in action games or inside a mini-game that has no hint of its own
+const HINT_NONE=['Arcade','Rooftop','HillSled','Sewer','Boss','Dawn','Journey','Sled','Invite','WishTree','HomeMap','Undercroft0'];
+function hintScene0(){try{const on=x=>x.sys.settings.status>=2&&x.sys.settings.status<=6;const S=window.__ph.scene.scenes;if(S.some(x=>x.sys.settings.status===5&&HINT_NONE.includes(x.scene.key)))return null;const sc0=S.find(x=>HINT_ON.includes(x.scene.key)&&on(x)&&typeof x.hintNow==='function')||S.find(x=>on(x)&&typeof HINTS!=='undefined'&&HINTS[x.scene.key])||null;if(sc0&&(sc0.mini||sc0.mg)&&typeof sc0.hintNow!=='function')return null;return sc0;window.__ph.scene.scenes.find(x=>HINT_ON.includes(x.scene.key)&&on(x)&&typeof x.hintNow==='function')||window.__ph.scene.scenes.find(x=>on(x)&&typeof HINTS!=='undefined'&&HINTS[x.scene.key])||null}catch(e){return null}}
 function hintOK(){return !!hintScene0()}
 function keySlots(html){const e2=document.getElementById('keyhint2');if(!e2)return;e2.textContent='';
  for(const seg of String(html||'').split(/\s·\s/)){const ks=[];seg.replace(/<(b|kbd)>(.*?)<\/\1>/g,(m,_,k)=>{ks.push(...keyTokens(k));return m});const sp=document.createElement('span');sp.className='slot';sp.innerHTML=seg;sp.dataset.k='|'+ks.join('|')+'|';e2.appendChild(sp)}

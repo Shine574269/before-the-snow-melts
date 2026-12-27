@@ -175,7 +175,7 @@ export class Town extends Phaser.Scene {
   async meet() {
     const bt = BT(), tok = this.tok; this.state = 'met'; this.busy = true; this.prompt.setVisible(false);
     { const a = (bt.G.arrive ?? 23 * 60 + 48) % 1440, hm = String(Math.floor(a / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0'); await bt.cg('station', a < 23 * 60 + 48 ? `${hm} · Oxford Road 站。电子屏在闪：因大雪，23:48 的末班车已提前发车。站台上只剩下两个人。` : `${hm} · Oxford Road 站。末班车刚刚开走，站台上只剩下两个人。`); } if (!bt.alive(tok)) return;
-    await bt.say(['yao|你也是来赶末班车的？', 'me|……我看起来像赶上了吗？', 'yao|不像。像刚跑完马拉松，发现终点线被人搬走了。', ...((bt.who ? bt.who() : { robo: true }).robo ? ['yao|等等——你是 Robotics 的吧？控制课坐第三排那个。', 'me|……你怎么知道？', 'yao|每周三的 lab，你都坐同一张桌子。想不注意都难。'] : ['yao|等等——你不是我们 Robotics 的吧？刚才在实验室帮人跑 PID 的那个？', 'me|……你怎么知道？', 'yao|我在隔壁桌收东西。看你对着机械臂叹了一晚上气，想不注意都难。', 'yao|' + (bt.who ? bt.who().major : '') + ' 的？跨专业来调 PID，挺勇的。']), 'yao|九月刚到曼城。在曼大的第一个学期、在曼城的第一个圣诞、第一次错过末班车——今晚全是第一次。', 'yao|叫我 Dream 就行。是昵称，不是英文名——别问为什么，问就是大家都这么叫。', 'yao|我明早六点的飞机回家。今晚没车了……打车软件说要排一百四十个人。', '|她从口袋里摸出一块怀表看了一眼。表针停在 03:17。', 'yao|……别看，坏了，懒得修。', 'yao|反正也走不了，陪我逛逛圣诞市集？就在东北边。我请你捞小鸭。']);
+    await bt.say(['yao|你也是来赶末班车的？', 'me|……我看起来像赶上了吗？', 'yao|不像。像刚跑完马拉松，发现终点线被人搬走了。', ...((bt.who ? bt.who() : { robo: true }).robo ? ['yao|等等——你是 Robotics 的吧？控制课坐第三排那个。', 'me|……你怎么知道？', 'yao|每周三的 lab，你都坐同一张桌子。想不注意都难。'] : ['yao|等等——你不是我们 Robotics 的吧？刚才在实验室帮人跑 PID 的那个？', 'me|……你怎么知道？', 'yao|我在隔壁桌收东西。看你对着机械臂叹了一晚上气，想不注意都难。', 'yao|' + (bt.who ? bt.who().major : '') + ' 的？跨专业来调 PID，挺勇的。']), 'yao|九月刚到曼城。在曼大的第一个学期、在曼城的第一个圣诞、第一次错过末班车——今晚全是第一次。', 'yao|叫我 Dream 就行，是我的昵称。', 'yao|我明早六点的飞机回家。今晚没车了……打车软件说要排一百四十个人。', '|她从口袋里摸出一块怀表看了一眼。表针停在 03:17。', 'yao|……别看，坏了，懒得修。', 'yao|反正也走不了，陪我逛逛圣诞市集？就在东北边。我请你捞小鸭。']);
     if (!bt.alive(tok)) return;
     { const c = await bt.choose(['好啊，反正也走不了。', '……你请客的话。', '先说好，我捞小鸭很菜。']); if (!bt.alive(tok)) return; bt.G.cho = bt.G.cho || {}; bt.G.cho.meet = c; bt.save();
       await bt.say([['yao|爽快。走！', 'yao|……你这人，第一句话就谈钱。行，我请。', 'yao|没事，我也很菜。菜鸡互啄，公平。'][c]]); if (!bt.alive(tok)) return; } bt.addClue('watch'); bt.addMem('ticket'); this.d.follow = true; this.busy = false; this.setObj('去东北边的圣诞市集，找捞小鸭的摊位（路上可以和路人聊聊、找找蜜蜂）');
@@ -198,7 +198,7 @@ export class Town extends Phaser.Scene {
 // ================= hook-a-duck, Gold Miner style: the hook swings by itself, press to shoot it out and reel a duck in =================
 class RingToss {
   s: Town; c: Phaser.GameObjects.Container; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; info: Phaser.GameObjects.Text; tags: Phaser.GameObjects.Text[] = [];
-  ducks: { x: number; y: number; v: number; name: string; item: string; w: number; gold?: boolean; won?: boolean; bob: number; tv?: number; next?: number; dive?: number; diveIn?: number; wary?: number }[] = []; goldMine = false;
+  ducks: { x: number; y: number; v: number; name: string; item: string; w: number; gold?: boolean; won?: boolean; bob: number; tv?: number; next?: number; dive?: number; diveIn?: number; wary?: number; yb?: number; yo?: number; cd?: number; dash?: number }[] = []; goldMine = false;
   ox = 960; oy = 250; ang = 0; len = 90; tension = 0; yankIn = 0; shake = 0; tLab!: Phaser.GameObjects.Text; mode: 'swing' | 'out' | 'back' = 'swing'; held: any = null; tries = 8; score = 0; won: string[] = []; done = false; tm = 0; tapQ = false;
   constructor(s: Town) {
     this.s = s; const W = 1920, H = 1080;
@@ -224,10 +224,20 @@ class RingToss {
   update(dt: number) {
     const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown, bt = BT(); this.tm += dt;
     for (const d of this.ducks) { if (d.won || d === this.held) continue;
-      if (d.gold) { // the prize duck is quick and restless: it picks a new speed and direction every second or so, and now and then ducks under for a moment
-        d.next = (d.next ?? 0) - dt; if (d.next <= 0) { d.next = .6 + Math.random() * .9; d.tv = (Math.random() < .5 ? -1 : 1) * (70 + Math.random() * 170) * (1 + (d.wary || 0) * .25); }
-        d.v += ((d.tv ?? d.v) - d.v) * Math.min(1, dt * 3);
-        d.diveIn = (d.diveIn ?? 3 + Math.random() * 3) - dt; if (d.diveIn <= 0 && !(d.dive! > 0)) { d.dive = 1.1; d.diveIn = 4 + Math.random() * 3; } if (d.dive! > 0) d.dive! -= dt; }
+      if (d.gold) { // the prize duck is the liveliest thing in the pool: it wanders, dashes, feints, hops lanes, dives, and shies away from a hook coming at it
+        if (d.yb === undefined) d.yb = d.y; d.cd = Math.max(0, (d.cd ?? 0) - dt); d.dash = Math.max(0, (d.dash ?? 0) - dt);
+        d.next = (d.next ?? 0) - dt;
+        if (d.next <= 0) { const r = Math.random(), sp = 1 + (d.wary || 0) * .25;
+          if (r < .22) { d.dash = .4; d.tv = (Math.random() < .5 ? -1 : 1) * 460 * sp; d.next = .45; bt.AU.sfx('bubble', .4); } // sudden dash
+          else if (r < .4) { d.tv = -Math.sign(d.v || 1) * (120 + Math.random() * 160) * sp; d.v *= .2; d.next = .5 + Math.random() * .5; } // stop dead and turn back
+          else if (r < .55) { d.tv = 0; d.next = .35 + Math.random() * .4; } // hold still for a moment, as if it is watching you
+          else { d.tv = (Math.random() < .5 ? -1 : 1) * (70 + Math.random() * 190) * sp; d.next = .6 + Math.random() * .9; }
+          if (Math.random() < .45) d.yo = Phaser.Math.Clamp((d.yo ?? 0) + (Math.random() < .5 ? -1 : 1) * (50 + Math.random() * 60), -110, 110); } // hop to another lane
+        // shy: a hook heading its way makes it bolt sideways (not always, and not again straight away)
+        if (this.mode === 'out' && !d.cd) { const p = this.tip(); if (Math.abs(p.x - d.x) < 200 && d.y - p.y < 260 && d.y - p.y > 0) { d.cd = 2.6; if (Math.random() < .55 + (d.wary || 0) * .1) { d.dash = .35; d.tv = Math.sign(d.x - p.x || 1) * 420; d.yo = Phaser.Math.Clamp((d.yo ?? 0) + (Math.random() < .5 ? -70 : 70), -110, 110); bt.AU.sfx('whoosh', .4); } } }
+        d.v += ((d.tv ?? d.v) - d.v) * Math.min(1, dt * (d.dash ? 9 : 3));
+        const ty = d.yb + (d.yo ?? 0) + Math.sin(this.tm * 2.3 + d.bob) * 18; d.y += (ty - d.y) * Math.min(1, dt * 4);
+        d.diveIn = (d.diveIn ?? 3 + Math.random() * 3) - dt; if (d.diveIn <= 0 && !(d.dive! > 0)) { d.dive = .9 + Math.random() * .6; d.diveIn = 3.5 + Math.random() * 3.5; } if (d.dive! > 0) d.dive! -= dt; }
       d.x += d.v * dt; if (d.x < 180 || d.x > 1740) { d.v *= -1; if (d.tv) d.tv *= -1; d.x = Phaser.Math.Clamp(d.x, 180, 1740); } }
     if (!this.done) {
       if (this.mode === 'swing') { this.ang = Math.sin(this.tm * 1.9) * 1.2; const fire = JD(k.J) || JD(k.SPACE) || this.s.edge('shoot') || this.s.edge('jump') || this.tapQ; this.tapQ = false;
@@ -273,6 +283,7 @@ class RingToss {
     // ducks + prize tags
     this.ducks.forEach((d, i) => { if (d.won && d !== this.held) return; const y = d.y + (d === this.held ? 0 : Math.sin(this.tm * 3 + d.bob) * 6), s = .7 + d.w * .15;
       if (d.gold && (d.dive ?? 0) > 0) { const g = this.g; for (let r = 0; r < 3; r++) g.lineStyle(3, 0xffe27a, .5 - r * .14).strokeEllipse(d.x, y + 30 * s, (60 + r * 30 + (1.1 - d.dive!) * 40) * s, (16 + r * 8) * s); this.tags[i].setPosition(d.x, y + 60 * s).setText('（潜下去了）').setColor('#ffd23a').setVisible(true); return; }
+      if (d.gold && (d.dash ?? 0) > 0) { const g = this.g, dir = -Math.sign(d.v || 1); for (let k = 0; k < 4; k++) g.lineStyle(4, 0xffe9a0, .7 - k * .15).lineBetween(d.x + dir * (50 + k * 22) * s, y - 20 + k * 12, d.x + dir * (110 + k * 30) * s, y - 20 + k * 12); g.fillStyle(0xbfe8ff, .7); for (let k = 0; k < 5; k++) g.fillCircle(d.x + dir * (40 + Math.random() * 60), y + 26 * s + Math.random() * 10, 3 + Math.random() * 4); }
       this.duck(d.x, y, s, !!d.gold, d.v); this.tags[i].setPosition(d.x, y + 60 * s).setText(d.name).setColor(d.gold ? '#ffd23a' : '#ffffff').setVisible(true); });
     // line and claw
     const p = this.tip(), tg = this.held && this.held.gold ? this.tension / 100 : 0;

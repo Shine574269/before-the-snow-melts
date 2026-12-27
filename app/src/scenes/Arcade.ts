@@ -57,7 +57,7 @@ export class Arcade extends Phaser.Scene {
   create() {
     const bt = BT(); this.tok = bt.tok ? bt.tok() : 0; makeTownTextures(this); this.mini = null; this.texts = []; this.best = bt.G.arcade || {};
     this.add.rectangle(0, 0, W, H, 0x1a1236).setOrigin(0); this.g = this.add.graphics();
-    this.keys = this.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,J,K,L,E,Q,SPACE,ENTER,ESC,BACKSPACE,H,Z,R,ONE,TWO,THREE,FOUR,FIVE,SIX,SEVEN,EIGHT,NINE', false);
+    this.keys = this.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,J,K,L,E,Q,V,SPACE,ENTER,ESC,BACKSPACE,H,Z,R,ONE,TWO,THREE,FOUR,FIVE,SIX,SEVEN,EIGHT,NINE', false);
     this.texts.push(this.add.text(W / 2, 60, '圣诞游戏厅', F(64, '#ffe7b0')).setOrigin(.5, 0));
     HUB.forEach((gm, i) => { const x = 330 + (i % 4) * 420, y = 300 + Math.floor(i / 4) * 360; this.texts.push(this.add.text(x, y + 60, gm.n, F(40)).setOrigin(.5)); this.texts.push(this.add.text(x, y + 150, '', F(22, '#c8d4f0', { align: 'center', wordWrap: { width: 340 } })).setOrigin(.5, 0)); });
     this.hint = this.add.text(W / 2, 1010, '←→↑↓ 选游戏 · J / 回车 开始 · E / Esc ' + (this.from ? '回到市集' : '回标题'), F(26, '#9fb0d8')).setOrigin(.5); this.texts.push(this.hint);
@@ -162,6 +162,10 @@ class Link implements Mini {
   destroy() { this.s.input.off('pointerdown', this.click, this); this.g.destroy(); this.t.destroy(); this.big.destroy(); }
 }
 
+// Dream cheering out loud for a big combo (speech synthesis; quietly does nothing where the browser has no voice)
+let cheerAt = 0;
+function dreamCheer(text: string) { const now = Date.now(); if (now - cheerAt < 2200) return; cheerAt = now; try { const ss = window.speechSynthesis; if (!ss) return; ss.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; u.rate = 1.25; u.pitch = 1.6; u.volume = 1; const vs = ss.getVoices(), v = vs.find(v => /zh/i.test(v.lang) && /female|Ting|Mei|Xiao|Li-?mu|Yu-?shu|Sin-?ji/i.test(v.name)) || vs.find(v => /zh/i.test(v.lang)); if (v) u.voice = v; ss.speak(u); } catch (e) { } }
+const CHEER: string[][] = [[], [], [], ['哇！连起来了！', '漂亮！', '好耶！'], ['太厉害了吧！', '天哪，四连！', '你是怎么做到的！'], ['无敌了！！', '这也太强了！', '我要给你鼓掌！'], ['传说级操作！！', '整个曼城都在为你欢呼！', '我宣布你是消消乐之神！']];
 // ---------- 消消乐 (Happy-match style: levels with goals, ice to break, and special tiles) ----------
 // 4 in a row → a striped tile (clears its row or column) · L / T shape → a bomb (3×3) · 5 in a row → a rainbow (swap it to clear one kind)
 type M3Goal = { k: number; n: number } ; type M3Lv = { moves: number; kinds: number; score?: number; collect?: M3Goal[]; ice?: string[] };
@@ -248,7 +252,7 @@ class Match3 implements Mini {
       const X = this.ox + x * this.cs + this.cs / 2, Y = this.oy + y * this.cs + this.cs / 2; this.fx.push({ x, y, t: .32, c: 0xffffff, kind: 10, k: c.k }); this.burst(X, Y, KCOL[c.k % KCOL.length], 7); sx += X; sy += Y; sn++; c.k = -1; c.sp = 0; }
     for (const m of make || []) { b[m.y][m.x] = { k: m.k, sp: m.sp }; this.score += 60; this.fx.push({ x: m.x, y: m.y, t: .6, c: 0xffd47a, kind: 11 }); this.pop(this.ox + m.x * this.cs + this.cs / 2, this.oy + m.y * this.cs + 10, ['', '横条纹！', '竖条纹！', '炸弹！', '彩虹球！'][m.sp], '#ffd47a', 30); bt.AU.sfx('charge', 1); }
     if (sn) this.pop(sx / sn, sy / sn, '+' + (this.score - s0), chain >= 2 ? '#ffd47a' : '#ffffff', 34 + Math.min(4, chain) * 4);
-    if (chain >= 2) { this.pop(W / 2, this.oy - 40, ['', '', '不错！', '很棒！', '太厉害了！', '无敌了！'][Math.min(5, chain)] + ' ×' + chain, '#ff9ad8', 52, 1.1); if (chain >= 3) this.s.cameras.main.shake(160, .006); }
+    if (chain >= 2) { this.pop(W / 2, this.oy - 40, ['', '', '不错！', '很棒！', '太厉害了！', '无敌了！'][Math.min(5, chain)] + ' ×' + chain, '#ff9ad8', 52, 1.1); if (chain >= 3) this.s.cameras.main.shake(160, .006); this.s.time.delayedCall(120, () => bt.AU.sfx('praise', chain)); if (chain >= 3) { const L = CHEER[Math.min(6, chain)], line = L[Math.floor(Math.random() * L.length)]; this.s.time.delayedCall(260, () => { dreamCheer(line); bt.bark && bt.bark(line); bt.AU.sfx('win', .5); if (chain >= 4) bt.AU.sfx('horn', .35); }); for (let q = 0; q < 3 + chain; q++) this.s.time.delayedCall(q * 60, () => this.burst(this.ox + Math.random() * this.N * this.cs, this.oy + Math.random() * this.N * this.cs, [0xff9ad8, 0xffd47a, 0x9affd0, 0x9ad0ff][q % 4], 10, 520)); } }
     { const n = Math.min(10, sn); for (let i = 0; i < n; i++) this.s.time.delayedCall(i * 28, () => bt.AU.sfx('bubble', (chain - 1) * 2 + i)); } bt.AU.sfx('pop', 1); if (chain >= 2) bt.AU.sfx('combo', chain); if (chain >= 4) this.s.time.delayedCall(200, () => bt.AU.sfx('sparkle', 1.2));
     this.busy = .3; this.s.time.delayedCall(280, () => { this.fall(); this.s.time.delayedCall(260, () => this.resolve(chain + 1, null)); }); }
   fall() { const b = this.b, N = this.N, cs = this.cs; this.s.time.delayedCall(180, () => BT().AU.sfx('thud', .25));
@@ -261,13 +265,41 @@ class Match3 implements Mini {
     if (this.won()) { const stars = 1 + (this.moves >= 3 ? 1 : 0) + (this.moves >= 7 ? 1 : 0); const bonus = this.moves * 150; this.score += bonus; this.total += this.score; this.between = true; this.over = this.lv >= capOf(this.s, M3_LV.length) - 1;
       this.big.setText('第 ' + (this.lv + 1) + ' 关过了！ ' + '★'.repeat(stars) + '☆'.repeat(3 - stars) + '\n剩余 ' + this.moves + ' 步奖励 ' + bonus + ' 分\n' + (this.over ? (this.lv + 1) + ' 关全部通过！' : '按 J / 点击 进入下一关')); bt.AU.sfx('win', 1);
       if (this.over) this.done(this.total, (this.lv + 1) + ' 关全部通过！'); return; }
-    if (this.moves <= 0) { this.total += this.score; this.over = true; this.between = true; this.big.setText('步数用完了……\n停在第 ' + (this.lv + 1) + ' 关'); this.done(this.total, '停在第 ' + (this.lv + 1) + ' 关'); return; }
+    if (this.moves <= 0) { this.over = true; this.between = true; this.pleadStart(); return; }
     if (!this.hasMove()) { const all = this.b.flat(); for (let i = 0; i < 40 && (i === 0 || !this.hasMove() || this.hasRun()); i++) { Phaser.Utils.Array.Shuffle(all); let n = 0; for (let y = 0; y < this.N; y++) for (let x = 0; x < this.N; x++) this.b[y][x] = all[n++];
         // repair: any tile that sits in a ready-made line of three swaps places with a random tile until no line is left
         for (let r = 0; r < 600; r++) { const c = this.runCell(); if (!c) break; const x2 = Phaser.Math.Between(0, this.N - 1), y2 = Phaser.Math.Between(0, this.N - 1); [this.b[c[1]][c[0]], this.b[y2][x2]] = [this.b[y2][x2], this.b[c[1]][c[0]]]; } } bt.UI && bt.UI.toast('没有能消的了', '重新洗牌'); } }
   next() { if (this.over || !this.between) return; this.start(this.lv + 1); }
+  // out of moves: no replay button. Ask the granny who owns the stall for one more go, out loud, and say it sweetly enough.
+  plead: { heard: string; reply: string; n: number; listening: boolean } | null = null; rec: any = null;
+  pleadStart() { const bt = BT(); this.plead = { heard: '', reply: '', n: 0, listening: false }; bt.AU.sfx('miss', 1);
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (SR && !(window as any).claude) { try { const r = new SR(); r.lang = (window as any).__EN ? 'en-GB' : 'zh-CN'; r.interimResults = true; r.continuous = false;
+      r.onresult = (e: any) => { let fin = '', tmp = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) fin += t; else tmp += t; } if (this.plead) { this.plead.heard = fin || tmp; this.pleadDraw(); } if (fin) this.pleadHear(fin); };
+      r.onerror = (e: any) => { if (this.plead) { this.plead.listening = false; if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { this.rec = null; this.plead.reply = '（麦克风没打开，奶奶听不见。允许 Chrome 用麦克风后再按 V。）'; } this.pleadDraw(); } };
+      r.onend = () => { if (this.plead) { this.plead.listening = false; this.pleadDraw(); } }; this.rec = r; } catch (e) { this.rec = null; } }
+    bt.keyLegend && bt.keyLegend(this.rec ? '<b>V</b> 对奶奶说话 · <b>E</b> 算了' : '<b>J</b> / <b>E</b> 结束');
+    this.pleadDraw(); }
+  pleadDraw() { const P = this.plead; if (!P) return; const head = '步数用完了……停在第 ' + (this.lv + 1) + ' 关\n\n';
+    if (!this.rec) { this.big.setText(head + '奶奶眯着眼睛看着你。\n想再来一次的话，要开语音对她撒个娇\n（用电脑上的 Chrome 打开 GitHub 那个链接才有语音）\n\n按 J 结束'); return; }
+    this.big.setText(head + (P.reply ? '奶奶：' + P.reply + '\n\n' : '奶奶眯着眼睛看着你：「还想玩呀？」\n\n') + (P.listening ? '🎤 在听……' + (P.heard ? '「' + P.heard + '」' : '') : (P.heard ? '你说：「' + P.heard + '」\n' : '') + '按 V 对奶奶撒个娇，求她再让你玩一次') + '\n\nE 算了'); }
+  pleadListen() { const P = this.plead; if (!P || !this.rec || P.listening) return; try { if (!(window as any).__micTold) { (window as any).__micTold = true; BT().bark('第一次会问你能不能用麦克风。说的话由 Chrome 自带的语音识别转成文字（Chrome 会把声音发给 Google 处理），游戏本身不录音、不保存。'); } this.rec.start(); P.listening = true; P.heard = ''; BT().AU.sfx('blip', 1500); } catch (e) { } this.pleadDraw(); }
+  pleadHear(text: string) { const P = this.plead, bt = BT(); if (!P) return; const t = text.toLowerCase().replace(/[\s，。！？,.!?~～]+/g, '');
+    const ask = /再|一次|一把|一局|让我|求|拜托|好不好|行不行|可不可以|嘛|again|onemore|please|letme|another/.test(t);
+    const sweet = [/奶奶|婆婆|阿婆|姥姥|外婆|granny|grandma|nana/, /嘛|呀|啦|哟|呗|嘞|噢|喔/, /求求|拜托|好不好|好嘛|行嘛|可以嘛|pretty|please/, /最好|最美|最漂亮|最疼|最可爱|最善良|好人|心软|亲爱|宝贝|sweet|kind|best|lovely|dear/, /(.)\1/].filter(r => r.test(t)).length;
+    const rude = /快点|凭什么|小气|抠门|赶紧|给我|必须|老太婆|stingy|hurry|now/.test(t) && sweet < 3;
+    const say = (s2: string) => { P.reply = s2; try { const ss = window.speechSynthesis; if (ss) { ss.cancel(); const u = new SpeechSynthesisUtterance(s2); u.lang = (window as any).__EN ? 'en-GB' : 'zh-CN'; u.rate = .95; u.pitch = .8; ss.speak(u); } } catch (e) { } };
+    P.n++;
+    if (rude) { say(['哟，这么凶，奶奶可不吃这一套。', '好好说话，糖才会甜。'][P.n % 2]); bt.AU.sfx('uiErr'); }
+    else if (ask && sweet >= 2) { say(['哎哟哟，拿你们这些小娃娃没办法——再来一次！', '嘴这么甜，奶奶怎么拒绝呀。去吧，再理一盘！', '好好好，就这一次哦。（她又往盘里倒了一把糖）'][Math.floor(Math.random() * 3)]); bt.AU.sfx('perfect'); bt.bark('……奶奶心软了！快，这次省着点步数。');
+      this.pleadDraw(); this.s.time.delayedCall(1800, () => { if (!this.plead) return; this.plead = null; this.rec = null; bt.keyLegend && bt.keyLegend('拖动 / 点两个相邻的 = 交换 · 方向键 + 按住 <b>J</b> 再按方向 也行 · <b>Esc</b> 退出'); this.start(this.lv); }); return; }
+    else if (ask) { say(['嗯？就这样呀？说得再甜一点嘛。', '光说「再来」可不行，奶奶要听好听的。', '再撒个娇试试？'][P.n % 3]); bt.AU.sfx('blip', 600); }
+    else { say(['你说啥？奶奶耳朵不好，听不懂哟。', '想干嘛呀？想再玩就直说嘛。'][P.n % 2]); }
+    this.pleadDraw(); }
+  pleadQuit() { const P = this.plead; if (!P) return; this.plead = null; try { this.rec && this.rec.abort(); } catch (e) { } this.rec = null; this.total += this.score; this.big.setText('步数用完了……\n停在第 ' + (this.lv + 1) + ' 关'); this.done(this.total, '停在第 ' + (this.lv + 1) + ' 关'); }
   update(dt: number) { const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown; this.busy -= dt; this.idle += dt;
-    if (this.between) { if (JD(k.J) || JD(k.SPACE) || JD(k.ENTER)) this.next(); }
+    if (this.plead) { if (JD(k.V) && this.rec) this.pleadListen(); else if (JD(k.E) || (!this.rec && (JD(k.J) || JD(k.SPACE) || JD(k.ENTER)))) this.pleadQuit(); }
+    else if (this.between) { if (JD(k.J) || JD(k.SPACE) || JD(k.ENTER)) this.next(); }
     else { const hold = k.J.isDown || k.SPACE.isDown; const D: [number, number][] = []; if (JD(k.LEFT) || JD(k.A)) D.push([-1, 0]); if (JD(k.RIGHT) || JD(k.D)) D.push([1, 0]); if (JD(k.UP) || JD(k.W)) D.push([0, -1]); if (JD(k.DOWN) || JD(k.S)) D.push([0, 1]);
       for (const [dx, dy] of D) { const nx = this.cx + dx, ny = this.cy + dy; if (nx < 0 || ny < 0 || nx >= this.N || ny >= this.N) continue; if (hold) this.swap(this.cx, this.cy, nx, ny); this.cx = nx; this.cy = ny; }
       if (this.idle > 6 && !this.hintM && this.busy <= 0) this.hintM = this.hasMove(); }
@@ -277,7 +309,10 @@ class Match3 implements Mini {
     for (let y = 0; y < this.N; y++) for (let x = 0; x < this.N; x++) { const c = this.b[y][x], o = this.off[y][x]; o[0] *= Math.pow(.0008, dt); o[1] *= Math.pow(.0008, dt); if (Math.abs(o[0]) < .5) o[0] = 0; if (Math.abs(o[1]) < .5) o[1] = 0; if (c.k < 0) continue;
       const X = this.ox + x * cs + cs / 2 + o[0], Y = this.oy + y * cs + cs / 2 + o[1], hint = this.hintM && ((this.hintM[0] === x && this.hintM[1] === y) || (this.hintM[2] === x && this.hintM[3] === y)), sc = hint ? 1 + .08 * Math.sin(tt * 8) : 1;
       if (c.sp === 4) { this.special(g, 4, X, Y, tt, sc); continue; }
-      { const r = (cs - 14) / 2 * sc; g.fillStyle(0x000000, .3).fillRoundedRect(X - r, Y - r + 5, r * 2, r * 2, 18); g.fillStyle(TILE_BG[c.k % TILE_BG.length], 1).fillRoundedRect(X - r, Y - r, r * 2, r * 2, 18); g.fillStyle(0xffffff, .55).fillRoundedRect(X - r + 8, Y - r + 6, r * 2 - 16, 10, 5); } // a light candy tile behind each icon
+      { const r = (cs - 14) / 2 * sc; const bc = TILE_BG[c.k % TILE_BG.length], dk = Phaser.Display.Color.IntegerToColor(bc).darken(22).color, dk2 = Phaser.Display.Color.IntegerToColor(bc).darken(38).color, lt = Phaser.Display.Color.IntegerToColor(bc).lighten(8).color, dep = 9 * sc; // a raised candy block: shadow, a darker side, the face, a lit top edge
+        g.fillStyle(0x000000, .35).fillRoundedRect(X - r + 2, Y - r + dep + 6, r * 2, r * 2, 18); g.fillStyle(dk2, 1).fillRoundedRect(X - r, Y - r + dep, r * 2, r * 2, 18); g.fillStyle(dk, 1).fillRoundedRect(X - r, Y - r + dep * .5, r * 2, r * 2, 18);
+        g.fillStyle(bc, 1).fillRoundedRect(X - r, Y - r, r * 2, r * 2, 18); g.fillStyle(lt, 1).fillRoundedRect(X - r + 5, Y - r + 4, r * 2 - 10, r * 1.15, 14); g.fillStyle(bc, 1).fillRoundedRect(X - r + 5, Y - r + r * .9, r * 2 - 10, r * 1.05, 14);
+        g.fillStyle(0xffffff, .7).fillRoundedRect(X - r + 9, Y - r + 6, r * 2 - 18, 8, 4); g.fillStyle(0xffffff, .5).fillCircle(X - r + 14, Y - r + 20, 4); g.lineStyle(2, dk, .55).strokeRoundedRect(X - r + 1, Y - r + 1, r * 2 - 2, r * 2 - 2, 17); } // a light candy tile behind each icon
       icon(g, c.k, X, Y, .8 * sc);
       this.special(g, c.sp, X, Y, tt);
       { const iv = this.ice[y][x]; if (iv) { const r = cs / 2 - 4; g.fillStyle(0xcfefff, iv === 2 ? .72 : .5).fillRoundedRect(X - r, Y - r, r * 2, r * 2, 12); g.lineStyle(iv === 2 ? 6 : 4, 0xffffff, .9).strokeRoundedRect(X - r, Y - r, r * 2, r * 2, 12);
@@ -308,7 +343,7 @@ class Match3 implements Mini {
       for (let i = 0; i < 4; i++) { const a = tt * 2 + i * Math.PI / 2; g.fillStyle(0xfff2a0, 1).fillCircle(X + Math.cos(a) * 50 * s, Y + Math.sin(a) * 50 * s, 5 * s); } }
     if (sp === 4) { g.fillStyle(0x2a1a4a, 1).fillCircle(X, Y, 38 * s); for (let i = 0; i < 6; i++) { const a = tt * 2 + i * Math.PI / 3; g.fillStyle([0xff5a6a, 0xffd23a, 0x8affb0, 0x6ac8ff, 0xc8a0ff, 0xff9ad8][i], 1).fillCircle(X + Math.cos(a) * 20 * s, Y + Math.sin(a) * 20 * s, 12 * s); } g.fillStyle(0xffffff, 1).fillCircle(X, Y, 10 * s); }
   }
-  destroy() { this.s.input.off('pointerdown', this.pd, this); this.s.input.off('pointerup', this.pu, this); this.g.destroy(); this.t.destroy(); this.big.destroy(); this.pops.forEach(p => p.destroy()); this.leg.destroy(); this.legRows.forEach(t => t.destroy()); this.rul.destroy(); }
+  destroy() { try { this.rec && this.rec.abort(); } catch (e) { } this.rec = null; this.plead = null; this.s.input.off('pointerdown', this.pd, this); this.s.input.off('pointerup', this.pu, this); this.g.destroy(); this.t.destroy(); this.big.destroy(); this.pops.forEach(p => p.destroy()); this.leg.destroy(); this.legRows.forEach(t => t.destroy()); this.rul.destroy(); }
 }
 
 // ---------- 贪吃蛇 ----------
