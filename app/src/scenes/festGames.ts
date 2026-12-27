@@ -240,28 +240,60 @@ export class Kitchen implements Game {
       r.onend = () => { this.listening = false; }; this.rec = r; } catch (e) { this.micOk = false; } }
   listen(on: boolean) { if (!this.rec || !this.micOk) { if (on) BT().bark('这里用不了语音（要用电脑上的 Chrome 打开 GitHub 那个链接）。点右边的指令或者按快捷键也行。'); return; }
     try { if (on && !this.listening) { if (!(window as any).__micTold) { (window as any).__micTold = true; BT().bark('第一次会问你能不能用麦克风。说的话由 Chrome 自带的语音识别转成文字（Chrome 会把声音发给 Google 处理），游戏本身不录音、不保存。'); } this.rec.start(); this.listening = true; this.recHold = true; this.heard = ''; BT().AU.sfx('blip', 1500); } else if (!on && this.listening) { this.rec.stop(); this.recHold = false; } } catch (e) { } }
-  // understand what was said: several orders in one sentence are fine ("拿牛奶，然后热一下")
-  hear(text: string) { const t = text.toLowerCase().replace(/\s+/g, ''); const parts = t.split(/然后|再|接着|之后|，|,|。|and|then/).filter(Boolean); let any = false;
-    const ingOf = (x: string) => { const M: [RegExp, string][] = [[/牛奶|奶|milk/, 'milk'], [/可可|巧克力|cocoa|chocolate/, 'cocoa'], [/辣椒|辣|chili|pepper/, 'chili'], [/汤底|高汤|汤|broth|stock/, 'broth'], [/肉|meat|beef|pork/, 'meat'], [/面粉|面条|面|noodle|flour|dough/, 'noodle'], [/菜|番茄|蔬菜|veg|tomato/, 'veg']]; for (const [re, k] of M) if (re.test(x)) return k; return ''; };
-    const side = (x: string) => /左|left/.test(x) ? 0 : /右|right/.test(x) ? 1 : undefined;
+  // understand what was meant, not just fixed commands: "客人要热可可" makes hot cocoa, "左边那锅好了" plates it,
+  // "盘子不够了" washes, "火太大了" turns it down, "你看着办" lets her pick the most useful job. Praise and scolding get an answer too.
+  hear(text: string) {
+    const d: any = this.dr, t0 = text.toLowerCase().replace(/\s+/g, ''); let any = false, talked = false;
+    const R = (a: string[]) => a[Math.floor(Math.random() * a.length)];
+    // how you said it
+    const praise = /真?棒|厉害|好样|干得好|干得漂亮|不错|太好了|好厉害|谢谢|谢啦|辛苦|爱你|聪明|可爱|优秀|完美|牛|赞|nice|good|great|thanks|thank|love|awesome|welldone|perfect|amazing/.test(t0);
+    const blame = /(?<!慢)慢(?!慢|点|一点)|笨|蠢|慢死|太慢|好慢|怎么搞|搞什么|搞错|弄错|错了|又糊|差劲|捣乱|气死|烦死|不对|别闹|你行不行|靠谱点|bad|stupid|slow|wrong|terrible|useless|idiot/.test(t0);
+    if (praise && !blame) { d.mood = Math.min(3, (d.mood || 0) + 1); d.emo = '❤'; d.emoT = 1.8; talked = true; this.dsay(R(['嘿嘿，那当然～', '被夸了！我要再快一点！', '你也很厉害啊，主厨。', '记下了：今天又被夸了一次。', '（得意地转了一圈锅铲）', '不客气～跟你一起做饭很开心。'])); BT().AU.sfx('sparkle', .6); }
+    if (blame) { d.mood = Math.max(-3, (d.mood || 0) - 1); d.emo = d.mood <= -2 ? '😤' : '💦'; d.emoT = 1.8; talked = true; this.dsay(d.mood <= -2 ? R(['再凶我就罢工了……（嘴上这么说，还是乖乖去干活了）', '哼！……好啦，我认真做。']) : R(['……好啦好啦，我认真一点。', '明明是你指挥的嘛！……不过我会注意的。', '对不起嘛，下一锅一定不糊。', '（委屈地瘪了瘪嘴，然后加快了动作）'])); d.hurry = 5; }
+    if (/快|赶紧|抓紧|麻利|hurry|quick|faster|asap/.test(t0)) { d.hurry = 7; talked = true; if (!praise && !blame) this.dsay(R(['冲冲冲！', '收到，加速！', '我跑起来了！'])); }
+    if (/你好|嗨|哈喽|^hi|hello|hey/.test(t0) && t0.length < 8) { talked = true; this.dsay(R(['嗨，主厨！今天想做什么？', '我在呢～', '你好呀，要我做什么？'])); }
+    if (/累不累|累吗|累了|tired/.test(t0)) { talked = true; this.dsay(R(['不累！做完这单再喝热可可。', '有一点……不过跟你一起就还好。'])); }
+    // what you want done (several things in one sentence are fine)
+    const parts = t0.split(/然后|再来|再|接着|之后|顺便|，|,|。|；|and|then/).filter(Boolean);
+    const ingOf = (x: string) => { const M: [RegExp, string][] = [[/牛奶|奶|milk/, 'milk'], [/可可粉|可可|cocoa|chocolate/, 'cocoa'], [/辣椒|chili|pepper/, 'chili'], [/汤底|高汤|broth|stock/, 'broth'], [/肉|meat|beef|pork/, 'meat'], [/面粉|面条|面团|面|noodle|flour|dough/, 'noodle'], [/番茄|蔬菜|青菜|菜|veg|tomato/, 'veg']]; for (const [re, k] of M) if (re.test(x)) return k; return ''; };
+    const dishOf = (x: string) => { const A: [RegExp, string][] = [[/热可可|可可饮|hotcocoa|hotchocolate/, '热可可'], [/热牛奶|热奶|hotmilk|warmmilk/, '热牛奶'], [/饺子|dumpling/, '饺子'], [/番茄鸡蛋面|番茄面|鸡蛋面|tomato.*noodle/, '番茄鸡蛋面'], [/布丁|pudding/, '约克郡布丁'], [/牛肉汤|beefsoup/, '牛肉汤'], [/酸甜苦辣|辣汤|spicysoup|sweet.*sour/, '酸甜苦辣汤'], [/变态辣|拉面|ramen/, '变态辣拉面']];
+      for (const [re, n] of A) if (re.test(x)) { const r = [...REC, SPICY].find(q => q.n === n); if (r && (REC.slice(0, this.unl).includes(r) || (r === SPICY && this.spicyOn) || this.tut)) return r; if (r) return { off: r }; } return null; };
+    const side = (x: string) => /左/.test(x) || /left/.test(x) ? 0 : /右/.test(x) || /right/.test(x) ? 1 : undefined;
     for (const x of parts) {
-      const dish = [...REC, SPICY].find(r => x.includes(r.n.toLowerCase())); const ing = ingOf(x);
-      if (/取消|算了|停|别做|stop|cancel/.test(x)) { this.cancel(); any = true; continue; }
-      if (dish && /做|来一份|make|cook/.test(x) || (dish && !/热|heat/.test(x) && dish.n !== '热牛奶')) { this.make(dish); any = true; continue; }
-      if (/灭火|着火|extinguish|fire/.test(x)) { this.order({ k: 'fire' }, '灭火'); any = true; continue; }
-      if (/倒掉|倒了|清锅|清空|dump|empty/.test(x)) { this.order({ k: 'dump', p: side(x) }, '倒掉'); any = true; continue; }
+      const ing = ingOf(x), dish: any = dishOf(x), sd = side(x);
+      if (/等一下|等等|先别|停下|停|算了|取消|别做了|wait|stop|holdon|cancel/.test(x)) { this.cancel(); any = true; continue; }
+      if (/着火|火灾|灭火|起火|fire!|onfire|extinguish/.test(x)) { this.order({ k: 'fire' }, '灭火'); any = true; continue; }
+      if (/火太大|火大了|小火|调小|关小|关火|保温|turndown|lowheat/.test(x)) { this.order({ k: 'heat', p: sd, lv: 1 }, '调小火'); any = true; continue; }
+      if (/盘子|碗|dish|plate/.test(x) && /洗|不够|没了|没有|脏|用完|wash|dirty|outof|nomore/.test(x)) { this.order({ k: 'wash' }, '洗盘子'); any = true; continue; }
       if (/洗|wash/.test(x)) { this.order({ k: 'wash' }, '洗盘子'); any = true; continue; }
-      if (/补货|进货|restock/.test(x)) { this.order({ k: 'restock' }, '补货'); any = true; continue; }
-      if (/出餐|上菜|端|送|serve/.test(x)) { this.order({ k: 'serve' }, '出餐'); any = true; continue; }
-      if (/盛|装盘|plate/.test(x)) { this.order({ k: 'plate', p: side(x) }, '盛菜'); any = true; continue; }
-      if (/小火|关火|转小|low/.test(x)) { this.order({ k: 'heat', p: side(x), lv: 1 }, '调小火'); any = true; continue; }
-      if (/热|加热|煮|大火|开火|heat|warm|boil/.test(x)) { if (ing) { this.order({ k: 'fetch', ing }, '拿' + ING[ing].n); this.order({ k: 'pot', p: side(x) }, '下锅'); } this.order({ k: 'heat', p: side(x), lv: 3 }, '开大火'); any = true; continue; }
-      if (/切|chop|cut/.test(x)) { if (ing && !(this.dr as any).carry) this.order({ k: 'fetch', ing }, '拿' + ING[ing].n); this.order({ k: 'chop' }, '切'); any = true; continue; }
-      if (/放|下锅|倒|锅|put|pot/.test(x)) { if (ing && !((this.dr as any).carry && (this.dr as any).carry.ing === ing)) this.order({ k: 'fetch', ing }, '拿' + ING[ing].n); this.order({ k: 'pot', p: side(x) }, '下锅'); any = true; continue; }
+      if (/补货|进货|没货|不够了|没了|用完|快没|restock|runout|runningout/.test(x)) { this.order({ k: 'restock' }, '补货'); any = true; continue; }
+      if (/倒掉|倒了吧|糊了|焦了|清锅|清空|扔了|dump|burnt|empty|throwitaway/.test(x)) { this.order({ k: 'dump', p: sd }, '倒掉'); any = true; continue; }
+      if (dish && dish.off) { this.dsay('「' + dish.off.n + '」还没上菜单呢，客人点了再做吧。'); any = true; continue; }
+      if (dish) { this.make(dish); any = true; continue; }
+      if (/出餐|上菜|端出去|端上|端过去|端走|送过去|送餐|送出去|serve|takeitout|deliver/.test(x)) { this.order({ k: 'serve' }, '出餐'); any = true; continue; }
+      if (/盛|装盘|起锅|好了|熟了|plate|ready|done/.test(x) && !ing) { this.order({ k: 'plate', p: sd }, '盛菜'); any = true; continue; }
+      if (/热|加热|煮|开火|大火|烧|heat|warm|boil|cook/.test(x)) { if (ing) { this.order({ k: 'fetch', ing }, '拿' + ING[ing].n); this.order({ k: 'pot', p: sd }, '下锅'); } this.order({ k: 'heat', p: sd, lv: 3 }, '开大火'); any = true; continue; }
+      if (/切|剁|chop|cut|slice|dice/.test(x)) { if (ing && !(d.carry && d.carry.ing === ing)) this.order({ k: 'fetch', ing }, '拿' + ING[ing].n); this.order({ k: 'chop' }, '切'); any = true; continue; }
+      if (/放|下锅|倒进|加进|加点|丢进|扔进|锅里|put|add|into|throwin/.test(x)) { if (ing && !(d.carry && d.carry.ing === ing)) this.order({ k: 'fetch', ing }, '拿' + ING[ing].n); this.order({ k: 'pot', p: sd }, '下锅'); any = true; continue; }
+      if (/第一单|这单|那单|客人点|订单|上面那个|order/.test(x)) { this.makeFirst(); any = true; continue; }
       if (ing) { this.order({ k: 'fetch', ing }, '拿' + ING[ing].n); any = true; continue; }
+      if (/帮我|帮忙|帮一下|你看着办|随便|你来|自由发挥|做点什么|干活|别闲着|动起来|help|whatever|yourcall|dosomething|getbusy/.test(x)) { this.auto(); any = true; continue; }
     }
-    if (!any) this.dsay('「' + text + '」……没听懂。试试「拿牛奶」「切菜」「下锅」「盛菜」「出餐」？');
+    if (!any && !talked) { this.dsay('「' + text + '」……我猜你是想让我帮忙，那我看着办啦！'); this.auto(true); }
   }
+  // "you decide": the most useful job right now
+  auto(quiet = false) { const d: any = this.dr; const say = (t: string) => { if (!quiet) this.dsay(t); };
+    if (this.pots.some(p => p.fire > 0)) { this.order({ k: 'fire' }, '灭火'); return say('先灭火！'); }
+    if (this.pots.some(p => p.burnt)) { this.order({ k: 'dump' }, '倒掉'); return say('有一锅糊了，我先倒掉。'); }
+    if (this.counters.some(c => c.item && c.item.plate && c.item.dish) || (d.carry && d.carry.plate && d.carry.dish)) { this.order({ k: 'serve' }, '出餐'); return say('台面上有做好的，我端出去！'); }
+    if (this.pots.some(p => p.done) && this.plates.clean > 0) { this.order({ k: 'plate' }, '盛菜'); this.order({ k: 'serve' }, '出餐'); return say('锅里好了，我盛出来送过去。'); }
+    if (this.plates.clean === 0 && this.plates.dirty > 0) { this.order({ k: 'wash' }, '洗盘子'); return say('没干净盘子了，我去洗。'); }
+    const key = (a: string[]) => a.slice().sort().join(','); const cooking = this.pots.filter(p => p.items.length).map(p => key(p.items));
+    const o = this.orders.find(q => !cooking.includes(key(q.r.need)) && !this.pots.some(p => p.items.length && p.items.every((i: string) => q.r.need.includes(i))));
+    if (o && this.pots.some(p => !p.items.length && !p.burnt)) { this.make(o.r); return; }
+    if (this.plates.dirty > 0) { this.order({ k: 'wash' }, '洗盘子'); return say('我去把脏盘子洗了。'); }
+    if (Object.values(this.stock).some(v => v <= 1)) { this.order({ k: 'restock' }, '补货'); return say('有食材快没了，我去补货。'); }
+    say('现在没什么要做的，我在旁边待命～'); }
   order(st: any, label: string) { const d: any = this.dr; d.q = d.q || []; st.label = label; d.q.push(st); BT().AU.sfx('blip', 1200); if (!d.cur) this.dsay('好，' + label + '！'); }
   cancel() { const d: any = this.dr; d.q = []; d.cur = null; this.dsay('好，先停下。'); }
   make(r: any) { const d: any = this.dr; d.mk = -1; for (const n of r.need) { const raw = n.replace('*', ''); this.order({ k: 'fetch', ing: raw, quiet: true }, '拿' + ING[raw].n); if (n.includes('*')) this.order({ k: 'chop', quiet: true }, '切' + ING[raw].n); this.order({ k: 'pot', mk: true, quiet: true }, '下锅'); }
@@ -321,7 +353,8 @@ export class Kitchen implements Game {
     else d.cur = null;
     // she keeps an eye on the pot she turned up: tells you when it is done
     if (d.watch !== undefined && d.watch >= 0) { const p = this.pots[d.watch]; if (p.done) { p.heat = 1; this.dsay((d.watch ? '右' : '左') + '锅好了，我调成小火保温了！叫我「盛菜」，或者你拿盘子来盛。'); d.watch = -1; } else if (!p.items.length) d.watch = -1; }
-    const dx = d.tx - d.x, dy = d.ty - d.y, l = Math.hypot(dx, dy); if (l > 5) { d.x += dx / l * Math.min(l, 440 * dt); d.y += dy / l * Math.min(l, 440 * dt); }
+    d.hurry = Math.max(0, (d.hurry || 0) - dt); d.emoT = Math.max(0, (d.emoT || 0) - dt); const spd = 440 * (1 + (d.hurry > 0 ? .35 : 0) + (d.mood || 0) * .04);
+    const dx = d.tx - d.x, dy = d.ty - d.y, l = Math.hypot(dx, dy); if (l > 5) { d.x += dx / l * Math.min(l, spd * dt); d.y += dy / l * Math.min(l, spd * dt); }
   }
   // a dish reaches the pass (from you or from Dream)
   serve(dish: string, byDream = false) { const bt = BT(); const i = this.orders.findIndex(o => o.r.n === dish);
@@ -344,7 +377,7 @@ export class Kitchen implements Game {
     return '「' + r.n + '」还差' + nm(m) + '：去左上的食材架拿' + ING[raw].n + '（站在它下面按 E）';
   }
   draw() {
-    const g = this.g, S = this.ST; g.clear(); let ti = 0; const T = (x: number, y: number, s: string, c = '#ffffff') => { const tx = this.tl[ti++]; if (tx) { const dark = lum(c) < .45; tx.setOrigin(.5).setFontSize(24).setWordWrapWidth(null as any).setBackgroundColor('').setPadding(0, 0).setPosition(x, y).setText(s).setColor(c).setStroke(dark ? '#fffaf0' : '#1a1a3a', dark ? 5 : 6).setVisible(true); } };
+    const g = this.g, S = this.ST; g.clear(); let ti = 0; const T = (x: number, y: number, s: string, c = '#ffffff') => { const tx = this.tl[ti++]; if (tx) { const dark = lum(c) < .45; tx.setOrigin(.5).setFontSize(24).setAlpha(1).setWordWrapWidth(null as any).setBackgroundColor('').setPadding(0, 0).setPosition(x, y).setText(s).setColor(c).setStroke(dark ? '#fffaf0' : '#1a1a3a', dark ? 5 : 6).setVisible(true); } };
     const t = this.s.time.now / 1000, dt = Math.min(.05, Math.max(0, t - (this.lt || t))); this.lt = t;
     g.fillStyle(0xe8d0a8, 1); for (let y = 200; y < 1020; y += 80) for (let x = (y / 80 % 2) * 80; x < W; x += 160) g.fillRect(x, y, 80, 80);
     // warm string lights along the top of the kitchen
@@ -385,10 +418,11 @@ export class Kitchen implements Game {
       B(PX + 12, 452, 260, 38, '做第一单「' + (this.orders[0] ? this.orders[0].r.n : '—') + '」', 'C', () => this.makeFirst(), 0x5a8a5a); B(PX + 280, 452, 84, 38, '取消', '⌫', () => this.cancel(), 0x8a4a5a);
       const steps = [d.cur, ...(d.q || [])].filter(Boolean).map((q: any) => q.label); { const h = this.tl[ti]; T(PX + PW / 2, 512, steps.length ? '正在：' + steps.slice(0, 4).join(' → ') + (steps.length > 4 ? ' …' : '') : 'Dream 在等你吩咐', steps.length ? '#9affb0' : '#c8d0e8'); if (h) h.setFontSize(17).setWordWrapWidth(PW - 20); }
       if (this.heardT > 0) { this.heardT -= dt; const h = this.tl[ti]; T(PX + PW / 2, 544, '你说：' + this.heard, '#ffd0f0'); if (h) h.setFontSize(16); }
+      if (d.emoT > 0) { const tx = this.tl[ti]; T(d.x + 70, d.y - 200 - (1.8 - d.emoT) * 30, d.emo || '❤', '#ff6a8a'); if (tx) tx.setFontSize(44).setAlpha(Math.min(1, d.emoT)); }
       { if (d.carry) { if (d.carry.plate) plateArt(g, d.carry.dish, d.x, d.y - 172, 1); else food(g, d.carry.ing, d.x, d.y - 170, 1, d.carry.chopped); }
         if (d.prog >= 0) { g.fillStyle(0x000000, .5).fillRoundedRect(d.x - 50, d.y - 236, 100, 12, 6); g.fillStyle(0x9affb0, 1).fillRoundedRect(d.x - 50, d.y - 236, 100 * Math.min(1, d.prog), 12, 6); }
         const under = d.x > 1440 && d.y < 700; /* keep clear of the job panel on the right */ if (d.sayT > 0) { const tx = this.tl[ti]; T(Phaser.Math.Clamp(d.x, 300, W - 300), under ? d.y + 46 : d.y - 272, d.say, '#3a2a1a'); if (tx) { tx.setFontSize(22).setWordWrapWidth(560, true).setBackgroundColor('#fffbe8').setPadding(10, 6, 10, 6); } }
-        else T(d.x, under ? d.y + 40 : d.y - 262, 'Dream' + (d.cur ? ' · ' + d.cur.label : ''), '#ffb060'); { const lt = this.tl[ti - 1]; if (lt) lt.setBackgroundColor('#1a1030dd').setPadding(10, 4, 10, 4); } } }
+        else T(d.x, under ? d.y + 40 : d.y - 262, 'Dream' + (d.cur ? ' · ' + d.cur.label : '') + (d.hurry > 0 ? ' 💨' : ''), '#ffb060'); { const lt = this.tl[ti - 1]; if (lt) lt.setBackgroundColor('#1a1030dd').setPadding(10, 4, 10, 4); } } }
     const me = this.me; { const mv = Math.hypot(me.x - this.pmx, me.y - this.pmy) > .5, dv = Math.hypot(this.dr.x - this.dmx, this.dr.y - this.dmy) > .5; this.pmx = me.x; this.pmy = me.y; this.dmx = this.dr.x; this.dmy = this.dr.y;
       const bob = (m: boolean, ph: number) => m ? Math.abs(Math.sin(t * 11 + ph)) * 10 : Math.sin(t * 2.4 + ph) * 2; const work = me.work > 0 ? Math.sin(t * 22) * 4 : 0;
       this.ps.setPosition(me.x, me.y - bob(mv, 0) + work).setScale(1.4 * (mv ? 1 + Math.abs(Math.sin(t * 11)) * .03 : 1), 1.4 * (mv ? 1 - Math.abs(Math.sin(t * 11)) * .04 : 1 + Math.sin(t * 2.4) * .01)).setAngle(mv ? Math.sin(t * 11) * 3 : 0);
