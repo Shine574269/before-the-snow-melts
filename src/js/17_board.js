@@ -60,7 +60,7 @@ async function homeSave(part){const mine=homeMine()||{};const rec=homeClean(Obje
 // ---- what each place on the board wins (real gifts from Dream — edit here) ----
 const REWARDS=[{top:1,t:'第 1 名 · 末班车冠军',g:'Dream 请你吃一顿牛排'},{top:3,t:'第 2–3 名 · 最佳搭档',g:'Dream 请你喝一杯饮料'},{top:1e9,t:'所有通关的人',g:'一份写给你的圣诞祝福——谢谢你陪这趟夜路走到最后。Merry Christmas!'}];
 const BONUS=[];
-const TEACHER_NOTE=['给老师们','谢谢这一学期带着我们调代码、修机器人、改报告的老师们。','从 Ubuntu 和 Python、第一个 ROS 2 package，到运动学、卡尔曼滤波、PID、SIFT 和双目视觉；从 Workplace Charter 到第一次组队做设计项目——每一次耐心的讲解、每一个 office hour、每一节 lab，我们都记得。','老师们不用上榜，这一页单独写给你们：圣诞快乐，新年顺利，下学期也请多多指教！','—— MSc Robotics 的学生们 · Dream'];
+const TEACHER_NOTE=[]; // no dedication page: this is simply a game made by a UoM Robotics student
 const CLAIM='截图这一页，发给 Dream 兑换 · 名次以 12 月 31 日的排行榜为准';
 function tierOf(rank){return REWARDS.find(r=>rank<=r.top)}
 function rankOf(name,score,diff){const all=BOARD.live?BOARD.rows.flatMap(entries):BOARD.local.map(r=>Object.assign({diff:r.diff||'normal'},r));const rows=all.filter(r=>r.diff===diff).sort((a,b)=>b.score-a.score);const i=rows.findIndex(r=>(r.name||'')===name&&(r.score|0)===(score|0));return i>=0?i+1:rows.filter(r=>r.score>score).length+1}
@@ -68,7 +68,7 @@ function rewardsHTML(rank){const box=document.createElement('div');box.className
  for(const r of REWARDS){const row=document.createElement('div');row.className='rwRow'+(my===r?' me':'');const a=document.createElement('b');a.textContent=r.t;const b=document.createElement('span');b.textContent=r.g;row.append(a,b);box.appendChild(row)}
  for(const x of BONUS){const row=document.createElement('div');row.className='rwRow bonus'+((G.ach||[]).includes(x.ach)?' me':'');const a=document.createElement('b');a.textContent='彩蛋 · '+x.t;const b=document.createElement('span');b.textContent=x.g;row.append(a,b);box.appendChild(row)}
  const c=document.createElement('p');c.className='rwClaim';c.textContent=CLAIM;box.appendChild(c);
- const t=document.createElement('div');t.className='rwTeach';TEACHER_NOTE.forEach((x,i)=>{const e=document.createElement(i?'p':'h4');e.textContent=x;t.appendChild(e)});box.appendChild(t);return box}
+ const t=document.createElement('div');t.className='rwTeach';t.hidden=!TEACHER_NOTE.length;TEACHER_NOTE.forEach((x,i)=>{const e=document.createElement(i?'p':'h4');e.textContent=x;t.appendChild(e)});box.appendChild(t);return box}
 function renderRewards(rank){document.querySelectorAll('#lbPanel .rwBox').forEach(b=>{b.innerHTML='';b.appendChild(rewardsHTML(rank))})}
 // ---- "how well do you know Dream?" quiz ----
 const QUIZ=[['Dream 的生日是哪一天？',['4 月 8 日','4 月 18 日','3 月 28 日'],0],['Dream 是什么星座？',['双鱼座','白羊座','金牛座'],1],['Dream 绝对不吃的是？',['青椒','香菜','蒜'],1],['Dream 最爱玩、也爱看比赛的游戏是？',['无畏契约','英雄联盟','CS2'],0],['Dream 的怀表一直停在几点？',['03:47','03:17','03:07'],1],['这么冷的天，Dream 最想吃什么？',['白菜炒年糕','麻辣香锅','番茄牛腩'],0]];
