@@ -53,8 +53,9 @@ export class TrainDef extends Phaser.Scene {
     { const c0 = bt.sub ? (bt.sub.get('car') | 0) : 0; this.car = Math.min(2, c0); if (c0 > 0) bt.bark('从第 ' + (c0 + 1) + ' 节车厢接着来！'); }
     this.loadCar();
   }
+  carT = 0; killT = 0; // time spent clearing each car of snow wraiths (only the try that cleared it counts)
   loadCar() {
-    const bt = BT(), C = CARS[this.car]; if (bt.sub) bt.sub.set('car', this.car);
+    const bt = BT(), C = CARS[this.car]; this.carT = 0; this.killT = this.car === 0 ? 0 : Math.max(this.killT || 0, bt.G.trainKill || 0); if (this.car === 0) bt.G.trainKill = 0; if (bt.sub) bt.sub.set('car', this.car);
     // walls around, crates on every other cell (the classic pillar grid), ice blocks at random, a clear corner to start in
     const rnd = new Phaser.Math.RandomDataGenerator(['train' + this.car + Math.random()]);
     this.map = []; this.gifts.clear(); this.pups.clear();
@@ -84,6 +85,7 @@ export class TrainDef extends Phaser.Scene {
     this.draw();
   }
   step(dt: number) {
+    if (!this.doorOpen) this.carT += dt;
     const bt = BT(), k = this.keys, p = this.p, JD = Phaser.Input.Keyboard.JustDown;
     const L = k.LEFT.isDown || k.A.isDown || bt.held('left'), R = k.RIGHT.isDown || k.D.isDown || bt.held('right'), U = k.UP.isDown || k.W.isDown || bt.held('up'), Dn = k.DOWN.isDown || k.S.isDown || bt.held('down');
     p.inv -= dt; this.meltCd -= dt;
@@ -124,7 +126,7 @@ export class TrainDef extends Phaser.Scene {
       else { if (p.hp < 3) p.hp++; this.pop('找回一份礼物！+1 心' + (p.hp >= 3 ? '（已满）' : '') + ' · 这节 ' + T.carGot + ' / ' + T.carTot, '#9affb0'); } }
     const pu = this.pups.get(key); if (pu && this.map[this.row(p.y)][this.col(p.x)] === 0) { this.pups.delete(key); bt.AU.sfx('pickup', 1); if (pu === 'bomb') { p.maxB = Math.min(4, p.maxB + 1); this.pop('可以同时放 ' + p.maxB + ' 颗炸弹了'); } else if (pu === 'fire') { p.range = Math.min(6, p.range + 1); this.pop('炸得更远了（' + p.range + ' 格）'); } else { p.sp = Math.min(470, p.sp + 45); this.pop('跑得更快了'); } }
     // door
-    if (!this.doorOpen && this.foes.every(f => f.dead)) { this.doorOpen = true; bt.AU.sfx('gate'); this.pop('门开了！走到右边的门', '#9affb0'); bt.bark('清干净了！走右边那扇门，去下一节。'); }
+    if (!this.doorOpen && this.foes.every(f => f.dead)) { this.doorOpen = true; this.killT += this.carT; bt.G.trainKill = Math.round(this.killT); bt.save && bt.save(); bt.AU.sfx('gate'); this.pop('清完了！用时 ' + this.carT.toFixed(1) + ' 秒 · 门开了，走到右边的门', '#9affb0'); bt.bark('清干净了！走右边那扇门，去下一节。'); }
     if (this.doorOpen && this.col(p.x) >= COLS - 1) this.nextCar();
     // stuck helper: nothing happening for a while
     this.stuckT = (mx || my) ? 0 : this.stuckT + dt; if (this.stuckT > 12 && !this.tips.has('idle' + this.car)) { this.tips.add('idle' + this.car); bt.bark('卡住了就按 H 看提示——或者按 E 让我把身边的冰块融掉。'); }
@@ -215,7 +217,7 @@ export class TrainDef extends Phaser.Scene {
     L(p.x, p.y - 74, '你', '#bfe8ff');
     // hud
     const live = this.foes.filter(f => !f.dead).length;
-    this.hud.t.setText(`${CARS[this.car]?.name || ''}    ${'♥'.repeat(Math.max(0, p.hp))}${'♡'.repeat(Math.max(0, 3 - p.hp))}    雪魇剩 ${live}\n礼物 ${(this as any).carGot || 0} / ${(this as any).carTot || 3}（共 ${this.giftN}）· 炸弹 ${p.maxB} · 威力 ${p.range} · Dream 融冰 ${this.meltCd > 0 ? Math.ceil(this.meltCd) + ' 秒' : '可用（E）'}`);
+    this.hud.t.setText(`${CARS[this.car]?.name || ''}    ${'♥'.repeat(Math.max(0, p.hp))}${'♡'.repeat(Math.max(0, 3 - p.hp))}    雪魇剩 ${live}    清怪用时 ${(this.killT + (this.doorOpen ? 0 : this.carT)).toFixed(1)} 秒\n礼物 ${(this as any).carGot || 0} / ${(this as any).carTot || 3}（共 ${this.giftN}）· 炸弹 ${p.maxB} · 威力 ${p.range} · Dream 融冰 ${this.meltCd > 0 ? Math.ceil(this.meltCd) + ' 秒' : '可用（E）'}`);
     this.hud.goal.setText(this.busy ? '' : this.doorOpen ? '目标：走进右边的出口' : '目标：用雪球炸弹冻碎全部 ' + this.foes.length + ' 只雪魇（还剩 ' + live + ' 只）· 发光的冰块里有礼物（捡到回心）');
   }
 }

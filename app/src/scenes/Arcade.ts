@@ -41,8 +41,8 @@ const GAMES = [
   { k: 'bump', n: '碰碰车', d: 'Dream 和你一队，三轮各 40 秒，去撞对面两辆车；对面一轮比一轮快。', col: 0xff9a5a },
   { k: 'cards', n: '对家打牌', d: '你和 Dream 是对家一队，三局两胜；每局 13 墩里拿下 7 墩就赢这一局。', col: 0xc8a0ff },
   { k: 'memory', n: '翻牌记忆', d: '翻开两张一样的图案就消掉。五关，牌越来越多、偷看时间越来越短，后两关翻错还会换牌。', col: 0x8ad8ff },
-  { k: 'math', n: '圣诞奥数', d: '小学奥数题：鸡兔同笼、植树、周期、抽屉原理……三轮十五题，答得越快分越高。', col: 0xffb070 },
-  { k: 'riddle', n: '脑筋急转弯', d: '三轮十二道，别想太正经。', col: 0xb0ff8a },
+  { k: 'math', n: '圣诞奥数', d: '奥数难题：鸡兔同笼、周期、同余、抽屉原理、裂项……两轮八题，答得越快分越高。', col: 0xffb070 },
+  { k: 'riddle', n: '脑筋急转弯', d: '两轮八道，别想太正经，也别想太简单。', col: 0xb0ff8a },
   { k: 'dance', n: '手势舞', d: '跟着节拍做手势：摄像头认你的手（没摄像头就用 1–5 键）。', col: 0xff6a7a },
 ];
 const MAINLINE = ['dance', 'bump', 'cards']; // played in the story (festival stage, bumper rink, dawn waiting room), so not offered in the arcade
@@ -71,7 +71,7 @@ export class Arcade extends Phaser.Scene {
     const done = (score: number, msg: string) => { if (this.res) return; this.played = true; this.lastScore = score; this.lastMsg = msg; { const P: string[] = bt.G.arcadeP || (bt.G.arcadeP = []); if (!P.includes(k) && !MAINLINE.includes(k)) P.push(k); bt.save && bt.save();  }
       const prev = this.best[k] || 0, rec = score > prev; if (rec) { this.best[k] = score; bt.G.arcade = this.best; bt.save && bt.save(); } if (!this.only) bt.coins && bt.coins(Math.min(30, Math.round(score / 50)));
       this.time.delayedCall(900, () => this.showResult(i, score, msg, rec, prev)); };
-    this.mini = k === 'link' ? new Link(this, done) : k === 'match' ? new Match3(this, done) : k === 'snake' ? new Snake(this, done) : k === 'hop' ? new Hop(this, done) : k === 'bump' ? new Bumper(this, done) : k === 'cards' ? new Cards(this, done) : k === 'memory' ? new Memory(this, done) : k === 'math' ? new Quiz(this, done, MATH, '圣诞奥数', 26) : k === 'riddle' ? new Quiz(this, done, RIDDLE, '脑筋急转弯', 13) : new GestureDance(this, done);
+    this.mini = k === 'link' ? new Link(this, done) : k === 'match' ? new Match3(this, done) : k === 'snake' ? new Snake(this, done) : k === 'hop' ? new Hop(this, done) : k === 'bump' ? new Bumper(this, done) : k === 'cards' ? new Cards(this, done) : k === 'memory' ? new Memory(this, done) : k === 'math' ? new Quiz(this, done, MATH, '圣诞奥数', 45) : k === 'riddle' ? new Quiz(this, done, RIDDLE, '脑筋急转弯', 20) : new GestureDance(this, done);
   }
   // a proper end screen for every game: result, best, and play again / back
   res: Phaser.GameObjects.Container | null = null; resI = -1;
