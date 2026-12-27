@@ -40,7 +40,7 @@ function renderBoard(){document.querySelectorAll('.lbList').forEach(box=>{box.in
  if(!rows.length){const w=document.createElement('div');w.className='lbEmptyBox';const im=document.createElement('img');im.alt='';const IMG=window.K_IMG||{};if(IMG.hSnowman)im.src=IMG.hSnowman;const p=document.createElement('p');p.className='lbEmpty';p.textContent=(BOARD.live?'还没有人上榜。通关后留下你的名字吧。':'这台设备上还没有记录。');w.append(im,p);box.appendChild(w);return}
  rows.slice(0,10).forEach((r,i)=>{const li=document.createElement('div');li.className='lbRow'+(i<3?' r'+(i+1):'')+(BOARD.live&&r.id===BOARD.uid?' me':'');
   [String(i+1),String(r.name||'匿名同学')+' · '+((DIFF[r.diff]||DIFF.normal).n),String(r.score|0),(r.mem|0)+' 件 · '+(r.mins|0)+' 分钟'].forEach((t,k)=>{const s=document.createElement('span');s.textContent=t;li.appendChild(s)});box.appendChild(li)})});
- document.querySelectorAll('.lbNote').forEach(n=>{n.textContent=BOARD.live?'同学们共用一份排行榜，每人保留最好成绩；难度高的分数有加成（故事 ×0.8 · 标准 ×1 · 挑战 ×1.25）。':'这份榜单只保存在这台设备上。在 Claude 分享链接里玩，才能和同学们共用一份排行榜。'})}
+ document.querySelectorAll('.lbNote').forEach(n=>{n.textContent=BOARD.live?'同学们共用一份排行榜，每人保留最好成绩；难度高的分数有加成（故事 ×0.8 · 标准 ×1 · 挑战 ×1.25）。':'暂时连不上共享排行榜，这份榜单先保存在这台设备上。'})}
 function showBoard(){$('#lbPanel').hidden=false;renderBoard();renderRewards(null);if(BOARD.sheet)sheetLoad().catch(()=>{})}
 
 // ---- 想家地图 & 许愿树: everyone's home pin, a memory of home, a Christmas wish and the tree they drew ----
