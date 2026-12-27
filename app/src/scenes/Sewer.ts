@@ -114,7 +114,7 @@ export class Sewer extends Phaser.Scene {
     if (p.buf > 0 && p.coyote > 0) { p.vy = -1180; p.g = false; p.coyote = 0; p.buf = 0; bt.AU.sfx('jump', .5); }
     else if (jumpDown && !p.g && p.coyote <= 0 && p.air2) { p.vy = -1020; p.air2 = false; p.buf = 0; bt.AU.sfx('jump', .7); bt.AU.sfx('whoosh', .4); (this as any).dj = .35; } // double jump: Dream gives you a push
     p.vy = Math.min(p.vy + GRAV * dt, 1500); p.h = p.big ? 92 : 62;
-    const hit = this.move(p as any, dt, (c, r) => this.bump(c, r)); p.g = hit.hitY === 1;
+    (this as any).py0 = p.y; const hit = this.move(p as any, dt, (c, r) => this.bump(c, r)); p.g = hit.hitY === 1;
     if (p.x < this.cameras.main.scrollX + 30) { p.x = this.cameras.main.scrollX + 30; p.vx = Math.max(0, p.vx); }
     p.inv -= dt; this.ballCd -= dt;
     // fireballs
@@ -127,9 +127,9 @@ export class Sewer extends Phaser.Scene {
         for (const b of this.ents) if (b.k === 'blob' && !b.dead && Math.abs(b.x - e.x) < 44 && Math.abs(b.y - b.h / 2 - e.y) < 44) { b.dead = .4; e.dead = .1; this.flakes += 2; bt.AU.sfx('impact', .5); } }
       else if (e.k === 'coin') { e.y += e.vy * dt; e.vy += GRAV * dt; e.life! -= dt; if (e.life! <= 0) e.dead = .01; }
       // contact with you
-      if (e.k === 'blob' && !e.dead && Math.abs(e.x - p.x) < (e.w + p.w) / 2 - 6 && p.y > e.y - e.h && p.y - p.h < e.y) {
-        if (p.vy > 60 && p.y - e.y < -e.h + 34) { e.dead = .5; p.vy = jumpHeld ? -900 : -620; p.air2 = true; this.flakes++; bt.AU.sfx('bounce', 1); bt.AU.sfx('thud', .6); }
-        else this.hurt(); }
+      if (e.k === 'blob' && !e.dead && Math.abs(e.x - p.x) < (e.w + p.w) / 2 - 4 && p.y > e.y - e.h && p.y - p.h < e.y) { const top = e.y - e.h, py0 = (this as any).py0 ?? p.y, side = Math.abs(e.x - p.x) > (e.w + p.w) / 2 - 16;
+        if (p.vy >= 0 && (py0 <= top + 26 || p.y - top < e.h * .5)) { e.dead = .5; p.vy = jumpHeld ? -900 : -620; p.air2 = true; this.flakes++; bt.AU.sfx('bounce', 1); bt.AU.sfx('thud', .6); }
+        else if (!side || p.y - top > 14) this.hurt(); }
       if ((e.k === 'mitten' || e.k === 'fire') && !e.dead && Math.abs(e.x - p.x) < 50 && Math.abs(e.y - e.h / 2 - (p.y - p.h / 2)) < 70) { e.dead = .01; bt.AU.sfx('pickup', 1); if (e.k === 'mitten') { p.big = true; this.pop('Dream 的手套：多挨一下！'); } else { p.big = true; p.fire = true; this.pop('Dream 的火苗：按 J 扔火球！', '#ffb070'); } }
     }
     this.ents = this.ents.filter(e => !(e.dead !== undefined && e.dead <= 0 && e.dead !== 0) || (e.dead === undefined));

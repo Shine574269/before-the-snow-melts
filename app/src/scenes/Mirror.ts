@@ -5,7 +5,7 @@ import ALL_LEVELS from '../mirror_levels.json';
 const LSUF: Record<string, string> = { '同步': '同步', '镜像': '镜像', '交替': '交替', '重力': '重力', '冰与火': '冰与火', '回声': '回声', '同步进阶': '同步 · 进阶', '镜像进阶': '镜像 · 进阶', '重力进阶': '重力 · 进阶', '同步大师': '同步 · 大师' };
 // ten layers, easy to hard: sync, mirror, take turns, sync+, slide, mirror+, ice & fire, echo, slide+, sync master (every layer checked solvable by a search)
 // the last layer is the hardest: frictionless with two pairs of portals
-const KEEP = [0, 1, 2, 6, 3, 7, 4, 5, 8, 9]; const LNUM = ['第一层', '第二层', '第三层', '第四层', '第五层', '第六层', '第七层', '第八层', '第九层', '第十层'];
+const KEEP = [0, 1, 2, 3, 6, 7, 4, 5, 8, 9]; const LNUM = ['第一层', '第二层', '第三层', '第四层', '第五层', '第六层', '第七层', '第八层', '第九层', '第十层'];
 const LEVELS = KEEP.map((i, j) => ({ ...(ALL_LEVELS as any)[i], name: LNUM[j] + ' · ' + (LSUF[String((ALL_LEVELS as any)[i].name).split(' · ')[1]] || '') }));
 import { makeTownTextures } from '../townArt';
 
@@ -43,7 +43,7 @@ export class Mirror extends Phaser.Scene {
     this.hud = this.add.text(60, 30, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#ffe7b0', align: 'left', wordWrap: { width: 1120 } }).setOrigin(0, 0).setDepth(20);
     this.guideT = this.add.text(960, 1072, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '24px', color: '#bfe8ff', stroke: '#140c2a', strokeThickness: 7, align: 'center' }).setOrigin(.5, 1).setDepth(29);
     this.hintT = this.add.text(960, 1068, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffd47a', stroke: '#140c2a', strokeThickness: 7, align: 'center' }).setOrigin(.5, 1).setDepth(30);
-    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,E,Z,R', false);
+    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,E,Z,R,K', false);
     bt.AU.play('mirror', 1); this.start();
   }
   async start() {
@@ -54,7 +54,7 @@ export class Mirror extends Phaser.Scene {
     this.loadLayer(0);
   }
   async loadLayer(i: number) {
-    const bt = BT(), tok = this.tok; this.hintOn = false; this.hintSeq = []; if (this.hintT) this.hintT.setText(''); this.lv = i; if (bt.sub) bt.sub.set('mirror', i); this.L = (LEVELS as any)[i]; this.gl = this.L.L.slice(); this.gr = this.L.R.slice();
+    const bt = BT(), tok = this.tok; { const T: any = this; T.layT = 0; T.told1 = T.told2 = false; } this.hintOn = false; this.hintSeq = []; if (this.hintT) this.hintT.setText(''); this.lv = i; if (bt.sub) bt.sub.set('mirror', i); this.L = (LEVELS as any)[i]; this.gl = this.L.L.slice(); this.gr = this.L.R.slice();
     { const r = this.L.rule, sw = r === 'switch' || r === 'elem', ec = r === 'echo';
       bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 移动' + (sw ? ' · <b>空格</b> 切换角色' : '') + (ec ? ' · <b>E</b> 录制 / 时间倒回' : '') + ' · <b>Z</b> 撤销 · <b>R</b> 重来');
       bt.touchLabels && bt.touchLabels({ jump: sw ? '切换' : null, shoot: null, dash: '撤销', act: ec ? '录制' : null, throw: '重来', finisher: null, tactic: null, swap: null, swappos: null }); }
@@ -192,6 +192,8 @@ export class Mirror extends Phaser.Scene {
   update(_t: number, dms: number) {
     const bt = BT(); if (!bt || !bt.alive(this.tok)) return; this.draw();
     if (bt.paused() || this.busy || bt.UI.active()) return; const k = this.keys, JD = Phaser.Input.Keyboard.JustDown;
+    { const T: any = this; T.layT = (T.layT || 0) + dms / 1000; if (T.layT > 100 && !T.told1) { T.told1 = true; bt.bark('卡住了？按 H，我一步一步告诉你怎么走。'); } if (T.layT > 240 && !T.told2) { T.told2 = true; bt.bark('这层实在太绕的话，按 K 可以先跳过（评价会低一点）。'); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 移动 · <b>Z</b> 撤销 · <b>R</b> 重来 · <b>H</b> 提示 · <b>K</b> 跳过这一层'); }
+      if (T.told2 && JD(k.K)) { T.layT = 0; T.told1 = T.told2 = false; bt.fail && bt.fail(); bt.AU.sfx('page', .6); bt.bark('先跳过这一层——下一层！'); if (this.lv < (LEVELS as any).length - 1) this.loadLayer(this.lv + 1); else this.finish(); return; } }
     const map: [string, any[]][] = [['up', [k.UP, k.W]], ['down', [k.DOWN, k.S]], ['left', [k.LEFT, k.A]], ['right', [k.RIGHT, k.D]]];
     for (const [dir, ks] of map) { const down = ks.some((q: any) => q.isDown) || bt.held(dir); const just = ks.some((q: any) => JD(q)) || this.edge(dir);
       if (just) { this.act(dir); this.rep = .28; this.heldDir = dir; } else if (down && this.heldDir === dir) { this.rep -= dms / 1000; if (this.rep <= 0) { this.rep = .13; this.act(dir); } } else if (!down && this.heldDir === dir) this.heldDir = ''; }
