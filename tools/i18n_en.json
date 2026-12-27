@@ -5381,5 +5381,7 @@
 "救出了 Dream！+1 心 · 融冰马上能用": "Dream is free! +1 heart · melt ready now",
 "……你来得好快。谢谢。我的手已经热起来了！": "...That was fast. Thank you. My hands are warm already!",
 "冻、冻死了……不过你来了。好，换我帮你！": "S-so cold... but you came. Right, my turn to help you!",
-"救 Dream！": "Save Dream! "
+"救 Dream！": "Save Dream! ",
+"<b>←→</b> 跑 · <b>空格</b>/<b>↑</b> 跳（空中再按 = 二段跳）· <b>J</b> 扔火球（拿到火苗后）": "<b>←→</b> run · <b>Space</b>/<b>↑</b> jump (again in the air = double jump) · <b>J</b> throw a fireball (once you have the flame)",
+"← → 跑，空格（或 ↑）跳；在空中再按一次可以二段跳（Dream 托你一把）。": "← → run, Space (or ↑) jump; press again in the air for a double jump (Dream gives you a push)."
 }
