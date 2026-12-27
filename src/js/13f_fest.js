@@ -11,7 +11,7 @@ function ChFest(){
  // ---------- hub ----------
  S.start=async function(){const tok=sceneTok;SNOW.wind=-20;SNOW.dens=.45;SNOW.fall=.7;AU.wind(.08);AU.play('meet',1);await fade(0,.8);
   await card('CHAPTER 04','圣诞庆典','Christmas at Albert Square',2.8);if(!alive(tok))return;
-  await say(['|Albert Square。市政厅的钟楼下，圣诞市集还没散。','|热红酒的香味、德国香肠的烟、远处有人在唱 Last Christmas 的跑调版本。','yao|……哇。','yao|来曼城三个月了，天天泡在 lab 和图书馆，第一次来这儿逛圣诞市集。','me|列车呢？','yao|下一班要等午夜之后。在那之前——','yao|先玩个够再说！比赛、做饭、听音乐会，最后一起看烟花！','yao|今天谁也别提 deadline。']);
+  await say(['|Albert Square。市政厅的钟楼下，圣诞市集还没散。','|热红酒的香味、德国香肠的烟、远处有人在唱 Last Christmas 的跑调版本。','yao|……哇。','yao|来曼城三个月了，天天泡在 lab，第一次来这儿逛圣诞市集。','me|列车呢？','yao|下一班要等午夜之后。在那之前——','yao|先玩个够再说！比赛、做饭、听音乐会，最后一起看烟花！','yao|今天谁也别提 deadline。']);
   if(!alive(tok))return;S.ctrl=true;hint('<kbd>←</kbd><kbd>→</kbd> 逛市集 · 走到摊位前按 <kbd>E</kbd> 参加',6)};
  function near(){for(const k in SPOT){if(Math.abs(S.p.x-SPOT[k].x)<16)return k}return null}
  function updHub(dt){const p=S.p;p.mv=0;if(S.ctrl){if(held('left')){p.x-=72*dt;p.face=-1;p.mv=1}if(held('right')){p.x+=72*dt;p.face=1;p.mv=1}}p.x=clamp(p.x,8,WW-8);p.t+=dt;
@@ -51,7 +51,7 @@ function ChFest(){
  function sign(x,y,t,d){ctx.fillStyle=d?'#5a7a4a':'#5a3a2a';rr(x-20,y,40,10,2);ctx.fill();ctx.fillStyle='#ffe7b0';ctx.font='600 6px "Fredoka","Kuaile",sans-serif';ctx.textAlign='center';ctx.fillText((d?'✓ ':'')+t,x,y+7.5);ctx.textAlign='left'}
  // ---------- 1. snowball duel ----------
  const SD={};
- async function snowDuel(){const tok=sceneTok;await say(['yao|规则很简单：上下移动，按 J 扔雪球。','yao|三十秒，谁砸中对方次数多谁赢。','yao|输了的人……请赢的人喝热可可！','me|你确定？我可是在 lab 里扔过纸团的人。','yao|那正好，我在 lab 里躲过纸团。']);if(!alive(tok))return;
+ async function snowDuel(){const tok=sceneTok;await say(['yao|规则很简单：上下移动，按 J 扔雪球。','yao|三十秒，谁砸中对方次数多谁赢。','yao|输了的人……请赢的人喝热可可！','me|成交。']);if(!alive(tok))return;
   Object.assign(SD,{t:32,py:128,yy:128,yv:0,ycd:1.4,cd:0,balls:[],ps:0,ys:0,ytarget:128,hitP:0,hitY:0});S.mode='snow';hint('<kbd>↑</kbd><kbd>↓</kbd> 移动 · <kbd>J</kbd> 扔雪球 · <kbd>K</kbd> 蹲下躲',4)}
  function updDuel(dt){const d=SD;d.t-=dt;d.cd-=dt;d.ycd-=dt;d.hitP-=dt;d.hitY-=dt;const duck=held('dash');
   if(held('up'))d.py-=70*dt;if(held('down'))d.py+=70*dt;d.py=clamp(d.py,96,166);

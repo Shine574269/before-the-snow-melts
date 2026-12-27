@@ -13,11 +13,11 @@ const STAGES = [
   { name: '第 3 段 · 运河边的冰坡', len: 11000, amp: 220, freq: 1.5, ice: true, tip: '冰坡很滑，上坡更难、下坡更快。体温不够了就去撞路上的热可可。' },
   { name: '第 4 段 · 城堡区陡坡', len: 13000, amp: 250, freq: 1.7, ice: true, tip: '最陡的一段：又冰又陡，飞得更高。空中摆平再落地，能空翻就空翻。' },
 ];
-interface Pick { x: number; k: 'cocoa' | 'flake'; y: number; got?: boolean }
+interface Pick { x: number; k: 'cocoa' | 'flake'; y: number; got?: boolean; air?: boolean }
 
 export class HillSled extends Phaser.Scene {
   constructor() { super('HillSled'); }
-  tok = 0; gr!: Phaser.GameObjects.Graphics; bg!: Phaser.GameObjects.Graphics; keys: any; busy = true; st = 0; seed = 0; picks: Pick[] = []; checks: number[] = []; ramps: number[] = [];
+  tok = 0; gr!: Phaser.GameObjects.Graphics; bg!: Phaser.GameObjects.Graphics; keys: any; busy = true; st = 0; seed = 0; picks: Pick[] = []; checks: number[] = []; ramps: number[] = []; big = new Set<number>();
   s = { x: 200, y: 0, vx: 0, vy: 0, ang: 0, av: 0, ground: true, speed: 0, spin: 0 }; fxp: any[] = []; fchain = 0; flastT = -9; tricks = 0; trickPts = 0; warm = 100; flakes = 0; flips = 0; perfect = 0; cp = 0; me: any; dr: any; hud: any = {}; tm = 0; tips = new Set<string>(); prevHeld: Record<string, boolean> = {};
   create() {
     const bt = BT(); this.tok = bt.tok(); makeTownTextures(this);
@@ -50,14 +50,17 @@ export class HillSled extends Phaser.Scene {
   // the hills: a few sines, gentle at the start of every stage, flat at the finish
   h(x: number) { const S = STAGES[this.st], k = this.seed, ramp = Math.min(1, x / 900), end = Math.max(0, Math.min(1, (S.len - x) / 600));
     const y = Math.sin(x * .0021 * S.freq + k) * S.amp + Math.sin(x * .0047 * S.freq + k * 2) * S.amp * .45 + Math.sin(x * .0009 + k * 3) * S.amp * .8 - x * .02; return GROUND - y * ramp * end - (x * .02) * (1 - ramp * end) - this.kick(x); }
-  kick(x: number) { for (const r of this.ramps) { const d = x - (r - 260); if (d >= 0 && d <= 260) return 110 * (d / 260) * (d / 260); if (x > r && x < r + 50) return 110 * (1 - (x - r) / 50); } return 0; }
+  kick(x: number) { for (const r of this.ramps) { const B = this.big.has(r), H = B ? 190 : 110, U = B ? 360 : 260, D = B ? 520 : 340; const d = x - (r - U); if (d >= 0 && d <= U) return H * (d / U) * (d / U); if (x > r && x < r + D) { const u = (x - r) / D; return H * (1 - u * u * (3 - 2 * u)); } } return 0; }
   slope(x: number) { return Math.atan2(this.h(x + 6) - this.h(x - 6), 12); }
   loadSt(n: number, fromCp = false) {
     const bt = BT(); this.st = n; if (bt.sub) bt.sub.set('hillSt', n); this.seed = [.6, 2.1, 4.3, 5.7][n]; const S = STAGES[n];
     if (!fromCp) { this.cp = 0; this.picks = []; for (let x = 900; x < S.len - 500; x += 260) { if ((x / 260 | 0) % 11 === 5) this.picks.push({ x, k: 'cocoa', y: 0 }); else if ((x / 260 | 0) % 3 === 0) this.picks.push({ x, k: 'flake', y: 0 }); } }
     this.checks = [S.len * .35, S.len * .7];
-    this.ramps = []; for (let x = 1700; x < S.len - 900; x += n === 0 ? 2000 : 1500) if (this.checks.every(c => Math.abs(c - x) > 300)) this.ramps.push(x);
-    const x0 = this.cp ? this.checks[this.cp - 1] : 200; Object.assign(this.s, { x: x0, y: this.h(x0) - 4, vx: 0, vy: 0, ang: this.slope(x0), av: 0, ground: true, speed: 60 }); this.warm = Math.max(this.warm, 70);
+    this.ramps = []; this.big.clear(); for (let x = 1700; x < S.len - 1100; x += n === 0 ? 2000 : 1500) if (this.checks.every(c => Math.abs(c - x) > 400)) { this.ramps.push(x); if (n >= 1 && this.ramps.length % 2 === 0) this.big.add(x); }
+    // up in the air above every ramp: an arc of snowflakes along the jump, and a hot cocoa at the top of the big ones
+    if (!fromCp) { this.picks = this.picks.filter(p => !p.air && !this.ramps.some(r => p.x > r - 360 && p.x < r + 700)); for (const r of this.ramps) { const B = this.big.has(r), sp = B ? 720 : 620, vx = sp * .9, vy = -(B ? 1050 + sp * .5 : 380 + sp * .45), y0 = this.h(r) - 70;
+      const T = B ? [.25, .45, .65, .85, 1.05, 1.25, 1.45] : [.2, .35, .5, .65, .8]; T.forEach((t, i) => { const top = B && i === 3; this.picks.push({ x: r + vx * t, y: y0 + vy * t + G * t * t / 2 - 20, k: top ? 'cocoa' : 'flake', air: true }); }); } }
+    const x0 = this.cp ? this.checks[this.cp - 1] : 200; this.picks.sort((a, b) => a.x - b.x); Object.assign(this.s, { x: x0, y: this.h(x0) - 4, vx: 0, vy: 0, ang: this.slope(x0), av: 0, ground: true, speed: 60 }); this.warm = Math.max(this.warm, 70);
     this.busy = false; this.pop(S.name); this.showTip(S.tip);
   }
   pop(t: string, c = '#ffe7b0') { const p = this.hud.pop; p.setText(t).setColor(c).setAlpha(1).setScale(1.1); this.tweens.killTweensOf(p); this.tweens.add({ targets: p, alpha: 0, scale: 1, duration: 1300, delay: 600 }); }
@@ -71,13 +74,13 @@ export class HillSled extends Phaser.Scene {
       let acc = -G * Math.sin(a) * .8 + (R ? 900 + Math.max(0, -Math.sin(a)) * 1300 : 0) - (L ? 1100 * Math.sign(s.speed || 1) : 0) - s.speed * fr * 6; // pushing always beats the steepest climb
       if (L && Math.abs(s.speed) < 40) { s.speed *= .9; acc = 0; }
       s.speed = Phaser.Math.Clamp(s.speed + acc * dt, -500, 1500); const px = s.x; s.x += Math.cos(a) * s.speed * dt; const ny = this.h(s.x);
-      { const lip = this.ramps.find(r => px < r && s.x >= r); if (lip !== undefined && s.speed > 200) { s.ground = false; s.vx = Math.cos(a) * s.speed; s.vy = Math.min(Math.sin(a) * s.speed, -(380 + s.speed * .45)); s.av = 0; s.spin = 0; s.y = ny - 4; bt.AU.sfx('whoosh', 1); if (!this.tips.has('ramp')) { this.tips.add('ramp'); this.showTip('飞起来了！按住 → 或 ← 转一圈，落地前松手摆平'); } return; } }
+      { const lip = this.ramps.find(r => px < r && s.x >= r); if (lip !== undefined && s.speed > 200) { const B = this.big.has(lip); s.ground = false; s.vx = Math.cos(a) * s.speed; s.vy = Math.min(Math.sin(a) * s.speed, B ? -(1050 + Math.min(900, s.speed) * .5) : -(380 + s.speed * .45)); if (B) { bt.AU.sfx('horn', .4); this.pop('大跳台！试试空翻两圈', '#ffe27a'); } s.av = 0; s.spin = 0; s.y = ny - 4; bt.AU.sfx('whoosh', 1); if (!this.tips.has('ramp')) { this.tips.add('ramp'); this.showTip('飞起来了！按住 → 或 ← 转一圈，落地前松手摆平'); } return; } }
       // leave the ground off a crest when going fast enough that the hill drops away faster than gravity can pull you down
       const curv = (this.h(s.x + 40) - 2 * ny + this.h(s.x - 40)) / 1600; const need = G * Math.cos(a) / Math.max(1, s.speed * s.speed);
       if (s.speed > 380 && curv > need * 1.05) { s.ground = false; s.vx = Math.cos(a) * s.speed; s.vy = Math.sin(a) * s.speed; s.av = 0; s.spin = 0; s.y = ny - 2; }
       else { s.y = ny; s.ang += (a - s.ang) * Math.min(1, dt * 14); }
     } else {
-      s.vy += G * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.av += ((R ? 1 : 0) - (L ? 1 : 0)) * 10 * dt; if (!R && !L) { const ga = this.slope(s.x + s.vx * .2); s.av += Math.atan2(Math.sin(ga - s.ang), Math.cos(ga - s.ang)) * 7 * dt; } s.av *= (1 - dt * 1.2); s.ang += s.av * dt; s.spin += s.av * dt; // hold a key to keep spinning: a full turn in the air is a flip // a gentle self-levelling when you don't steer
+      s.vy += G * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.av += ((R ? 1 : 0) - (L ? 1 : 0)) * 18 * dt; if (!R && !L) { const ga = this.slope(s.x + s.vx * .2); s.av += Math.atan2(Math.sin(ga - s.ang), Math.cos(ga - s.ang)) * 7 * dt; } s.av *= (1 - dt * .7); s.ang += s.av * dt; s.spin += s.av * dt; // hold a key to keep spinning: a full turn in the air is a flip // a gentle self-levelling when you don't steer
       const gy = this.h(s.x); if (s.y >= gy) { const a = this.slope(s.x), diff = Math.atan2(Math.sin(s.ang - a), Math.cos(s.ang - a));
         if (Math.abs(diff) > 1.25) { this.flip(); return; }
         s.ground = true; s.y = gy; s.speed = Math.max(80, s.vx * Math.cos(a) + s.vy * Math.sin(a));
@@ -85,7 +88,7 @@ export class HillSled extends Phaser.Scene {
         if (Math.abs(diff) < .25) { s.speed += 220; this.perfect++; bt.AU.sfx('perfect', .4); this.pop('漂亮落地！加速', '#9affb0'); bt.AU.sfx('combo', 4); } else bt.AU.sfx('thud', .8); s.ang = a; } }
     // warmth, pick-ups, checkpoints, finish
     this.warm -= dt * (S.ice ? 3.2 : 2.6); if (this.warm <= 0) { this.warm = 0; this.flip('冻僵了——体温见底了。路上的热可可要记得撞！'); return; }
-    for (const p of this.picks) if (!p.got && Math.abs(p.x - s.x) < 60 && Math.abs((this.h(p.x) - 70) - (s.y - 40)) < 110) { p.got = true; const py = this.h(p.x) - 70;
+    for (const p of this.picks) if (!p.got && Math.abs(p.x - s.x) < 60 && Math.abs((p.air ? p.y : this.h(p.x) - 70) - (s.y - 40)) < (p.air ? 90 : 110)) { p.got = true; const py = p.air ? p.y : this.h(p.x) - 70; if (p.air) { this.flakes += p.k === 'flake' ? 1 : 0; this.trickPts += 20; }
         if (p.k === 'cocoa') { this.warm = 100; bt.AU.sfx('serve', 1); bt.AU.sfx('ding', .7); this.pop('热可可！体温回满', '#ffb070'); this.cameras.main.flash(220, 255, 170, 90, false);
           for (let i = 0; i < 26; i++) { const a = Math.random() * Math.PI * 2, v = 120 + Math.random() * 260; this.fxp.push({ x: p.x, y: py, vx: Math.cos(a) * v + s.vx * .6, vy: Math.sin(a) * v - 120, t: .9 + Math.random() * .4, c: [0xffb070, 0xff7a4a, 0xffe0b0, 0xff9ad0][i % 4], r: 6 + Math.random() * 6, heart: i % 3 === 0 }); }
           for (let i = 0; i < 8; i++) this.fxp.push({ x: p.x + (Math.random() - .5) * 40, y: py - 20, vx: s.vx * .5 + (Math.random() - .5) * 40, vy: -80 - Math.random() * 80, t: 1.4, c: 0xffffff, r: 14 + Math.random() * 10, steam: true }); }
@@ -115,14 +118,14 @@ export class HillSled extends Phaser.Scene {
     for (let x = x0; x <= x1; x += 24) pts.push({ x, y: this.h(x) });
     g.fillStyle(S.ice ? 0x7aa8d8 : 0x5a6a9a, 1).fillPoints([...pts, { x: x1, y: 3000 }, { x: x0, y: 3000 }], true);
     // jump ramps: red and white stripes along the kicker, a little flag on the lip
-    for (const r of this.ramps) { if (r < x0 - 300 || r > x1 + 300) continue; for (let i = 0; i < 10; i++) { const xa = r - 260 + i * 26, xb = xa + 26; g.lineStyle(10, i % 2 ? 0xffffff : 0xe8403a, 1).lineBetween(xa, this.h(xa), xb, this.h(xb)); }
-      const ly = this.h(r - 2); g.lineStyle(4, 0x3a2a1a, 1).lineBetween(r, ly, r, ly - 70); g.fillStyle(0xe8403a, 1).fillTriangle(r, ly - 70, r + 36, ly - 60, r, ly - 50); }
+    for (const r of this.ramps) { if (r < x0 - 300 || r > x1 + 300) continue; const B = this.big.has(r), U = B ? 360 : 260, c2 = B ? 0xffc83a : 0xe8403a; for (let i = 0; i < 10; i++) { const xa = r - U + i * U / 10, xb = xa + U / 10; g.lineStyle(B ? 14 : 10, i % 2 ? 0xffffff : c2, 1).lineBetween(xa, this.h(xa), xb, this.h(xb)); }
+      const ly = this.h(r - 2), fh = B ? 110 : 70; g.lineStyle(4, 0x3a2a1a, 1).lineBetween(r, ly, r, ly - fh); g.fillStyle(c2, 1).fillTriangle(r, ly - fh, r + 36, ly - fh + 10, r, ly - fh + 20); if (B) { g.fillStyle(0xffe27a, .25 + .15 * Math.sin(this.tm * 5)).fillCircle(r, ly - fh + 10, 34); } }
     g.lineStyle(26, S.ice ? 0xc8ecff : 0xf4f8ff, 1).strokePoints(pts, false); g.lineStyle(6, 0xffffff, .8).strokePoints(pts.map(p => ({ x: p.x, y: p.y - 10 })), false);
     // trees, checkpoints, finish flag, pick-ups
     for (let x = Math.floor(x0 / 420) * 420; x < x1; x += 420) { if ((x / 420) % 3 === 1) { const y = this.h(x) + 6; g.fillStyle(0x2a5a4a, 1).fillTriangle(x - 40, y, x, y - 130, x + 40, y); g.fillStyle(0xeef4ff, 1).fillTriangle(x - 18, y - 80, x, y - 130, x + 18, y - 80); } }
     for (const c of this.checks) if (c > x0 && c < x1) { const y = this.h(c); g.fillStyle(0x9affb0, .8).fillRect(c, y - 120, 6, 120); }
     { const fx = S.len - 200; if (fx > x0 && fx < x1) { const y = this.h(fx); g.fillStyle(0xdfe8ff, 1).fillRect(fx, y - 220, 8, 220); g.fillStyle(0xe8303a, 1).fillTriangle(fx + 8, y - 220, fx + 110 + Math.sin(t * 4) * 6, y - 190, fx + 8, y - 160); } }
-    for (const p of this.picks) { if (p.got || p.x < x0 || p.x > x1) continue; const y = this.h(p.x) - 70 + Math.sin(t * 3 + p.x) * 6;
+    for (const p of this.picks) { if (p.got || p.x < x0 || p.x > x1) continue; const y = (p.air ? p.y : this.h(p.x) - 70) + Math.sin(t * 3 + p.x) * 6;
       if (p.k === 'cocoa') { g.fillStyle(0xffffff, 1).fillRoundedRect(p.x - 20, y - 24, 40, 46, 8); g.lineStyle(5, 0xffffff, 1).strokeCircle(p.x + 24, y, 10); g.fillStyle(0x6a3a1a, 1).fillEllipse(p.x, y - 20, 32, 8); g.lineStyle(3, 0xffffff, .7).lineBetween(p.x - 6, y - 36, p.x - 2, y - 50).lineBetween(p.x + 6, y - 36, p.x + 10, y - 50); }
       else { g.lineStyle(4, 0xffffff, 1); for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3 + t; g.lineBetween(p.x - Math.cos(a) * 16, y - Math.sin(a) * 16, p.x + Math.cos(a) * 16, y + Math.sin(a) * 16); } } }
     // the sled with the two of you on it

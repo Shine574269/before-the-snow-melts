@@ -83,7 +83,7 @@ export class Arcade extends Phaser.Scene {
     const back = this.only ? (this.from ? '继续' : '回标题') : '回游戏厅';
     const once = GAMES[i].k === 'dance'; // the dance uses the camera: once it is over, never ask for the camera again from here
     const b1 = this.add.text(once ? -9999 : W / 2 - 200, 710, '↻ 再玩一次（J）', F2(32)).setOrigin(.5).setPadding(22, 12, 22, 12).setBackgroundColor('#3a5a9a').setInteractive({ useHandCursor: true }).on('pointerdown', () => this.closeResult(true));
-    const b2 = this.add.text(once ? W / 2 : W / 2 + 200, 710, back + (once ? '（J / E）' : '（E）'), F2(32)).setOrigin(.5).setPadding(22, 12, 22, 12).setBackgroundColor('#5a3a6a').setInteractive({ useHandCursor: true }).on('pointerdown', () => this.closeResult(false)); c.add([b1, b2]);
+    const b2 = this.add.text(once ? W / 2 : W / 2 + 200, 710, back + (once ? '（J）' : '（E）'), F2(32)).setOrigin(.5).setPadding(22, 12, 22, 12).setBackgroundColor('#5a3a6a').setInteractive({ useHandCursor: true }).on('pointerdown', () => this.closeResult(false)); c.add([b1, b2]);
     bt.keyLegend && bt.keyLegend(once ? '<b>J</b> / <b>E</b> ' + back : '<b>J</b> 再玩一次 · <b>E</b> ' + back); bt.AU.sfx(rec ? 'perfect' : 'gate', .6); }
   closeResult(again: boolean) { const i = this.resI; if (GAMES[i] && GAMES[i].k === 'dance') again = false; this.res?.destroy(); this.res = null; this.mini?.destroy(); this.mini = null; if (again) { this.open(i); return; }
     if (this.only) { this.leave(); return; } this.texts.forEach(t => t.setVisible(true)); const bt = BT(); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选游戏 · <b>J</b> 开始 · <b>E</b> 离开'); bt.AU && bt.AU.play('arcade', 1); }

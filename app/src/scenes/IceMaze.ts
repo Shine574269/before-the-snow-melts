@@ -9,7 +9,7 @@ const BT = () => (window as any).BT;
 const CW = 13, CH = 9, CS = 96, OX = (1920 - CW * CS) / 2, OY = 160;
 type C = '.' | '#' | 'S' | 'E' | 'G';
 const DIRS: [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-const LV = [{ name: '第 1 片冰面', lo: 4, hi: 6, rock: .12 }, { name: '第 2 片冰面', lo: 7, hi: 9, rock: .14 }, { name: '第 3 片冰面', lo: 10, hi: 13, rock: .16 }, { name: '第 4 片冰面', lo: 14, hi: 17, rock: .18 }, { name: '第 5 片冰面', lo: 19, hi: 24, rock: .2 }];
+const LV = [{ name: '第 1 片冰面', lo: 7, hi: 9, rock: .1, det: 4 }, { name: '第 2 片冰面', lo: 10, hi: 13, rock: .1, det: 6 }, { name: '第 3 片冰面', lo: 14, hi: 17, rock: .11, det: 8 }, { name: '第 4 片冰面', lo: 18, hi: 22, rock: .12, det: 9 }, { name: '第 5 片冰面', lo: 22, hi: 28, rock: .12, det: 10 }];
 // slide from (x, y) in direction d: rocks and the shore stop you before them, soft snow and the pier stop you on them
 function slide(g: C[][], x: number, y: number, d: number) { const [dx, dy] = DIRS[d]; const path: [number, number][] = []; for (;;) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= CW || ny >= CH || g[ny][nx] === '#') break; x = nx; y = ny; path.push([x, y]); if (g[y][x] === 'S' || g[y][x] === 'E') break; } return { x, y, path }; }
 function solve(g: C[][], sx: number, sy: number) { const key = (x: number, y: number) => x + ',' + y; const prev = new Map<string, [string, number] | null>([[key(sx, sy), null]]); let q: [number, number][] = [[sx, sy]];
@@ -21,7 +21,6 @@ function solveAll(g: C[][], sx: number, sy: number, have: Set<string> = new Set(
   const bit = (k: string) => G.indexOf(k), full = (1 << G.length) - 1; let m0 = 0; have.forEach(k => { const b = bit(k); if (b >= 0) m0 |= 1 << b; });
   const key = (x: number, y: number, m: number) => x + ',' + y + ',' + m; const prev = new Map<string, [string, number] | null>([[key(sx, sy, m0), null]]); let q: [number, number, number][] = [[sx, sy, m0]];
   while (q.length) { const nq: [number, number, number][] = []; for (const [x, y, m] of q) { if (g[y][x] === 'E' && m === full) { const mv: number[] = []; let k = key(x, y, m); while (prev.get(k)) { const [pk, d] = prev.get(k)!; mv.unshift(d); k = pk; } return mv; }
-      if (g[y][x] === 'E' && (x !== sx || y !== sy || m !== m0)) continue; // reaching the pier ends the level
       for (let d = 0; d < 4; d++) { const r = slide(g, x, y, d); if (r.x === x && r.y === y) continue; let nm = m; for (const [a, b] of r.path) { const i = bit(a + ',' + b); if (i >= 0) nm |= 1 << i; } const k = key(r.x, r.y, nm); if (!prev.has(k)) { prev.set(k, [key(x, y, m), d]); nq.push([r.x, r.y, nm]); } } } q = nq; }
   return null; }
 function makeLevel(n: number) { const L = LV[n];
@@ -30,7 +29,7 @@ function makeLevel(n: number) { const L = LV[n];
     const sx = R.between(0, 2), sy = CH - 1 - R.between(0, 1), ex = CW - 1 - R.between(0, 2), ey = R.between(0, 1); g[sy][sx] = '.'; g[ey][ex] = 'E';
     let sol = solve(g, sx, sy); if (!sol) continue;
     // hill-climb towards a longer puzzle: flip single cells (rock ↔ ice, now and then soft snow), keep the change if the shortest route gets longer
-    { const target = R.between(L.lo, L.hi); for (let it = 0; it < 700 && sol.length < target; it++) { const x = R.between(0, CW - 1), y = R.between(0, CH - 1); if ((x === sx && y === sy) || (x === ex && y === ey)) continue;
+    { const target = R.between(L.lo, L.hi); for (let it = 0; it < 1400 && sol.length < target; it++) { const x = R.between(0, CW - 1), y = R.between(0, CH - 1); if ((x === sx && y === sy) || (x === ex && y === ey)) continue;
         const old = g[y][x]; g[y][x] = old === '#' ? '.' : (R.frac() < .85 ? '#' : 'S'); const s2 = solve(g, sx, sy); if (s2 && (s2.length > sol.length || (s2.length === sol.length && R.frac() < .3))) sol = s2; else g[y][x] = old; } }
     if (sol.length < L.lo || sol.length > L.hi) continue;
     // gifts on cells the shortest route slides over (so you meet them), plus one off the route for the curious
@@ -40,7 +39,7 @@ function makeLevel(n: number) { const L = LV[n];
     const seen = new Set<string>([sx + ',' + sy]), pass = new Set<string>(); let fr: [number, number][] = [[sx, sy]];
     while (fr.length) { const nf: [number, number][] = []; for (const [a, b] of fr) { if (g[b][a] === 'E') continue; for (let d = 0; d < 4; d++) { const r = slide(g, a, b, d); r.path.slice(0, -1).forEach(([p, q]) => pass.add(p + ',' + q)); const k = r.x + ',' + r.y; if (!seen.has(k)) { seen.add(k); nf.push([r.x, r.y]); } } } fr = nf; }
     const off = [...pass].map(k => k.split(',').map(Number) as [number, number]).filter(([a, b]) => g[b][a] === '.' && !cells.some(([p, q]) => p === a && q === b)); R.shuffle(off);
-    let ok = false; for (const [a, b] of off.slice(0, 12)) { g[b][a] = 'G'; const all = solveAll(g, sx, sy); if (all && all.length <= sol.length + 6) { ok = true; break; } g[b][a] = '.'; }
+    let ok = false; for (const [a, b] of off.slice(0, 12)) { g[b][a] = 'G'; const all = solveAll(g, sx, sy); if (all && all.length <= sol.length + L.det && all.length >= sol.length + 2) { ok = true; break; } g[b][a] = '.'; }
     if (!ok) continue; const all = solveAll(g, sx, sy)!;
     return { g, sx, sy, par: all.length, parExit: sol.length }; }
   throw new Error('no level'); }
@@ -71,29 +70,32 @@ export class IceMaze extends Phaser.Scene {
     if (s0 > 0) { this.legend(); this.loadLv(Math.min(LV.length - 1, s0)); bt.bark('接着滑第 ' + (this.n + 1) + ' 片冰面！'); return; }
     await bt.card('CHAPTER 03 · 下半段', '冰湖滑行', 'Across the Frozen Lake', 2.2); if (!bt.alive(tok)) return;
     await bt.say(['yao|冰面太滑了，一推就停不下来——只有撞到石头才会停。', 'me|那就得想好往哪推。']); if (!bt.alive(tok)) return;
-    await ruleCard('icemaze', ['按 ↑↓←→ 推一下，雪橇会一直滑，直到前面有石头（停在石头前）或者冰面边缘。', '白色的软雪堆会把雪橇接住：滑到上面就停下。', '目标是停在右上角的木码头上。一共 5 片冰面，越往后越绕。', '推错了按 Z 撤销一步，或者按 R 重来。评分：到码头 1 星；捡齐这片冰面上的全部礼物 2 星；捡齐礼物、步数还不超过「最少步数」3 星。最少步数已经算上了捡齐所有礼物。']); if (!bt.alive(tok)) return;
+    await ruleCard('icemaze', ['按 ↑↓←→ 推一下，雪橇会一直滑，直到前面有石头（停在石头前）或者冰面边缘。', '白色的软雪堆会把雪橇接住：滑到上面就停下。', '先把这片冰面上的礼物全部捡齐，再停到右上角的木码头上——礼物没捡齐，码头不让上岸。一共 5 片冰面，越往后越绕，最后几片要想很久。', '推错了按 Z 撤销一步，或者按 R 重来。评分：步数不超过「最少步数」3 星；多 3 步以内 2 星；再多 1 星。']); if (!bt.alive(tok)) return;
     this.legend(); this.loadLv(0);
   }
   loadLv(n: number) { const bt = BT(); this.n = n; if (bt.sub) bt.sub.set('iceLv', n); const L = makeLevel(n); this.g = L.g; this.par = L.par; (this as any).parExit = L.parExit; this.sx = this.x = L.sx; this.sy = this.y = L.sy; this.moves = 0; this.hist = []; this.got = new Set(); this.anim = null; this.busy = false; this.pop(LV[n].name); }
   restartLv() { this.x = this.sx; this.y = this.sy; this.moves = 0; this.hist = []; this.got = new Set(); this.anim = null; }
   pop(t: string, c = '#ffe7b0') { const p = this.hud.pop; p.setText(t).setColor(c).setAlpha(1).setScale(1.1); this.tweens.killTweensOf(p); this.tweens.add({ targets: p, alpha: 0, scale: 1, duration: 1300, delay: 600 }); }
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
-  hintNow() { if (!this.g || this.busy) return null; const s = solveAll(this.g, this.x, this.y, this.got) || solve(this.g, this.x, this.y); if (!s) return '从这里到不了码头了——按 R 重来，或者按 Z 撤销几步。'; const N = ['「上」', '「右」', '「下」', '「左」']; return '下一步按方向键 ' + N[s[0]] + (s.length > 1 ? '，之后 ' + s.slice(1, 4).map(d => N[d]).join(' ') + (s.length > 4 ? ' …' : '') : '') + '（从这里还要 ' + s.length + ' 步）'; }
+  hintNow() { if (!this.g || this.busy) return null; const s = solveAll(this.g, this.x, this.y, this.got); if (!s) return '从这里捡不齐礼物了——按 Z 撤销几步，或者按 R 重来。'; const N = ['上', '右', '下', '左'];
+    let x = this.x, y = this.y; const got = new Set(this.got); const out: string[] = [];
+    for (const d of s.slice(0, 4)) { const r = slide(this.g, x, y, d); const g2 = r.path.filter(([a, b]) => this.g[b][a] === 'G' && !got.has(a + ',' + b)); g2.forEach(([a, b]) => got.add(a + ',' + b)); x = r.x; y = r.y; out.push('「' + N[d] + '」' + (g2.length ? '（捡到礼物）' : this.g[y][x] === 'E' ? '（停到码头）' : '')); }
+    return '按 ' + out.join(' → ') + (s.length > 4 ? ' …' : '') + '（捡齐礼物到码头还要 ' + s.length + ' 步）'; }
   update(_t: number, dms: number) { const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .05); this.tm += dt; if (!bt.paused() && !this.busy && !bt.UI.active()) this.step(dt); this.draw(); }
   step(dt: number) {
     const bt = BT(), k = this.keys, JD = Phaser.Input.Keyboard.JustDown;
     let d = -1; if (JD(k.UP) || JD(k.W) || this.edge('up')) d = 0; else if (JD(k.RIGHT) || JD(k.D) || this.edge('right')) d = 1; else if (JD(k.DOWN) || JD(k.S) || this.edge('down')) d = 2; else if (JD(k.LEFT) || JD(k.A) || this.edge('left')) d = 3;
-    if (this.anim) { if (d >= 0) this.queued = d; this.anim.t += dt * 13; { const upto = Math.min(this.anim.path.length, Math.floor(this.anim.t + .5)); for (let i = 0; i < upto; i++) { const [a, b] = this.anim.path[i]; if (this.g[b][a] === 'G' && !this.got.has(a + ',' + b)) { this.got.add(a + ',' + b); bt.AU.sfx('ding', .7); bt.AU.sfx('sparkle', .8); } } } if (this.anim.t >= this.anim.path.length) { const last = this.anim.path[this.anim.path.length - 1]; this.x = last[0]; this.y = last[1]; this.anim = null; bt.AU.sfx('hit', .35); if (this.g[this.y][this.x] === 'E') { this.queued = -1; this.levelDone(); } } return; }
+    if (this.anim) { if (d >= 0) this.queued = d; this.anim.t += dt * 13; { const upto = Math.min(this.anim.path.length, Math.floor(this.anim.t + .5)); for (let i = 0; i < upto; i++) { const [a, b] = this.anim.path[i]; if (this.g[b][a] === 'G' && !this.got.has(a + ',' + b)) { this.got.add(a + ',' + b); bt.AU.sfx('ding', .7); bt.AU.sfx('sparkle', .8); } } } if (this.anim.t >= this.anim.path.length) { const last = this.anim.path[this.anim.path.length - 1]; this.x = last[0]; this.y = last[1]; this.anim = null; bt.AU.sfx('hit', .35); if (this.g[this.y][this.x] === 'E') { this.queued = -1; const need = this.g.flat().filter(c => c === 'G').length; if (this.got.size >= need) this.levelDone(); else { bt.AU.sfx('uiErr'); bt.bark('码头上的人摆摆手：「礼物还差 ' + (need - this.got.size) + ' 份，捡齐了再上岸！」'); } } } return; }
     if (d < 0 && this.queued >= 0) { d = this.queued; } this.queued = -1;
-    if (JD(k.Z) || JD(k.BACKSPACE) || this.edge('jump')) { const h = this.hist.pop(); if (h) { this.x = h.x; this.y = h.y; this.got = new Set(h.got); this.moves = Math.max(0, this.moves - 1); bt.AU.sfx('uiHover'); } return; }
-    if (JD(k.R) || this.edge('dash')) { this.restartLv(); bt.AU.sfx('uiOpen'); return; }
+    if (JD(k.Z) || JD(k.BACKSPACE)) { const h = this.hist.pop(); if (h) { this.x = h.x; this.y = h.y; this.got = new Set(h.got); this.moves = Math.max(0, this.moves - 1); bt.AU.sfx('uiHover'); } return; }
+    if (JD(k.R)) { this.restartLv(); bt.AU.sfx('uiOpen'); return; }
     if (d < 0) return; const r = slide(this.g, this.x, this.y, d); if (!r.path.length) { bt.AU.sfx('hit', .2); return; }
     this.hist.push({ x: this.x, y: this.y, got: [...this.got] }); this.moves++; if (d === 1) this.face = 1; if (d === 3) this.face = -1;
     this.anim = { path: r.path, t: 0, d }; bt.AU.sfx('dash', .3);
   }
-  async levelDone() { const bt = BT(), tok = this.tok; this.busy = true; const gifts0 = this.g.flat().filter(c => c === 'G').length, allG = this.got.size >= gifts0; const st = !allG ? 1 : this.moves <= this.par ? 3 : 2; this.stars.push(st);
+  async levelDone() { const bt = BT(), tok = this.tok; this.busy = true; const gifts0 = this.g.flat().filter(c => c === 'G').length, allG = this.got.size >= gifts0; const st = !allG ? 1 : this.moves <= this.par ? 3 : this.moves <= this.par + 3 ? 2 : 1; this.stars.push(st);
     const gifts = this.g.flat().filter(c => c === 'G').length; this.giftsTotal += gifts; this.giftsGot += this.got.size; bt.coins(st * 4 + this.got.size * 3); bt.AU.sfx('perfect', .6);
-    this.pop(LV[this.n].name + ' ' + '★'.repeat(st) + '☆'.repeat(3 - st) + '\n' + this.moves + ' 步（捡齐礼物最少 ' + this.par + ' 步）' + (allG ? '' : '\n礼物没捡齐，只有 1 颗星'), '#9affb0');
+    this.pop(LV[this.n].name + ' ' + '★'.repeat(st) + '☆'.repeat(3 - st) + '\n' + this.moves + ' 步（捡齐礼物最少 ' + this.par + ' 步）' , '#9affb0');
     await new Promise(r => this.time.delayedCall(1700, r)); if (!bt.alive(tok)) return;
     if (this.n === 1) await bt.say(['yao|……等等，你抬头看。', '|天上有一道淡淡的绿光，在云缝里一闪一闪。', 'yao|极光？曼彻斯特平时根本看不到——要碰上特别大的太阳风暴才行，几年都不一定有一次。', 'yao|……今晚连时间都不对劲，多一道极光好像也不奇怪了。先过湖，等会儿好好看！']); if (!bt.alive(tok)) return;
     if (this.n < LV.length - 1) { this.loadLv(this.n + 1); return; } this.finish(); }
@@ -131,7 +133,7 @@ export class IceMaze extends Phaser.Scene {
       if (this.anim) for (let i = 0; i < 4; i++) g.fillStyle(0xffffff, .5 - i * .1).fillCircle(X - (56 + i * 12) * (this.anim.d === 1 ? 1 : this.anim.d === 3 ? -1 : 0), Y + 34 - (this.anim.d === 0 ? -1 : this.anim.d === 2 ? 1 : 0) * (20 + i * 10), 6 - i); }
     this.me.setPosition(X + 14 * this.face, Y + 18).setFlipX(this.face < 0); this.dr.setPosition(X - 18 * this.face, Y + 16).setFlipX(this.face < 0);
     const gifts = this.g.flat().filter(c => c === 'G').length;
-    this.hud.t.setText(`${LV[this.n]?.name || ''}（${this.n + 1} / ${LV.length}）    步数 ${this.moves}    捡齐礼物最少 ${this.par} 步\n礼物 ${this.got.size} / ${gifts}（三星要捡齐礼物、步数不超过最少步数）    星星 ${this.stars.reduce((a, b) => a + b, 0)}`);
-    this.hud.goal.setText(this.busy ? '' : '目标：停在右上角的木码头上 · 推一下就一直滑，撞到石头才停');
+    this.hud.t.setText(`${LV[this.n]?.name || ''}（${this.n + 1} / ${LV.length}）    步数 ${this.moves}    捡齐礼物最少 ${this.par} 步\n礼物 ${this.got.size} / ${gifts}（捡齐才能上岸 · 三星要步数不超过最少步数）    星星 ${this.stars.reduce((a, b) => a + b, 0)}`);
+    this.hud.goal.setText(this.busy ? '' : '目标：捡齐礼物，再停到右上角的木码头上 · 推一下就一直滑，撞到石头才停');
   }
 }

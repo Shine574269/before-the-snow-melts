@@ -49,7 +49,7 @@ export class Festival extends Phaser.Scene {
   async intro() {
     const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('CHAPTER 04', '圣诞庆典', 'Christmas at Albert Square', 2.6); if (!bt.alive(tok)) return;
-    await bt.say(['|Albert Square。市政厅的钟楼下，圣诞市集正热闹。', 'yao|……哇。来曼城三个月了，天天泡在 lab 和图书馆，第一次来这儿逛圣诞市集。', 'yao|下一班车要等午夜之后。在那之前——比赛、做饭、听音乐会，最后一起放烟花！', 'yao|今天谁也别提 deadline。']);
+    await bt.say(['|Albert Square。市政厅的钟楼下，圣诞市集正热闹。', 'yao|……哇。来曼城三个月了，天天泡在 lab，第一次来这儿逛圣诞市集。', 'yao|下一班车要等午夜之后。在那之前——比赛、做饭、听音乐会，最后一起放烟花！', 'yao|今天谁也别提 deadline。']);
     if (!bt.alive(tok)) return; this.busy = false; this.setObj();
   }
   legend() { const b = BT(); b.keyLegend && b.keyLegend('<b>↑↓←→</b> 走 · <b>E</b> 互动 · 小游戏按键看屏幕上方说明'); (window as any).__noClock = false; b.AU && b.AU.play('fest', 1); this.setObj(); }
@@ -93,7 +93,7 @@ export class Festival extends Phaser.Scene {
   }
   async start(id: string) {
     const bt = BT(), tok = this.tok; this.prompt.setVisible(false); this.busy = true; const g = bt.G.gender;
-    if (id === 'snow') { await bt.say(['yao|三局两胜。输了的人请赢的人喝热可可！', 'me|我可是在 lab 里扔过纸团的人。', 'yao|那正好，我在 lab 里躲过纸团。']); if (!bt.alive(tok)) return; this.mg = new Snowball(this, g, r => this.finish('snow', r)); }
+    if (id === 'snow') { await bt.say(['yao|三局两胜。输了的人请赢的人喝热可可！', 'me|成交。']); if (!bt.alive(tok)) return; this.mg = new Snowball(this, g, r => this.finish('snow', r)); }
     if (id === 'cook') { await bt.say(['yao|热食摊老板腰闪了，问我们能不能顶一会儿。', 'yao|你是主厨，我听你指挥。你说「拿牛奶」我就去拿，说「热牛奶」我就下锅开火，说「切菜」「盛菜」「出餐」「洗盘子」也行。', 'yao|按住 V 对着电脑说话；不想说话，就点右边的指令。菜单一开始只有两道，做得多了会上新菜。', 'me|收钱谁来？', 'yao|收钱是最需要智商的，当然是我。']); if (!bt.alive(tok)) return; this.mg = new Kitchen(this, g, r => this.finish('cook', r)); }
     if (id === 'music') { await bt.say(['yao|乐队键盘手没来……我会弹一点。你呢？', 'me|我会按键盘——D F J K 那种。', 'yao|够了。你弹旋律，我来和声。']); if (!bt.alive(tok)) return; this.mg = new Concert(this, r => this.finish('music', r)); }
     if (id === 'lock') { await bt.say(['|圣诞树下压着一个系红丝带的礼物盒，挂着一把四位数的密码锁。', '|标签上写着：「给猜得出密码的人。提示：不是今天。」字迹……有点眼熟。', 'yao|别看我。我什么都不知道。']); if (!bt.alive(tok)) return; this.lockOn = true; this.code = ''; this.prompt.setVisible(true).setText('🔒  · · · ·   （数字键输入 · E 放弃）'); this.busy = false; return; }
