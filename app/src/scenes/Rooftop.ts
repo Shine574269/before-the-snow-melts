@@ -132,21 +132,21 @@ export class Rooftop extends Phaser.Scene {
     const c = this.add.container(0, 0).setScrollFactor(0).setDepth(30000), g = this.add.graphics(); c.add(this.add.rectangle(0, 0, W2, H2, 0x1a1016, .92).setOrigin(0)); c.add(g);
     const title = this.add.text(cx, 150, '阁楼 · 修八音盒', { fontFamily: '"Wenkai","Kuaile",serif', fontSize: '52px', color: '#ffe7b0' }).setOrigin(.5); c.add(title);
     const info = this.add.text(cx, 900, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffffff', align: 'center' }).setOrigin(.5); c.add(info);
-    let ok = 0, miss = 0, t = 0, period = 1.15, flash = 0, judge = '', jt = 0; const prevMus = bt.AU.cur; bt.AU.cur = 'musicbox'; bt.AU.arr = null; // quiet the room so you hear the box
+    let ok = 0, miss = 0, t = 0, period = 1.2, flash = 0, judge = '', jt = 0, cd = 0; const prevMus = bt.AU.cur; bt.AU.cur = 'musicbox'; bt.AU.arr = null; // quiet the room so you hear the box
     return new Promise(res => {
-      const tap = () => { const ph = (t % period) / period, d = Math.min(ph, 1 - ph);
-        if (d < .12) { if (bt.AU.ok && bt.AU.ok()) bt.INS.box(bt.AU.c.currentTime + .01, bt.mf(notes[ok]), .2); ok++; flash = 1; judge = d < .05 ? '完美' : '好'; jt = .5; period = Math.max(.7, period * .96);
+      const tap = () => { if (cd > 0) return; const ph = (t % period) / period, d = Math.min(ph, 1 - ph);
+        if (d < .2) { if (bt.AU.ok && bt.AU.ok()) bt.INS.box(bt.AU.c.currentTime + .01, bt.mf(notes[ok]), .2); ok++; flash = 1; judge = d < .08 ? '完美' : '好'; jt = .5; period = Math.max(.85, period * .97); t = 0; cd = .18;
           if (ok >= need) { finish(); } }
-        else { miss++; bt.AU.sfx('miss', .5); judge = ['慢一点……一下一下来。', '诶，拧过头了。', '没事，再来。'][miss % 3]; jt = .9; } };
-      const kd = (e: KeyboardEvent) => { if (['Space', 'KeyE', 'KeyJ', 'Enter'].includes(e.code) && !e.repeat) tap(); };
+        else { miss++; cd = .25; bt.AU.sfx('miss', .5); judge = ['慢一点……一下一下来。', '诶，拧过头了。', '没事，再来。'][miss % 3]; jt = .9; } };
+      const kd = (e: KeyboardEvent) => { if (['Space', 'KeyE', 'KeyJ', 'Enter', 'ArrowDown', 'ArrowUp'].includes(e.code) && !e.repeat) { e.preventDefault && e.preventDefault(); tap(); } };
       const pd = () => tap();
-      const up = (_: number, dms: number) => { const dt = Math.min(.05, dms / 1000); t += dt; flash = Math.max(0, flash - dt * 3); jt -= dt; const ph = (t % period) / period;
+      const up = (_: number, dms: number) => { const dt = Math.min(.05, dms / 1000); t += dt; cd -= dt; flash = Math.max(0, flash - dt * 3); jt -= dt; const ph = (t % period) / period;
         g.clear(); g.fillStyle(0xffc86a, .12 + flash * .3).fillCircle(cx, cy, 260);
         // the box: wooden case, brass comb and cylinder, crank
         g.fillStyle(0x5a3a26, 1).fillRoundedRect(cx - 170, cy - 40, 340, 150, 16); g.fillStyle(0x7a5038, 1).fillRoundedRect(cx - 170, cy - 110, 340, 80, 16); g.fillStyle(0xc9903c, 1).fillRoundedRect(cx - 120, cy - 20, 240, 40, 10);
         for (let i = 0; i < 12; i++) g.fillStyle(i < ok ? 0xffe07a : 0xa8783a, 1).fillRect(cx - 110 + i * 19, cy + 30, 12, 50 - i * 2); g.lineStyle(10, 0xd8b04a, 1).lineBetween(cx + 170, cy + 30, cx + 230, cy + 30 + Math.sin(t * 4) * 0); g.fillStyle(0xd8b04a, 1).fillCircle(cx + 236, cy + 30, 14);
         // the closing ring and the target
-        const r = 60 + (1 - ph) * 240; g.lineStyle(10, 0xffd47a, .3 + .7 * ph).strokeCircle(cx, cy, r); g.lineStyle(6, 0xfff3c4, .9).strokeCircle(cx, cy, 60);
+        const r = 60 + (1 - ph) * 240; g.lineStyle(28, 0xfff3c4, .16).strokeCircle(cx, cy, 70); g.lineStyle(10, 0xffd47a, .3 + .7 * ph).strokeCircle(cx, cy, r); g.lineStyle(6, ph > .8 ? 0x9affb0 : 0xfff3c4, .9).strokeCircle(cx, cy, 60);
         for (let i = 0; i < need; i++) g.fillStyle(i < ok ? 0xffd47a : 0x3a2a30, 1).fillCircle(cx - (need - 1) * 18 + i * 36, 260, 12);
         info.setText((jt > 0 ? judge + '\n' : '\n') + '对上 ' + ok + ' / ' + need + ' 个音 · 光圈收到中间那一圈时按 E / 空格 / J（或点一下）'); };
       const finish = () => { this.input.keyboard!.off('keydown', kd); this.input.off('pointerdown', pd); this.events.off('update', up); bt.AU.sfx('perfect', .6); this.time.delayedCall(700, () => { c.destroy(); bt.AU.cur = ''; if (prevMus) bt.AU.play(prevMus, 1); if (miss === 0) bt.addAch && bt.addAch('musicbox0'); res(); }); };
