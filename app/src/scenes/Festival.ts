@@ -88,13 +88,13 @@ export class Festival extends Phaser.Scene {
   interact() {
     const p = this.p; const s = this.spots.find(q => (Math.hypot(q.x - p.x, q.y - p.y) < 140 || Math.hypot(q.x - p.x, q.y - 240 - p.y) < 150 || (Math.abs(q.x - p.x) < 170 && Math.abs(q.y - 120 - p.y) < 150)) && !(this.done[q.id] && q.id !== 'fire' ));
     const firelock = s?.id === 'fire' && ['snow', 'cook', 'music', 'dance', 'bump', 'snake'].some(k => !this.done[k]);
-    this.prompt.setVisible(!!s).setText(s ? (firelock ? '烟花台 · 先把四个庆典项目都玩一遍' : s.label + '  ·  E') : '');
+    this.prompt.setVisible(!!s).setText(s ? (firelock ? '烟花台 · 先把六个庆典项目都玩一遍' : s.label + '  ·  E') : '');
     if (s && !firelock && (Phaser.Input.Keyboard.JustDown(this.keys.E) || this.edge('act'))) this.start(s.id);
   }
   async start(id: string) {
     const bt = BT(), tok = this.tok; this.prompt.setVisible(false); this.busy = true; const g = bt.G.gender;
     if (id === 'snow') { await bt.say(['yao|三局两胜。输了的人请赢的人喝热可可！', 'me|我可是在 lab 里扔过纸团的人。', 'yao|那正好，我在 lab 里躲过纸团。']); if (!bt.alive(tok)) return; this.mg = new Snowball(this, g, r => this.finish('snow', r)); }
-    if (id === 'cook') { await bt.say(['yao|热食摊老板腰闪了，问我们能不能顶一会儿。', 'yao|你跑来跑去，我是你的帮厨。按 1 我备菜——要切的肉和菜我自己去拿、切好、下锅；按 2 我看锅，熟了帮你盛好；按 3 我洗盘子、补货。', 'yao|我头上会写着我在干嘛，干完一件会跟你说。', 'me|收钱谁来？', 'yao|收钱是最需要智商的，当然是我。']); if (!bt.alive(tok)) return; this.mg = new Kitchen(this, g, r => this.finish('cook', r)); }
+    if (id === 'cook') { await bt.say(['yao|热食摊老板腰闪了，问我们能不能顶一会儿。', 'yao|你是主厨，我听你指挥。你说「拿牛奶」我就去拿，说「热牛奶」我就下锅开火，说「切菜」「盛菜」「出餐」「洗盘子」也行。', 'yao|按住 V 对着电脑说话；不想说话，就点右边的指令。菜单一开始只有两道，做得多了会上新菜。', 'me|收钱谁来？', 'yao|收钱是最需要智商的，当然是我。']); if (!bt.alive(tok)) return; this.mg = new Kitchen(this, g, r => this.finish('cook', r)); }
     if (id === 'music') { await bt.say(['yao|乐队键盘手没来……我会弹一点。你呢？', 'me|我会按键盘——D F J K 那种。', 'yao|够了。你弹旋律，我来和声。']); if (!bt.alive(tok)) return; this.mg = new Concert(this, r => this.finish('music', r)); }
     if (id === 'lock') { await bt.say(['|圣诞树下压着一个系红丝带的礼物盒，挂着一把四位数的密码锁。', '|标签上写着：「给猜得出密码的人。提示：不是今天。」字迹……有点眼熟。', 'yao|别看我。我什么都不知道。']); if (!bt.alive(tok)) return; this.lockOn = true; this.code = ''; this.prompt.setVisible(true).setText('🔒  · · · ·   （数字键输入 · E 放弃）'); this.busy = false; return; }
     if (id === 'snake') { await bt.say(['|广场东边有个铺满雪的小围栏，一个小孩正推着一串雪球满场跑。', '|摊主：「雪球蛇！一串雪球去吃热可可，越吃越长。撞到墙、撞到自己、撞到雪人就输。」', 'yao|路上那些发光的是道具——磁铁、冰冻、无敌星。捡！', '|（贪吃蛇：方向键转向，吃热可可变长，捡道具，躲雪人。过 6 关算赢。）']); if (!bt.alive(tok)) return; this.busy = false; const r = await requireMini(this, 'snake'); if (!bt.alive(tok)) return; this.finish('snake', { score: r.score }); return; }

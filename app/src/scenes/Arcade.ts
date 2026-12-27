@@ -81,10 +81,11 @@ export class Arcade extends Phaser.Scene {
     c.add(this.add.text(W / 2, 300, GAMES[i].n + ' · 结束', F2(56, '#ffe7b0')).setOrigin(.5)); c.add(this.add.text(W / 2, 400, msg, F2(34)).setOrigin(.5));
     c.add(this.add.text(W / 2, 500, score + ' 分', F2(84, '#9affb0')).setOrigin(.5)); c.add(this.add.text(W / 2, 590, rec ? (prev ? '新纪录！（之前 ' + prev + '）' : '第一次的成绩') : '最高 ' + this.best[GAMES[i].k], F2(28, rec ? '#ffd47a' : '#c8d4f0')).setOrigin(.5));
     const back = this.only ? (this.from ? '继续' : '回标题') : '回游戏厅';
-    const b1 = this.add.text(W / 2 - 200, 710, '↻ 再玩一次（J）', F2(32)).setOrigin(.5).setPadding(22, 12, 22, 12).setBackgroundColor('#3a5a9a').setInteractive({ useHandCursor: true }).on('pointerdown', () => this.closeResult(true));
-    const b2 = this.add.text(W / 2 + 200, 710, back + '（E）', F2(32)).setOrigin(.5).setPadding(22, 12, 22, 12).setBackgroundColor('#5a3a6a').setInteractive({ useHandCursor: true }).on('pointerdown', () => this.closeResult(false)); c.add([b1, b2]);
-    bt.keyLegend && bt.keyLegend('<b>J</b> 再玩一次 · <b>E</b> ' + back); bt.AU.sfx(rec ? 'perfect' : 'gate', .6); }
-  closeResult(again: boolean) { const i = this.resI; this.res?.destroy(); this.res = null; this.mini?.destroy(); this.mini = null; if (again) { this.open(i); return; }
+    const once = GAMES[i].k === 'dance'; // the dance uses the camera: once it is over, never ask for the camera again from here
+    const b1 = this.add.text(once ? -9999 : W / 2 - 200, 710, '↻ 再玩一次（J）', F2(32)).setOrigin(.5).setPadding(22, 12, 22, 12).setBackgroundColor('#3a5a9a').setInteractive({ useHandCursor: true }).on('pointerdown', () => this.closeResult(true));
+    const b2 = this.add.text(once ? W / 2 : W / 2 + 200, 710, back + (once ? '（J / E）' : '（E）'), F2(32)).setOrigin(.5).setPadding(22, 12, 22, 12).setBackgroundColor('#5a3a6a').setInteractive({ useHandCursor: true }).on('pointerdown', () => this.closeResult(false)); c.add([b1, b2]);
+    bt.keyLegend && bt.keyLegend(once ? '<b>J</b> / <b>E</b> ' + back : '<b>J</b> 再玩一次 · <b>E</b> ' + back); bt.AU.sfx(rec ? 'perfect' : 'gate', .6); }
+  closeResult(again: boolean) { const i = this.resI; if (GAMES[i] && GAMES[i].k === 'dance') again = false; this.res?.destroy(); this.res = null; this.mini?.destroy(); this.mini = null; if (again) { this.open(i); return; }
     if (this.only) { this.leave(); return; } this.texts.forEach(t => t.setVisible(true)); const bt = BT(); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选游戏 · <b>J</b> 开始 · <b>E</b> 离开'); bt.AU && bt.AU.play('arcade', 1); }
   quitGame() { if (this.only) { this.leave(); return; } this.mini?.destroy(); this.mini = null; this.texts.forEach(t => t.setVisible(true)); const bt = BT(); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选游戏 · <b>J</b> 开始 · <b>E</b> 离开'); }
   leave() { const bt = BT(); this.mini?.destroy(); this.mini = null; if (this.from) { this.game.events.emit('arcade-done', { played: this.played, score: this.lastScore, msg: this.lastMsg }); this.scene.stop(); this.scene.resume(this.from); const s: any = this.scene.get(this.from); s && s.legend && s.legend(); } else (window as any).__toTitle && (window as any).__toTitle(); }

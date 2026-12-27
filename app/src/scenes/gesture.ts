@@ -46,7 +46,9 @@ export class GestureDance implements Mini {
     BT().keyLegend && BT().keyLegend(canCam ? '<b>J</b> 打开摄像头 · <b>Esc</b> 退出' : '<b>Esc</b> 回到市集');
     (this as any).canCam = canCam;
   }
-  async startCam() {
+  starting = false;
+  async startCam() { if (this.starting || this.stream || this.mode === 'end') return; this.starting = true; try { await this.startCam0(); } finally { this.starting = false; } }
+  async startCam0() {
     this.mode = 'loading'; this.big.setText('正在打开摄像头、加载手势识别……\n（第一次大概要十几秒）');
     try {
       const v = document.createElement('video'); v.playsInline = true; v.muted = true; v.style.cssText = 'position:fixed;right:2%;bottom:3%;width:22%;max-width:320px;border-radius:14px;transform:scaleX(-1);z-index:30;border:3px solid #ffd47a;box-shadow:0 6px 24px #0008';
