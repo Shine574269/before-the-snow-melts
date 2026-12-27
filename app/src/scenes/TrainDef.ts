@@ -53,9 +53,9 @@ export class TrainDef extends Phaser.Scene {
     { const c0 = bt.sub ? (bt.sub.get('car') | 0) : 0; this.car = Math.min(2, c0); if (c0 > 0) bt.bark('从第 ' + (c0 + 1) + ' 节车厢接着来！'); }
     this.loadCar();
   }
-  carT = 0; killT = 0; // time spent clearing each car of snow wraiths (only the try that cleared it counts)
+  carT = 0; killT = 0; dIce: { c: number; r: number; t: number; max: number } | null = null; dEvt = false; dBack = 0; // time spent clearing each car of snow wraiths (only the try that cleared it counts)
   loadCar() {
-    const bt = BT(), C = CARS[this.car]; this.carT = 0; this.killT = this.car === 0 ? 0 : Math.max(this.killT || 0, bt.G.trainKill || 0); if (this.car === 0) bt.G.trainKill = 0; if (bt.sub) bt.sub.set('car', this.car);
+    const bt = BT(), C = CARS[this.car]; this.carT = 0; this.dIce = null; this.dEvt = false; this.killT = this.car === 0 ? 0 : Math.max(this.killT || 0, bt.G.trainKill || 0); if (this.car === 0) bt.G.trainKill = 0; if (bt.sub) bt.sub.set('car', this.car);
     // walls around, crates on every other cell (the classic pillar grid), ice blocks at random, a clear corner to start in
     const rnd = new Phaser.Math.RandomDataGenerator(['train' + this.car + Math.random()]);
     this.map = []; this.gifts.clear(); this.pups.clear();
@@ -65,7 +65,7 @@ export class TrainDef extends Phaser.Scene {
     // foes start far from you, on floor cells
     const free: [number, number][] = []; for (let r = 1; r < ROWS - 1; r++) for (let c = 1; c < COLS - 1; c++) if (this.map[r][c] === 0 && c + r > 8) free.push([c, r]);
     rnd.shuffle(free);
-    this.foes = C.foes.map((k, i) => { const [c, r] = free[i]; const kind = k as Foe['kind']; return { x: this.cx(c), y: this.cy(r), dx: 0, dy: 0, sp: kind === 'fast' ? 230 : kind === 'boss' ? 120 : 140, hp: kind === 'armor' ? 2 : kind === 'boss' ? 3 : 1, kind, hurt: 0, t: 0 }; });
+    this.foes = C.foes.map((k, i) => { const [c, r] = free[i]; const kind = k as Foe['kind']; return { x: this.cx(c), y: this.cy(r), dx: 0, dy: 0, sp: kind === 'fast' ? 230 : kind === 'boss' ? 170 : 140, hp: kind === 'armor' ? 2 : kind === 'boss' ? 3 : 1, kind, hurt: 0, t: 0 }; });
     // keep the foes' cells and their neighbours clear so they can move at once
     for (const f of this.foes) { const c = this.col(f.x), r = this.row(f.y); for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) if (this.map[r + b] && this.map[r + b][c + a] === 2) { this.map[r + b][c + a] = 0; this.gifts.delete((c + a) + ',' + (r + b)); this.pups.delete((c + a) + ',' + (r + b)); } }
     // always three gifts per car: refill from other ice blocks if clearing room for the foes took any away
@@ -76,7 +76,7 @@ export class TrainDef extends Phaser.Scene {
   }
   cx(c: number) { return OX + c * CS + CS / 2; } cy(r: number) { return OY + r * CS + CS / 2; }
   col(x: number) { return Math.floor((x - OX) / CS); } row(y: number) { return Math.floor((y - OY) / CS); }
-  solidAt(c: number, r: number, forFoe = false) { if (r < 0 || c < 0 || r >= ROWS || c >= COLS) return true; if (this.doorOpen && c === COLS - 1 && r === 4) return forFoe; if (this.map[r][c]) return true; return this.bombs.some(b => b.c === c && b.r === r); }
+  solidAt(c: number, r: number, forFoe = false) { if (r < 0 || c < 0 || r >= ROWS || c >= COLS) return true; if (this.dIce && this.dIce.c === c && this.dIce.r === r) return true; if (this.doorOpen && c === COLS - 1 && r === 4) return forFoe; if (this.map[r][c]) return true; return this.bombs.some(b => b.c === c && b.r === r); }
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
   pop(t: string, c = '#ffe7b0') { const p = this.hud.pop; p.setText(t).setColor(c).setAlpha(1).setScale(1.1); this.tweens.killTweensOf(p); this.tweens.add({ targets: p, alpha: 0, scale: 1, duration: 1600, delay: 400 }); }
   update(_t: number, dms: number) {
@@ -86,6 +86,8 @@ export class TrainDef extends Phaser.Scene {
   }
   step(dt: number) {
     if (!this.doorOpen) this.carT += dt;
+    if (!this.dEvt && !this.doorOpen && this.car >= 1) { const boss = this.foes.find(f => f.kind === 'boss' && !f.dead); if (boss ? boss.hp <= 2 : this.carT > (this.car === 1 ? 14 : 10)) this.grabDream(!!boss); }
+    if (this.dIce) { this.dIce.t -= dt; if (this.dIce.t <= 0) { const bt = BT(); this.dIce = null; this.dBack = 1; this.meltCd = 18; this.pop('Dream 自己挣出来了，可冻得发抖……', '#c8d4f0'); bt.bark('呼……我自己出来了。手冻僵了，融冰要等一会儿。'); this.hurt('没赶上救 Dream，你也冻了一下。'); } }
     const bt = BT(), k = this.keys, p = this.p, JD = Phaser.Input.Keyboard.JustDown;
     const L = k.LEFT.isDown || k.A.isDown || bt.held('left'), R = k.RIGHT.isDown || k.D.isDown || bt.held('right'), U = k.UP.isDown || k.W.isDown || bt.held('up'), Dn = k.DOWN.isDown || k.S.isDown || bt.held('down');
     p.inv -= dt; this.meltCd -= dt;
@@ -101,7 +103,7 @@ export class TrainDef extends Phaser.Scene {
     // drop a bomb
     if ((JD(k.J) || JD(k.SPACE) || JD(k.K) || this.edge('shoot') || this.edge('jump'))) { const c = this.col(p.x), r = this.row(p.y); if (this.bombs.filter(b => b.mine).length >= p.maxB) { if (!this.tips.has('maxb')) { this.tips.add('maxb'); bt.bark('一次只能放 ' + p.maxB + ' 颗。等它炸了再放——或者找雪球道具。'); } } else if (!this.bombs.some(b => b.c === c && b.r === r)) { this.bombs.push({ c, r, t: 2, range: p.range, mine: true }); bt.AU.sfx('blip', 500); } }
     // Dream melts the ice blocks round you
-    if (JD(k.E) || JD(k.Q) || this.edge('act')) { if (this.meltCd > 0) bt.bark('等一下，手还没热起来……（' + Math.ceil(this.meltCd) + ' 秒）'); else { const c = this.col(p.x), r = this.row(p.y); let n = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (this.map[r + b] && this.map[r + b][c + a] === 2) { this.breakIce(c + a, r + b); n++; } this.meltCd = 12; bt.AU.sfx('boom', .4); this.cameras.main.flash(150, 255, 170, 90); bt.bark(n ? 'Dream：融掉了 ' + n + ' 块！' : 'Dream：……你身边没有冰块啊？'); } }
+    if (JD(k.E) || JD(k.Q) || this.edge('act')) { if (this.dIce) bt.bark('Dream 被冻住了，没法融冰——快去炸开她的冰块！'); else if (this.meltCd > 0) bt.bark('等一下，手还没热起来……（' + Math.ceil(this.meltCd) + ' 秒）'); else { const c = this.col(p.x), r = this.row(p.y); let n = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (this.map[r + b] && this.map[r + b][c + a] === 2) { this.breakIce(c + a, r + b); n++; } this.meltCd = 12; bt.AU.sfx('boom', .4); this.cameras.main.flash(150, 255, 170, 90); bt.bark(n ? 'Dream：融掉了 ' + n + ' 块！' : 'Dream：……你身边没有冰块啊？'); } }
     // bombs and blasts
     for (const b of this.bombs) b.t -= dt;
     for (const b of this.bombs.filter(b => b.t <= 0)) this.explode(b);
@@ -110,13 +112,16 @@ export class TrainDef extends Phaser.Scene {
     const foeInBlast = (f: any) => { const m = CS * .32; for (const [ox, oy] of [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]]) if (inBlast(this.col(f.x + ox), this.row(f.y + oy))) return true; return false; };
     // foes: walk cell to cell, avoid bombs, fast ones chase you
     for (const f of this.foes) { if (f.dead) continue; f.hurt -= dt; f.t += dt;
-      const fc = this.col(f.x), fr = this.row(f.y), atCenter = Math.abs(f.x - this.cx(fc)) < 4 && Math.abs(f.y - this.cy(fr)) < 4;
-      if (atCenter || (!f.dx && !f.dy)) { f.x = this.cx(fc); f.y = this.cy(fr); const opts = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => !this.solidAt(fc + a, fr + b, true) && !inBlast(fc + a, fr + b));
+      const fc = this.col(f.x), fr = this.row(f.y), tol = f.sp * dt * .6 + .5, atCenter = Math.abs(f.x - this.cx(fc)) < tol && Math.abs(f.y - this.cy(fr)) < tol; // the tolerance follows the step size, so a foe can always leave a cell centre (a fixed 4 px froze them at high frame rates)
+      if ((atCenter || (!f.dx && !f.dy)) && !((f as any).dash > 0) && !((f as any).warn > 0)) { f.x = this.cx(fc); f.y = this.cy(fr); const isBoss = f.kind === 'boss'; const opts = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => (isBoss && this.map[fr + b] && this.map[fr + b][fc + a] === 2 && !(this.dIce && this.dIce.c === fc + a && this.dIce.r === fr + b)) || (!this.solidAt(fc + a, fr + b, true) && !inBlast(fc + a, fr + b)));
+        if (isBoss) { const F: any = f; if (!(F.warn > 0) && (F.cd ?? 3) <= 0) { const dc = this.col(p.x) - fc, dr = this.row(p.y) - fr; if ((dc === 0 || dr === 0) && Math.abs(dc + dr) <= 6) { const sx = Math.sign(dc), sy = Math.sign(dr); let clear = true; for (let i = 1; i < Math.abs(dc + dr); i++) if (this.map[fr + sy * i]?.[fc + sx * i] === 1 || this.bombs.some(b2 => b2.c === fc + sx * i && b2.r === fr + sy * i)) clear = false; if (clear) { F.warn = .6; F.cdx = sx; F.cdy = sy; this.pop('首领要冲过来了！快躲开那一行 / 列！', '#ff9a9a'); BT().AU.sfx('horn', .4); } } } }
         let pick = opts.find(([a, b]) => a === f.dx && b === f.dy && Math.random() < .65);
         if ((f.kind === 'fast' || f.kind === 'boss') && Math.hypot(p.x - f.x, p.y - f.y) < CS * 4.5) { const best = opts.slice().sort((A, B) => Math.hypot(this.cx(fc + A[0]) - p.x, this.cy(fr + A[1]) - p.y) - Math.hypot(this.cx(fc + B[0]) - p.x, this.cy(fr + B[1]) - p.y))[0]; if (best && Math.random() < .8) pick = best; }
         if (!pick) pick = opts.length ? opts[Math.floor(Math.random() * opts.length)] : [0, 0]; f.dx = pick[0]; f.dy = pick[1]; }
+      if (f.kind === 'boss') { const F: any = f; F.cd = (F.cd ?? 3) - dt; if (F.warn > 0) { F.warn -= dt; f.dx = 0; f.dy = 0; if (F.warn <= 0) { F.dash = 1.1; f.dx = F.cdx; f.dy = F.cdy; F.cd = 4 + Math.random() * 2; } } if (F.dash > 0) { F.dash -= dt; f.sp = 420; if (F.dash <= 0) { f.sp = 170; F.warn = 0; } } }
       const nx = f.x + f.dx * f.sp * dt, ny = f.y + f.dy * f.sp * dt; const nc = this.col(nx + f.dx * 49), nr = this.row(ny + f.dy * 49);
-      if ((nc !== fc || nr !== fr) && this.solidAt(nc, nr, true)) { f.x = this.cx(fc); f.y = this.cy(fr); f.dx = f.dy = 0; } else { f.x = nx; f.y = ny; }
+      if (f.kind === 'boss' && (nc !== fc || nr !== fr) && this.map[nr] && this.map[nr][nc] === 2 && !(this.dIce && this.dIce.c === nc && this.dIce.r === nr)) { this.breakIce(nc, nr); bt.AU.sfx('crumble', .6); this.cameras.main.shake(90, .004); }
+      if ((nc !== fc || nr !== fr) && this.solidAt(nc, nr, true)) { if (f.kind === 'boss') (f as any).dash = 0; f.x = this.cx(fc); f.y = this.cy(fr); f.dx = f.dy = 0; } else { f.x = nx; f.y = ny; }
       if (foeInBlast(f) && f.hurt <= 0) { f.hp--; f.hurt = .8; bt.AU.sfx('impact', .6); if (f.hp <= 0) { f.dead = true; bt.addKill && bt.addKill(160, 40, f.kind === 'boss' ? 600 : f.kind === 'armor' ? 250 : 120); this.pop(f.kind === 'boss' ? '首领冻碎了！' : '冻碎！', '#bfe8ff'); } else this.pop(f.kind === 'boss' ? '首领还剩 ' + f.hp + ' 下！' : '冰甲碎了！再来一次！', '#9fd8ff'); }
       if (!f.dead && Math.hypot(f.x - p.x, f.y - p.y) < 52) this.hurt(f.kind === 'boss' ? '被首领撞到了！' : '被雪魇碰到了！'); }
     if (inBlast(this.col(p.x), this.row(p.y))) this.hurt('被自己的炸弹炸到了！放完要躲开十字线。');
@@ -136,8 +141,17 @@ export class TrainDef extends Phaser.Scene {
     const bt = BT(); this.bombs = this.bombs.filter(x => x !== b); bt.AU.sfx('boom', .5); this.cameras.main.shake(120, .004);
     this.blasts.push({ c: b.c, r: b.r, t: .5 });
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let i = 1; i <= b.range; i++) { const c = b.c + dx * i, r = b.r + dy * i; if (r < 0 || c < 0 || r >= ROWS || c >= COLS) break; const v = this.map[r][c]; if (v === 1) break;
+      if (this.dIce && this.dIce.c === c && this.dIce.r === r) { this.blasts.push({ c, r, t: .5 }); this.freeDream(); break; }
       this.blasts.push({ c, r, t: .5 }); if (v === 2) { this.breakIce(c, r); break; } const ob = this.bombs.find(x => x.c === c && x.r === r); if (ob) ob.t = Math.min(ob.t, .08); }
   }
+  // Dream in danger: a wraith drags her into the car and freezes her in ice. Blast the block to get her out before the cold gets her.
+  grabDream(byBoss: boolean) { const bt = BT(), p = this.p, pc = this.col(p.x), pr = this.row(p.y); const cells: [number, number][] = [];
+    for (let r = 1; r < ROWS - 1; r++) for (let c = 2; c < COLS - 1; c++) { if (this.map[r][c] !== 0 || this.bombs.some(b => b.c === c && b.r === r) || Math.abs(c - pc) + Math.abs(r - pr) < 4) continue; const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b2]) => this.map[r + b2] && this.map[r + b2][c + a] === 0).length; if (nb >= 1) cells.push([c, r]); }
+    if (!cells.length) return; const [c, r] = cells[Math.floor(Math.random() * cells.length)]; this.dEvt = true; this.dIce = { c, r, t: byBoss ? 22 : 26, max: byBoss ? 22 : 26 };
+    bt.AU.sfx('shield', 1); bt.AU.sfx('hurt', .6); this.cameras.main.shake(260, .008); this.cameras.main.flash(200, 160, 210, 255);
+    this.pop(byBoss ? '首领一把抓走了 Dream，把她冻进了冰里！' : 'Dream 被雪魇拖进车厢、冻进了冰里！', '#9fd8ff'); bt.bark('救我——！在冰块旁边放炸弹，炸开它！（炸到我没事）'); }
+  freeDream() { const bt = BT(); if (!this.dIce) return; const left = this.dIce.t; this.dIce = null; this.dBack = 1; this.meltCd = 0; if (this.p.hp < 3) this.p.hp++; bt.bond && bt.bond(2); bt.AU.sfx('perfect', .8); bt.AU.sfx('sparkle', 1);
+    this.pop('救出了 Dream！+1 心 · 融冰马上能用', '#ffd47a'); bt.bark(left > 12 ? '……你来得好快。谢谢。我的手已经热起来了！' : '冻、冻死了……不过你来了。好，换我帮你！'); }
   breakIce(c: number, r: number) { this.map[r][c] = 0; const k = c + ',' + r; if (this.gifts.has(k) || this.pups.has(k)) BT().AU.sfx('sparkle', 1); }
   hurt(why: string) { const bt = BT(), p = this.p; if (p.inv > 0) return; p.hp--; p.inv = 1.6; bt.AU.sfx('hurt'); this.cameras.main.flash(200, 255, 120, 120); if (p.hp <= 0) { this.lose(why); return; } bt.bark(why + '（还剩 ' + p.hp + ' 颗心）'); }
   async lose(why: string) {
@@ -214,7 +228,10 @@ export class TrainDef extends Phaser.Scene {
       if (f.kind === 'boss') { g.fillStyle(0xffd23a, 1).fillTriangle(x - 30, y - 50, x - 18, y - 76, x - 6, y - 50).fillTriangle(x - 8, y - 52, x, y - 84, x + 8, y - 52).fillTriangle(x + 6, y - 50, x + 18, y - 76, x + 30, y - 50); for (let i = 0; i < 3; i++) g.fillStyle(i < f.hp ? 0xff6a7a : 0x3a2a4a, 1).fillCircle(x - 24 + i * 24, y - 100, 9); } }
     // you and Dream (she stays by the door you came in, then hops along)
     const p = this.p; p.spr.setPosition(p.x, p.y + 30).setAlpha(p.inv > 0 && Math.floor(t * 12) % 2 === 0 ? .4 : 1).setFlipX(p.face < 0).setDepth(50);
-    this.d.x += (Math.min(p.x - 80, this.cx(0) + 30) - this.d.x) * .05; this.d.spr.setPosition(this.d.x, this.cy(1) + 30);
+    if (this.dIce) { const X = this.cx(this.dIce.c), Y = this.cy(this.dIce.r), u = this.dIce.t / this.dIce.max; this.d.x = X; this.d.spr.setPosition(X + Math.sin(t * 30) * 2, Y + 30).setTint(0x9fd8ff);
+      g.fillStyle(0xbfe8ff, .55).fillRoundedRect(X - CS / 2 + 4, Y - CS / 2 - 30, CS - 8, CS + 26, 14); g.lineStyle(4, 0xffffff, .8).strokeRoundedRect(X - CS / 2 + 4, Y - CS / 2 - 30, CS - 8, CS + 26, 14);
+      g.fillStyle(0x1a1030, .7).fillRoundedRect(X - 50, Y - CS / 2 - 52, 100, 12, 6); g.fillStyle(u > .35 ? 0x9affb0 : 0xff6a6a, 1).fillRoundedRect(X - 50, Y - CS / 2 - 52, 100 * u, 12, 6); L(X, Y - CS / 2 - 80, '救 Dream！' + Math.ceil(this.dIce.t) + ' 秒', u > .35 ? '#bfe8ff' : '#ff9a9a'); }
+    else { this.d.spr.clearTint(); this.dBack = Math.max(0, this.dBack - 1 / 60); const hx = Math.min(p.x - 80, this.cx(0) + 30); this.d.x += (hx - this.d.x) * (this.dBack > 0 ? .12 : .05); this.d.spr.setPosition(this.d.x, this.cy(1) + 30); }
     L(p.x, p.y - 74, '你', '#bfe8ff');
     // hud
     const live = this.foes.filter(f => !f.dead).length;

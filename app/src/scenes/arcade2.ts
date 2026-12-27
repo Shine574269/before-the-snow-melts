@@ -110,3 +110,56 @@ export class Quiz implements Mini {
     this.t.setText(`${this.title} · 第 ${this.lv + 1} / ${capOf(this.s, this.set.length)} 轮 · 第 ${Math.min(this.qi + 1, this.set[this.lv].length)} / ${this.set[this.lv].length} 题    答对 ${this.right}    分数 ${this.score}${this.streak >= 2 ? '    连对 ×' + this.streak : ''}\n答得越快分越高 · 连对有加成`); }
   destroy() { this.s.input.off('pointerdown', this.click, this); this.g.destroy(); this.t.destroy(); this.qt.destroy(); this.ops.forEach(o => o.destroy()); this.why.destroy(); this.big.destroy(); }
 }
+
+// ---------- 脑筋急转弯 · fill-in brain teasers: type the answer (an HTML box, so Chinese input works); two tries, a hint after the first miss ----------
+type FQ = { q: string; a: string[]; hint: string; show: string; why: string };
+export const RIDDLE_FILL: FQ[][] = [
+  [{ q: '什么东西，你从里面拿走得越多，它反而越大？', a: ['洞', '坑', 'hole', 'pit'], hint: '一个字，地上挖出来的。', show: '洞', why: '洞里的土挖走越多，洞就越大。' },
+   { q: '下着大雨，一个人出门没带伞、没戴帽子，头上也没有任何遮挡，可他一根头发都没湿。为什么？', a: ['光头', '秃', '没有头发', '没头发', 'bald', 'nohair'], hint: '问题出在「头发」本身。', show: '他是光头', why: '没有头发，自然湿不了头发。' },
+   { q: '什么东西别人热情地「请你吃」，你却一点也不想吃？（三个字）', a: ['闭门羹', '亏', '苦头', '拳头', '耳光', '巴掌', '官司', 'coldshoulder'], hint: '去别人家，门没开……', show: '闭门羹', why: '「吃闭门羹」就是被拒之门外。' },
+   { q: '有一个字，所有人都会把它念错。是哪个字？', a: ['错', 'wrong'], hint: '答案就藏在题目里。', show: '错', why: '「错」这个字，谁念都是「错」。' }],
+  [{ q: '什么「书」在书店里永远买不到？', a: ['秘书', '遗书', '证书', '天书', 'bookworm', 'bookkeeper'], hint: '它会接电话、排日程。', show: '秘书', why: '秘书是人，不是书。' },
+   { q: '什么「门」永远都关不上？', a: ['球门', '足球门', 'goal'], hint: '绿茵场上有两个。', show: '球门', why: '球门只有框，没有门板。' },
+   { q: '你走进一间漆黑的小木屋，手里只有一根火柴。屋里有蜡烛、油灯和壁炉，你最先点燃的是什么？', a: ['火柴', 'match'], hint: '别急着看屋里的东西，先看你手里。', show: '火柴', why: '不先点燃火柴，什么都点不着。' },
+   { q: '两个爸爸和两个儿子去买圣诞帽，每人一顶，结果只买了三顶。他们一共几个人？是什么关系？', a: ['爷', '祖孙', '三个人', '3个人', '三代', 'grand', 'three', '3'], hint: '中间那个人有两个身份。', show: '三个人：爷爷、爸爸和儿子', why: '中间那位既是爸爸又是儿子，一共只有三个人。' }],
+];
+export class FillQuiz implements Mini {
+  s: any; done: any; set: FQ[][]; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; qt: Phaser.GameObjects.Text; why: Phaser.GameObjects.Text; big: Phaser.GameObjects.Text; box: HTMLDivElement; inp: HTMLInputElement;
+  lv = 0; qi = 0; tries = 0; state: 'ask' | 'shown' | 'between' | 'intro' | 'over' = 'intro'; tl = 40; score = 0; right = 0; lvRight = 0; streak = 0;
+  constructor(s: any, done: any, set: FQ[][]) { this.s = s; this.done = done; this.set = set; this.g = s.add.graphics(); this.t = s.add.text(40, 30, '', F(28, '#ffffff', { lineSpacing: 6 }));
+    this.qt = s.add.text(W / 2, 330, '', F(46, '#ffffff', { align: 'center', wordWrap: { width: 1500, useAdvancedWrap: true }, lineSpacing: 14 })).setOrigin(.5);
+    this.why = s.add.text(W / 2, 800, '', F(32, '#ffe7b0', { align: 'center', wordWrap: { width: 1600, useAdvancedWrap: true }, lineSpacing: 10 })).setOrigin(.5);
+    this.big = s.add.text(W / 2, H / 2, '', F(54, '#ffe7b0', { align: 'center', lineSpacing: 14 })).setOrigin(.5).setBackgroundColor('#140f30f2').setPadding(48, 28, 48, 28).setDepth(5);
+    // the answer box sits over the canvas, centred under the question
+    const box = this.box = document.createElement('div'); box.style.cssText = 'position:fixed;left:50%;top:58%;transform:translate(-50%,-50%);z-index:50;display:none;gap:10px;align-items:center';
+    const inp = this.inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 24; inp.placeholder = '在这里输入答案，按回车提交'; inp.autocomplete = 'off';
+    inp.style.cssText = 'font:600 26px/1.2 "Kuaile","Fredoka",system-ui,sans-serif;padding:14px 18px;width:min(520px,60vw);border-radius:14px;border:3px solid #ffd47a;background:#fffbe8;color:#2a1a10;outline:none';
+    const btn = document.createElement('button'); btn.textContent = '提交'; btn.style.cssText = 'font:700 24px "Kuaile",system-ui,sans-serif;padding:14px 22px;border-radius:14px;border:0;background:#ffd47a;color:#2a1a10;cursor:pointer';
+    inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !(e as any).isComposing) { e.preventDefault(); this.submit(); } else if (e.key === 'Escape') inp.blur(); });
+    btn.addEventListener('click', () => this.submit()); box.append(inp, btn); document.body.appendChild(box);
+    BT().keyLegend && BT().keyLegend('在框里打字回答 · <b>回车</b> 提交 · 答错一次会给提示，两次机会 · 答完按 <b>J</b> 下一题 · <b>Esc</b> 退出');
+    s.input.on('pointerdown', this.click, this); this.startLv(); }
+  get Q() { return this.set[this.lv][this.qi]; }
+  startLv() { this.qi = 0; this.lvRight = 0; this.state = 'intro'; this.box.style.display = 'none'; this.big.setText('脑筋急转弯 · 第 ' + (this.lv + 1) + ' / ' + capOf(this.s, this.set.length) + ' 轮\n填空题 · ' + this.set[this.lv].length + ' 题'); this.s.time.delayedCall(1300, () => { if (this.state === 'intro') { this.big.setText(''); this.ask(); } }); }
+  ask() { this.state = 'ask'; this.tries = 0; this.tl = 40; this.why.setText(''); this.inp.value = ''; this.box.style.display = 'flex'; setTimeout(() => { try { this.inp.focus(); } catch (e) { } }, 50); }
+  norm(x: string) { return x.toLowerCase().replace(/[\s，。！？、,.!?"'“”‘’「」：:；;（）()]/g, ''); }
+  submit() { if (this.state !== 'ask') return; const v = this.norm(this.inp.value); if (!v) return; const ok = this.Q.a.some(a => v.includes(this.norm(a))), bt = BT();
+    if (ok) { const pts = (this.tries ? 60 : 120) + Math.round(this.tl * 4) + Math.min(5, this.streak) * 20; this.score += pts; this.right++; this.lvRight++; this.streak++; bt.AU.sfx('ding', 1); if (this.streak >= 2) bt.AU.sfx('combo', this.streak); this.reveal('✓ 答对了 +' + pts); return; }
+    this.tries++; this.streak = 0; bt.AU.sfx('miss', .5);
+    if (this.tries >= 2) { this.reveal('✗ 两次都没猜中'); return; }
+    this.why.setText('不对哦，再想想。提示：' + this.Q.hint); this.inp.select(); }
+  reveal(head: string) { this.state = 'shown'; this.box.style.display = 'none'; try { this.inp.blur(); } catch (e) { } this.why.setText(head + '\n答案：' + this.Q.show + '\n' + this.Q.why + '\n（按 J / 点一下 继续）'); }
+  next() { if (this.state !== 'shown') return; this.qi++; if (this.qi < this.set[this.lv].length) { this.ask(); return; }
+    const n = this.set[this.lv].length, st = this.lvRight >= n ? 3 : this.lvRight >= n - 1 ? 2 : this.lvRight >= Math.ceil(n / 2) ? 1 : 0, last = this.lv >= capOf(this.s, this.set.length) - 1; this.state = 'between'; this.why.setText('');
+    this.big.setText('第 ' + (this.lv + 1) + ' 轮：答对 ' + this.lvRight + ' / ' + n + '  ' + '★'.repeat(st) + '☆'.repeat(3 - st) + '\n' + (last ? '' : '按 J / 点击 进入下一轮'));
+    if (last) { this.state = 'over'; this.done(this.score, '一共猜中 ' + this.right + ' 题'); } }
+  click() { if (this.state === 'between') { this.lv++; this.startLv(); } else if (this.state === 'shown') this.next(); }
+  update(dt: number) { const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown; const typing = document.activeElement === this.inp;
+    if (!typing && (JD(k.J) || JD(k.SPACE) || JD(k.ENTER))) { if (this.state === 'between') { this.lv++; this.startLv(); } else if (this.state === 'shown') this.next(); }
+    if (this.state === 'ask') { this.tl = Math.max(0, this.tl - dt); if (this.tl <= 0) this.reveal('⏰ 时间到'); }
+    this.big.setVisible(this.big.text !== ''); const g = this.g; g.clear(); const show = this.state === 'ask' || this.state === 'shown';
+    this.qt.setText(show ? (this.qi + 1) + '. ' + this.Q.q : '').setVisible(show);
+    if (this.state === 'ask') { const u = this.tl / 40; g.fillStyle(0x2a2050, 1).fillRoundedRect(W / 2 - 400, 470, 800, 16, 8); g.fillStyle(u > .3 ? 0x9affb0 : 0xff8a8a, 1).fillRoundedRect(W / 2 - 400, 470, 800 * u, 16, 8); }
+    this.t.setText(`脑筋急转弯 · 第 ${this.lv + 1} / ${capOf(this.s, this.set.length)} 轮 · 第 ${Math.min(this.qi + 1, this.set[this.lv].length)} / ${this.set[this.lv].length} 题    猜中 ${this.right}    分数 ${this.score}${this.streak >= 2 ? '    连对 ×' + this.streak : ''}\n一次猜中分更高 · 答错会给提示`); }
+  destroy() { this.s.input.off('pointerdown', this.click, this); this.box.remove(); this.g.destroy(); this.t.destroy(); this.qt.destroy(); this.why.destroy(); this.big.destroy(); }
+}

@@ -3,7 +3,7 @@
 import Phaser from 'phaser';
 import { makeTownTextures } from '../townArt';
 import { GestureDance } from './gesture';
-import { Memory, Quiz, MATH, RIDDLE } from './arcade2';
+import { Memory, Quiz, MATH, FillQuiz, RIDDLE_FILL } from './arcade2';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080;
@@ -42,7 +42,7 @@ const GAMES = [
   { k: 'cards', n: '对家打牌', d: '你和 Dream 是对家一队，三局两胜；每局 13 墩里拿下 7 墩就赢这一局。', col: 0xc8a0ff },
   { k: 'memory', n: '翻牌记忆', d: '翻开两张一样的图案就消掉。五关，牌越来越多、偷看时间越来越短，后两关翻错还会换牌。', col: 0x8ad8ff },
   { k: 'math', n: '圣诞奥数', d: '奥数难题：鸡兔同笼、周期、同余、抽屉原理、裂项……两轮八题，答得越快分越高。', col: 0xffb070 },
-  { k: 'riddle', n: '脑筋急转弯', d: '两轮八道，别想太正经，也别想太简单。', col: 0xb0ff8a },
+  { k: 'riddle', n: '脑筋急转弯', d: '填空题：自己打字回答，两轮八道。答错一次给提示。', col: 0xb0ff8a },
   { k: 'dance', n: '手势舞', d: '跟着节拍做手势：摄像头认你的手（没摄像头就用 1–5 键）。', col: 0xff6a7a },
 ];
 const MAINLINE = ['dance', 'bump', 'cards']; // played in the story (festival stage, bumper rink, dawn waiting room), so not offered in the arcade
@@ -71,7 +71,7 @@ export class Arcade extends Phaser.Scene {
     const done = (score: number, msg: string) => { if (this.res) return; this.played = true; this.lastScore = score; this.lastMsg = msg; { const P: string[] = bt.G.arcadeP || (bt.G.arcadeP = []); if (!P.includes(k) && !MAINLINE.includes(k)) P.push(k); bt.save && bt.save();  }
       const prev = this.best[k] || 0, rec = score > prev; if (rec) { this.best[k] = score; bt.G.arcade = this.best; bt.save && bt.save(); } if (!this.only) bt.coins && bt.coins(Math.min(30, Math.round(score / 50)));
       this.time.delayedCall(900, () => this.showResult(i, score, msg, rec, prev)); };
-    this.mini = k === 'link' ? new Link(this, done) : k === 'match' ? new Match3(this, done) : k === 'snake' ? new Snake(this, done) : k === 'hop' ? new Hop(this, done) : k === 'bump' ? new Bumper(this, done) : k === 'cards' ? new Cards(this, done) : k === 'memory' ? new Memory(this, done) : k === 'math' ? new Quiz(this, done, MATH, '圣诞奥数', 45) : k === 'riddle' ? new Quiz(this, done, RIDDLE, '脑筋急转弯', 20) : new GestureDance(this, done);
+    this.mini = k === 'link' ? new Link(this, done) : k === 'match' ? new Match3(this, done) : k === 'snake' ? new Snake(this, done) : k === 'hop' ? new Hop(this, done) : k === 'bump' ? new Bumper(this, done) : k === 'cards' ? new Cards(this, done) : k === 'memory' ? new Memory(this, done) : k === 'math' ? new Quiz(this, done, MATH, '圣诞奥数', 45) : k === 'riddle' ? new FillQuiz(this, done, RIDDLE_FILL) : new GestureDance(this, done);
   }
   // a proper end screen for every game: result, best, and play again / back
   res: Phaser.GameObjects.Container | null = null; resI = -1;
@@ -106,7 +106,8 @@ export class Arcade extends Phaser.Scene {
 
 // ---------- 连连看 ----------
 // four rounds, and from round 2 the tiles move after every match: down, to the left, then in towards the middle
-const LINK_PAR = [55, 62, 66, 70, 74, 78]; // seconds for three stars on each round; twice that is the time limit
+const LINK_PAR = [38, 43, 47, 50, 54, 58]; // seconds for three stars on each round (tight)
+const LINK_LIM = [55, 62, 66, 70, 74, 78]; // the time limit is based on these
 const LINK_RULES = [['第 1 关 · 不动', 'none'], ['第 2 关 · 往下掉', 'down'], ['第 3 关 · 往左挤', 'left'], ['第 4 关 · 往中间合拢', 'mid'], ['第 5 关 · 往右挤', 'right'], ['第 6 关 · 往上飘', 'up']];
 class Link implements Mini {
   s: Arcade; done: (n: number, m: string) => void; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; big: Phaser.GameObjects.Text; C = 10; R = 6; cs = 120; ox = 0; oy = 0; b: number[][] = []; off: number[][][] = []; cx = 0; cy = 0; pick: [number, number] | null = null; time = 80; left = 0; path: [number, number][] | null = null; pathT = 0; score = 0; over = false; lv = 0; banner = 0; used = 0; stars: number[] = []; usedAll: number[] = []; combo = 0; lastPair = -9; msg = '';
@@ -115,7 +116,7 @@ class Link implements Mini {
     s.input.on('pointerdown', this.click, this); this.deal(); }
   deal() { const tiles: number[] = []; for (let i = 0; i < this.C * this.R / 2; i++) tiles.push(i % 8, i % 8); Phaser.Utils.Array.Shuffle(tiles); this.b = []; this.off = [];
     for (let y = 0; y < this.R; y++) { this.b.push([]); this.off.push([]); for (let x = 0; x < this.C; x++) { this.b[y].push(tiles[y * this.C + x]); this.off[y].push([0, -600 - y * 60]); } }
-    this.left = tiles.length; this.time = Math.round(LINK_PAR[this.lv] * (2 - this.lv * .12)); this.used = 0; this.combo = 0; this.lastPair = -9; this.pick = null; this.banner = this.msg ? 2.6 : 1.8; this.big.setText((this.msg ? this.msg + '\n\n' : '') + LINK_RULES[this.lv][0] + '\n三星：' + LINK_PAR[this.lv] + ' 秒内连完'); this.msg = ''; }
+    this.left = tiles.length; this.time = Math.round(LINK_LIM[this.lv] * (2 - this.lv * .12)); this.used = 0; this.combo = 0; this.lastPair = -9; this.pick = null; this.banner = this.msg ? 2.6 : 1.8; this.big.setText((this.msg ? this.msg + '\n\n' : '') + LINK_RULES[this.lv][0] + '\n三星：' + LINK_PAR[this.lv] + ' 秒内连完'); this.msg = ''; }
   penalty(sec: number, why: string) { this.used += sec; this.time -= sec; this.combo = 0; BT().UI && BT().UI.toast(why, '+' + sec + ' 秒'); }
   click(p: any) { const x = Math.floor((p.x * W / this.s.scale.width - this.ox) / this.cs), y = Math.floor((p.y * H / this.s.scale.height - this.oy) / this.cs); if (x >= 0 && y >= 0 && x < this.C && y < this.R) { this.cx = x; this.cy = y; this.select(); } }
   at(x: number, y: number) { return x < 0 || y < 0 || x >= this.C || y >= this.R ? -1 : this.b[y][x]; }
@@ -134,7 +135,7 @@ class Link implements Mini {
   select() { if (this.over || this.banner > .6 || this.b[this.cy][this.cx] < 0) return; const bt = BT(); if (!this.pick) { this.pick = [this.cx, this.cy]; bt.AU.sfx('blip', .4); return; }
     const [px, py] = this.pick; if (px === this.cx && py === this.cy) { this.pick = null; return; }
     if (this.b[py][px] === this.b[this.cy][this.cx]) { const p = this.find([px, py], [this.cx, this.cy]); if (p) { this.b[py][px] = -1; this.b[this.cy][this.cx] = -1; this.left -= 2; this.combo = this.used - this.lastPair < 2.5 ? this.combo + 1 : 0; this.lastPair = this.used; this.score += 10 + Math.min(10, this.combo) * 5; this.path = p; this.pathT = .3; bt.AU.sfx('link', 1); if (this.combo >= 3) bt.AU.sfx('combo', this.combo); this.pick = null; this.shift();
-        if (!this.left) { const par = LINK_PAR[this.lv], st = this.used <= par ? 3 : this.used <= par * 1.4 ? 2 : 1, bonus = Math.round(Math.max(0, par * 2 - this.used) * 20); this.score += bonus; this.stars.push(st); this.usedAll.push(this.used);
+        if (!this.left) { const par = LINK_PAR[this.lv], st = this.used <= par ? 3 : this.used <= par * 1.3 ? 2 : 1, bonus = Math.round(Math.max(0, par * 2 - this.used) * 20); this.score += bonus; this.stars.push(st); this.usedAll.push(this.used);
           const line = '第 ' + (this.lv + 1) + ' 关用时 ' + this.used.toFixed(1) + ' 秒  ' + '★'.repeat(st) + '☆'.repeat(3 - st) + '\n时间奖励 +' + bonus;
           if (this.lv < capOf(this.s, LINK_RULES.length) - 1) { this.lv++; this.msg = line; this.deal(); bt.AU.sfx('perfect', .6); }
           else { this.over = true; const tot = this.usedAll.reduce((a, b) => a + b, 0), n = this.stars.reduce((a, b) => a + b, 0), N = this.stars.length * 3, gr = n >= N * .89 ? 'S' : n >= N * .67 ? 'A' : n >= N * .45 ? 'B' : 'C'; this.done(this.score, this.stars.length + ' 关总用时 ' + tot.toFixed(1) + ' 秒 · ★ ' + n + ' / ' + N + ' · 评级 ' + gr); } }
@@ -158,7 +159,7 @@ class Link implements Mini {
       g.fillStyle(0x000000, .35).fillRoundedRect(X + 9, Y + 12, cs - 14, cs - 14, 14); g.fillStyle(TILE_BG[v % TILE_BG.length], 1).fillRoundedRect(X + 5, Y + 5 + bob, cs - 10, cs - 10, 14); g.fillStyle(0xffffff, .6).fillRoundedRect(X + 13, Y + 11 + bob, cs - 26, 10, 5); if (on) g.lineStyle(6, 0xffd47a, 1).strokeRoundedRect(X + 3, Y + 3 + bob, cs - 6, cs - 6, 16); icon(g, v, X + cs / 2, Y + cs / 2 + bob, .85); } // light candy tiles so the icons stand off the dark board
     g.lineStyle(5, 0xffd47a, 1).strokeRoundedRect(this.ox + this.cx * cs + 3, this.oy + this.cy * cs + 3, cs - 6, cs - 6, 14);
     if (this.path && this.pathT > 0) { g.lineStyle(6, 0xffffff, this.pathT / .3); g.beginPath(); this.path.forEach(([x, y], i) => { const X = this.ox + x * cs + cs / 2, Y = this.oy + y * cs + cs / 2; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.strokePath(); }
-    this.t.setText(`连连看 · ${LINK_RULES[this.lv][0]}    剩 ${this.left} 个    用时 ${this.used.toFixed(1)} 秒（三星 ${LINK_PAR[this.lv]} 秒 · 限时 ${Math.round(LINK_PAR[this.lv] * (2 - this.lv * .12))}）    分数 ${this.score}${this.combo >= 2 ? '    连击 ×' + this.combo : ''}\n越快分越高 · 点错 +1 秒 · 连不上 +2 秒 · 提示 +5 秒 · ${this.stars.map(n => '★'.repeat(n) + '☆'.repeat(3 - n)).join(' ')}`); }
+    this.t.setText(`连连看 · ${LINK_RULES[this.lv][0]}    剩 ${this.left} 个    用时 ${this.used.toFixed(1)} 秒（三星 ${LINK_PAR[this.lv]} 秒 · 限时 ${Math.round(LINK_LIM[this.lv] * (2 - this.lv * .12))}）    分数 ${this.score}${this.combo >= 2 ? '    连击 ×' + this.combo : ''}\n越快分越高 · 点错 +1 秒 · 连不上 +2 秒 · 提示 +5 秒 · ${this.stars.map(n => '★'.repeat(n) + '☆'.repeat(3 - n)).join(' ')}`); }
   destroy() { this.s.input.off('pointerdown', this.click, this); this.g.destroy(); this.t.destroy(); this.big.destroy(); }
 }
 
