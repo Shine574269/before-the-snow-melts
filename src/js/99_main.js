@@ -38,9 +38,9 @@ function toTitle(){$('#pauseBtn').hidden=true;AU.useCustom('title');$('#fade').s
 $('#bCal').onclick=()=>openCal();
 setTimeout(()=>keycaps(document.querySelector('header')),0);
 function buildMenu(){const cont=$('#bCont');
- const hasSave=!!(HAD_SAVE||G.savedAt||G.name);cont.hidden=!(hasSave&&!G.done);cont.textContent='继续 · '+(G.last?'第 '+G.last+' 章':'序章')+(CHN[G.last]?'《'+CHN[G.last]+'》':'');
- {const w=$('#who');if(w){const has=hasSave;w.hidden=!has;if(has){const d=new Date(G.savedAt||Date.now()),p=n=>String(n).padStart(2,'0');w.textContent='欢迎回来'+(G.name?'，'+G.name:'')+'！上次玩到：'+(G.done?'已经通关':(G.last?'第 '+G.last+' 章':'序章')+(CHN[G.last]?'《'+CHN[G.last]+'》':''))+(G.savedAt?' · '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 '+p(d.getHours())+':'+p(d.getMinutes()):'')+(G.run&&G.run.play?' · 已玩 '+Math.round(G.run.play/60)+' 分钟':'')+(typeof CLOUD!=='undefined'&&CLOUD?'（存档跟着你的账号）':'（存档在这台电脑的这个浏览器里）')}}}cont.onclick=()=>startCh(G.last);cont.classList.toggle('main',!cont.hidden);$('#bStart').classList.toggle('main',cont.hidden);
- $('#bStart').textContent=G.unlocked>1?'重新开始':'开始旅程';
+ const hasSave=!!(HAD_SAVE||G.savedAt||G.name);cont.hidden=!(hasSave&&!G.done);cont.textContent='继续'+(G.name?'（'+G.name+'）':'')+' · '+(G.last?'第 '+G.last+' 章':'序章');
+ {const w=$('#who');if(w){const has=hasSave;w.hidden=!has;if(has){const d=new Date(G.savedAt||Date.now()),p=n=>String(n).padStart(2,'0');w.textContent='欢迎回来'+(G.name?'，'+G.name:'')+'！上次玩到：'+(G.done?'已经通关':(G.last?'第 '+G.last+' 章':'序章')+(CHN[G.last]?'《'+CHN[G.last]+'》':''))+(G.savedAt?' · '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 '+p(d.getHours())+':'+p(d.getMinutes()):'')+(G.run&&G.run.play?' · 已玩 '+Math.round(G.run.play/60)+' 分钟':'')+'（不是你？点「换个人 / 找回存档」，输入名字、专业、学校就能找回自己的）'}}}cont.onclick=()=>startCh(G.last);cont.classList.toggle('main',!cont.hidden);$('#bStart').classList.toggle('main',cont.hidden);
+ $('#bStart').textContent=(HAD_SAVE||G.name)?'换个人 / 找回存档':'开始旅程';
  $('#bChap').hidden=!(G.unlocked>1);$('#bChap').onclick=()=>{AU.init();openChapters()};$('#chClose').onclick=()=>{$('#chpanel').hidden=true};$('#bStart').onclick=()=>showPick(true);
  $('#pickBack').onclick=()=>showPick(false);
  $('#bModes').hidden=!G.done;$('#bArcade').hidden=true; /* every arcade game is now part of the story */$('#bArcade').onclick=()=>{AU.init();$('#menu').hidden=true;go(PhaserCh('Arcade'))};$('#bHome').hidden=!G.done;$('#bHome').onclick=()=>{AU.init();$('#menu').hidden=true;go(PhaserCh('HomeMap'))};$('#bModes').onclick=()=>{AU.init();openModes()};$('#modesClose').onclick=()=>{$('#modes').hidden=true};$('#bQuiz').hidden=!G.done;$('#bQuiz').onclick=async()=>{AU.init();$('#menu').hidden=true;await runQuiz(false);$('#menu').hidden=false};
@@ -65,10 +65,11 @@ let PICKING=false;
 async function pickGender(g){if(PICKING)return;PICKING=true;try{
  const n=String(($('#pickName')||{}).value||'').trim().slice(0,20),mj=String(($('#pickMajor')||{}).value||'').trim().slice(0,60)||'Robotics',dg=(($('#pickDeg')||{}).value)||'硕士',sch=String(($('#pickSchool')||{}).value||'').trim().slice(0,60);
  let sx;{const sel=(($('#pickSexSel')||{}).value)||'',own=String(($('#pickSex')||{}).value||'').trim().slice(0,24);sx=sel==='其他'?(own||'其他'):sel}
- const k=idKey(n,sx,mj),cur=idKey(G.name,G.sex,G.major);let found=null;
- if(k){{const l=slotsGet()[k];if(l)try{found=JSON.parse(l)}catch(e){}}if(!found&&k===cur&&HAD_SAVE)found=JSON.parse(JSON.stringify(G));
-  if(sheetOn()){const st=$('#pickFind');if(st){st.hidden=false;st.textContent='正在找你的存档……'}const c=await idCloudGet(k);if(st)st.hidden=true;if(c&&(!found||(c.savedAt||0)>(found.savedAt||0)))found=c}}
- if(found&&(found.last>1||found.unlocked>1||found.done||(found.mem&&found.mem.length))){const ch=await askResume(n,found);if(ch==='resume'){const keep=JSON.parse(G0);for(const x of Object.keys(G))delete G[x];Object.assign(G,keep,found,{name:n,sex:sx,major:mj,deg:dg,gender:g,school:sch||found.school||''});HAD_SAVE=true;save();showPick(false);startCh(found.done?0:(G.last||0));return}if(ch!=='new')return}
+ // the save belongs to name + major + school (gender doesn't matter); saves made before this change (name + gender + major) are still found
+ const k=idKey3(n,mj,sch),old=idKey(n,sx,mj),cur=idKey3(G.name,G.major,G.school);let found=null;const newer=c=>{if(c&&(!found||(c.savedAt||0)>(found.savedAt||0)))found=c};
+ if(k){{const S2=slotsGet();for(const kk of [k,old]){const l=S2[kk];if(l)try{newer(JSON.parse(l))}catch(e){}}}if(k===cur&&HAD_SAVE)newer(JSON.parse(JSON.stringify(G)));
+  if(sheetOn()){const st=$('#pickFind');if(st){st.hidden=false;st.textContent='正在找你的存档……'}const [c1,c2]=await Promise.all([idCloudGet(k),idCloudGet(old)]);if(st)st.hidden=true;newer(c1);newer(c2)}}
+ if(found&&(found.last>1||found.unlocked>1||found.done||(found.mem&&found.mem.length))){const ch=await askResume(n,found);if(ch==='resume'){const keep=JSON.parse(G0);for(const x of Object.keys(G))delete G[x];Object.assign(G,keep,found,{name:n,sex:sx,major:mj,deg:dg,gender:g,school:sch});HAD_SAVE=true;save();showPick(false);startCh(found.done?0:(G.last||0));return}if(ch!=='new')return}
  // a different person on this browser starts from a clean slate (their own unlocks, album and achievements)
  if(k!==cur&&(G.name||HAD_SAVE)){const keep=JSON.parse(G0);for(const x of Object.keys(G))if(x!=='set'&&x!=='lang')delete G[x];Object.assign(G,keep)}
  if(n)G.name=n;G.major=mj;G.deg=dg;G.sex=sx;G.school=sch;
