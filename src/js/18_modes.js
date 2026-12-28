@@ -15,7 +15,7 @@ function openModes(){const p=$('#modes'),l=p.querySelector('.mlist');l.textConte
  const rows=[['New Game+','带着装备、技能、金币从头再走一遍，敌人更强',ngPlus,'hWreath',G.ngp?'已完成 '+G.ngp+' 周目':''],
   ['Boss 挑战','直接挑战钟楼大钟，用现在的装备和技能',()=>startMode('boss'),'hNut',b.boss?'最佳 '+fmtT(b.boss):''],
   ['地牢无尽','钟楼地下一层接一层，越往下越难，倒下为止',()=>startMode('endless'),'hRocks',b.endless?'最高第 '+b.endless+' 层':''],
-  ['雪橇计时赛','跳过做饭和调手感，直接比赛',()=>startMode('sledtt'),'hSled',b.sled?'最佳 '+b.sled.toFixed(1)+' 秒':''],
+  ['雪橇计时赛','跳过调手感，直接比赛',()=>startMode('sledtt'),'hSled',b.sled?'最佳 '+b.sled.toFixed(1)+' 秒':''],
   ['番外 · 那几盏灯','失散的那段时间里，Dream 在做什么？操作 Dream，一盏一盏点亮回来的路',()=>startMode('dreamside'),'hLamp',(G.ach||[]).includes('dreamside')?'已看过':'']];
  const IMG=window.K_IMG||{};
  for(const [n,d,f,ic,rec] of rows){const bt=document.createElement('button');bt.className='mrow';const im=document.createElement('img');im.alt='';if(IMG[ic])im.src=IMG[ic];const t=document.createElement('b');t.textContent=n;const s=document.createElement('span');s.textContent=d;bt.append(im,t,s);if(rec){const e=document.createElement('em');e.textContent=rec;bt.appendChild(e)}bt.onclick=()=>f();l.appendChild(bt)}

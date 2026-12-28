@@ -40,7 +40,7 @@ function jrGrade(n){const s=G.jrStart;if(!s||s.n!==n)return null;const c=JR_CH[n
  const goal=((CHGOAL[n]||[0,[]])[1]||[]),got=goal.filter(id=>(G.ach||[]).includes(id)&&!s.ach.includes(id)).length;
  const tb=mins<=c.par?10:mins<=c.par*1.6?4:mins>c.par*2.5?-6:0;let parts=[['基础',70],['失败 '+fails+' 次',-6*Math.min(fails,5)],['卡关提示 '+hints+' 次',-8*Math.min(hints,4)],['本章挑战 '+got+' 项',10*Math.min(got,2)],['用时 '+Math.round(mins)+' 分（参考 '+c.par+' 分）',tb]];
  if(n===5&&G.trainKill){const k=G.trainKill,par=170,kb=k<=par?10:k<=par*1.5?4:k>par*2.5?-6:0;parts=parts.map(p=>/^用时/.test(p[0])?['清怪用时 '+k+' 秒（参考 '+par+' 秒，对话和走路不算）',kb]:p)}
- if(n===4){const Q=G.festQ||{},ks=['snow','cook','music','dance','bump','snake'],avg=ks.reduce((a,k)=>a+(Q[k]||0),0)/ks.length;parts=[['基础',70],['六个项目平均表现 '+Math.round(avg*100)+'%',Math.round((avg-.6)*50)],['卡关提示 '+hints+' 次',-8*Math.min(hints,4)],['本章挑战 '+got+' 项',10*Math.min(got,2)],['用时 '+Math.round(mins)+' 分（庆典随便逛，不计时）',0]]}
+ if(n===4){const Q=G.festQ||{},ks=['snow','music','dance','bump','snake'],avg=ks.reduce((a,k)=>a+(Q[k]||0),0)/ks.length;parts=[['基础',70],['六个项目平均表现 '+Math.round(avg*100)+'%',Math.round((avg-.6)*50)],['卡关提示 '+hints+' 次',-8*Math.min(hints,4)],['本章挑战 '+got+' 项',10*Math.min(got,2)],['用时 '+Math.round(mins)+' 分（庆典随便逛，不计时）',0]]}
  const sc=Math.max(0,Math.min(100,parts.reduce((a,p)=>a+p[1],0)));const gi=sc>=90?3:sc>=76?2:sc>=58?1:0;return{g:gi,mins,fails,got,sc,parts}}
 // chapter n finished: grade it, spend the night's time and warmth
 function jrFinish(n){if(!G.jr)G.jr=jrNew();const J=G.jr,c=JR_CH[n];if(!c)return null;const r=jrGrade(n)||{g:1,mins:0,fails:0,got:0};

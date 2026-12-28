@@ -4,7 +4,6 @@ import Phaser from 'phaser';
 import { makeSledTextures } from '../textures';
 import { DuoHud, ruleCard } from '../core';
 import { makeTownTextures } from '../townArt';
-import { Kitchen } from './festGames';
 import { Shop } from '../shop';
 import { starPick } from '../stars';
 
