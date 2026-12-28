@@ -9,10 +9,10 @@ function exprOf(who,t){
  if(/！|!/.test(t))return'happy';
  return'normal'}
 function paintPortrait(who,ex){
- const key=who+ex+(G.gender||'m');if(PORT[key])return PORT[key];
+ const cc=who==='me'?coatOf():'',key=who+ex+(G.gender||'m')+cc;if(PORT[key])return PORT[key];
  const c=document.createElement('canvas');c.width=360;c.height=420;const g=c.getContext('2d');
  const D=who==='yao',girl=D||G.gender==='f';
- const skin='#ffe4d0',hair=D?'#4a2a18':'#2a1a14',coat=D?'#fff4ea':'#2f5fb8',coat2=D?'#e8d8c8':'#1f3f88',scarf=D?'#e8443a':'#3ac0e0';
+ const skin='#ffe4d0',hair=D?'#4a2a18':'#2a1a14',coat=D?'#fff4ea':cc||'#2f5fb8',coat2=D?'#e8d8c8':cc?shadeHex(cc,-.35):'#1f3f88',scarf=D?'#e8443a':'#3ac0e0';
  const rg=(x0,y0,x1,y1,a,b)=>{const q=g.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,a);q.addColorStop(1,b);return q};
  // warm rim light from the lamps, cool fill from the snow
  g.save();

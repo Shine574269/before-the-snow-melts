@@ -48,7 +48,9 @@ function buildMenu(){const cont=$('#bCont');
  $('#bBoard').onclick=showBoard;$('#bBoard').hidden=false;$('#bBoard').textContent=G.done?'排行榜':'排行榜 · 礼物';$('#lbClose').onclick=()=>{$('#lbPanel').hidden=true;if(S&&S.ended){S.ended=false;toTitle()}};
  $('#menu .en').textContent=G.done?'Some dreams are worth remembering. · \u6709\u4e9b\u68a6\uff0c\u503c\u5f97\u88ab\u8bb0\u4f4f\u3002':(window.__EN?'\u5728\u96ea\u878d\u5316\u4e4b\u524d':'Before the Snow Melts');
  $('#bMusic').onclick=()=>{buildMusic();$('#mpanel').hidden=false};$('#mClose').onclick=()=>{$('#mpanel').hidden=true};
- document.querySelectorAll('#pick .opts button').forEach(b=>{const g=b.dataset.g,c=b.querySelector('canvas'),cg=c.getContext('2d');c.width=64;c.height=96;cg.setTransform(4,0,0,4,0,0);cg.clearRect(0,0,16,24);const old=ctx;ctx=cg;drawChar('me',8,23,{face:1,st:'idle',g});ctx=old;b.onclick=()=>pickGender(g)});
+ document.querySelectorAll('#pick .opts button').forEach(b=>{b.onclick=()=>pickGender(b.dataset.g)});
+ {const row=$('#pickCoat'),own=$('#pickCoatOwn'),NM=['蓝色','红色','橙色','黄色','绿色','青色','紫色','粉色','白色','黑色'];if(!row.querySelector('button'))COATS.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.dataset.c=c;b.style.setProperty('--c',c||'#2f6fd8');b.title=NM[i];b.setAttribute('aria-label',NM[i]);b.onclick=()=>{setCoat(c);PICK.own=true;b.blur()};row.insertBefore(b,own.parentNode)});own.oninput=()=>{setCoat(own.value);PICK.own=true};own.onchange=()=>own.blur()}
+ setCoat(coatOf());
  $('#bMusic').hidden=!G.done}
 const CHICON={0:'hGiftB',1:'hTree',2:'hCabin',3:'hSled',4:'hGiftA',5:'hLoco',6:'hLantern',7:'hNut',8:'hFlake',9:'hSnowman'};
 function openChapters(){const grid=$('#chpanel .chgrid');grid.textContent='';const ach=G.ach||[],IMG=window.K_IMG||{};
@@ -58,8 +60,11 @@ function openChapters(){const grid=$('#chpanel .chgrid');grid.textContent='';con
   if(!lock&&g&&g[1].length){const n=g[1].filter(x=>ach.includes(x)).length;const pr=document.createElement('i');pr.className='pr';pr.textContent='挑战 '+n+'/'+g[1].length;b.appendChild(pr)}
   b.onclick=()=>{$('#chpanel').hidden=true;if(G.run)G.run.full=false;startCh(i)};grid.appendChild(b)}
  $('#chpanel').hidden=false}
-function showPick(on){{const tp=document.querySelector('#menu .tip');if(tp)tp.hidden=on}{const mo=document.querySelector('#menu .more'),bl=$('#bLang'),w=$('#who');if(mo)mo.hidden=on;if(bl)bl.hidden=on;if(w)w.hidden=on||!(G.savedAt&&G.gender)}{const n=$('#pickName');if(n&&on){n.value=G.name||'';{const sx=$('#pickSex'),ss=$('#pickSexSel');if(ss&&sx){const v=G.sex||'',std=['','男','女'].includes(v);ss.value=std?v:'其他';sx.value=std?'':v;sx.hidden=std;ss.onchange=()=>{sx.hidden=ss.value!=='其他';if(!sx.hidden)sx.focus()}}}const m=$('#pickMajor');if(m)m.value=G.major&&G.major!=='Robotics'?G.major:'';const d=$('#pickDeg');if(d){const i=['本科','硕士','博士'].indexOf(G.deg||'硕士');d.selectedIndex=i<0?1:i}}}$('#pick').hidden=!on;document.querySelector('#menu nav').hidden=on;$('#menu h2').hidden=false;if(on){PICK.sel=G.gender==='f'?1:0;markPick()}}
-const PICK={sel:0};function markPick(){document.querySelectorAll('#pick .opts button').forEach((b,i)=>b.classList.toggle('sel',i===PICK.sel))}
+function showPick(on){{const tp=document.querySelector('#menu .tip');if(tp)tp.hidden=on}{const mo=document.querySelector('#menu .more'),bl=$('#bLang'),w=$('#who');if(mo)mo.hidden=on;if(bl)bl.hidden=on;if(w)w.hidden=on||!(G.savedAt&&G.gender)}{const n=$('#pickName');if(n&&on){n.value=G.name||'';{const sx=$('#pickSex'),ss=$('#pickSexSel');if(ss&&sx){const v=G.sex||'',std=['','男','女'].includes(v);ss.value=std?v:'其他';sx.value=std?'':v;sx.hidden=std;ss.onchange=()=>{sx.hidden=ss.value!=='其他';if(!sx.hidden)sx.focus()}}}const m=$('#pickMajor');if(m)m.value=G.major&&G.major!=='Robotics'?G.major:'';const d=$('#pickDeg');if(d){const i=['本科','硕士','博士'].indexOf(G.deg||'硕士');d.selectedIndex=i<0?1:i}}}$('#pick').hidden=!on;document.querySelector('#menu nav').hidden=on;$('#menu h2').hidden=false;if(on){PICK.sel=G.gender==='f'?1:0;markPick();setCoat(coatOf());PICK.own=false}}
+// the coat colour chosen on the start screen: shown on the three figures straight away, saved once a look is picked
+function setCoat(c){PICK.coat=c;document.querySelectorAll('#pickCoat button').forEach(b=>b.classList.toggle('sel',b.dataset.c===c));const own=$('#pickCoatOwn');own.parentNode.classList.toggle('sel',!COATS.includes(c));own.value=c||'#2f6fd8';
+ const was=G.coat;G.coat=c;document.querySelectorAll('#pick .opts button').forEach(b=>{const cv=b.querySelector('canvas'),cg=cv.getContext('2d');cv.width=64;cv.height=96;cg.setTransform(4,0,0,4,0,0);const old=ctx;ctx=cg;drawChar('me',8,23,{face:1,st:'idle',g:b.dataset.g});ctx=old});G.coat=was}
+const PICK={sel:0,coat:''};function markPick(){document.querySelectorAll('#pick .opts button').forEach((b,i)=>b.classList.toggle('sel',i===PICK.sel))}
 let PICKING=false;
 // the person typed name + gender + major: if that person already has a save (on this browser or, on the GitHub build, in the cloud), offer to carry on
 async function pickGender(g){if(PICKING)return;PICKING=true;try{
@@ -69,11 +74,11 @@ async function pickGender(g){if(PICKING)return;PICKING=true;try{
  const k=idKey3(n,mj,sch),old=idKey(n,sx,mj),cur=idKey3(G.name,G.major,G.school);let found=null;const newer=c=>{if(c&&(!found||(c.savedAt||0)>(found.savedAt||0)))found=c};
  if(k){{const S2=slotsGet();for(const kk of [k,old]){const l=S2[kk];if(l)try{newer(JSON.parse(l))}catch(e){}}}if(k===cur&&HAD_SAVE)newer(JSON.parse(JSON.stringify(G)));
   if(sheetOn()){const st=$('#pickFind');if(st){st.hidden=false;st.textContent='正在找你的存档……'}const [c1,c2]=await Promise.all([idCloudGet(k),idCloudGet(old)]);if(st)st.hidden=true;newer(c1);newer(c2)}}
- if(found&&(found.last>1||found.unlocked>1||found.done||(found.mem&&found.mem.length))){const ch=await askResume(n,found);if(ch==='resume'){const keep=JSON.parse(G0);for(const x of Object.keys(G))delete G[x];Object.assign(G,keep,found,{name:n,sex:sx,major:mj,deg:dg,gender:g,school:sch});HAD_SAVE=true;save();showPick(false);startCh(found.done?0:(G.last||0));return}if(ch!=='new')return}
+ if(found&&(found.last>1||found.unlocked>1||found.done||(found.mem&&found.mem.length))){const ch=await askResume(n,found);if(ch==='resume'){const keep=JSON.parse(G0);for(const x of Object.keys(G))delete G[x];Object.assign(G,keep,found,{name:n,sex:sx,major:mj,deg:dg,gender:g,coat:PICK.own?PICK.coat:found.coat||'',school:sch});HAD_SAVE=true;save();showPick(false);startCh(found.done?0:(G.last||0));return}if(ch!=='new')return}
  // a different person on this browser starts from a clean slate (their own unlocks, album and achievements)
  if(k!==cur&&(G.name||HAD_SAVE)){const keep=JSON.parse(G0);for(const x of Object.keys(G))if(x!=='set'&&x!=='lang')delete G[x];Object.assign(G,keep)}
  if(n)G.name=n;G.major=mj;G.deg=dg;G.sex=sx;G.school=sch;
- G.gender=g;runReset();G.mem=[];G.clues=[];G.snowman=false;G.fails=0;G.done=false;HAD_SAVE=true;save();showPick(false);startCh(0)}finally{PICKING=false}}
+ G.gender=g;G.coat=PICK.coat;runReset();G.mem=[];G.clues=[];G.snowman=false;G.fails=0;G.done=false;HAD_SAVE=true;save();showPick(false);startCh(0)}finally{PICKING=false}}
 function askResume(n,f){return new Promise(res=>{const b=$('#pickResume');if(!b){res('new');return}b.hidden=false;$('#prTxt').textContent='找到「'+(n||'你')+'」的存档：'+(f.done?'已经通关':(f.last?'第 '+f.last+' 章':'序章')+(CHN[f.last]?'《'+CHN[f.last]+'》':''))+'。要接着玩吗？';const done=v=>{b.hidden=true;res(v)};$('#prGo').onclick=()=>done('resume');$('#prNew').onclick=()=>done('new');$('#prBack').onclick=()=>done('back')})}
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;realT+=dt;
@@ -120,5 +125,5 @@ document.addEventListener('click',e=>{if(!e.target||!e.target.closest||!e.target
 
 // fullscreen toggle in the header (the stage fits the window, so browser zoom can't enlarge it; fullscreen can)
 (()=>{const b=document.getElementById('bFull');if(!b)return;const lab=()=>{b.textContent=document.fullscreenElement?'⛶ 退出全屏':'⛶ 全屏'};
- b.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}b.blur();lab()});
+ b.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen({navigationUI:'hide'});/* Esc belongs to the game (leave a mini-game); hold it, or use this button, to leave full screen */if(navigator.keyboard&&navigator.keyboard.lock)await navigator.keyboard.lock(['Escape'])}}catch(e){}b.blur();lab()});
  document.addEventListener('fullscreenchange',()=>{lab();try{window.dispatchEvent(new Event('resize'))}catch(e){}});if(!document.documentElement.requestFullscreen)b.hidden=true})();

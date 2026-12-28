@@ -43,7 +43,12 @@ export const NPCS: Record<string, any> = {
   nMate1: { coat: '#3a8a5a', scarf: '#f0c040', hair: '#1a1a1a' }, nMate2: { coat: '#e87a3a', scarf: '#ffffff', hair: '#5a3a2a', long: true }, nTA: { coat: '#5a4a8a', scarf: '#8ad8ff', hair: '#2a2a2a' }, nTech: { coat: '#2a5a8a', scarf: '#c8c8c8', hair: '#9a9a9a', hat: '#22314e', pom: '#c8c8c8' },
 };
 
+// the player's sprites are painted in the coat colour picked at the start; repaint them when it is a different one
+let coatNow = '';
+const PLAYER = ['tMe', 'tMeF', 'tMeN'], BLUE = NPCS.tMe.coat;
 export function makeTownTextures(sc: Phaser.Scene) {
+  const coat = (window as any).BT?.coat?.() || '';
+  if (coat !== coatNow) { coatNow = coat; for (const k of PLAYER) { NPCS[k].coat = coat || BLUE; for (const n of [k, ...[0, 1, 2, 3].map(f => k + '_w' + f)]) if (sc.textures.exists(n)) sc.textures.remove(n); } }
   for (const k in NPCS) { tex(sc, k, 96, 144, (g) => person(g, NPCS[k])); if (k === 'tMe' || k === 'tMeF' || k === 'tMeN' || k === 'tDream') for (let f = 0; f < 4; f++) tex(sc, k + '_w' + f, 96, 144, (g) => person(g, { ...NPCS[k], f })); }
   // fresh snow ground with sparkles
   tex(sc, 'tSnow', 512, 512, (g, w, h) => {

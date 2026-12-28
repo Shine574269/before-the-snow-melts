@@ -59,6 +59,7 @@ export class Lab extends Phaser.Scene {
   }
   setObj(t: string) { this.obj.setText('◆ ' + t).setVisible(!!t); }
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
+  leaveTap = false; tapLeave() { const v = this.leaveTap; this.leaveTap = false; return v; }
   jd(k: string) { return Phaser.Input.Keyboard.JustDown(this.keys[k]); }
 
   // H: a hint for exactly where you are now (the mini-game you are in, or what is left to do)
@@ -173,6 +174,8 @@ class Panel {
     this.sc = sc; const bg = sc.add.graphics().setDepth(9400); bg.fillStyle(0x050a1c, .72); bg.fillRect(0, 0, W, H); bg.fillStyle(0x0c1734, .97); bg.fillRoundedRect(150, 90, 1620, 900, 24); bg.lineStyle(4, 0xffd47a, .9); bg.strokeRoundedRect(150, 90, 1620, 900, 24);
     this.texts.push(sc.add.text(200, 120, title, { fontFamily: STORY, fontSize: '44px', color: '#ffe7b0' }).setDepth(9401) as any);
     this.texts.push(sc.add.text(960, 950, help, { fontFamily: FONT, fontSize: '24px', color: '#b8c6e8' }).setOrigin(.5).setDepth(9401));
+    // a button as well as the key: in full screen some browsers keep Esc for themselves
+    sc.leaveTap = false; const x = sc.add.text(1735, 122, '✕ 离开', { fontFamily: FONT, fontSize: '28px', color: '#ffe7b0', backgroundColor: '#2a3a6a', padding: { x: 16, y: 8 } }).setOrigin(1, 0).setDepth(9404).setInteractive({ useHandCursor: true }); x.on('pointerdown', () => { sc.leaveTap = true; }); this.texts.push(x);
     (this as any).bg = bg; this.g = sc.add.graphics().setDepth(9402);
   }
   text(x: number, y: number, s: string, size = 28, color = '#eef3ff', o?: any) { const t = this.sc.add.text(x, y, s, { fontFamily: FONT, fontSize: size + 'px', color, ...(o || {}) }).setDepth(9403); this.texts.push(t); return t; }
@@ -181,7 +184,7 @@ class Panel {
 const inp = (sc: Lab) => { const k = sc.keys, h = BT().held; const j = sc.jd('J') || sc.edge('shoot'); return {
   up: sc.jd('UP') || sc.jd('W') || sc.edge('up'), down: sc.jd('DOWN') || sc.jd('S') || sc.edge('down'), left: sc.jd('LEFT') || sc.jd('A') || sc.edge('left'), right: sc.jd('RIGHT') || sc.jd('D') || sc.edge('right'),
   hl: k.LEFT.isDown || k.A.isDown || h('left'), hr: k.RIGHT.isDown || k.D.isDown || h('right'), hu: k.UP.isDown || k.W.isDown || h('up'), hd: k.DOWN.isDown || k.S.isDown || h('down'),
-  run: j, next: sc.jd('SPACE') || sc.edge('jump'), exit: sc.jd('ESC') || sc.edge('act'), del: sc.jd('X') || sc.edge('dash'), grip: j }; };
+  run: j, next: sc.jd('SPACE') || sc.edge('jump'), exit: sc.jd('ESC') || sc.edge('act') || sc.tapLeave(), del: sc.jd('X') || sc.edge('dash'), grip: j }; };
 
 // ===== Fix the circuit board: rotate the wire tiles until power from the battery reaches every bulb =====
 // Each board is a random spanning tree (so exactly one way to connect everything, up to symmetric tiles), then every tile is turned a random amount.
@@ -231,12 +234,14 @@ class PidGame implements Mini {
   win() { const bt = BT(); this.won = true; this.flash = 1; celebrate((this as any).sc, false); const st = Math.max(1, (this.moves <= this.par + 2 ? 3 : this.moves <= this.par * 1.6 + 2 ? 2 : 1) - Math.floor(this.hints / 2)); this.stars[this.step] = st; bt.AU.sfx('win', 1); bt.AU.sfx('sparkle', .8);
     this.tip.setText('✔ 通电了！' + '★'.repeat(st) + '☆'.repeat(3 - st) + '\n用了 ' + this.moves + ' 下（最少 ' + this.par + ' 下）' + (this.hints ? ' · 提示 ' + this.hints + ' 次' : '') + '\n\n' + (this.step < CIRC_R.length - 1 ? '按空格去下一块' : '按空格完成'));
     if (this.step >= CIRC_R.length - 1) { const bt2 = BT(); if (bt2.sub) bt2.sub.set('circStep', 0); } }
-  async finish() { const bt = BT(), sc = this.sc; sc.done.pid = true; sc.advance(14); const tot = this.stars.reduce((a, b) => a + (b || 0), 0); if (tot >= 9) bt.addAch('pid'); bt.coins(5 + tot * 2);
+  finishing = false;
+  async finish() { if (this.finishing) return; this.finishing = true; const bt = BT(), sc = this.sc; sc.done.pid = true; sc.advance(14); const tot = this.stars.reduce((a, b) => a + (b || 0), 0); if (tot >= 9) bt.addAch('pid'); bt.coins(5 + tot * 2);
     bt.UI.toast('电路板修好了', '★ ' + tot + ' / 9 · 一共转了 ' + this.movesAll + ' 下');
     await new Promise(res => sc.time.delayedCall(800, res)); this.onDone?.();
     await bt.say(['|最后一块电路板接通的那一刻，实验室天花板上那串坏了好几天的圣诞灯，一盏接一盏地亮了起来。', '|红的、绿的、金的，一路亮到门口。', 'me|……好了。这下真的可以走了。']); }
   update(dt: number) { const I = inp(this.sc), sc = this.sc; this.flash = Math.max(0, this.flash - dt);
-    if (sc.jd('ESC')) { this.onDone?.(); return; } const cw = I.run, ccw = sc.jd('K');
+    // (inp() has already read the Esc key this frame: asking for it a second time always says no, which is why Esc did nothing here)
+    if (I.exit && !this.finishing) { if (!this.won) { this.onDone?.(); return; } if (this.step < CIRC_R.length - 1) { BT().sub && BT().sub.set('circStep', this.step + 1); this.onDone?.(); } else this.finish(); return; } const cw = I.run, ccw = sc.jd('K');
     if (this.won) { if (I.next) { if (this.step < CIRC_R.length - 1) this.setStep(this.step + 1); else this.finish(); } this.draw(); return; }
     if (I.left) this.cx = (this.cx + this.n - 1) % this.n; if (I.right) this.cx = (this.cx + 1) % this.n; if (I.up) this.cy = (this.cy + this.n - 1) % this.n; if (I.down) this.cy = (this.cy + 1) % this.n;
     if (cw) this.turn(this.cx, this.cy, 1); if (ccw) this.turn(this.cx, this.cy, -1); if (sc.jd('R')) { const s = this.step; this.setStep(s); }

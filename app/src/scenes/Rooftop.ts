@@ -33,6 +33,8 @@ export class Rooftop extends Phaser.Scene {
     this.dr = this.add.image(0, 0, 'tDream').setOrigin(.5, 1).setDepth(40);
     this.me = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, 1).setDepth(41);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,K,E,Q,J', false);
+    { const M: Record<string, string> = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'jump', ArrowUp: 'jump', KeyW: 'jump', ArrowDown: 'down', KeyS: 'down', KeyK: 'down', KeyE: 'fire' };
+      this.input.keyboard!.on('keydown', (e: KeyboardEvent) => { const a = M[e.code]; if (a && !e.repeat) this.press[a] = true; }); }
     const st = (s: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: '#1a1030', strokeThickness: 6 });
     this.hud.t = this.add.text(40, 26, '', st(26)).setDepth(100).setLineSpacing(6); this.hud.pop = this.add.text(960, 560, '', st(58, '#ffe7b0')).setOrigin(.5).setDepth(100).setAlpha(0);
     this.hud.tip = this.add.text(960, 470, '', { ...st(32, '#ffffff'), align: 'center', backgroundColor: '#1a1030cc', padding: { x: 18, y: 10 } }).setOrigin(.5).setDepth(100).setAlpha(0);
@@ -50,7 +52,7 @@ export class Rooftop extends Phaser.Scene {
     await ruleCard('roof3', ['自动往前跑，屋顶上有三条道。按 ← → 换道。', '烟囱：按 ↑（或空格）跳过去。空中再按一次，Dream 会托你一下（二段跳）。', '低垂的招牌：跳不过去，按 ↓（或 K）滑铲钻过去。', '冰墙挡住整条道：换道，或者按 E 让 Dream 一把火烧开（要等一会儿才能再用）。屋顶断开的地方只能跳。', '路上的金色雪花可以收集。还会有道具：雪花磁铁、弹簧靴、双倍雪花、Dream 的暖风（飞一小段）、暖宝宝护盾。碰到就能用。', '撞到东西会踉跄一下，暴风雪就追近一步；短时间里撞两次就会被追上，从这一段开头重来。一共 4 段，越跑越快。']); if (!bt.alive(tok)) return;
     this.legend(); this.startSection(0);
   }
-  legend() { const bt = BT(); bt.keyLegend && bt.keyLegend('<b>←→</b> 换道 · <b>空格</b> 跳（空中再按 = 二段跳）· <b>↓</b> 滑铲 · <b>E</b> Dream 烧冰墙'); }
+  legend() { const bt = BT(); bt.keyLegend && bt.keyLegend('<b>←→</b> 换道 · <b>空格</b> / <b>↑</b> 跳（空中再按 = 二段跳）· <b>↓</b> 滑铲 · <b>E</b> Dream 烧冰墙'); }
   // each section is a fixed, always-passable run of rows; the first one introduces one obstacle at a time
   startSection(s: number) {
     const bt = BT(); this.sec = s; if (bt.sub) bt.sub.set('roofSec', s); this.obs = []; this.dist = 0; this.lane = 0; this.lx = 0; this.h = 0; this.vy = 0; this.slide = 0; this.chase = 0; this.stumbleT = 0; this.inv = 1.5;
@@ -79,15 +81,17 @@ export class Rooftop extends Phaser.Scene {
   }
   pop(t: string, c = '#ffe7b0') { const p = this.hud.pop; p.setText(t).setColor(c).setAlpha(1).setScale(1.1); this.tweens.killTweensOf(p); this.tweens.add({ targets: p, alpha: 0, scale: 1, duration: 1400, delay: 500 }); }
   tip(k: string) { if (this.tips.has(k) || !TIPS[k]) return; this.tips.add(k); const t = this.hud.tip; t.setText(TIPS[k]).setAlpha(1); this.tweens.killTweensOf(t); this.tweens.add({ targets: t, alpha: 0, duration: 800, delay: 2600 }); }
+  press: Record<string, boolean> = {};
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
-  update(_t: number, dms: number) { const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .05); this.tm += dt; if (!bt.paused() && !this.busy && !bt.UI.active()) this.step(dt); this.draw(); }
+  update(_t: number, dms: number) { const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .05); this.tm += dt; if (!bt.paused() && !this.busy && !bt.UI.active()) this.step(dt); else this.press = {}; this.draw(); }
   step(dt: number) {
-    const bt = BT(), k = this.keys, JD = Phaser.Input.Keyboard.JustDown;
-    const left = JD(k.LEFT) || JD(k.A) || this.edge('left'), right = JD(k.RIGHT) || JD(k.D) || this.edge('right'), jump = JD(k.SPACE) || this.edge('jump'), down = JD(k.DOWN) || JD(k.S) || this.edge('down'), fire = JD(k.E) || this.edge('act');
+    const bt = BT(), P = this.press; this.press = {}; // presses since the last frame, so a quick tap between two frames still counts
+    const ed = (a: string) => this.edge(a), T = ['left', 'right', 'jump', 'up', 'down', 'dash', 'act'].reduce((o, a) => (o[a] = ed(a), o), {} as Record<string, boolean>); // touch buttons
+    const left = P.left || T.left, right = P.right || T.right, jump = P.jump || T.jump || T.up, down = P.down || T.down || T.dash, fire = P.fire || T.act;
     if (left) this.lane = Math.max(-1, this.lane - 1); if (right) this.lane = Math.min(1, this.lane + 1);
     this.lx += Phaser.Math.Clamp(this.lane - this.lx, -dt * 9, dt * 9);
     if (jump && !(this.pw.fly > 0)) { if (this.h <= 0.001) { this.vy = this.pw.boots > 0 ? 13.5 : 9.2; this.jumps = 1; this.slide = 0; bt.AU.sfx('jump', .5); } else if (this.jumps === 1) { this.vy = 8; this.jumps = 2; bt.AU.sfx('jump', .7); bt.AU.sfx('whoosh', .4); } }
-    if (jump && !(this.pw.fly > 0) && this.h > 0.001 && this.jumps !== 1) this.jumpBuf = .18; this.jumpBuf = Math.max(0, (this.jumpBuf || 0) - dt);
+    if (jump && !(this.pw.fly > 0) && this.h > 0.001 && this.jumps !== 1) this.jumpBuf = .24; this.jumpBuf = Math.max(0, (this.jumpBuf || 0) - dt);
     if (down) { if (this.h > .05) this.vy = Math.min(this.vy, -12); this.slide = .65; bt.AU.sfx('dash', .4); }
     for (const k2 in this.pw) { const was = this.pw[k2]; this.pw[k2] -= dt; if (was > 0 && this.pw[k2] <= 0) { if (k2 === 'fly') { this.inv = 1.2; this.vy = 0; this.safeLand = 1.6; this.jumps = 1; } this.pop(PW[k2 as Pw].n + ' 结束了', '#c8d4f0'); } }
     if (this.pw.fly > 0) { this.h += (2.5 - this.h) * Math.min(1, dt * 4); this.vy = 0; this.slide = 0; }
@@ -107,7 +111,7 @@ export class Rooftop extends Phaser.Scene {
         if (o.k === 'aflake' || o.k === 'astar') { if (this.h > 1.9) { const n = (o.k === 'astar' ? 5 : 2) * (this.pw.x2 > 0 ? 2 : 1); this.flakes += n; this.flakeFx(n); bt.AU.sfx(o.k === 'astar' ? 'sparkle' : 'blip', o.k === 'astar' ? 1 : 1500 + (this.flakes % 5) * 120); if (o.k === 'astar') this.pop('夜空里的星星雪花 +' + n, '#ffe7b0'); } continue; }
         if (o.k === 'flake') { if (this.h < 1.2 && !(this.pw.fly > 0)) { this.flakes += this.pw.x2 > 0 ? 2 : 1; this.flakeFx(this.pw.x2 > 0 ? 2 : 1); bt.AU.sfx('blip', 1200 + (this.flakes % 5) * 100); } continue; }
         if (o.k === 'shard') { if (this.h > .5) { this.shardN++; bt.coins(10); bt.AU.sfx('pickup', .8); this.pop('星星碎片 ' + this.shardN + ' / 5', '#ffe7b0'); } continue; }
-        const ok = this.pw.fly > 0 || (o.k === 'chimney' ? this.h > .55 : o.k === 'sign' ? this.slide > 0 : !!o.melted || this.h > 2.2);
+        const ok = this.pw.fly > 0 || (o.k === 'chimney' ? this.h > .4 || (this.vy > 0 && this.h > .05) /* already jumping: a slightly late jump clears it too */ : o.k === 'sign' ? this.slide > 0 : !!o.melted || this.h > 2.2);
         if (!ok && this.inv <= 0) { if (this.shield) { this.shield = false; this.inv = 1; bt.AU.sfx('shield'); this.cameras.main.flash(150, 160, 220, 255); this.pop('暖宝宝护盾挡住了！', '#9fe0ff'); } else this.stumble(o.k); } } }
     this.obs = this.obs.filter(o => o.z + o.len > -5);
     if (this.dist >= (this as any).goal) this.sectionDone();

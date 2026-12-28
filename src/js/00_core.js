@@ -124,10 +124,11 @@ const MEM={
  photo:{f:'甜',n:'一张失焦的极光照片',d:'滑过冰湖的那一刻，曼彻斯特的天空亮了。Dream说：失焦才证明那一刻是真的，不是摆拍。'},
  glove:{f:'苦',n:'一只手套',d:'失散的那几条街上，沿途的灯都是 Dream 点亮的。手套里塞着一张纸条：「戴上。别冻着。」'},
  arcade:{f:'辣',n:'一串雪球蛇奖券',d:'庆典上雪球蛇摊赢来的奖券，长长一串拖到地上。Dream 一直在旁边喊「左！左！你的左！」——你一个都没听懂，还是赢了。'},
+ bday:{f:'甜',n:'手写的生日卡',d:'圣诞树下那个密码礼物盒里的卡片。密码是 0408，Dream 的生日。你们提前几个月吹灭了一根蜡烛，火星飞上去，连成了白羊座。'},
  trip:{f:'甜',n:'一封邀请函',d:'「从今往后，和我一起去环游世界吧。」目的地一栏是空的——世界上的地方太多了，一张纸写不下。上面盖着一个红色的「已接受」。'},
  heart:{f:'甜',n:'重新跳动的钟芯',d:'市政厅的大钟重新对上了节拍。两个人，一条生命值。咚——咚——咚。它现在还是温的。'}
 };
-const MEMORDER=['ticket','ring','bell','musicbox','soup','photo','firework','arcade','glove','heart','booth','promise','trip'];
+const MEMORDER=['ticket','ring','bell','musicbox','soup','photo','firework','arcade','bday','glove','heart','booth','promise','trip'];
 function addMem(k){if(G.mem.includes(k))return;G.mem.push(k);save();UI.toast('获得纪念品',MEM[k].n);AU.sfx('pickup')}
 
 // fail lines: from teasing to encouraging

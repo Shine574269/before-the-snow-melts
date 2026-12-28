@@ -2,6 +2,7 @@
 // A top-down roguelite floor beneath Manchester Town Hall: random rooms, elemental combat with Dream,
 // skill cards that each carry a shared memory, and the Gearwarden at the bottom.
 import Phaser from 'phaser';
+import { playerTextures } from '../textures';
 import { punch, impact, edgeFlash, slowmo } from '../fx';
 import { vfx, vfxFor } from '../vfx';
 import { offer, SIDE_COL, SIDE_NAME, Skill, SKILLS } from '../skills';
@@ -50,7 +51,7 @@ export class Undercroft extends Phaser.Scene {
       if (ch.glove === 0) { this.shield = Math.max(this.shield, 1); notes.push('戴着她的手套：开局护盾 +1'); }
       if (ch.glove === 1) { this.fireG = 1; notes.push('手套当面还给了她：Dream 的火满格'); }
       if (has('candy')) this.candy = 1; if (notes.length) this.time.delayedCall(4000, () => bt.UI.toast('今晚带来的东西', notes.join(' · '))); }
-    this.genFloor();
+    playerTextures(this); this.genFloor();
     this.add.tileSprite(0, 0, W, H, 'floor').setOrigin(0).setDepth(-10);
     this.layer = this.add.container(0, 0).setDepth(0);
     this.p = { x: W / 2, y: H / 2 + 200, fx: 0, fy: -1, spr: this.add.image(0, 0, (bt.G.gender === 'f' ? 'meF' : bt.G.gender === 'n' ? 'meN' : 'me')).setOrigin(.5, .9).setScale(1.5) };

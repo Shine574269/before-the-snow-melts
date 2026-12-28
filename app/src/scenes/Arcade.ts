@@ -285,7 +285,7 @@ class Match3 implements Mini {
       r.onend = () => { if (this.plead) { this.plead.listening = false; this.pleadDraw(); } }; this.rec = r; } catch (e) { this.rec = null; } }
     { const inp = this.pInp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 40; inp.autocomplete = 'off'; inp.placeholder = this.rec ? '也可以在这里打字撒娇，回车发送' : '在这里打字对奶奶撒娇，回车发送';
       inp.style.cssText = 'position:fixed;left:50%;top:74%;transform:translate(-50%,-50%);z-index:50;font:600 22px/1.2 "Kuaile","Fredoka",system-ui,sans-serif;padding:12px 16px;width:min(520px,60vw);border-radius:14px;border:3px solid #ffd47a;background:#fffbe8;color:#2a1a10;outline:none';
-      inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !(e as any).isComposing) { e.preventDefault(); const v = inp.value.trim(); if (v && this.plead) { this.plead.heard = v; inp.value = ''; this.pleadHear(v); } } else if (e.key === 'Escape') inp.blur(); }); document.body.appendChild(inp); }
+      inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !(e as any).isComposing) { e.preventDefault(); const v = inp.value.trim(); if (v && this.plead) { this.plead.heard = v; inp.value = ''; this.pleadHear(v); } } else if (e.key === 'Escape' && !(e as any).isComposing) { inp.blur(); this.pleadQuit(); } }); document.body.appendChild(inp); }
     bt.keyLegend && bt.keyLegend((this.rec ? '<b>V</b> 对奶奶说话 · ' : '') + '在框里打字也行 · <b>Esc</b> 不玩了（求奶奶放过）');
     this.pleadDraw(); }
   pInp: HTMLInputElement | null = null; pT: any = 0; pDone = false;
@@ -362,11 +362,12 @@ class Match3 implements Mini {
 // ---------- 贪吃蛇 ----------
 class Snake implements Mini {
   prev: [number, number][] = [];
-  s: Arcade; done: any; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; C = 26; R = 13; cs = 62; ox = 0; oy = 186; body: [number, number][] = [[6, 6], [5, 6], [4, 6]]; dir: [number, number] = [1, 0]; next: [number, number] = [1, 0]; food: [number, number] = [14, 6]; step = .15; acc = 0; score = 0; over = false;
+  s: Arcade; done: any; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; C = 26; R = 13; cs = 62; ox = 0; oy = 186; body: [number, number][] = [[6, 6], [5, 6], [4, 6]]; dir: [number, number] = [1, 0]; turns: [number, number][] = []; grace = 0; food: [number, number] = [14, 6]; step = .15; acc = 0; score = 0; over = false;
   // power-ups lying on the field; snowmen appear as you grow
   items: { x: number; y: number; k: string; t: number }[] = []; obs: [number, number][] = []; spawnT = 5; fx: Record<string, number> = {}; combo = 0; lastEat = -9; clock = 0; stage = 1; ate = 0;
   parts: { x: number; y: number; vx: number; vy: number; t: number; c: number; r: number }[] = []; pops: Phaser.GameObjects.Text[] = []; popI = 0; icons: Phaser.GameObjects.Text[] = [];
   constructor(s: Arcade, done: any) { this.s = s; this.done = done; this.g = s.add.graphics(); this.t = s.add.text(40, 30, '', F(28, '#ffffff', { lineSpacing: 6 })); this.ox = (W - this.C * this.cs) / 2; BT().keyLegend && BT().keyLegend('<b>↑↓←→</b> 转向 · 吃热可可变长 · 捡道具 · 别撞墙、别撞自己、别撞雪人 · <b>Esc</b> 退出');
+    s.input.keyboard!.on('keydown', this.key, this);
     for (let i = 0; i < 10; i++) this.pops.push(s.add.text(0, 0, '', F(32, '#ffffff')).setOrigin(.5).setStroke('#1a2a4a', 7).setDepth(6).setVisible(false));
     for (let i = 0; i < 4; i++) this.icons.push(s.add.text(0, 0, '', F(40)).setOrigin(.5).setDepth(3).setVisible(false)); }
   free(): [number, number] { for (let n = 0; n < 500; n++) { const f: [number, number] = [Phaser.Math.Between(0, this.C - 1), Phaser.Math.Between(0, this.R - 1)], h = this.body[0];
@@ -376,14 +377,22 @@ class Snake implements Mini {
     this.s.tweens.add({ targets: t, scale: 1, duration: 150, ease: 'Back.Out' }); this.s.tweens.add({ targets: t, y: y - 60, alpha: 0, delay: 450, duration: 600, onComplete: () => t.setVisible(false) }); }
   burst(x: number, y: number, c: number, n = 10) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = 160 + Math.random() * 260; this.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, t: .5 + Math.random() * .3, c, r: 4 + Math.random() * 5 }); } }
   cx(x: number) { return this.ox + x * this.cs + this.cs / 2; } cy(y: number) { return this.oy + y * this.cs + this.cs / 2; }
-  update(dt: number) { const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown; const tr = (d: [number, number]) => { if (d[0] !== -this.dir[0] || d[1] !== -this.dir[1]) this.next = d; };
-    if (JD(k.LEFT) || JD(k.A)) tr([-1, 0]); if (JD(k.RIGHT) || JD(k.D)) tr([1, 0]); if (JD(k.UP) || JD(k.W)) tr([0, -1]); if (JD(k.DOWN) || JD(k.S)) tr([0, 1]);
+  // steering: every press is remembered in order (up to two turns ahead), so a quick up-then-left is never dropped
+  key(e: KeyboardEvent) { if (this.over || e.repeat || (BT().paused && BT().paused())) return; const d = ({ ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] } as Record<string, [number, number]>)[e.code]; if (!d) return;
+    const last = this.turns[this.turns.length - 1] || this.dir; if (d[0] * last[0] + d[1] * last[1] === 0 && this.turns.length < 2) this.turns.push(d); }
+  fatal(d: [number, number]) { const x = this.body[0][0] + d[0], y = this.body[0][1] + d[1]; return x < 0 || y < 0 || x >= this.C || y >= this.R || this.body.slice(0, -1).some(b => b[0] === x && b[1] === y) || this.obs.some(b => b[0] === x && b[1] === y); }
+  get st() { return this.step * ((this.fx.slow || 0) > 0 ? 1.7 : 1); }
+  update(dt: number) {
     const IT: Record<string, { e: string; n: string; c: number }> = { gold: { e: '🍪', n: '金姜饼 +50', c: 0xffc83a }, slow: { e: '❄️', n: '冰冻：慢下来 6 秒', c: 0x9ad8ff }, ghost: { e: '⭐', n: '无敌星：6 秒穿墙穿身', c: 0xfff27a }, magnet: { e: '🧲', n: '磁铁：热可可自己飞过来', c: 0xff6a6a }, x2: { e: '🔔', n: '铃铛：8 秒双倍分', c: 0xffd23a }, cut: { e: '✂️', n: '剪刀：尾巴剪短', c: 0xc8c8d8 } };
     for (const key in this.fx) this.fx[key] -= dt; this.clock += dt;
     if (!this.over) { this.spawnT -= dt; if (this.spawnT <= 0 && this.items.length < 2) { const keys = Object.keys(IT), k2 = keys[Phaser.Math.Between(0, keys.length - 1)], [ix, iy] = this.free(); this.items.push({ x: ix, y: iy, k: k2, t: 11 }); this.spawnT = Phaser.Math.FloatBetween(5, 8); }
       this.items = this.items.filter(i => (i.t -= dt) > 0);
-      const st = this.step * ((this.fx.slow || 0) > 0 ? 1.7 : 1); this.acc += dt;
-      while (this.acc >= st) { this.acc -= st; this.prev = this.body.map(b => [b[0], b[1]] as [number, number]); this.dir = this.next; const [hx, hy] = this.body[0], ghost = (this.fx.ghost || 0) > 0; let n: [number, number] = [hx + this.dir[0], hy + this.dir[1]];
+      // a waiting turn hurries the snake to the next cell, so it bends almost as soon as you press
+      const st = this.st; this.acc += dt * (this.turns.length ? 2.4 : 1);
+      while (this.acc >= st) {
+        // about to crash with no turn pressed: hold still for a blink, so a turn that comes a moment late still counts
+        if (!this.turns.length && (this.fx.ghost || 0) <= 0 && this.grace < .1 && this.fatal(this.dir)) { this.grace += dt; this.acc = st; break; }
+        this.grace = 0; this.acc -= st; this.prev = this.body.map(b => [b[0], b[1]] as [number, number]); this.dir = this.turns.shift() || this.dir; const [hx, hy] = this.body[0], ghost = (this.fx.ghost || 0) > 0; let n: [number, number] = [hx + this.dir[0], hy + this.dir[1]];
         if (ghost) n = [(n[0] + this.C) % this.C, (n[1] + this.R) % this.R];
         const wall = n[0] < 0 || n[1] < 0 || n[0] >= this.C || n[1] >= this.R, self = this.body.slice(0, -1).some(([x, y]) => x === n[0] && y === n[1]), snowman = this.obs.some(([x, y]) => x === n[0] && y === n[1]);
         if (!ghost && (wall || self || snowman)) { this.over = true; BT().AU.sfx('crash'); this.s.cameras.main.shake(260, .012); this.burst(this.cx(hx), this.cy(hy), 0xe8303a, 24); this.done(this.score, (snowman ? '撞到雪人了！' : self ? '咬到自己了！' : '撞墙了！') + '长度 ' + this.body.length); break; }
@@ -400,7 +409,7 @@ class Snake implements Mini {
           this.ate++; const needN = 4 + this.stage * 2; if (this.ate >= needN) { this.ate = 0; if (this.stage >= capOf(this.s, 6)) { this.over = true; this.score += 500; BT().AU.sfx('perfect', .8); this.done(this.score, this.stage + ' 关全部通过！长度 ' + this.body.length); break; }
             this.stage++; this.step = Math.max(.07, this.step * (this.stage >= capOf(this.s, 6) ? .86 : .93)); for (let q = 0; q < (this.stage >= capOf(this.s, 6) ? 5 : 2); q++) { const o = this.free(); this.obs.push(o); } this.score += 100 * this.stage; BT().AU.sfx('perfect', .6); this.pop(W / 2, this.oy - 30, '第 ' + this.stage + ' 关！更快了，雪人也更多', '#ffd47a', 40); }
           this.place(); } else this.body.pop(); } }
-    const g = this.g, cs = this.cs, tt = this.s.time.now / 1000, f = this.over ? 1 : Math.min(1, this.acc / this.step); g.clear();
+    const g = this.g, cs = this.cs, tt = this.s.time.now / 1000, f = this.over ? 1 : Math.min(1, this.acc / this.st); g.clear();
     // a snowy field with a hedge of little pine trees
     for (let y = 0; y < this.R; y++) for (let x = 0; x < this.C; x++) g.fillStyle((x + y) % 2 ? 0xe8f0fb : 0xdde8f7, 1).fillRect(this.ox + x * cs, this.oy + y * cs, cs, cs);
     for (let i = 0; i < 12; i++) { const sx = this.ox + ((i * 367) % (this.C * cs)), sy = this.oy + ((i * 211) % (this.R * cs)); g.fillStyle(0xffffff, .9).fillCircle(sx, sy, 3); }
@@ -419,7 +428,7 @@ class Snake implements Mini {
     const pts = this.body.map(([x, y], i) => { const p = this.prev[i] || this.prev[this.prev.length - 1] || [x, y]; return [this.ox + (p[0] + (x - p[0]) * f) * cs + cs / 2, this.oy + (p[1] + (y - p[1]) * f) * cs + cs / 2]; });
     const n = pts.length; for (let i = n - 1; i >= 1; i--) { const [x1, y1] = pts[i], [x2, y2] = pts[i - 1], r = 27 - 11 * (i / Math.max(1, n - 1)); for (let q = 0; q < 4; q++) { const u = q / 4, x = x1 + (x2 - x1) * u, y = y1 + (y2 - y1) * u; g.fillStyle(0x000000, .1).fillCircle(x + 3, y + 5, r); } }
     for (let i = n - 1; i >= 1; i--) { const [x1, y1] = pts[i], [x2, y2] = pts[i - 1], r = 27 - 11 * (i / Math.max(1, n - 1)); for (let q = 0; q < 4; q++) { const u = q / 4, x = x1 + (x2 - x1) * u, y = y1 + (y2 - y1) * u, band = ((i * 4 + q) >> 2) % 2; g.fillStyle(band ? 0xe8303a : 0xffffff, 1).fillCircle(x, y, r); } }
-    if (n) { const [hx, hy] = pts[0], dx = this.dir[0], dy = this.dir[1], px = -dy, py = dx; g.fillStyle(0xffffff, 1).fillCircle(hx, hy, 32); g.fillStyle(0xffb0b8, .8).fillCircle(hx + px * 15 + dx * 4, hy + py * 15 + dy * 4, 5).fillCircle(hx - px * 15 + dx * 4, hy - py * 15 + dy * 4, 5);
+    if (n) { const [hx, hy] = pts[0], [dx, dy] = this.turns[0] || this.dir /* the head looks where you pressed right away */, px = -dy, py = dx; g.fillStyle(0xffffff, 1).fillCircle(hx, hy, 32); g.fillStyle(0xffb0b8, .8).fillCircle(hx + px * 15 + dx * 4, hy + py * 15 + dy * 4, 5).fillCircle(hx - px * 15 + dx * 4, hy - py * 15 + dy * 4, 5);
       const blink = (tt % 3.5) < .12; for (const sd of [1, -1]) { const ex = hx + px * 10 * sd + dx * 9, ey = hy + py * 10 * sd + dy * 9; if (blink) g.lineStyle(3, 0x1a1a3a, 1).lineBetween(ex - 4, ey, ex + 4, ey); else { g.fillStyle(0x1a1a3a, 1).fillCircle(ex, ey, 5); g.fillStyle(0xffffff, 1).fillCircle(ex + 1.5, ey - 1.5, 1.8); } }
       if ((tt * 2) % 2 < .5) { g.lineStyle(3, 0xe8303a, 1).lineBetween(hx + dx * 26, hy + dy * 26, hx + dx * 36, hy + dy * 36); }
       const hb = [hx - dx * 12, hy - dy * 12]; g.fillStyle(0xe8303a, 1).fillTriangle(hb[0] + px * 20, hb[1] + py * 20, hb[0] - px * 20, hb[1] - py * 20, hb[0] - dx * 30 + px * 8, hb[1] - dy * 30 + py * 8); g.fillStyle(0xffffff, 1).fillCircle(hb[0] - dx * 30 + px * 8, hb[1] - dy * 30 + py * 8, 6); g.lineStyle(7, 0xffffff, 1).lineBetween(hb[0] + px * 21, hb[1] + py * 21, hb[0] - px * 21, hb[1] - py * 21); }
@@ -429,7 +438,7 @@ class Snake implements Mini {
     this.parts = this.parts.filter(p => (p.t -= dt) > 0); for (const p of this.parts) { p.vy += 700 * dt; p.x += p.vx * dt; p.y += p.vy * dt; g.fillStyle(p.c, Math.min(1, p.t * 2.5)).fillCircle(p.x, p.y, p.r); }
     const act = [['slow', '❄️ 慢'], ['ghost', '⭐ 无敌'], ['magnet', '🧲 磁铁'], ['x2', '🔔 双倍']].filter(([k2]) => (this.fx[k2] || 0) > 0).map(([k2, l]) => l + ' ' + Math.ceil(this.fx[k2]));
     this.t.setText(`贪吃蛇 · 第 ${this.stage} / ${capOf(this.s, 6)} 关（还差 ${4 + this.stage * 2 - this.ate} 杯）    长度 ${this.body.length}    分数 ${this.score}${this.combo ? '    连吃 ×' + (this.combo + 1) : ''}    ${act.join('  ')}\n🍪+50  ❄️变慢  ⭐穿墙穿身  🧲吸可可  🔔双倍  ✂️剪尾  · 每 5 节冒个雪人`); }
-  destroy() { this.g.destroy(); this.t.destroy(); this.pops.forEach(p => p.destroy()); this.icons.forEach(p => p.destroy()); }
+  destroy() { this.s.input.keyboard?.off('keydown', this.key, this); this.g.destroy(); this.t.destroy(); this.pops.forEach(p => p.destroy()); this.icons.forEach(p => p.destroy()); }
 }
 
 // ---------- 跳礼盒 ----------

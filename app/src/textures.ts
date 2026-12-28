@@ -25,6 +25,15 @@ function chibi(g: CanvasRenderingContext2D, scarf: string, coat: string, hair: s
   g.fillStyle = 'rgba(255,120,120,.45)'; g.beginPath(); g.arc(24, 28, 2.6, 0, 6.283); g.arc(40, 28, 2.6, 0, 6.283); g.fill();
 }
 
+// the player's small sprites, in the coat colour picked at the start (repainted when it changes)
+let meCoat = '';
+export function playerTextures(sc: Phaser.Scene) {
+  const c = (window as any).BT?.coat?.() || '', coat = c || '#2a4a7a'; if (c !== meCoat) { meCoat = c; for (const k of ['me', 'meN', 'meF']) if (sc.textures.exists(k)) sc.textures.remove(k); }
+  tex(sc, 'me', 64, 72, (g) => chibi(g, '#3a9fc8', coat, '#2a1a14', false, false));
+  tex(sc, 'meN', 64, 72, (g) => chibi(g, '#3a9fc8', coat, '#2a1a14', false, true, '#3a9a6a', '#ffd23a'));
+  tex(sc, 'meF', 64, 72, (g) => chibi(g, '#3a9fc8', coat, '#2a1a14', true, false));
+}
+
 export function makeTextures(sc: Phaser.Scene) {
   // Victorian stone floor with frost
   tex(sc, 'floor', 256, 256, (g, w, h) => {
@@ -56,9 +65,7 @@ export function makeTextures(sc: Phaser.Scene) {
     g.fillStyle = r; g.fillRect(0, 0, 128, 128);
   });
   glow('gWarm', '#ffb060'); glow('gIce', '#8fd8ff'); glow('gRed', '#ff6a5a');
-  tex(sc, 'me', 64, 72, (g) => chibi(g, '#3a9fc8', '#2a4a7a', '#2a1a14', false, false));
-  tex(sc, 'meN', 64, 72, (g) => chibi(g, '#3a9fc8', '#2a4a7a', '#2a1a14', false, true, '#3a9a6a', '#ffd23a'));
-  tex(sc, 'meF', 64, 72, (g) => chibi(g, '#3a9fc8', '#2a4a7a', '#2a1a14', true, false));
+  playerTextures(sc);
   tex(sc, 'dream', 64, 72, (g) => chibi(g, '#e2553a', '#efe6da', '#3a2418', true, true));
   tex(sc, 'lantern', 24, 32, (g) => {
     g.fillStyle = '#3a2a1a'; g.fillRect(10, 0, 4, 6); g.fillStyle = '#ffd47a'; g.fillRect(4, 6, 16, 20); g.fillStyle = '#fff2c0'; g.fillRect(8, 10, 8, 12); g.fillStyle = '#3a2a1a'; g.fillRect(3, 26, 18, 4);

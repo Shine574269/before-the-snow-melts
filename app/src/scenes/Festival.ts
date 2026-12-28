@@ -1,9 +1,10 @@
 // CHAPTER 04 — 圣诞庆典 · Albert Square at its brightest, right before the clock stops.
 import Phaser from 'phaser';
-import { requireMini } from './Arcade';
+import { playMini } from './Arcade';
 import { prop, makeTownTextures, building , autoWalk } from '../townArt';
 import { Snowball, Concert, Game } from './festGames';
 import { Night } from '../night';
+import { giftSurprise } from '../giftbox';
 
 const BT = () => (window as any).BT;
 const WW = 3200, WH = 1800;
@@ -12,6 +13,7 @@ const SHAPES = ['圆', '心', '星', '环', '柳', '雪花'], COLS = [0xff4a6a, 
 export class Festival extends Phaser.Scene {
   constructor() { super('Festival'); }
   digit: (d: string) => void = () => {}; pad: Phaser.GameObjects.Container | null = null;
+  giftLid!: Phaser.GameObjects.Rectangle;
   tok = 0; p: any; d: any; keys: any; solid: { x: number; y: number; w: number; h: number }[] = []; spots: any[] = []; done: Record<string, any> = {}; busy = true; mg: Game | null = null; prompt!: Phaser.GameObjects.Text; obj!: Phaser.GameObjects.Text; bulbs: Phaser.GameObjects.Arc[] = []; crowd: Phaser.GameObjects.Image[] = []; code = ''; lockOn = false; prevHeld: Record<string, boolean> = {}; clockHand!: Phaser.GameObjects.Rectangle; stopped = false;
 
   create() { { const b = BT(); b.touchLabels && b.touchLabels({ jump: '跳', shoot: '引爆', dash: null, act: '互动', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); b.keyLegend && b.keyLegend('<b>↑↓←→</b> 走 · <b>E</b> 互动 · 小游戏按键看屏幕上方说明'); }
@@ -27,7 +29,7 @@ export class Festival extends Phaser.Scene {
     const st = (k: string, x: number, y: number, id: string, label: string) => { this.add.image(x, y, k).setOrigin(.5, 1).setDepth(y); this.solid.push({ x: x - 120, y: y - 110, w: 240, h: 100 }); this.spots.push({ id, x, y: y + 50, label }); this.add.text(x, y - 290, label, { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '34px', color: '#ffffff', backgroundColor: '#d8303acc', padding: { x: 14, y: 6 } }).setOrigin(.5).setDepth(y + 1); };
     st('stGift', 700, 960, 'snow', '雪球对决'); st('stShoot', 2500, 960, 'music', '广场音乐会'); st('stGift', 2950, 1300, 'snake', '雪球蛇'); st('stShoot', 760, 1520, 'dance', '舞台 · 手势舞'); st('stGift', 2350, 1520, 'bump', '碰碰车');
     this.add.image(1900, 1100, 'tXmas').setOrigin(.5, 1).setDepth(1100).setScale(1.3); this.solid.push({ x: 1760, y: 980, w: 280, h: 120 }); this.spots.push({ id: 'lock', x: 2020, y: 1150, label: '树下的密码礼物盒' });
-    this.add.rectangle(2060, 1120, 60, 50, 0xd8303a).setDepth(1121); this.add.rectangle(2060, 1120, 12, 50, 0xffd23a).setDepth(1122);
+    this.add.rectangle(2060, 1120, 60, 50, 0xd8303a).setDepth(1121); this.add.rectangle(2060, 1120, 12, 50, 0xffd23a).setDepth(1122); this.giftLid = this.add.rectangle(2060, 1096, 68, 12, 0xb02030).setDepth(1123);
     for (const [k, x, y, sc] of [['hGiftA', 1790, 1120, .6], ['hGiftB', 1950, 1135, .55], ['hReindeer', 2300, 1240, .8], ['hSnowman', 520, 1250, .85], ['hSnowman2', 2840, 1300, .85], ['hNut', 960, 900, .7], ['hNut', 2240, 900, .7], ['hBench', 1150, 1350, .65], ['hBench', 2050, 1380, .65], ['hLamp', 400, 900, .9], ['hLamp', 2800, 900, .9], ['hGinger', 1440, 1030, .45]] as [string, number, number, number][]) prop(this, k, x, y, sc, this.solid);
     this.spots.push({ id: 'fire', x: 1600, y: 1560, label: '烟花台' }); this.add.rectangle(1600, 1600, 360, 40, 0x6a4a3a).setDepth(1600);
     for (let i = 0; i < 26; i++) { const x = 300 + Math.random() * 2600, y = 700 + Math.random() * 900; const c = this.add.image(x, y, Phaser.Utils.Array.GetRandom(['nGran', 'nBusk', 'nKid', 'nGuard', 'nChef', 'nProf'])).setOrigin(.5, .92).setDepth(y).setAlpha(0); this.crowd.push(c); }
@@ -97,7 +99,7 @@ export class Festival extends Phaser.Scene {
     // (the co-op kitchen was removed)
     if (id === 'music') { await bt.say(['yao|乐队键盘手没来……我会弹一点。你呢？', 'me|我会按键盘——D F J K 那种。', 'yao|够了。你弹旋律，我来和声。']); if (!bt.alive(tok)) return; this.mg = new Concert(this, r => this.finish('music', r)); }
     if (id === 'lock') { await bt.say(['|圣诞树下压着一个系红丝带的礼物盒，挂着一把四位数的密码锁。', '|标签上写着：「给猜得出密码的人。提示：不是今天。」字迹……有点眼熟。', 'yao|别看我。我什么都不知道。']); if (!bt.alive(tok)) return; this.lockOn = true; this.code = ''; this.prompt.setVisible(true).setText('🔒  · · · ·   （数字键输入 · Esc 放弃）'); this.busy = false; return; }
-    if (id === 'snake') { await bt.say(['|广场东边有个铺满雪的小围栏，一个小孩正推着一串雪球满场跑。', '|摊主：「雪球蛇！一串雪球去吃热可可，越吃越长。撞到墙、撞到自己、撞到雪人就输。」', 'yao|路上那些发光的是道具——磁铁、冰冻、无敌星。捡！', '|（贪吃蛇：方向键转向，吃热可可变长，捡道具，躲雪人。过 6 关算赢。）']); if (!bt.alive(tok)) return; this.busy = false; const r = await requireMini(this, 'snake'); if (!bt.alive(tok)) return; this.finish('snake', { score: r.score }); return; }
+    if (id === 'snake') { await bt.say(['|广场东边有个铺满雪的小围栏，一个小孩正推着一串雪球满场跑。', '|摊主：「雪球蛇！一串雪球去吃热可可，越吃越长。撞到墙、撞到自己、撞到雪人就输。」', 'yao|路上那些发光的是道具——磁铁、冰冻、无敌星。捡！', '|（贪吃蛇：方向键转向，吃热可可变长，捡道具，躲雪人。过 6 关算赢。）']); if (!bt.alive(tok)) return; this.busy = false; const r = await playMini(this, 'snake'); if (!bt.alive(tok) || !r.played) return; /* left with Esc: back to the square, come again any time */ if (bt.G.run) bt.G.run.pts = (bt.G.run.pts || 0) + (r.score || 0); this.finish('snake', { score: r.score }); return; }
     if (id === 'dance') { await bt.say(['|广场南边的小舞台上，主持人举着话筒：「下一组！会跟着节拍做手势的上来！」', 'yao|……他在看我们。', 'me|我不会跳舞。', 'yao|不用跳，比手势就行。张开手、握拳、比耶——跟着节拍来。', '|（这一段要用电脑的摄像头：浏览器会问你要不要允许，点「允许」就行，画面只在你的电脑上识别、不会上传。这一段必须用摄像头才能过，没有摄像头就没法继续。）', 'yao|上！']); if (!bt.alive(tok)) return; (window as any).__noClock = true; this.busy = false; this.scene.pause(); this.game.events.once('arcade-done', (r: any) => { if (r && r.played) this.finish('dance', { score: r.score }); }); this.scene.launch('Arcade', { from: 'Festival', only: 'dance' }); this.scene.bringToTop('Arcade'); return; }
     if (id === 'bump') { await bt.say(['|广场东南角围起了一圈碰碰车场，音箱里放着很吵的圣诞歌。', '|管理员：「两人一队！你们两个——对面是那两个穿雪人和驯鹿玩偶服的。一轮六十秒，撞到对方算分。」', 'yao|我开橙色的。你别撞我，撞他们。', 'me|我尽量。', 'yao|「尽量」？']); if (!bt.alive(tok)) return; (window as any).__noClock = true; this.busy = false; this.scene.pause(); this.game.events.once('arcade-done', (r: any) => { if (r && r.played) this.finish('bump', { score: r.score }); }); this.scene.launch('Arcade', { from: 'Festival', only: 'bump' }); this.scene.bringToTop('Arcade'); return; }
     if (id === 'fire') { this.fireworks(); return; }
@@ -123,7 +125,11 @@ export class Festival extends Phaser.Scene {
     const h = (this as any).padHint; if (h) h.setText('💡 ' + H.slice(0, lv + 1).slice(-2).join('\n💡 ')); }
   async tryCode() {
     const bt = BT(), tok = this.tok; const c = this.code; this.code = ''; this.refreshPad();
-    if (c === '0408') { this.lockOn = false; this.prompt.setVisible(false); this.done.lock = true; bt.AU.sfx('gate'); bt.addAch('p0408'); this.busy = true; await bt.say(['|咔哒。锁开了。', '|盒子里是一张手写的卡片：「被你猜到了。04.08 是我的生日。——那我就勉强承认，你是很懂我的朋友了。」', 'yao|……那张卡我是随手放的，真的。不许笑。']); if (bt.alive(tok)) this.busy = false; }
+    if (c === '0408') { this.lockOn = false; this.prompt.setVisible(false); this.done.lock = true; bt.AU.sfx('gate'); bt.addAch('p0408'); this.busy = true; await bt.say(['|咔哒。锁开了。', '|……盒子自己抖了一下。']); if (!bt.alive(tok)) return;
+      const first = !bt.quest('box0408'); await giftSurprise(this, first ? 40 : 0); if (!bt.alive(tok)) return;
+      this.giftLid.setPosition(2104, 1140).setAngle(68); const w = this.add.image(2060, 1092, 'kGlow').setTint(0xffc060).setBlendMode(Phaser.BlendModes.ADD).setDepth(1120).setScale(.8); this.tweens.add({ targets: w, alpha: .45, duration: 900, yoyo: true, repeat: -1 }); // the box stays open, still glowing
+      bt.addMem('bday'); bt.giveItem('candle'); if (first) { bt.quest('box0408', 1); bt.coins(40); bt.bond(3); }
+      await bt.say(['yao|……那张卡我是随手放的，真的。不许笑。', 'me|四月八号，我记住了。先提前祝你生日快乐。', 'yao|离四月还早呢。……不过，谢谢。', 'yao|你刚才许了什么愿？——算了，别说，说出来就不灵了。', 'yao|蜡烛你带着。等到最难的时候，再点一次。']); if (bt.alive(tok)) this.busy = false; }
     else { bt.AU.sfx('miss'); (this as any).tries = ((this as any).tries || 0) + 1; const t = (this as any).tries; const near: Record<string, string> = { '1225': '圣诞节？标签上都写了「不是今天」。', '2348': '那是我们错过末班车的时间……这个我也记得。不过不是。', '0920': '……九月二十号？你怎么会知道这个日子。不是它。', '0101': '新年？太普通了吧。', '0321': '白羊座没错……但不是第一天。', '0419': '白羊座没错……但不是最后一天。' };
       bt.bark(near[c] || (t === 1 ? '不对哦。' : t === 2 ? '提示：我是白羊座。' : t === 3 ? '再提示：白羊座是春天出生的。' : '……四月的某一天。四位数，月份在前。')); this.refreshPad(); }
   }

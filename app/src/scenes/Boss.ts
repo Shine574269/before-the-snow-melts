@@ -43,8 +43,8 @@ export class Boss extends Phaser.Scene {
     this.gear = { sword: (has('sword3') ? 1.6 : has('sword2') ? 1.3 : 1) * (has('emberCharm') ? .85 : 1) * (has('glassHeart') ? 1.25 : 1) * (sch('ice') ? 1.15 : 1), shot: (has('steady') ? 1.3 : 1) * (has('glassHeart') ? 1.25 : 1), bell: (has('bell') ? 1.2 : 1) * (sch('twin') ? 1.4 : 1), thread: has('twinThread'), ember: (has('frostRing') ? .85 : 1) * (sch('fire') ? 1.25 : 1), rewinds: (this.lv('rewind') ? 1 : 0) + (has('keychain') ? 1 : 0), set: bt.setDone('manc'), fire: (has('scarf') ? 1.25 : 1) * (bt.setDone('manc') ? 1.3 : 1) * (has('emberCharm') ? 1.4 : 1) * (sch('fire') ? 1.25 : 1) };
     this.gear.sword = Math.min(this.gear.sword, 2.0); this.gear.shot = Math.min(this.gear.shot, 2.0); // keep the strongest stacks inside a sane band
     this.styleB = ['tacit', 'rival', 'care'][ch.meet ?? 0] || 'tacit'; this.syncNeed = ch.wish === 1 ? 6 : 8; this.tether = ch.attic === 1 ? 540 : 420;
-    const pMax = Math.max(3, 6 + (has('warmer') ? 1 : 0) - (has('glassHeart') ? 1 : 0) + df.hp);
-    const sMax = Math.max(6, 12 + (bt.G.mem?.includes('soup') ? 2 : 0) + this.lv('hp') + (has('warmer') ? 2 : 0) + (this.styleB === 'care' ? 2 : 0) + df.hp * 2);
+    const pMax = Math.max(3, 6 + (has('warmer') ? 1 : 0) + (bt.hasItem('candle') ? 1 : 0) - (has('glassHeart') ? 1 : 0) + df.hp);
+    const sMax = Math.max(6, 12 + (bt.G.mem?.includes('soup') ? 2 : 0) + this.lv('hp') + (has('warmer') ? 2 : 0) + (bt.hasItem('candle') ? 2 : 0) + (this.styleB === 'care' ? 2 : 0) + df.hp * 2);
     if (first) { this.p.hp = pMax; this.sharedMax = sMax; if (this.gear.set) this.glove = 1; }
     else { if (pMax > this.pMax) this.p.hp += pMax - this.pMax; this.p.hp = Math.max(1, Math.min(this.p.hp, pMax)); if (sMax > this.sharedMax) this.shared = (this.shared || 0) + sMax - this.sharedMax; this.sharedMax = sMax; this.shared = Math.min(this.shared || 0, sMax); bt.UI.toast('装备已生效', '新的装备和难度从现在开始计算'); }
     this.pMax = pMax; this.eqv = bt.eqv();

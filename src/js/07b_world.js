@@ -21,6 +21,7 @@ const ITEMS={
  sledWax:{n:'雪橇 · 滑雪蜡',kind:'雪橇改装',d:'最高速度 +6%',from:'雪橇改装铺'},
  sledEdge:{n:'雪橇 · 钢刃',kind:'雪橇改装',d:'抓地 +25%（冰路和冰湖上更稳）',from:'雪橇改装铺'},
  sledFrame:{n:'雪橇 · 加固车架',kind:'雪橇改装',d:'撞击损伤 -40%',from:'雪橇改装铺'},
+ candle:{n:'没点完的生日蜡烛',kind:'心意',d:'最终战最大生命 +1（带着就有效，不占装备槽）',from:'圣诞树下的密码礼物盒'},
  juice:{n:'热苹果汁',kind:'任务',d:'街头艺人想要的',from:'热饮摊'},
 };
 const SETS={manc:{n:'曼城圣诞套装',need:['warmer','bell','beehat'],d:'Dream 的火蓄能 +30%，战斗开局多一层护盾'}};
