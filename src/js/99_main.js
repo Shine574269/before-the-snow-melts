@@ -116,3 +116,8 @@ document.addEventListener('click',e=>{if(!e.target||!e.target.closest||!e.target
 // F8: a small frame-rate readout in the corner (to check how smoothly the game runs on this computer)
 {let fpsOn=false,fpsEl=null,fn=0,ft=0;const tick=t=>{if(!fpsOn)return;fn++;if(!ft)ft=t;if(t-ft>=500){const f=Math.round(fn*1000/(t-ft));fn=0;ft=t;const ph=window.__ph&&window.__ph.loop?Math.round(window.__ph.loop.actualFps):null;fpsEl.textContent=f+' FPS'+(ph?' · 游戏 '+ph:'');fpsEl.style.color=f>=50?'#9affb0':f>=30?'#ffd47a':'#ff8a7a'}requestAnimationFrame(tick)};
  addEventListener('keydown',e=>{if(e.code!=='F8')return;fpsOn=!fpsOn;if(!fpsEl){fpsEl=document.createElement('div');fpsEl.style.cssText='position:fixed;left:8px;top:8px;z-index:9999;font:600 13px/1 system-ui;background:#000a;padding:6px 9px;border-radius:8px;pointer-events:none';document.body.appendChild(fpsEl)}fpsEl.hidden=!fpsOn;if(fpsOn){fpsEl.textContent='… FPS';fn=0;ft=0;requestAnimationFrame(tick)}})}
+
+// fullscreen toggle in the header (the stage fits the window, so browser zoom can't enlarge it; fullscreen can)
+(()=>{const b=document.getElementById('bFull');if(!b)return;const lab=()=>{b.textContent=document.fullscreenElement?'⛶ 退出全屏':'⛶ 全屏'};
+ b.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}b.blur();lab()});
+ document.addEventListener('fullscreenchange',()=>{lab();try{window.dispatchEvent(new Event('resize'))}catch(e){}});if(!document.documentElement.requestFullscreen)b.hidden=true})();
