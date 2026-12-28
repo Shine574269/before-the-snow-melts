@@ -112,20 +112,20 @@ function pop(x,y,t,c='#fff'){const e=document.createElement('div');e.className='
 const MEM={
  ring:{n:'金色小鸭',f:'辣',d:'圣诞集市的捞小鸭摊。你负责捞，Dream负责问摊主「约克郡布丁算甜点还是主食」。最后镇摊之宝跟着你们走了，老板不服气，追了你们半条街。'},
  musicbox:{n:'修好的八音盒',f:'苦',d:'躲进阁楼避风时一起修好的。它放的那段旋律，Dream说像她小时候家楼下的声音。'},
- soup:{n:'酸甜苦辣汤',f:'酸甜苦辣',d:'仓库里煮的一锅汤：辣椒是她倒的，糖是你加的，醋是不小心碰翻的。什么味都有，就像今晚。'},
- promise:{n:'一张便签约定',f:'甜',d:'「下学期 lab 见。我请你吃辣椒炒肉——不放香菜。」Dream 写的字有点歪。'},
+ soup:{n:'酸甜苦辣汤',f:'酸甜苦辣',d:'Deansgate 路边热汤摊上煮的一锅汤：辣椒是她倒的，糖是你加的，醋是不小心碰翻的。什么味都有，就像今晚。'},
+ promise:{n:'一张便签约定',f:'甜',d:'「……我请你吃辣椒炒肉——不放香菜。」Dream 写的字有点歪，最后一句是约定。'},
  booth:{n:'最后一张合照',f:'甜',d:'Piccadilly 站的老式拍照机。四格照片里，有一格两个人都没看镜头。'},
  ticket:{f:'酸',n:'两张作废的车票',d:'Oxford Road，23:48 的末班车。我们都没赶上——却因此遇见了彼此。'},
- snowman:{f:'甜',n:'雪人 v2.0',d:'你站着发呆的时候，Dream在旁边堆了一个雪人，还用两根树枝给它装了"激光雷达"。它到现在应该还在等车。'},
+ snowman:{f:'甜',n:'雪人 v2.0',d:'你站着发呆的时候，Dream在旁边堆了一个雪人，还用两根树枝给它当了天线。它到现在应该还在等车。'},
  bell:{f:'辣',n:'屋顶上的小铃铛',d:'暴风雪追在身后。Dream替你打开了铁门，你在屋檐边拉住了Dream。从那一刻起，不再是"临时"队友。'},
  firework:{f:'酸甜苦辣',n:'没放完的那支烟花',d:'Albert Square 的圣诞庆典：雪球、热汤、音乐会、心形的烟花。Dream 说「要是时间能停在这一刻就好了」——下一秒，钟真的停了。'},
- photo:{f:'甜',n:'一张失焦的极光照片',d:'雪橇飞起来的那一秒，曼彻斯特的天空亮了。Dream说：失焦才证明那一刻是真的，不是摆拍。'},
- glove:{f:'苦',n:'一只手套',d:'失散的森林里，沿途的灯都是Dream点亮的。手套里夹着一张纸条：「我往钟楼去了。跟着灯走。」'},
+ photo:{f:'甜',n:'一张失焦的极光照片',d:'滑过冰湖的那一刻，曼彻斯特的天空亮了。Dream说：失焦才证明那一刻是真的，不是摆拍。'},
+ glove:{f:'苦',n:'一只手套',d:'失散的那几条街上，沿途的灯都是 Dream 点亮的。手套里塞着一张纸条：「戴上。别冻着。」'},
  arcade:{f:'辣',n:'一串雪球蛇奖券',d:'庆典上雪球蛇摊赢来的奖券，长长一串拖到地上。Dream 一直在旁边喊「左！左！你的左！」——你一个都没听懂，还是赢了。'},
  trip:{f:'甜',n:'一封邀请函',d:'「从今往后，和我一起去环游世界吧。」目的地一栏是空的——世界上的地方太多了，一张纸写不下。上面盖着一个红色的「已接受」。'},
  heart:{f:'甜',n:'重新跳动的钟芯',d:'市政厅的大钟重新对上了节拍。两个人，一条生命值。咚——咚——咚。它现在还是温的。'}
 };
-const MEMORDER=['ticket','ring','snowman','bell','musicbox','soup','photo','firework','arcade','glove','heart','booth','promise','trip'];
+const MEMORDER=['ticket','ring','bell','musicbox','soup','photo','firework','arcade','glove','heart','booth','promise','trip'];
 function addMem(k){if(G.mem.includes(k))return;G.mem.push(k);save();UI.toast('获得纪念品',MEM[k].n);AU.sfx('pickup')}
 
 // fail lines: from teasing to encouraging

@@ -120,7 +120,7 @@ export class Lab extends Phaser.Scene {
     if (!ok()) return; this.busy = false;
   }
   legend() { const bt = BT(); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 走 · <b>E</b> 互动'); }
-  runMini(m: Mini & { result?: Promise<any> }) { const bt = BT(); const help = (m as any).P?.texts?.[1]?.text; if (help && bt.keyLegend) bt.keyLegend(help.replace(/(^|[ ·/])([A-Z]|←→|↑↓|空格|Space|Backspace|回车|Enter)(?=[ /·])/g, '$1<b>$2</b>')); return new Promise<void>(res => { this.mini = m; (m as any).onDone = () => { m.destroy(); this.mini = null; this.legend(); res(); }; }); }
+  runMini(m: Mini & { result?: Promise<any> }) { const bt = BT(); const help = (m as any).P?.texts?.[1]?.text; if (help && bt.keyLegend) bt.keyLegend(help.split(' · ').filter((x: string) => !/鼠标|右键|左键/.test(x)).join(' · ').replace(/(^|[ ·/])([A-Z]|←→|↑↓|空格|Space|Backspace|回车|Enter)(?=[ /·])/g, '$1<b>$2</b>')); return new Promise<void>(res => { this.mini = m; (m as any).onDone = () => { m.destroy(); this.mini = null; this.legend(); res(); }; }); }
   advance(min: number) { this.minute = Math.min(29, this.minute + min); this.tick(); }
   async board() {
     const bt = BT(), tok = this.tok, ok = () => bt.alive(tok);
@@ -229,7 +229,7 @@ class PidGame implements Mini {
     if (!pick) return '每一块都转对了，看看还有没有没亮的灯泡。'; this.hintT = { x: pick[0], y: pick[1], lv: 1 }; this.hints++; this.cx = pick[0]; this.cy = pick[1];
     return `看看第 ${pick[1] + 1} 行第 ${pick[0] + 1} 列（闪烁的那块），它的方向不对。还想不出来就再按一次 H。`; }
   win() { const bt = BT(); this.won = true; this.flash = 1; celebrate((this as any).sc, false); const st = Math.max(1, (this.moves <= this.par + 2 ? 3 : this.moves <= this.par * 1.6 + 2 ? 2 : 1) - Math.floor(this.hints / 2)); this.stars[this.step] = st; bt.AU.sfx('win', 1); bt.AU.sfx('sparkle', .8);
-    this.tip.setText('✔ 通电了！' + '★'.repeat(st) + '☆'.repeat(3 - st) + '\n用了 ' + this.moves + ' 下（最少 ' + this.par + ' 下）' + (this.hints ? ' · 提示 ' + this.hints + ' 次' : '') + '\n\n' + (this.step < CIRC_R.length - 1 ? '按空格去下一块' : '按 J 完成'));
+    this.tip.setText('✔ 通电了！' + '★'.repeat(st) + '☆'.repeat(3 - st) + '\n用了 ' + this.moves + ' 下（最少 ' + this.par + ' 下）' + (this.hints ? ' · 提示 ' + this.hints + ' 次' : '') + '\n\n' + (this.step < CIRC_R.length - 1 ? '按空格去下一块' : '按空格完成'));
     if (this.step >= CIRC_R.length - 1) { const bt2 = BT(); if (bt2.sub) bt2.sub.set('circStep', 0); } }
   async finish() { const bt = BT(), sc = this.sc; sc.done.pid = true; sc.advance(14); const tot = this.stars.reduce((a, b) => a + (b || 0), 0); if (tot >= 9) bt.addAch('pid'); bt.coins(5 + tot * 2);
     bt.UI.toast('电路板修好了', '★ ' + tot + ' / 9 · 一共转了 ' + this.movesAll + ' 下');
@@ -259,7 +259,9 @@ class PidGame implements Mini {
     if (this.flash > 0) { g.fillStyle(0xffe7b0, this.flash * .25).fillRoundedRect(this.ox - 24, this.oy - 24, c * n + 48, c * n + 48, 18); }
     const lit = this.lit.flat().filter(Boolean).length, bulbs = this.cur.flat().filter((m, i) => [1, 2, 4, 8].filter(b => m & b).length === 1 && !(i % n === this.src[0] && Math.floor(i / n) === this.src[1])).length;
     const litB = this.cur.flat().filter((m, i) => [1, 2, 4, 8].filter(b => m & b).length === 1 && this.lit[Math.floor(i / n)][i % n] && !(i % n === this.src[0] && Math.floor(i / n) === this.src[1])).length;
-    this.info.setText('第 ' + (this.step + 1) + ' / ' + CIRC_R.length + ' 块\n通电 ' + lit + ' / ' + n * n + ' 格\n灯泡亮了 ' + litB + ' / ' + bulbs + '\n转了 ' + this.moves + ' 下（最少 ' + this.par + ' 下）' + (this.hints ? '\n用了提示 ' + this.hints + ' 次' : '')); }
+    this.info.setText('第 ' + (this.step + 1) + ' / ' + CIRC_R.length + ' 块\n通电 ' + lit + ' / ' + n * n + ' 格\n灯泡亮了 ' + litB + ' / ' + bulbs + '\n转了 ' + this.moves + ' 下（最少 ' + this.par + ' 下）' + (this.hints ? '\n用了提示 ' + this.hints + ' 次' : ''));
+    // stack the side texts so they never overlap, whatever their length (Chinese or English)
+    this.info.y = Math.max(470, this.ask.y + this.ask.height + 26); this.tip.y = this.info.y + this.info.height + 22; }
   destroy() { this.sc.input.off('pointerdown', this.pd); if (this.noMenu) this.sc.game.canvas.removeEventListener('contextmenu', this.noMenu); this.P.destroy(); }
 }
 

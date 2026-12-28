@@ -5,7 +5,7 @@
 // the night clock starts when you reach Oxford Road (saved by the prologue; 23:48 if unknown) and runs to 04:36
 function jrBase(){return G.arrive!=null?G.arrive:23*60+48}
 function jrDeadline(){return 28*60+36-jrBase()}
-const JR_NODES={1:['Oxford Road 站','末班车','hTree'],2:['北区屋顶','屋顶狂奔','hLights'],3:['Deansgate 雪坡','雪坡越野 · 冰湖','hSled'],4:['Albert Square','圣诞庆典','hWreath'],5:['维多利亚车场','列车泡泡堂','hLoco'],6:['安科茨','失散','hSnowPile'],7:['Deansgate 下水道','地下管道','hLantern'],8:['市政厅钟楼','共享心跳','hLamp'],9:['Piccadilly','在雪融化之前','hCabin']};
+const JR_NODES={1:['Oxford Road 站','错过末班车','hTree'],2:['北区屋顶','屋顶狂奔','hLights'],3:['Deansgate 雪坡','雪坡越野 · 冰湖','hSled'],4:['Albert Square','圣诞庆典','hWreath'],5:['维多利亚车场','列车泡泡堂','hLoco'],6:['安科茨','失散','hSnowPile'],7:['Deansgate 下水道','地下管道','hLantern'],8:['市政厅钟楼','共享心跳','hLamp'],9:['Piccadilly','在雪融化之前','hCabin']};
 // par: rough minutes a first playthrough takes; base: story minutes the chapter costs at grade A; cold/bat: drain
 const JR_CH={1:{par:14,base:24,cold:8,bat:6},2:{par:7,base:18,cold:18,bat:4},3:{par:7,base:16,cold:20,bat:4},4:{par:12,base:26,cold:6,bat:8},5:{par:9,base:20,cold:12,bat:6},6:{par:9,base:22,cold:14,bat:18},7:{par:16,base:24,cold:-6,bat:10},8:{par:22,base:22,cold:-4,bat:8}};
 const GRADES=['C','B','A','S'];
@@ -24,7 +24,7 @@ const DETOUR={
  snowball:{n:'在公园里打一场雪仗',p:'就五分钟',ic:'hSnowman',t:15,warm:-10,bond:6,lines:['|Whitworth 公园里的雪又平又厚，一个脚印都没有。','|一个雪球砸在你后脑勺上。','yao|白羊座从不偷袭——这是正面进攻！','|你们打到气喘吁吁，最后一起躺在雪里，看雪从路灯的光里落下来。','yao|……好了，五分钟到了。我们是不是在赶车？']},
  valorant:{n:'在网吧门口避一会儿雪',p:'顺便给手机充电',ic:'hCabin',t:14,warm:20,bat:18,coins:-4,bond:3,lines:['|一家通宵网吧的门口有暖风机。','yao|里面在放瓦的比赛回放！就看一局！','me|我们在赶车。','yao|半局。……好吧，就看这个残局。','|屏幕上，最后一个人 1v3 拆了包。整个网吧都喊了起来。','yao|看到没！下次我们也这样。','me|我负责拆包？','yao|你负责活着。']},
  bakery:{n:'凌晨开门的面包房',p:'刚出炉的 mince pie',ic:'hGinger',t:10,warm:15,coins:-5,bond:2,lines:['|街角的面包房后门开着，飘出肉桂和黄油的味道。','|师傅递出来两个刚出炉的 mince pie，烫得要用围巾垫着。','yao|这个里面……没有肉？','me|英国人管果干叫 mincemeat。','yao|这个国家的命名真的很随便。']},
- lab:{n:'绕回工程楼借暖气',p:'还能给手机充电',ic:'hGiftB',t:12,warm:25,bat:30,lines:['|你刷卡开了工程楼的侧门。走廊里的暖气还开着。','yao|这就是你的实验室？','|她看了一眼屏幕上的阶跃响应曲线。','yao|……这条曲线是你调的？挺漂亮的。','me|调了三个小时。','yao|难怪错过了末班车。']},
+ lab:{n:'绕回工程楼借暖气',p:'还能给手机充电',ic:'hGiftB',t:12,warm:25,bat:30,lines:['|你刷卡开了工程楼的侧门。走廊里的暖气还开着。','yao|这就是你的实验室？','|她看了一眼桌上那块亮着灯的电路板。','yao|……这块是你修的？挺漂亮的。','me|修了三个小时。','yao|难怪错过了末班车。']},
  stars:{n:'停下来看一眼放晴的夜空',p:'雪停了一会儿',ic:'hFlake',t:8,warm:-5,bond:5,lines:['|雪忽然停了。云裂开一道缝，露出几颗星星。','yao|那个，看到没？像一个歪掉的勾——那是白羊座。','me|你的星座？','yao|嗯。热情、勇敢、说到做到，认定了就不回头。','yao|……今晚好像全用上了。','|云又合上了。雪重新落下来。']},
  gran:{n:'帮门口扫雪的老奶奶',p:'她一个人铲不动',ic:'hSnowPile',t:12,warm:-6,coins:6,bond:3,lines:['|一位老奶奶拿着铲子站在门口，雪已经堆到了台阶。','|你们一人一把铲子，十分钟就铲出了一条路。','|她非要塞给你们一把硬币和两块姜饼。','yao|……英国奶奶和中国奶奶，其实是一样的。']},
 };

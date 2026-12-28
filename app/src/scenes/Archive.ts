@@ -44,13 +44,13 @@ export class Archive extends Phaser.Scene {
   }
   hintFn: (() => string) | null = null;
   hintNow() { return this.hintFn ? this.hintFn() : null; }
-  frame(title: string) { this.hintFn = null; if (this.c) this.c.destroy(); this.c = this.add.container(0, 0); this.c.add(this.add.text(80, 60, title, { ...F(34, '#ffe7b0'), wordWrap: { width: 1080 }, lineSpacing: 8 }).setOrigin(0, 0)); return this.c; }
+  frame(title: string) { this.hintFn = null; if (this.c) this.c.destroy(); this.c = this.add.container(0, 0); this.c.add(this.add.text(80, 56, title, { ...F(32, '#ffe7b0'), wordWrap: { width: 900, useAdvancedWrap: true }, lineSpacing: 6 }).setOrigin(0, 0)); return this.c; }
   // 1 · which of these really happened tonight?
   async recognise() {
     const bt = BT(); const have = ORDER.filter(k => (bt.G.mem || []).includes(k)); const real = Phaser.Utils.Array.Shuffle(have.slice()).slice(0, 3); while (real.length < 3) real.push(ORDER[real.length]);
     const fakes = [{ n: '赶上了末班车', k: 'fake_train' }, { n: '在图书馆通宵复习', k: 'fake_lib' }, { n: '一起坐了圣诞摩天轮', k: 'fake_wheel' }]; const fake = Phaser.Utils.Array.GetRandom(fakes); // drawn like real photos: you have to remember, not just spot the odd card
     const opts = Phaser.Utils.Array.Shuffle([...real.map(k => ({ k, real: true })), { k: 'fake', real: false }]); let sel = 0, done = false, wrong = 0;
-    const c = this.frame('第一道锁 · 下面四张照片里，有一张不属于今晚。找出它。（←→ 选择 · J 确认 · 手机直接点）');
+    const c = this.frame('第一道锁 · 下面四张照片里，有一张不属于今晚。找出它。（←→ 选择 · 空格 确认 · 也可以直接点）');
     const cards = opts.map((o, i) => { const x = 360 + i * 400, y = 520; const box = this.add.rectangle(x, y, 340, 320, 0xfbf7ee).setStrokeStyle(6, 0xffd47a, 0); c.add(box);
       if (o.real) c.add(this.add.image(x, y - 20, this.snap(o.k)).setDisplaySize(300, 225)); else c.add(this.add.image(x, y - 20, this.snap(fake.k)).setDisplaySize(300, 225));
       c.add(this.add.text(x, y + 130, o.real ? NAME[o.k] : fake.n, F(26)).setOrigin(.5)); return box; });
@@ -82,7 +82,7 @@ export class Archive extends Phaser.Scene {
   // 3 · put tonight's keepsakes in the order they happened
   async order() {
     const bt = BT(); const have = ORDER.filter(k => (bt.G.mem || []).includes(k)); const set = (have.length >= 4 ? have : ORDER).slice(0, 5); const shuffled = Phaser.Utils.Array.Shuffle(set.slice());
-    const c = this.frame('第三道锁 · 按今晚发生的先后顺序，依次选出这些纪念品（←→ 选择 · J 选中）'); let sel = 0, picked: string[] = [], wrong = 0;
+    const c = this.frame('第三道锁 · 按今晚发生的先后顺序，依次选出这些纪念品（←→ 选择 · 空格 选中）'); let sel = 0, picked: string[] = [], wrong = 0;
     const boxes = shuffled.map((k, i) => { const x = 280 + i * 340, y = 520; const b = this.add.rectangle(x, y, 300, 300, 0xfbf7ee).setStrokeStyle(8, 0xffd47a, 0); c.add(b); c.add(this.add.image(x, y - 20, this.snap(k)).setDisplaySize(260, 195)); c.add(this.add.text(x, y + 120, NAME[k], F(24)).setOrigin(.5)); const num = this.add.text(x - 120, y - 130, '', F(40, '#d8303a')); c.add(num); return { b, num, k }; });
     const paint = () => boxes.forEach((o, i) => o.b.setStrokeStyle(10, 0xd8303a, i === sel ? 1 : 0)); paint(); boxes.forEach((o, i) => this.tap(o.b, () => { sel = i; this.q = 'ok'; }));
     const right = set.slice().sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
@@ -108,7 +108,7 @@ export class Archive extends Phaser.Scene {
     for (const pr of pre) for (const k of pr) if (!ids.includes(k)) ids.push(k);
     // P0: the board must always be solvable — if the cards you collected can't form 4 true links, Dream fills in what you missed
     const avail = () => LINKS.filter(([x, y]) => ids.includes(x) && ids.includes(y)).length;
-    while (avail() < 4) { const half = LINKS.find(([x, y]) => ids.includes(x) !== ids.includes(y)); const pair = half || LINKS.find(([x, y]) => !ids.includes(x) && !ids.includes(y)); if (!pair) break; for (const k of [pair[0], pair[1]]) if (!ids.includes(k)) { ids.push(k); added.push(k); } } const c = this.frame('证据板 · 选两张互相能解释的卡片连起来（方向键移动 · J 选中）· 连出 4 条线索链就能推出真相 · 手机直接点两张卡');
+    while (avail() < 4) { const half = LINKS.find(([x, y]) => ids.includes(x) !== ids.includes(y)); const pair = half || LINKS.find(([x, y]) => !ids.includes(x) && !ids.includes(y)); if (!pair) break; for (const k of [pair[0], pair[1]]) if (!ids.includes(k)) { ids.push(k); added.push(k); } } const c = this.frame('证据板 · 选两张互相能解释的卡片连起来（方向键移动 · 空格 选中）· 连出 4 条线索链就能推出真相 · 手机直接点两张卡');
     c.add(this.add.rectangle(W / 2, 580, 1800, 860, 0xb88a5a).setStrokeStyle(10, 0x6a4a2a)); const g = this.add.graphics(); c.add(g);
     const pos: Record<string, { x: number; y: number }> = {}; ids.forEach((k, i) => { pos[k] = { x: 260 + (i % 5) * 350, y: 300 + Math.floor(i / 5) * 270 }; });
     const cards = ids.map(k => { const p = pos[k]; const b = this.add.rectangle(p.x, p.y, 300, 200, ['guard', 'gran', 'busk'].includes(k) ? 0xe8f0ff : 0xfff6dc).setStrokeStyle(6, 0xffd47a, 0).setAngle(Phaser.Math.Between(-3, 3)); c.add(b); c.add(this.add.circle(p.x, p.y - 92, 10, 0xd8303a)); c.add(this.add.text(p.x, p.y - 50, EV[k].n, F(28, '#3a2a1a')).setOrigin(.5)); c.add(this.add.text(p.x, p.y + 20, EV[k].d, F(22, '#6a4a2a')).setOrigin(.5)); if (added.includes(k)) c.add(this.add.text(p.x + 100, p.y + 78, 'Dream 补充', F(18, '#c0503a')).setOrigin(.5)); return { b, k }; });
@@ -126,7 +126,7 @@ export class Archive extends Phaser.Scene {
     if (!bt.alive(tok)) return; if (bt.G.run) bt.G.run.deduce = Math.max(0, 3 - Math.floor(wrong / 2));
     // rebuild the night: order the three events
     const ev = ['九月刚到曼城的第一个凌晨，Dream 一个人对钟楼许愿', '钟停了一下，她的怀表也跟着停了', '今晚烟花下，她又许了同一个愿，钟彻底停了'];
-    const c2 = this.frame('重建事件 · 按发生顺序选出这三件事（←→ · J）'); const sh = Phaser.Utils.Array.Shuffle([0, 1, 2]); let s2 = 0, got: number[] = [];
+    const c2 = this.frame('重建事件 · 按发生顺序选出这三件事（←→ 选择 · 空格 选中）'); const sh = Phaser.Utils.Array.Shuffle([0, 1, 2]); let s2 = 0, got: number[] = [];
     const bx = sh.map((e, i) => { const b = this.add.rectangle(400 + i * 560, 540, 500, 220, 0xfff6dc).setStrokeStyle(8, 0xffd47a, 0); c2.add(b); c2.add(this.add.text(400 + i * 560, 540, ev[e], { ...F(30), wordWrap: { width: 440 } }).setOrigin(.5)); return b; });
     this.hintFn = () => '顺序是：' + ev.join(' → ');
     const p2 = () => bx.forEach((b, i) => b.setStrokeStyle(8, got.includes(sh[i]) ? 0x5aca7a : 0xffd47a, i === s2 || got.includes(sh[i]) ? 1 : 0)); p2(); bx.forEach((b, i) => this.tap(b, () => { s2 = i; this.q = 'ok'; }));
