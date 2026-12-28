@@ -59,8 +59,8 @@ export class Arcade extends Phaser.Scene {
     const bt = BT(); this.tok = bt.tok ? bt.tok() : 0; makeTownTextures(this); this.mini = null; this.texts = []; this.best = bt.G.arcade || {};
     this.add.rectangle(0, 0, W, H, 0x1a1236).setOrigin(0); this.g = this.add.graphics();
     this.keys = this.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,J,K,L,E,Q,V,SPACE,ENTER,ESC,BACKSPACE,H,Z,R,ONE,TWO,THREE,FOUR,FIVE,SIX,SEVEN,EIGHT,NINE', false);
-    this.texts.push(this.add.text(W / 2, 60, '圣诞游戏厅', F(64, '#ffe7b0')).setOrigin(.5, 0));
-    HUB.forEach((gm, i) => { const x = 330 + (i % 4) * 420, y = 300 + Math.floor(i / 4) * 360; this.texts.push(this.add.text(x, y + 60, gm.n, F(40)).setOrigin(.5)); this.texts.push(this.add.text(x, y + 150, '', F(22, '#c8d4f0', { align: 'center', wordWrap: { width: 340 } })).setOrigin(.5, 0)); });
+    this.texts.push(this.add.text(140, 60, '圣诞游戏厅', F(64, '#ffe7b0')).setOrigin(0, 0));
+    HUB.forEach((gm, i) => { const x = 330 + (i % 4) * 420, y = 300 + Math.floor(i / 4) * 360; { const nm = this.add.text(x, y + 66, gm.n, F(38)).setOrigin(.5); for (let fs = 38; nm.width > 350 && fs > 22; fs -= 2) nm.setFontSize(fs); this.texts.push(nm); } this.texts.push(this.add.text(x, y + 102, '', F(21, '#c8d4f0', { align: 'center', wordWrap: { width: 340, useAdvancedWrap: true } })).setOrigin(.5, 0)); });
     this.hint = this.add.text(W / 2, 1010, '←→↑↓ 选游戏 · 空格 开始 · Esc ' + (this.from ? '回到市集' : '回标题'), F(26, '#9fb0d8')).setOrigin(.5); this.texts.push(this.hint);
     if (this.from === 'Festival') { const n = (bt.G.arcadeP || []).filter((k: string) => !MAINLINE.includes(k)).length; this.texts.push(this.add.text(W / 2, 150, n >= 3 ? '已经玩过 3 种，奖券拿到啦——想玩就继续玩' : `玩满 3 种不同的游戏，可以换一串奖券（纪念品 + 本章挑战分）· 已玩 ${n} / 3 · 不玩也能继续主线`, F(24, '#ffd47a')).setOrigin(.5)); }
     bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选游戏 · <b>空格</b> 开始 · <b>Esc</b> 离开');
@@ -101,7 +101,7 @@ export class Arcade extends Phaser.Scene {
     const g = this.g, t = this.time.now / 1000; g.clear();
     for (let i = 0; i < 30; i++) g.fillStyle([0xffd23a, 0xff8ad8, 0x8affc0, 0x9fd8ff][i % 4], .5 + .5 * Math.sin(t * 3 + i)).fillCircle(60 + i * 62, 180 + Math.sin(i) * 10, 7);
     HUB.forEach((gm, i) => { const x = 330 + (i % 4) * 420, y = 300 + Math.floor(i / 4) * 360, on = i === this.sel; g.fillStyle(on ? 0x2e2660 : 0x221a46, 1).fillRoundedRect(x - 190, y - 40, 380, 300, 24); g.lineStyle(on ? 6 : 3, gm.col, on ? 1 : .5).strokeRoundedRect(x - 190, y - 40, 380, 300, 24);
-      const tx = this.texts[1 + i * 2 + 1]; tx.setText(gm.d + (this.best[gm.k] ? '\n最高分 ' + this.best[gm.k] : '')); icon(g, i, x, y + 6, .9); });
+      const tx = this.texts[1 + i * 2 + 1], want = gm.d + (this.best[gm.k] ? '\n最高分 ' + this.best[gm.k] : ''); if ((tx as any)._w !== want) { (tx as any)._w = want; tx.setFontSize(21).setText(want); for (let fs = 21; tx.height > 148 && fs > 14; fs--) tx.setFontSize(fs); } icon(g, i, x, y + 6, .9); });
   }
 }
 
