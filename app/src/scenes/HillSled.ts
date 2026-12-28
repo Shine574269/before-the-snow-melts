@@ -71,7 +71,7 @@ export class HillSled extends Phaser.Scene {
     const R = k.RIGHT.isDown || k.D.isDown || k.UP.isDown || k.W.isDown || bt.held('right'), L = k.LEFT.isDown || k.A.isDown || k.DOWN.isDown || k.S.isDown || bt.held('left');
     if (s.ground) {
       const a = this.slope(s.x), fr = S.ice ? .02 : .06;
-      let acc = -G * Math.sin(a) * .8 + (R ? 900 + Math.max(0, -Math.sin(a)) * 1300 : 0) - (L ? 1100 * Math.sign(s.speed || 1) : 0) - s.speed * fr * 6; // pushing always beats the steepest climb
+      let acc = G * Math.sin(a) * .8 + /* slope angle is in screen space (y grows downwards), so a > 0 is downhill and gravity speeds you up there */ (R ? 900 + Math.max(0, -Math.sin(a)) * 1300 : 0) - (L ? 1100 * Math.sign(s.speed || 1) : 0) - s.speed * fr * 6; // pushing always beats the steepest climb
       if (L && Math.abs(s.speed) < 40) { s.speed *= .9; acc = 0; }
       s.speed = Phaser.Math.Clamp(s.speed + acc * dt, -500, 1500); const px = s.x; s.x += Math.cos(a) * s.speed * dt; const ny = this.h(s.x);
       { const lip = this.ramps.find(r => px < r && s.x >= r); if (lip !== undefined && s.speed > 200) { const B = this.big.has(lip); s.ground = false; s.vx = Math.cos(a) * s.speed; s.vy = Math.min(Math.sin(a) * s.speed, B ? -(1050 + Math.min(900, s.speed) * .5) : -(380 + s.speed * .45)); if (B) { bt.AU.sfx('horn', .4); this.pop('大跳台！试试空翻两圈', '#ffe27a'); } s.av = 0; s.spin = 0; s.y = ny - 4; bt.AU.sfx('whoosh', 1); if (!this.tips.has('ramp')) { this.tips.add('ramp'); this.showTip('飞起来了！按住 → 或 ← 转一圈，落地前松手摆平'); } return; } }
