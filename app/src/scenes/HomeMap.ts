@@ -10,15 +10,15 @@ const W = 1920, H = 1080, K0 = W / 360, CY = 590, TOPLAT = 84, BOTLAT = -58, TW 
 const F = (s: number, c = '#ffffff', x: any = {}) => ({ fontFamily: '"Kuaile","Fredoka",sans-serif', fontSize: s + 'px', color: c, stroke: '#0a1430', strokeThickness: 5, ...x });
 type Pin = { id: string; name: string; city: string; lat: number; lon: number; msg: string; wish?: string; tree?: number };
 
-export function makeLand(scene: Phaser.Scene) {
-  if (scene.textures.exists('worldLand')) return; // land outlines (Natural Earth 1:50m via world-atlas) drawn once into a big texture
+export function makeLand(scene: Phaser.Scene, key = 'worldLand', pal = { sea: '#12284e', grid: 'rgba(160,190,240,.12)', land: '#35558c', line: '#7fa4e0' }) {
+  if (scene.textures.exists(key)) return; // land outlines (Natural Earth 1:50m via world-atlas) drawn once into a big texture
     const c = document.createElement('canvas'); c.width = TW; c.height = Math.round((TOPLAT - BOTLAT) * TPD); const x = c.getContext('2d')!;
-    x.fillStyle = '#12284e'; x.fillRect(0, 0, c.width, c.height);
-    x.strokeStyle = 'rgba(160,190,240,.12)'; x.lineWidth = 2; for (let lo = -180; lo <= 180; lo += 30) { x.beginPath(); x.moveTo((lo + 180) * TPD, 0); x.lineTo((lo + 180) * TPD, c.height); x.stroke(); } for (let la = -60; la <= 80; la += 20) { x.beginPath(); x.moveTo(0, (TOPLAT - la) * TPD); x.lineTo(c.width, (TOPLAT - la) * TPD); x.stroke(); }
-    x.fillStyle = '#35558c'; x.strokeStyle = '#7fa4e0'; x.lineWidth = 1.6; x.lineJoin = 'round';
+    x.fillStyle = pal.sea; x.fillRect(0, 0, c.width, c.height);
+    x.strokeStyle = pal.grid; x.lineWidth = 2; for (let lo = -180; lo <= 180; lo += 30) { x.beginPath(); x.moveTo((lo + 180) * TPD, 0); x.lineTo((lo + 180) * TPD, c.height); x.stroke(); } for (let la = -60; la <= 80; la += 20) { x.beginPath(); x.moveTo(0, (TOPLAT - la) * TPD); x.lineTo(c.width, (TOPLAT - la) * TPD); x.stroke(); }
+    x.fillStyle = pal.land; x.strokeStyle = pal.line; x.lineWidth = 1.6; x.lineJoin = 'round';
     for (const r of LAND as number[][]) { const lo: number[] = []; let acc = 0; for (let i = 0; i < r.length; i += 2) { let l = r[i] / 5 + acc; if (i) { const d = l - lo[lo.length - 1]; if (d > 180) { acc -= 360; l -= 360; } else if (d < -180) { acc += 360; l += 360; } } lo.push(l); } const mn = Math.min(...lo), mx = Math.max(...lo); const offs = [0]; if (mx > 180) offs.push(-360); if (mn < -180) offs.push(360);
     for (const off of offs) { x.beginPath(); for (let i = 0; i < r.length; i += 2) { const px = (lo[i / 2] + off + 180) * TPD, py = (TOPLAT - r[i + 1] / 5) * TPD; if (i) x.lineTo(px, py); else x.moveTo(px, py); } x.closePath(); x.fill(); x.stroke(); } }
-    scene.textures.addCanvas('worldLand', c);
+    scene.textures.addCanvas(key, c);
   }
 
 export class HomeMap extends Phaser.Scene {

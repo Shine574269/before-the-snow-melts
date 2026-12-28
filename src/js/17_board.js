@@ -49,15 +49,15 @@ function showBoard(){$('#lbPanel').hidden=false;renderBoard();renderRewards(null
 // ---- 想家地图 & 许愿树: everyone's home pin, a memory of home, a Christmas wish and the tree they drew ----
 const HOMES={list:[],mode:'local'};
 function homesLocal(){try{return JSON.parse(localStorage.getItem('btsm-homes')||'[]')}catch(e){return[]}}
-function homeClean(r){return{id:String(r.id||''),name:String(r.name||'').slice(0,20),city:String(r.city||'').slice(0,30),lat:+r.lat||0,lon:+r.lon||0,msg:String(r.msg||'').slice(0,120),wish:String(r.wish||'').slice(0,120),tree:(+r.tree|0)%3,at:+r.at||0,major:String(r.major||'').slice(0,40)}}
+function homeClean(r){return{id:String(r.id||''),name:String(r.name||'').slice(0,20),city:String(r.city||'').slice(0,30),lat:+r.lat||0,lon:+r.lon||0,msg:String(r.msg||'').slice(0,120),wish:String(r.wish||'').slice(0,120),tree:(+r.tree|0)%3,at:+r.at||0,major:String(r.major||'').slice(0,40),school:String(r.school||'').slice(0,60)}}
 async function homesLoad(){
  if(!window.__DEV&&(!window.claude||!window.claude.use)&&SHEET_URL){try{const r=await fetch(SHEET_URL+'?a=homes',{redirect:'follow'});const j=await r.json();if(j&&j.ok&&Array.isArray(j.homes)){HOMES.mode='sheet';HOMES.list=j.homes.map(homeClean);return HOMES.list}}catch(e){}}
  if(window.claude&&window.claude.use){try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(db&&user){HOMES.db=db;HOMES.uid=await user.id();const s=await db.collection('homes').limit(300).get();HOMES.mode='db';HOMES.list=s.docs.map(d=>homeClean(Object.assign({},d.data(),{id:d.id})));return HOMES.list}}catch(e){}}
  HOMES.mode='local';HOMES.list=homesLocal().map(homeClean);return HOMES.list}
 function homeMine(){const id=HOMES.mode==='db'?HOMES.uid:sheetUid();return HOMES.list.find(r=>r.id===id)||homesLocal().map(homeClean).find(r=>r.id==='me')||null}
-async function homeSave(part){const mine=homeMine()||{};const rec=homeClean(Object.assign({},mine,part,{at:Date.now(),major:String(G.major||'Robotics').trim().slice(0,40)}));
+async function homeSave(part){const mine=homeMine()||{};const rec=homeClean(Object.assign({},mine,part,{at:Date.now(),major:String(G.major||'Robotics').trim().slice(0,40),school:String(G.school||'').trim().slice(0,60)||'曼彻斯特大学 University of Manchester'}));
  const loc=homesLocal().filter(r=>r.id!=='me');loc.push(Object.assign({},rec,{id:'me'}));try{localStorage.setItem('btsm-homes',JSON.stringify(loc))}catch(e){}
- if(HOMES.mode==='sheet'){rec.id=sheetUid();try{const q=new URLSearchParams({a:'home',id:rec.id,name:rec.name,city:rec.city,lat:rec.lat.toFixed(2),lon:rec.lon.toFixed(2),msg:rec.msg,wish:rec.wish,tree:String(rec.tree),major:rec.major});const r=await fetch(SHEET_URL+'?'+q.toString(),{redirect:'follow'});const j=await r.json();if(j&&j.ok&&Array.isArray(j.homes))HOMES.list=j.homes.map(homeClean);return'ok'}catch(e){return'local'}}
+ if(HOMES.mode==='sheet'){rec.id=sheetUid();try{const q=new URLSearchParams({a:'home',id:rec.id,name:rec.name,city:rec.city,lat:rec.lat.toFixed(2),lon:rec.lon.toFixed(2),msg:rec.msg,wish:rec.wish,tree:String(rec.tree),major:rec.major,school:rec.school});const r=await fetch(SHEET_URL+'?'+q.toString(),{redirect:'follow'});const j=await r.json();if(j&&j.ok&&Array.isArray(j.homes))HOMES.list=j.homes.map(homeClean);return'ok'}catch(e){return'local'}}
  if(HOMES.mode==='db'){rec.id=HOMES.uid;try{const{id,...d}=rec;await HOMES.db.doc('homes/'+HOMES.uid).set(d);HOMES.list=HOMES.list.filter(r=>r.id!==rec.id).concat([rec]);return'ok'}catch(e){return'denied'}}
  rec.id='me';HOMES.list=HOMES.list.filter(r=>r.id!=='me').concat([rec]);return'local'}
 // ---- what each place on the board wins (real gifts from Dream — edit here) ----

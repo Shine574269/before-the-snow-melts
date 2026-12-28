@@ -38,7 +38,7 @@ export class MajorTree extends Phaser.Scene {
   async prep() {
     const bt = BT(); if (!bt.homes) return; const tm = new Promise(r => setTimeout(r, 4000));
     const job = (async () => { try { await bt.homes.load(); } catch (e) { } const m = bt.homes.mine && bt.homes.mine(); const want = String(bt.G.major || 'Robotics').trim();
-      if (bt.homes.mode() !== 'local' && (!m || m.major !== want)) { try { await bt.homes.save({}); } catch (e) { } } })();
+      if (bt.homes.mode() !== 'local' && (!m || m.major !== want || m.school !== (String(bt.G.school || '').trim() || '曼彻斯特大学 University of Manchester'))) { try { await bt.homes.save({}); } catch (e) { } } })();
     await Promise.race([job, tm]);
   }
   build() {
@@ -66,10 +66,12 @@ export class MajorTree extends Phaser.Scene {
   bez(b: Branch, u: number) { const cx = (b.x0 + b.x1) / 2, cy = Math.min(b.y0, b.y1) - 60; const a = 1 - u; return { x: a * a * b.x0 + 2 * a * u * cx + u * u * b.x1, y: a * a * b.y0 + 2 * a * u * cy + u * u * b.y1 }; }
   async talk() {
     const bt = BT(), solo = this.lamps.length <= 2;
-    await bt.say(solo ? ['yao|现在树上只有我们俩的灯。', 'yao|等更多人走到这里，它会越长越大、越来越亮。', 'yao|学什么的都有——每一个都是闪闪发光的。'] : ['yao|你看，每一盏灯都是一个走到这里的人。', 'yao|这么多不同领域的人，平时可能一辈子都碰不到一起。', 'yao|希望有一天，大家能互相认识，一起学习，一起进步。', 'yao|每一盏都在自己发光。你也是。']);
+    await this.lines(solo ? ['yao|现在树上只有我们俩的灯。', 'yao|等更多人走到这里，它会越长越大、越来越亮。', 'yao|学什么的都有——每一个都是闪闪发光的。'] : ['yao|你看，每一盏灯都是一个走到这里的人。', 'yao|这么多不同领域的人，平时可能一辈子都碰不到一起。', 'yao|希望有一天，大家能互相认识，一起学习，一起进步。', 'yao|每一盏都在自己发光。你也是。']);
     this.ready = true; this.add.text(W / 2, H - 46, '空格 / 点击 继续', F(24, '#c8d4f0', { strokeThickness: 0 })).setOrigin(.5);
     this.input.once('pointerdown', () => this.finish());
   }
+  // Dream speaks in the small bubble at the bottom, one line at a time, so nothing on the map is covered
+  async lines(L: string[]) { const bt = BT(); for (const l of L) { if (!this.sys || !this.sys.isActive()) return; const t = l.replace(/^yao\|/, ''); bt.bark(t, 'yao', Math.max(2.6, t.length * .16)); await new Promise(r => this.time.delayedCall(Math.max(2600, t.length * 160), r)); } }
   update(_t: number, dms: number) {
     if (!this.t0) this.t0 = performance.now(); this.t = (performance.now() - this.t0) / 1000; void dms; const g = this.g, T = this.t; g.clear();
     const grow = Math.min(1, T / 1.2);

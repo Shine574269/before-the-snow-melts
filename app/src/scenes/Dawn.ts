@@ -87,6 +87,9 @@ export class Dawn extends Phaser.Scene {
     // 专业之树: everyone's field on one tree
     await bt.say(['yao|对了，白板背面还有一棵树。', '|上面挂满了小灯，每盏灯旁边写着一个专业。']); if (!ok()) return;
     await this.overlay('MajorTree'); if (!ok()) return;
+    // 拼搏地图: everyone's school as a lantern on one world map
+    await bt.say(['yao|还有一张地图。这次不是家乡，是我们现在在拼的地方。']); if (!ok()) return;
+    await this.overlay('SchoolMap'); if (!ok()) return;
     await bt.say(['yao|说起来……一年的硕士真的很短。九月才来，转眼一个学期就没了，明年这个时候，大家就散在世界各地了。', 'me|嗯。', 'yao|可是人生很长啊。', 'yao|一年很短，但我希望——我们能做一辈子的朋友。', 'me|……一辈子很长。', 'yao|所以才要从今晚开始算。']); if (!ok()) return;
     await bt.say(['yao|那——就到这里吧。', 'yao|梦结束了，也不代表发生过的事情就不存在了。', 'yao|……对了，这个给你。差点忘了。']); if (!ok()) return;
     await this.overlay('Invite'); if (!ok()) return;

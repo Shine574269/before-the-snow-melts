@@ -203,7 +203,7 @@ def source_files():
         fs += [os.path.join(d, x) for x in sorted(names) if x.endswith('.js')]
     for d, _, names in os.walk(os.path.join(ROOT, 'app', 'src')):
         for x in sorted(names):
-            if x.endswith('.ts') and x not in ('kfonts.ts', 'kassets.ts', 'env.d.ts', 'cities.ts'):
+            if x.endswith('.ts') and x not in ('kfonts.ts', 'kassets.ts', 'env.d.ts', 'cities.ts', 'schools.ts'):
                 fs.append(os.path.join(d, x))
     return fs
 
@@ -255,7 +255,7 @@ def main():
         miss = set()
         for d, _, names in os.walk(dst):
             for x in names:
-                if x.endswith('.ts') and x not in ('kfonts.ts', 'kassets.ts', 'cities.ts'):
+                if x.endswith('.ts') and x not in ('kfonts.ts', 'kassets.ts', 'cities.ts', 'schools.ts'):
                     p = os.path.join(d, x)
                     t = transform(open(p, encoding='utf-8').read(), D, miss)
                     open(p, 'w', encoding='utf-8').write(t)
