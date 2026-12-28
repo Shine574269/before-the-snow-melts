@@ -20,7 +20,7 @@ function updPlayer(p,dt,S){
  const L=ctl&&held('left'),R=ctl&&held('right'),dir=(R?1:0)-(L?1:0);
  if(dir)p.face=dir;
  p.coy-=dt;p.buf-=dt;p.dashCd-=dt;p.inv-=dt;p.shootCd-=dt;
- if(ctl&&(hit('jump')||hit('up')))p.buf=.13;
+ if(ctl&&hit('jump'))p.buf=.13;
  if(p.dashT>0){p.dashT-=dt;p.vx=p.face*DASH;p.vy=0;if(Math.random()<.9)fx(p.x+4,p.y+rand(2,12),{c:'#a9d2ff',life:.25,vx:-p.face*20})}
  else{const tgt=dir*RUN*(S.rage>0?1.35:1),k=p.onGround?16:8;p.vx+=(tgt-p.vx)*Math.min(1,dt*k);
   const jh=ctl&&(held('jump')||held('up'));p.vy+=GRAV*dt*(!jh&&p.vy<0?2.3:1);p.vy=Math.min(p.vy,MAXF)}

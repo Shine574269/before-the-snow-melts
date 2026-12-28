@@ -14,7 +14,7 @@ const PW: Record<Pw, { n: string; d: string; t: number; c: number }> = {
   magnet: { n: '雪花磁铁', d: '三条道上的金色雪花都会飞过来', t: 9, c: 0xff5a6a }, boots: { n: '弹簧靴', d: '跳得特别高，冰墙也能跳过去', t: 9, c: 0x6ad86a },
   x2: { n: '双倍雪花', d: '每片雪花算两片', t: 12, c: 0xffd23a }, fly: { n: 'Dream 的暖风', d: '手心的火把你们托起来，飞一小段', t: 5, c: 0xff9a3a }, shield: { n: '暖宝宝护盾', d: '下一次撞到东西不算数', t: 0, c: 0x6ac8ff } };
 const SECTIONS = 5, SECLEN = 420;
-const TIPS: Record<string, string> = { chimney: '烟囱！按 ↑ 跳过去，或者 ←→ 换到旁边的道。', sign: '低垂的招牌：跳不过去，按 ↓ 滑铲从下面钻过去。', wall: '冰墙挡住了整条道！换道，或者按 E 让 Dream 烧开它。', gap: '屋顶断开了——三条道都是空的，只能跳！' };
+const TIPS: Record<string, string> = { chimney: '烟囱！按空格跳过去，或者 ←→ 换到旁边的道。', sign: '低垂的招牌：跳不过去，按 ↓ 滑铲从下面钻过去。', wall: '冰墙挡住了整条道！换道，或者按 E 让 Dream 烧开它。', gap: '屋顶断开了——三条道都是空的，只能跳！' };
 
 export class Rooftop extends Phaser.Scene {
   constructor() { super('Rooftop'); }
@@ -50,7 +50,7 @@ export class Rooftop extends Phaser.Scene {
     await ruleCard('roof3', ['自动往前跑，屋顶上有三条道。按 ← → 换道。', '烟囱：按 ↑（或空格）跳过去。空中再按一次，Dream 会托你一下（二段跳）。', '低垂的招牌：跳不过去，按 ↓（或 K）滑铲钻过去。', '冰墙挡住整条道：换道，或者按 E 让 Dream 一把火烧开（要等一会儿才能再用）。屋顶断开的地方只能跳。', '路上的金色雪花可以收集。还会有道具：雪花磁铁、弹簧靴、双倍雪花、Dream 的暖风（飞一小段）、暖宝宝护盾。碰到就能用。', '撞到东西会踉跄一下，暴风雪就追近一步；短时间里撞两次就会被追上，从这一段开头重来。一共 4 段，越跑越快。']); if (!bt.alive(tok)) return;
     this.legend(); this.startSection(0);
   }
-  legend() { const bt = BT(); bt.keyLegend && bt.keyLegend('<b>←→</b> 换道 · <b>↑</b>/<b>空格</b> 跳（空中再按 = 二段跳）· <b>↓</b>/<b>K</b> 滑铲 · <b>E</b> Dream 烧冰墙'); }
+  legend() { const bt = BT(); bt.keyLegend && bt.keyLegend('<b>←→</b> 换道 · <b>空格</b> 跳（空中再按 = 二段跳）· <b>↓</b> 滑铲 · <b>E</b> Dream 烧冰墙'); }
   // each section is a fixed, always-passable run of rows; the first one introduces one obstacle at a time
   startSection(s: number) {
     const bt = BT(); this.sec = s; if (bt.sub) bt.sub.set('roofSec', s); this.obs = []; this.dist = 0; this.lane = 0; this.lx = 0; this.h = 0; this.vy = 0; this.slide = 0; this.chase = 0; this.stumbleT = 0; this.inv = 1.5;
@@ -83,7 +83,7 @@ export class Rooftop extends Phaser.Scene {
   update(_t: number, dms: number) { const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .05); this.tm += dt; if (!bt.paused() && !this.busy && !bt.UI.active()) this.step(dt); this.draw(); }
   step(dt: number) {
     const bt = BT(), k = this.keys, JD = Phaser.Input.Keyboard.JustDown;
-    const left = JD(k.LEFT) || JD(k.A) || this.edge('left'), right = JD(k.RIGHT) || JD(k.D) || this.edge('right'), jump = JD(k.UP) || JD(k.W) || JD(k.SPACE) || this.edge('jump') || this.edge('up'), down = JD(k.DOWN) || JD(k.S) || JD(k.K) || this.edge('dash') || this.edge('down'), fire = JD(k.E) || this.edge('act');
+    const left = JD(k.LEFT) || JD(k.A) || this.edge('left'), right = JD(k.RIGHT) || JD(k.D) || this.edge('right'), jump = JD(k.SPACE) || this.edge('jump'), down = JD(k.DOWN) || JD(k.S) || this.edge('down'), fire = JD(k.E) || this.edge('act');
     if (left) this.lane = Math.max(-1, this.lane - 1); if (right) this.lane = Math.min(1, this.lane + 1);
     this.lx += Phaser.Math.Clamp(this.lane - this.lx, -dt * 9, dt * 9);
     if (jump && !(this.pw.fly > 0)) { if (this.h <= 0.001) { this.vy = this.pw.boots > 0 ? 13.5 : 9.2; this.jumps = 1; this.slide = 0; bt.AU.sfx('jump', .5); } else if (this.jumps === 1) { this.vy = 8; this.jumps = 2; bt.AU.sfx('jump', .7); bt.AU.sfx('whoosh', .4); } }
@@ -138,7 +138,7 @@ export class Rooftop extends Phaser.Scene {
         if (d < .2) { if (bt.AU.ok && bt.AU.ok()) bt.INS.box(bt.AU.c.currentTime + .01, bt.mf(notes[ok]), .2); ok++; flash = 1; judge = d < .08 ? '完美' : '好'; jt = .5; period = Math.max(.85, period * .97); t = 0; cd = .18;
           if (ok >= need) { finish(); } }
         else { miss++; cd = .25; bt.AU.sfx('miss', .5); judge = ['慢一点……一下一下来。', '诶，拧过头了。', '没事，再来。'][miss % 3]; jt = .9; } };
-      const kd = (e: KeyboardEvent) => { if (['Space', 'KeyE', 'KeyJ', 'Enter', 'ArrowDown', 'ArrowUp'].includes(e.code) && !e.repeat) { e.preventDefault && e.preventDefault(); tap(); } };
+      const kd = (e: KeyboardEvent) => { if (['KeyJ'].includes(e.code) && !e.repeat) { e.preventDefault && e.preventDefault(); tap(); } };
       const pd = () => tap();
       const up = (_: number, dms: number) => { const dt = Math.min(.05, dms / 1000); t += dt; cd -= dt; flash = Math.max(0, flash - dt * 3); jt -= dt; const ph = (t % period) / period;
         g.clear(); g.fillStyle(0xffc86a, .12 + flash * .3).fillCircle(cx, cy, 260);
@@ -148,7 +148,7 @@ export class Rooftop extends Phaser.Scene {
         // the closing ring and the target
         const r = 60 + (1 - ph) * 240; g.lineStyle(28, 0xfff3c4, .16).strokeCircle(cx, cy, 70); g.lineStyle(10, 0xffd47a, .3 + .7 * ph).strokeCircle(cx, cy, r); g.lineStyle(6, ph > .8 ? 0x9affb0 : 0xfff3c4, .9).strokeCircle(cx, cy, 60);
         for (let i = 0; i < need; i++) g.fillStyle(i < ok ? 0xffd47a : 0x3a2a30, 1).fillCircle(cx - (need - 1) * 18 + i * 36, 260, 12);
-        info.setText((jt > 0 ? judge + '\n' : '\n') + '对上 ' + ok + ' / ' + need + ' 个音 · 光圈收到中间那一圈时按 E / 空格 / J（或点一下）'); };
+        info.setText((jt > 0 ? judge + '\n' : '\n') + '对上 ' + ok + ' / ' + need + ' 个音 · 光圈收到中间那一圈时按 J（或点一下）'); };
       const finish = () => { this.input.keyboard!.off('keydown', kd); this.input.off('pointerdown', pd); this.events.off('update', up); bt.AU.sfx('perfect', .6); this.time.delayedCall(700, () => { c.destroy(); bt.AU.cur = ''; if (prevMus) bt.AU.play(prevMus, 1); if (miss === 0) bt.addAch && bt.addAch('musicbox0'); res(); }); };
       this.input.keyboard!.on('keydown', kd); this.input.on('pointerdown', pd); this.events.on('update', up);
     });
@@ -156,7 +156,7 @@ export class Rooftop extends Phaser.Scene {
   async atticScene() {
     const bt = BT(), tok = this.tok; this.attic = true; bt.AU.sfx('creak');
     await bt.say(['|一扇半开的天窗。你们钻进了一间堆满旧物的阁楼，暴风雪被关在了外面。', 'yao|……先喘口气。', '|角落里有个落满灰的八音盒，发条断了一半。', 'yao|我来上发条，你帮我按着节拍——它的齿轮卡住了。']); if (!bt.alive(tok)) return;
-    await bt.say(['|她拧着发条，你扶着八音盒，一下、一下。', '|（光圈收到八音盒正中的那一刻，按 E / 空格 / J，或者点一下。对上一下，就响一个音。）']); if (!bt.alive(tok)) return;
+    await bt.say(['|她拧着发条，你扶着八音盒，一下、一下。', '|（光圈收到八音盒正中的那一刻，按 J，或者点一下。对上一下，就响一个音。）']); if (!bt.alive(tok)) return;
     await this.musicBox(); if (!bt.alive(tok)) return;
     await bt.say(['yao|……响了。是《平安夜》。', 'yao|今天是冬至吧。在我们那儿要吃饺子——「冬至不端饺子碗，冻掉耳朵没人管」。', 'yao|九月来了以后就没回过家。', '|阁楼角落有一本旧书，书签夹在一页插图上：两座摆钟挂在同一根木梁上。', 'yao|惠更斯，1665 年。挂在同一根梁上的两座钟，过一夜会自己对上节拍。耦合振子。', 'me|那一座钟自己走呢？', 'yao|有一点扰动就会越走越偏……最后停下来。', '|她把一只红手套塞给你。「借你的。到站再还。」']); if (!bt.alive(tok)) return;
     await bt.say(['|窗外的风声越来越近。', 'yao|它快追上来了。走之前……只来得及再做一件事。']); if (!bt.alive(tok)) return;

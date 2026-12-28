@@ -38,7 +38,7 @@ function Ch3(){
    S.d+=S.v*dt;S.duck=S.ctrl&&held('down')&&S.g;
    if(S.d>=CLIFF-2&&S.d<LAND&&!S.fly){S.fly={t:0,y0:S.y};S.g=false;AU.sfx('jump2');bark('抓——紧——了——！');return}
    const h=gy(S.d);
-   if(S.g){if(isNaN(h)){if(S.d>=CLIFF-2&&S.d<CLIFF+40){S.fly={t:0,y0:S.y};S.g=false;AU.sfx('jump2');bark('抓——紧——了——！');return}S.g=false;S.vy=20}else{S.y=h;if(S.ctrl&&(hit('jump')||hit('up'))){S.vy=-290;S.g=false;AU.sfx('jump');burst(SX,S.y-cam.y,6,'#fff',40,{g:0})}}}
+   if(S.g){if(isNaN(h)){if(S.d>=CLIFF-2&&S.d<CLIFF+40){S.fly={t:0,y0:S.y};S.g=false;AU.sfx('jump2');bark('抓——紧——了——！');return}S.g=false;S.vy=20}else{S.y=h;if(S.ctrl&&hit('jump')){S.vy=-290;S.g=false;AU.sfx('jump');burst(SX,S.y-cam.y,6,'#fff',40,{g:0})}}}
    else{S.vy+=820*dt;S.y+=S.vy*dt;if(!isNaN(h)&&S.y>=h&&S.vy>0){S.y=h;S.g=true;S.vy=0;AU.sfx('land');burst(SX,S.y-cam.y,6,'#fff',40,{g:0})}if(S.y>cam.y+H+40)crash()}
    for(const c of [0,1500,3000,4500,6000])if(S.d>c)S.cp=c;
    // obstacles
@@ -81,9 +81,9 @@ function Ch3(){
  // ---- cooking together: the sour-sweet-bitter-spicy soup ----
  const KI={on:false,step:0,t:0,res:[],cd:0};const STEPS=[['加姜片','me'],['加辣椒','yao'],['加一勺糖','me'],['加点醋','yao']];
  function kitchen(){return new Promise(async res=>{S.kitchen=true;KI.res=[];KI.step=0;KI.done=res;
-  await say(['|仓库里除了一架旧雪橇，还有一个小炉子、一口锅和一袋食材。','yao|要是有面粉，我就包饺子了。没有的话——煮汤！辣椒多放，我是火象星座。不许放香菜。','yao|你掌勺，我递东西。']);KI.on=true;KI.t=0;hint('指针走到金色区域时按 <kbd>E</kbd> / <kbd>空格</kbd>',6)})}
+  await say(['|仓库里除了一架旧雪橇，还有一个小炉子、一口锅和一袋食材。','yao|要是有面粉，我就包饺子了。没有的话——煮汤！辣椒多放，我是火象星座。不许放香菜。','yao|你掌勺，我递东西。']);KI.on=true;KI.t=0;hint('指针走到金色区域时按 <kbd>J</kbd>',6)})}
  function updKitchen(dt){if(!KI.on)return;KI.t+=dt;KI.cd-=dt;
-  if(KI.cd<=0&&(hit('act')||hit('jump'))){KI.cd=.6;const ph=(Math.sin(KI.t*2.6)+1)/2,good=Math.abs(ph-.5)<.12;KI.res.push(good);AU.sfx(good?'pickup':'miss',.6);
+  if(KI.cd<=0&&hit('shoot')){KI.cd=.6;const ph=(Math.sin(KI.t*2.6)+1)/2,good=Math.abs(ph-.5)<.12;KI.res.push(good);AU.sfx(good?'pickup':'miss',.6);
    const[name,who]=STEPS[KI.step];pop(160,70,good?name+'：刚好':name+'：好像多了点',good?'#ffd47a':'#ffb0a0');burst(160,118,10,['#fff','#ffd47a','#ff8a5a'],40,{g:-40});
    if(KI.step===1)bark('——啊，手抖了。','yao');if(KI.step===3)bark('啊。醋瓶倒了。','yao');
    KI.step++;if(KI.step>=STEPS.length){KI.on=false;kitchenEnd()}}}

@@ -103,7 +103,7 @@ export class Sled extends Phaser.Scene {
     cont.add(this.add.rectangle(0, 0, W, H, 0x050a18, .9).setOrigin(0));
     const T = (x: number, y: number, s: string, size: number, col = '#ffe7b0') => this.add.text(x, y, s, { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: size + 'px', color: col });
     cont.add(T(W / 2, 90, '出发前：调一下雪橇的转向控制器', 52).setOrigin(.5));
-    cont.add(T(W / 2, 160, '↑↓ 选择 · ←→ 调整 · 回车 / 跳 出发    右边是转向的阶跃响应：和实验室里一样，Kp 管快慢，Kd 管晃不晃，Ki 管冰面上慢慢偏掉的那一点', 26, '#b8c6e8').setOrigin(.5));
+    cont.add(T(W / 2, 160, '↑↓ 选择 · ←→ 调整 · 空格 出发    右边是转向的阶跃响应：和实验室里一样，Kp 管快慢，Kd 管晃不晃，Ki 管冰面上慢慢偏掉的那一点', 26, '#b8c6e8').setOrigin(.5));
     const names = [['Kp', '比例 · 转向灵敏度', 'kp', .4, 6], ['Ki', '积分 · 修正偏移（冰面更稳）', 'ki', 0, 2], ['Kd', '微分 · 阻尼，防止来回摆', 'kd', 0, 3]] as const;
     const rows = names.map((n, i) => { const y = 320 + i * 150; const t = T(160, y, '', 34, '#ffffff'); const bar = this.add.rectangle(160, y + 70, 560, 14, 0x2a3450).setOrigin(0, .5); const fill = this.add.rectangle(160, y + 70, 0, 14, 0xffd47a).setOrigin(0, .5); cont.add([t, bar, fill]); return { t, fill }; });
     const plot = this.add.graphics(); cont.add(plot); const note = T(1000, 860, '', 28, '#ffe7b0'); cont.add(note);
@@ -129,13 +129,13 @@ export class Sled extends Phaser.Scene {
       else if (e.code === 'ArrowLeft' || e.code === 'KeyA') (this.pid as any)[n[2]] = Math.max(n[3], (this.pid as any)[n[2]] - step);
       else if (e.code === 'ArrowRight' || e.code === 'KeyD') (this.pid as any)[n[2]] = Math.min(n[4], (this.pid as any)[n[2]] + step);
       else if (e.code === 'Digit1') Object.assign(this.pid, { kp: 1.6, ki: .5, kd: 1.4 }); else if (e.code === 'Digit2') Object.assign(this.pid, { kp: 4.2, ki: .2, kd: .7 }); else if (e.code === 'Digit3') Object.assign(this.pid, { kp: 2.6, ki: .4, kd: 1 });
-      else if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyJ') { kb.off('keydown', onKey); cont.destroy(); this.tuning = false; bt.G.pid = { ...this.pid }; bt.save(); this.go(); return; }
+      else if (e.code === 'Space') { kb.off('keydown', onKey); cont.destroy(); this.tuning = false; bt.G.pid = { ...this.pid }; bt.save(); this.go(); return; }
       draw();
     };
     kb.on('keydown', onKey);
-    goBtn.on('pointerdown', () => onKey({ code: 'Enter' } as any));
+    goBtn.on('pointerdown', () => onKey({ code: 'Space' } as any));
     // touch: the joystick and the action buttons drive the same controls (it used to be keyboard-only, so phones got stuck here)
-    const map: [string, string][] = [['up', 'ArrowUp'], ['down', 'ArrowDown'], ['left', 'ArrowLeft'], ['right', 'ArrowRight'], ['jump', 'Enter'], ['act', 'Enter'], ['tactic', 'Digit3']]; let rep = 0;
+    const map: [string, string][] = [['up', 'ArrowUp'], ['down', 'ArrowDown'], ['left', 'ArrowLeft'], ['right', 'ArrowRight'], ['jump', 'Space'], ['tactic', 'Digit3']]; let rep = 0;
     const poll = this.time.addEvent({ delay: 30, loop: true, callback: () => { if (!this.tuning) { poll.remove(); return; } for (const [a, code] of map) { if (this.edge(a)) { onKey({ code } as any); if (!this.tuning) { poll.remove(); return; } rep = .35; } } const h = BT().held('left') ? 'ArrowLeft' : BT().held('right') ? 'ArrowRight' : ''; if (h) { rep -= .03; if (rep <= 0) { rep = .08; onKey({ code: h } as any); } } } });
   }
   up = { v: 1, g: 1, c: 1 };

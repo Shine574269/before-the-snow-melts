@@ -34,7 +34,11 @@ body:has(#dlg:not([hidden])) #ph canvas,body:has(#dlg:not([hidden])) #cv{filter:
 #bark b{color:var(--teal);font-weight:700}
 #hint{left:50%;top:11%;transform:translateX(-50%);padding:.35em .9em;border-radius:14px;background:#060c1dd0;border:1px solid #ffffff20;font-size:.72em;width:max-content;max-width:92%;text-align:center;line-height:1.6;transition:opacity .4s}
 #hint kbd{font:700 .95em "Fredoka","Kuaile",sans-serif;color:var(--gold);padding:0 .25em}
-#toast{right:2.5%;top:12%;padding:.6em 1em;border-radius:8px;background:linear-gradient(#2a2412f2,#1b170bf2);border:1px solid #ffcc6e70;font-size:.74em;line-height:1.4;transition:opacity .5s,transform .5s;max-width:46%}
+#toast.ach{border-color:#ffd47a;animation:achIn .55s cubic-bezier(.2,1.5,.4,1),achGlow 1.4s ease-in-out .55s 2;background:linear-gradient(100deg,#2a2412f2 30%,#5a4a1af2 45%,#2a2412f2 60%) 0 0/300% 100%}
+@keyframes achIn{from{transform:translateX(40%) scale(.7);opacity:0}to{transform:none;opacity:1}}
+@keyframes achGlow{0%,100%{box-shadow:0 0 0 #ffd47a00;background-position:100% 0}50%{box-shadow:0 0 28px #ffd47a99;background-position:0 0}}
+@media(prefers-reduced-motion:reduce){#toast.ach{animation:none}}
+#toast{right:2.5%;top:12%;z-index:40;padding:.6em 1em;border-radius:8px;background:linear-gradient(#2a2412f2,#1b170bf2);border:1px solid #ffcc6e70;font-size:.74em;line-height:1.4;transition:opacity .5s,transform .5s;max-width:46%}
 #toast small{display:block;color:var(--gold);font-size:.85em}
 #card{inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at center,#0a1430cc,#030712f5);transition:opacity 1s}
 #card .no{color:var(--gold);font:600 .8em/1 "Fredoka","Kuaile",sans-serif;letter-spacing:.3em;margin-bottom:1.2em}
@@ -105,6 +109,7 @@ body:has(#dlg:not([hidden])) #ph canvas,body:has(#dlg:not([hidden])) #cv{filter:
 #lbPanel input:focus{outline:2px solid var(--gold)}
 #lbPanel .msg{margin:0;font-size:.7em;color:var(--gold);text-align:center}
 .lbList{display:grid;gap:.25em;width:min(100%,30em)}
+.lbRow.npc{opacity:.62}.lbRow.npc span:first-child{background:none}
 .lbRow{display:grid;grid-template-columns:2em minmax(0,1fr) 5em 8em;gap:.5em;align-items:center;padding:.35em .8em;border-radius:8px;background:#0d1838;font-size:.68em}
 .lbRow span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lbRow span:nth-child(3){color:var(--gold);font-weight:700;text-align:right}
@@ -247,7 +252,7 @@ kbd.kc{display:inline-flex;gap:.08em;vertical-align:-.28em;padding:0!important;m
 header p b.kc{display:inline-flex;gap:.08em;vertical-align:-.3em}header p b.kc img{height:1.5em}
 </style>
 
-<header><h1>在雪融化之前<small>Before the Snow Melts</small></h1><p id="keyhint"><b>←→</b> 移动 · <b>空格</b> 跳 / 确认 · <b>J</b> 主要动作 · <b>K</b> 冲刺 · <b>E</b> 互动 / 继续</p></header>
+<header><h1>在雪融化之前<small>Before the Snow Melts</small></h1><p id="keyhint"><b>↑↓←→</b> 移动 · <b>空格</b> 跳 / 确认 / 继续对话 · <b>J</b> 主要动作 · <b>K</b> 冲刺 · <b>E</b> 互动</p></header>
 <div id="stage">
  <canvas id="cv"></canvas>
  <div id="ph" hidden></div>
@@ -285,7 +290,7 @@ header p b.kc{display:inline-flex;gap:.08em;vertical-align:-.3em}header p b.kc i
  <p class="setNote">切换语言会重新载入游戏，进度会保留。</p>
  <button class="btn main" id="setClose">完成</button></div>
 <div id="lbPanel" class="pe" hidden><h3>排行榜</h3><div class="res"></div><div class="rwBox"></div><div class="lbList"></div><p class="lbNote"></p><button class="btn" id="lbClose">完成</button></div>
-  <div id="pause" class="pe" hidden><h3>暂停</h3><div id="pJournal"></div><div class="pbtns"><button class="btn main" id="pResume">继续游戏</button><button class="btn" id="pRestart">重新开始本章</button><button class="btn" id="pTitle">回到标题</button><button class="btn" id="pSet">⚙ 设置</button><button class="btn" id="pHint">卡关了？看提示（H）</button></div><p id="pHintT" hidden></p><p class="keys">通用：方向键 / WASD 移动 · 空格 跳 / 确认 · J 主要动作 · K 冲刺 · E 互动 · Tab 跳过对话 · Esc 暂停 —— 每一章的具体按键写在屏幕最上方</p></div>
+  <div id="pause" class="pe" hidden><h3>暂停</h3><div id="pJournal"></div><div class="pbtns"><button class="btn main" id="pResume">继续游戏</button><button class="btn" id="pRestart">重新开始本章</button><button class="btn" id="pTitle">回到标题</button><button class="btn" id="pSet">⚙ 设置</button><button class="btn" id="pHint">卡关了？看提示（H）</button></div><p id="pHintT" hidden></p><p class="keys">通用：方向键 / WASD 移动 · 空格 跳 / 确认 / 继续对话 · J 主要动作 · K 冲刺 · E 互动 · Esc 离开 / 返回 · P 暂停 · Tab 跳过对话 —— 每一章的具体按键写在屏幕最上方</p></div>
   <div id="fade"></div>
  </div>
 </div>

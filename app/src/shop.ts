@@ -17,7 +17,7 @@ export class Shop {
     this.c.add(s.add.text(960, 270, greet, f(26, sk ? '#8a5a2a' : '#c8b8a8')).setOrigin(.5));
     const gap = goods.length > 6 ? 58 : 70; goods.forEach((g, i) => { const t = s.add.text(480, 320 + i * gap, '', f(goods.length > 6 ? 29 : 32)); t.setInteractive({ useHandCursor: true }).on('pointerdown', () => { if (this.sel === i) this.tapBuy = true; this.sel = i; this.paint(); }); this.rows.push(t); this.c.add(t); });
     this.info = s.add.text(960, 840, '', { ...f(26, sk ? '#5a3a1a' : '#e8d8c8'), align: 'center', wordWrap: { width: 980 } }).setOrigin(.5); this.c.add(this.info);
-    this.c.add(s.add.text(960, 892, '↑↓ 选择 · J 购买 · E 离开 · 手机：点一下选中，再点一下购买', f(22, sk ? '#9a7a5a' : '#a89888')).setOrigin(.5));
+    this.c.add(s.add.text(960, 892, '↑↓ 选择 · J 购买 · Esc 离开 · 手机：点一下选中，再点一下购买', f(22, sk ? '#9a7a5a' : '#a89888')).setOrigin(.5));
     const leave = s.add.text(1440, 290, '✕ 离开', f(30, sk ? '#a03a2a' : '#ffd47a')).setOrigin(.5).setInteractive({ useHandCursor: true }).on('pointerdown', () => { this.tapOut = true; }); this.c.add(leave);
     this.paint();
   }
@@ -30,7 +30,7 @@ export class Shop {
   }
   update() {
     const k = (this.s as any).keys, JD = Phaser.Input.Keyboard.JustDown, bt = BT();
-    const up = JD(k.UP) || JD(k.W) || this.ed('up'), dn = JD(k.DOWN) || JD(k.S) || this.ed('down'), buy = JD(k.J) || JD(k.SPACE) || this.ed('shoot') || this.tapBuy, out = JD(k.E) || this.ed('act') || this.tapOut; this.tapBuy = false; this.tapOut = false;
+    const up = JD(k.UP) || JD(k.W) || this.ed('up'), dn = JD(k.DOWN) || JD(k.S) || this.ed('down'), buy = JD(k.J) || this.ed('shoot') || this.tapBuy, out = (k.ESC || (k.ESC = (this.s as any).input.keyboard.addKey('ESC', false))) && JD(k.ESC) || this.ed('act') || this.tapOut; this.tapBuy = false; this.tapOut = false;
     if (up) { this.sel = (this.sel + this.goods.length - 1) % this.goods.length; bt.AU.sfx('uiHover'); } if (dn) { this.sel = (this.sel + 1) % this.goods.length; bt.AU.sfx('uiHover'); }
     if (buy) { const g = this.goods[this.sel]; if (this.owned(g)) bt.AU.sfx('uiErr'); else if (g.need && !bt.hasItem(g.need)) bt.AU.sfx('uiErr'); else if ((bt.G.coins || 0) < g.price) { bt.AU.sfx('uiErr'); this.info.setText('金币不够……捞小鸭、找蜜蜂、帮路人都能赚到金币。'); return; } else { bt.coins(-g.price); bt.giveItem(g.k); bt.AU.sfx('uiOk'); if (bt.setDone('manc')) bt.addAch('setmanc'); } }
     if (up || dn || buy) this.paint();

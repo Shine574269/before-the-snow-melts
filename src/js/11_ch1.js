@@ -45,13 +45,13 @@ function Ch1(){
  // ---- optional: shooting gallery ----
  const SG={on:false};const SLOTS=[];for(let r=0;r<3;r++)for(let c=0;c<5;c++)SLOTS.push([70+c*45,62+r*34]);
  async function startShoot(S){S.control=false;S.p.vx=0;await say(['摊主|射击摊！二十五秒，打中越多分越高。','yao|我给你加油。打不中的话……我就假装没看见。','yao|要不是今晚太冷，我自己就上了。无畏契约练出来的枪法，可不是吹的。']);
-  Object.assign(SG,{on:true,t:25,score:0,cx:160,cy:100,tg:[],sp:.3,cd:0,fire:false,hits:0});hint('方向键或鼠标移动准星 · <kbd>空格</kbd> / <kbd>J</kbd> / 点击射击',6)}
+  Object.assign(SG,{on:true,t:25,score:0,cx:160,cy:100,tg:[],sp:.3,cd:0,fire:false,hits:0});hint('方向键或鼠标移动准星 · <kbd>J</kbd> / 点击射击',6)}
  cv.addEventListener('pointermove',e=>{if(!SG.on)return;const r=cv.getBoundingClientRect();SG.cx=(e.clientX-r.left)/r.width*W;SG.cy=(e.clientY-r.top)/r.height*H});
  cv.addEventListener('pointerdown',e=>{if(!SG.on)return;const r=cv.getBoundingClientRect();SG.cx=(e.clientX-r.left)/r.width*W;SG.cy=(e.clientY-r.top)/r.height*H;SG.fire=true});
  function updShoot(dt){SG.t-=dt;SG.sp-=dt;SG.cd-=dt;const v=170*dt;if(held('left'))SG.cx-=v;if(held('right'))SG.cx+=v;if(held('up'))SG.cy-=v;if(held('down'))SG.cy+=v;SG.cx=clamp(SG.cx,40,280);SG.cy=clamp(SG.cy,40,150);
   for(const t of SG.tg)t.life-=dt;SG.tg=SG.tg.filter(t=>t.life>0);
   if(SG.sp<=0&&SG.t>.5){SG.sp=rand(.35,.6);const free=SLOTS.filter(s=>!SG.tg.some(t=>t.x===s[0]&&t.y===s[1]));if(free.length){const s=pick(free),r=Math.random();SG.tg.push({x:s[0],y:s[1],k:r<.12?'star':r<.55?'gift':'snow',life:rand(.9,1.4),max:1.4})}}
-  if(SG.cd<=0&&(SG.fire||hit('jump')||hit('shoot'))){SG.cd=.18;AU.sfx('shoot');let got=null;for(const t of SG.tg)if(dist(SG.cx,SG.cy,t.x,t.y)<10){got=t;break}
+  if(SG.cd<=0&&(SG.fire||hit('shoot'))){SG.cd=.18;AU.sfx('shoot');let got=null;for(const t of SG.tg)if(dist(SG.cx,SG.cy,t.x,t.y)<10){got=t;break}
    if(got){const pts=got.k==='star'?300:got.k==='gift'?150:100;SG.score+=pts;SG.hits++;got.life=0;AU.sfx(got.k==='star'?'perfect':'hit');burst(got.x+cam.x,got.y+cam.y,12,got.k==='star'?'#ffd47a':'#fff',60,{g:60});pop(got.x,got.y-8,'+'+pts,got.k==='star'?'#ffd47a':'#ffe7b0')}else AU.sfx('miss',.5)}
   SG.fire=false;
   if(SG.t<=0){SG.on=false;hudHide('sg');hudHide('sgt');const best=Math.max(G.shootBest||0,SG.score);G.shootBest=best;if(G.run)G.run.shoot=Math.max(G.run.shoot||0,SG.score);save();UI.toast('射击摊','本次 '+SG.score+' 分 · 最高 '+best+' 分');
@@ -74,7 +74,7 @@ function Ch1(){
  function updMini(S,dt){const m=mini;m.t-=dt;m.cd-=dt;for(const r of m.rings)r.t+=dt;m.rings=m.rings.filter(r=>r.t<1.4);
   if(m.st==='watch'&&m.t<=0){m.st='turn';m.t=rand(1.3,2.1);owner.face=1;owner.st='idle';bark(pick(m.lines));pop(S.c.x+4-cam.x,S.c.y-cam.y-4,'暗号！','#ff9a5a');AU.sfx('blip',1200)}
   else if(m.st==='turn'&&m.t<=0){m.st='watch';m.t=rand(1.2,2.4);owner.face=-1;owner.st='look'}
-  if(m.cd<=0&&(hit('jump')||hit('shoot')||hit('act'))){m.cd=.5;const ok=m.st==='turn';AU.sfx('jump');
+  if(m.cd<=0&&hit('jump')){m.cd=.5;const ok=m.st==='turn';AU.sfx('jump');
    m.rings.push({x0:S.p.x+4,y0:S.p.y+4,x1:34*TS+10+Math.min(m.hits,4)*9,y1:10*TS-36,t:0,ok});
    wait(.5).then(()=>{if(!mini||mini.st==='done')return;if(ok){m.hits++;AU.sfx('pickup');pop(S.p.x+40-cam.x,S.p.y-20-cam.y,'套中！','#ffd47a');if(m.hits>=3)winMini(S)}else{m.hits=Math.max(0,m.hits-1);AU.sfx('miss');bark('喂！我看着呢！','摊主',1.6);G.fails++}})}}
  async function winMini(S){mini.st='done';const tok=sceneTok;await wait(.6);if(!alive(tok))return;owner.face=-1;owner.st='look';

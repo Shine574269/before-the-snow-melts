@@ -67,7 +67,7 @@ export class Sewer extends Phaser.Scene {
     this.cameras.main.setBounds(0, 0, 999999, 1080);
     bt.AU.play('dungeon', 1); this.intro();
   }
-  legend() { const bt = BT(); bt.keyLegend && bt.keyLegend('<b>←→</b> 跑 · <b>空格</b>/<b>↑</b> 跳（空中再按 = 二段跳）· <b>J</b> 扔火球（拿到火苗后）'); }
+  legend() { const bt = BT(); bt.keyLegend && bt.keyLegend('<b>←→</b> 跑 · <b>空格</b> 跳（空中再按 = 二段跳）· <b>J</b> 扔火球（拿到火苗后）'); }
   async intro() {
     const bt = BT(), tok = this.tok; const s0 = bt.sub ? (bt.sub.get('sewerLv') | 0) : 0;
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
@@ -105,7 +105,7 @@ export class Sewer extends Phaser.Scene {
   step(dt: number) {
     const bt = BT(), k = this.keys, p = this.p, JD = Phaser.Input.Keyboard.JustDown, ice = LEVELS[this.lv].ice;
     const L = k.LEFT.isDown || k.A.isDown || bt.held('left'), R = k.RIGHT.isDown || k.D.isDown || bt.held('right');
-    const jumpDown = JD(k.SPACE) || JD(k.UP) || JD(k.W) || JD(k.K) || this.edge('jump'), jumpHeld = k.SPACE.isDown || k.UP.isDown || k.W.isDown || k.K.isDown || bt.held('jump');
+    const jumpDown = JD(k.SPACE) || this.edge('jump'), jumpHeld = k.SPACE.isDown || bt.held('jump');
     const dir = (R ? 1 : 0) - (L ? 1 : 0), max = 470, acc = ice ? 900 : 2400, fr = ice ? 500 : 2800;
     if (dir) { p.vx += dir * acc * dt; p.face = dir; } else { const s = Math.sign(p.vx); p.vx -= s * Math.min(Math.abs(p.vx), fr * dt); }
     p.vx = Phaser.Math.Clamp(p.vx, -max, max);
@@ -157,7 +157,7 @@ export class Sewer extends Phaser.Scene {
     await bt.say(['|' + why, 'yao|没事，从检查点再来！']); if (!bt.alive(tok)) return; this.p.big = false; this.p.fire = false; await bt.fade(1, .2); if (!bt.alive(tok)) return; this.cameras.main.scrollX = Math.max(0, (this.cp ? this.checks[this.cp - 1] * T : 0) - 600); this.loadLv(this.lv, true); await bt.fade(0, .2); }
   async levelDone() { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('perfect', .6); this.pop(LEVELS[this.lv].name + ' 过关！', '#9affb0');
     await new Promise(r => this.time.delayedCall(1200, r)); if (!bt.alive(tok)) return;
-    if (this.lv === 0) { await bt.say(['|管道尽头是一条结了半边冰的地下河，水面上漂着一排装礼物的木箱。', 'yao|跳过去。一个一个踩着箱子跳——我在你背上，别晃。', '|（跳一跳：按住 J / 空格 / 鼠标蓄力，松开起跳，落在下一个箱子上；落在正中间加分。跳完 6 关就到对岸。）']); if (!bt.alive(tok)) return; await requireMini(this, 'hop'); if (!bt.alive(tok)) return; await bt.say(['yao|……到岸了。你刚才那一下差点把我甩进河里。', 'me|是你在背上乱动。']); if (!bt.alive(tok)) return; }
+    if (this.lv === 0) { await bt.say(['|管道尽头是一条结了半边冰的地下河，水面上漂着一排装礼物的木箱。', 'yao|跳过去。一个一个踩着箱子跳——我在你背上，别晃。', '|（跳一跳：按住空格（或鼠标）蓄力，松开起跳，落在下一个箱子上；落在正中间加分。跳完 6 关就到对岸。）']); if (!bt.alive(tok)) return; await requireMini(this, 'hop'); if (!bt.alive(tok)) return; await bt.say(['yao|……到岸了。你刚才那一下差点把我甩进河里。', 'me|是你在背上乱动。']); if (!bt.alive(tok)) return; }
     if (this.lv < LEVELS.length - 1) { await bt.fade(1, .3); if (!bt.alive(tok)) return; this.cameras.main.scrollX = 0; this.loadLv(this.lv + 1); await bt.fade(0, .3); return; }
     this.finish(); }
   async finish() {

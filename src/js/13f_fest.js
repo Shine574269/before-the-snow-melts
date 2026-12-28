@@ -2,7 +2,7 @@
 // the brightest night of the story: snowball duel, co-op kitchen, concert, fireworks
 // — then the clock tower stops and the second half begins
 const ACH={goldduck:['真·镇摊之宝','不靠 Dream 作弊，自己把金色小鸭拉上了岸'],trainfast:['清车能手','列车泡泡堂四节车厢的清怪用时加起来不超过 150 秒'],scavenger:['拾荒达人','在暴雪里搜遍全部 9 家废弃小店'],snake3:['雪球蛇王','在庆典的雪球蛇摊拿到 1500 分以上'],sewer0:['一路没掉坑','下水道四小关一次都没从检查点重来'],musicbox0:['一个音都没错','在阁楼修八音盒时一次都没按错'],cracker:['英式冷笑话专家','五个拉炮猜中了至少四个冷笑话'],aries:['白羊座星图','在极光里找到了 Dream 的星座'],p0408:['她的生日','猜中了礼物盒的密码'],spicy:['变态辣挑战','做出了隐藏菜单「变态辣拉面」'],snowking:['雪球之王','在雪球对决里赢了 Dream'],maestro:['完美同步','音乐会同步率达到 90%'],bees:['城市的蜜蜂','找齐了藏在曼彻斯特的八只蜜蜂'],detective:['真相','在证据板上拼出了九月的那一夜'],shopper:['老陈的秘密','找到了唐人街后巷的杂货铺'],kind:['好人有好报','完成了三位路人的委托'],setmanc:['曼城圣诞套装','集齐了暖手宝、小铃铛和蜜蜂毛线帽'],ss:['SS','在钟楼地下打出 SS 评价'],nocrash:['一次没翻','雪坡越野一次都没翻车'],bond100:['共享心跳','默契达到 100'],roofshard:['星星碎片','在屋顶上拿齐了五块星星碎片'],sledice:['冰上舞者','冰湖滑行五片冰面全部三星'],steamturret:['一份不落','把四节车厢里冻住的礼物全部找回'],dreamside:['那几盏灯','看完了 Dream 视角的番外'],pid:['灯串全亮','三块电路板都拿到三星'],turtle:['回到充电桩','TurtleBot 圣诞快递八关全部送到'],ik:['树顶的星星','用机械臂把星星放上圣诞树顶'],robotquiz:['可以去当助教了','机器人小测验全部答对'],duck:['小黄鸭调试法','对着小黄鸭把 bug 讲清楚了'],gradeS:['完美的一章','拿到第一个 S 评价'],ontime:['准点','在 04:36 之前赶到 Piccadilly'],warmrun:['一路都暖和','整晚体温都没掉到 30 以下']};
-function addAch(id){G.ach=G.ach||[];if(G.ach.includes(id)||!ACH[id])return;G.ach.push(id);save();UI.toast('隐藏成就',ACH[id][0]);AU.sfx('uiGlass');AU.sfx('perfect',.4)}
+function addAch(id){G.ach=G.ach||[];if(G.ach.includes(id)||!ACH[id])return;G.ach.push(id);save();UI.toast('✦ 隐藏成就解锁',ACH[id][0]);{const t=$('#toast');t.classList.remove('ach');void t.offsetWidth;t.classList.add('ach');setTimeout(()=>t.classList.remove('ach'),3600)}AU.sfx('uiGlass');AU.sfx('perfect',.4)}
 function ChFest(){
  const GY=150,WW=600,SPOT={snow:{x:96,n:'雪球对决'},cook:{x:214,n:'限时合作厨房'},music:{x:338,n:'广场音乐会'},lock:{x:452,n:'树下的密码礼物盒'},fire:{x:548,n:'烟花'}};
  const S={t:0,mode:'hub',ctrl:false,p:{x:40,face:1,t:0,mv:0},yx:20,yf:1,done:{},lit:0,stop:0,crowd:[]};
@@ -126,12 +126,12 @@ function ChFest(){
  // ---------- hidden: 0408 gift box ----------
  let lockKey=null;
  async function lockBox(){const tok=sceneTok;await say(['|圣诞树下压着一个系着红丝带的礼物盒，挂着一把四位数的密码锁。','|标签上写着：「给猜得出密码的人」。字迹……有点眼熟。','yao|别看我。我什么都不知道。']);if(!alive(tok))return;
-  S.mode='lock';S.code='';hint('用数字键输入四位密码 · <kbd>E</kbd> 放弃',8);
+  S.mode='lock';S.code='';hint('用数字键输入四位密码 · <kbd>Esc</kbd> 放弃',8);
   lockKey=e=>{if(S.mode!=='lock')return;if(/^(Digit|Numpad)\d$/.test(e.code)){e.preventDefault();e.stopPropagation();S.code+=e.code.slice(-1);AU.sfx('blip',700+S.code.length*100);if(S.code.length===4)tryCode()}};addEventListener('keydown',lockKey,true)}
  async function tryCode(){const c=S.code;S.code='';if(c==='0408'){S.mode='wait';removeEventListener('keydown',lockKey,true);S.done.lock=1;hudHide('lk');AU.sfx('gate');addAch('p0408');
    back(['|咔哒。锁开了。','|盒子里是一张手写的卡片：「被你猜到了。04.08 是我的生日。——那我就勉强承认，你是很懂我的朋友了。」','yao|……那张卡我是随手放的，真的。','yao|不许笑。'])}
   else{AU.sfx('miss');cam.shake=2;S.tries=(S.tries||0)+1;bark(S.tries===1?'不对哦。':S.tries===2?'提示：我是白羊座。':'再提示：火象星座，春天出生。四月……几号呢？')}}
- function updLock(){hudLab('lk','🔒  '+(S.code+'····').slice(0,4).split('').join(' '),160,64,'#ffe7b0','center');if(hit('act')){S.mode='hub';S.ctrl=true;hudHide('lk');removeEventListener('keydown',lockKey,true);bark('想不出来就算啦。')}}
+ function updLock(){hudLab('lk','🔒  '+(S.code+'····').slice(0,4).split('').join(' '),160,64,'#ffe7b0','center');if(hit('back')){S.mode='hub';S.ctrl=true;hudHide('lk');removeEventListener('keydown',lockKey,true);bark('想不出来就算啦。')}}
  // ---------- 4. fireworks & the clock that stops ----------
  const FW={};
  async function fireworks(){const tok=sceneTok;await say(['|你们在广场尽头的长椅上坐下。','yao|放烟花的大叔说，前十发让我们来点。','yao|等火箭飞到光圈里再按空格，炸得最大。']);if(!alive(tok))return;

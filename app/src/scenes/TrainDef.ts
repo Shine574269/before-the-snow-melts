@@ -29,7 +29,7 @@ export class TrainDef extends Phaser.Scene {
   create() {
     const bt = BT(); this.tok = bt.tok(); makeTownTextures(this);
     bt.touchLabels && bt.touchLabels({ jump: '放炸弹', shoot: '放炸弹', dash: null, act: 'Dream 融冰', throw: null, finisher: null, tactic: null, swap: null, swappos: null });
-    bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 走 · <b>J</b> / <b>空格</b> 放雪球炸弹 · <b>E</b> Dream 融掉身边的冰块');
+    bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 走 · <b>J</b> 放雪球炸弹 · <b>E</b> Dream 融掉身边的冰块');
     Object.assign(this, { busy: true, done: false, car: 0, foes: [], bombs: [], blasts: [], giftN: 0, doorOpen: false }); this.tips.clear(); this.labels = [];
     this.p = { x: 0, y: 0, face: 1, hp: 3, inv: 0, maxB: 1, range: 2, sp: 330, spr: null }; this.d = { x: 0, y: 0, spr: null };
     this.g = this.add.graphics();
@@ -101,9 +101,9 @@ export class TrainDef extends Phaser.Scene {
         const ny = p.y + ay * sp, nr = this.row(ny + ay * 34); if (nr !== r0 && this.solidAt(c0, nr) && !onBomb(c0, nr)) { p.y = ay > 0 ? Math.min(ny, ccy) : Math.max(ny, ccy); } else p.y = ny; } };
     if (mx || my) { const bx = p.x, by = p.y; tryMove(mx, my); const nc = c0 + mx, nr = r0 + my; if (Math.hypot(p.x - bx, p.y - by) < .5 && this.map[nr] && this.map[nr][nc] === 2) { (this as any).pushT = ((this as any).pushT || 0) + dt; if ((this as any).pushT > .6 && !this.tips.has('icewall')) { this.tips.add('icewall'); bt.bark('这是冰块，走不过去——放个雪球炸弹炸开它，或者按 E 让我融掉。'); } } else (this as any).pushT = 0; }
     // drop a bomb
-    if ((JD(k.J) || JD(k.SPACE) || JD(k.K) || this.edge('shoot') || this.edge('jump'))) { const c = this.col(p.x), r = this.row(p.y); if (this.bombs.filter(b => b.mine).length >= p.maxB) { if (!this.tips.has('maxb')) { this.tips.add('maxb'); bt.bark('一次只能放 ' + p.maxB + ' 颗。等它炸了再放——或者找雪球道具。'); } } else if (!this.bombs.some(b => b.c === c && b.r === r)) { this.bombs.push({ c, r, t: 2, range: p.range, mine: true }); bt.AU.sfx('blip', 500); } }
+    if ((JD(k.J) || JD(k.K) || this.edge('shoot') || this.edge('jump'))) { const c = this.col(p.x), r = this.row(p.y); if (this.bombs.filter(b => b.mine).length >= p.maxB) { if (!this.tips.has('maxb')) { this.tips.add('maxb'); bt.bark('一次只能放 ' + p.maxB + ' 颗。等它炸了再放——或者找雪球道具。'); } } else if (!this.bombs.some(b => b.c === c && b.r === r)) { this.bombs.push({ c, r, t: 2, range: p.range, mine: true }); bt.AU.sfx('blip', 500); } }
     // Dream melts the ice blocks round you
-    if (JD(k.E) || JD(k.Q) || this.edge('act')) { if (this.dIce) bt.bark('Dream 被冻住了，没法融冰——快去炸开她的冰块！'); else if (this.meltCd > 0) bt.bark('等一下，手还没热起来……（' + Math.ceil(this.meltCd) + ' 秒）'); else { const c = this.col(p.x), r = this.row(p.y); let n = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (this.map[r + b] && this.map[r + b][c + a] === 2) { this.breakIce(c + a, r + b); n++; } this.meltCd = 12; bt.AU.sfx('boom', .4); this.cameras.main.flash(150, 255, 170, 90); bt.bark(n ? 'Dream：融掉了 ' + n + ' 块！' : 'Dream：……你身边没有冰块啊？'); } }
+    if (JD(k.E) || this.edge('act')) { if (this.dIce) bt.bark('Dream 被冻住了，没法融冰——快去炸开她的冰块！'); else if (this.meltCd > 0) bt.bark('等一下，手还没热起来……（' + Math.ceil(this.meltCd) + ' 秒）'); else { const c = this.col(p.x), r = this.row(p.y); let n = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (this.map[r + b] && this.map[r + b][c + a] === 2) { this.breakIce(c + a, r + b); n++; } this.meltCd = 12; bt.AU.sfx('boom', .4); this.cameras.main.flash(150, 255, 170, 90); bt.bark(n ? 'Dream：融掉了 ' + n + ' 块！' : 'Dream：……你身边没有冰块啊？'); } }
     // bombs and blasts
     for (const b of this.bombs) b.t -= dt;
     for (const b of this.bombs.filter(b => b.t <= 0)) this.explode(b);

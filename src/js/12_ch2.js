@@ -37,7 +37,7 @@ function Ch2(){
    {x:50,fn:()=>bark('这些烟囱以前都是纺织厂的——曼彻斯特以前叫「棉都」。')},
    {x:110,fn:()=>bark('平时曼彻斯特只会下雨，今天倒好，直接下雪。')},
    {x:70,fn:()=>bark('小心，那片瓦是松的！')},
-   {x:79,fn:S=>{S.can.dash=true;bark('前面太远了——冲过去！');hint('空中按 <kbd>K</kbd> / <kbd>Shift</kbd>：冲刺',6)}},
+   {x:79,fn:S=>{S.can.dash=true;bark('前面太远了——冲过去！');hint('空中按 <kbd>K</kbd>：冲刺',6)}},
    {x:88,fn:()=>bark('跟我走这边！我保证是近路！')},
    {x:93,fn:()=>bark('可以啊，看来这次没找错队友。')},
    {x:102,fn:gate},
@@ -64,10 +64,10 @@ function Ch2(){
   await say(['yao|风太大了——那扇窗户没锁，先进去躲一下！']);await fade(1,.4);if(!alive(tok))return;
   S.attic=true;AU.play('meet',1);AU.wind(.15);SNOW.dens=0;Object.assign(AT,{t:0,ok:0,need:5,ph:0,cd:0,done:false,miss:0});await fade(0,.5);if(!alive(tok))return;
   await say(['|一间堆满旧物的阁楼。纸箱、旧相框，角落里放着一个落满灰的八音盒。','yao|它坏了。发条卡住了。','yao|你扶着，我来拧——跟着节拍，一下一下来。']);
-  hint('光圈收到八音盒时按 <kbd>E</kbd> / <kbd>空格</kbd>',6);AT.on=true}
+  hint('光圈收到八音盒时按 <kbd>J</kbd>',6);AT.on=true}
  const ATN=[72,76,79,81,79];
  function updAttic(S,dt){S.t+=0;if(!AT.on)return;AT.t+=dt;AT.cd-=dt;AT.ph=(AT.t%1)/1;
-  if(AT.cd<=0&&(hit('act')||hit('jump'))){AT.cd=.25;const d=Math.min(AT.ph,1-AT.ph);
+  if(AT.cd<=0&&hit('shoot')){AT.cd=.25;const d=Math.min(AT.ph,1-AT.ph);
    if(d<.14){AU.note('box',ATN[AT.ok%ATN.length],.16);AT.ok++;burst(160,112,8,'#ffd47a',30,{g:0});if(AT.ok>=AT.need){AT.on=false;atticDone(S)}}
    else{AT.miss++;AU.sfx('miss');bark(pick(['慢一点……一下一下来。','诶，拧过头了。','没事，再来。']))}}}
  async function atticDone(S){const tok=sceneTok;$('#hint').hidden=true;await wait(.4);AU.play('farewell',.5);await wait(1.6);if(!alive(tok))return;

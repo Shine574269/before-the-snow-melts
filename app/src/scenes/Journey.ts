@@ -2,6 +2,7 @@
 // warmth / battery / bond, and one detour to choose. The choice and the state carry into the next chapter.
 import Phaser from 'phaser';
 import { makeTownTextures, autoWalk } from '../townArt';
+import { celebrate } from '../fx';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080;
@@ -18,7 +19,7 @@ export class Journey extends Phaser.Scene {
 
   preload() { const K = (window as any).K_CG || {}; if (K.mapNight && !this.textures.exists('mapNight')) this.load.image('mapNight', K.mapNight); }
   create() {
-    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '确定', shoot: null, dash: null, act: '确定', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>←→</b> 选择 · <b>E</b>/<b>空格</b> 确定'); this.tok = bt.tok(); makeTownTextures(this); this.cards = []; this.pick = -1; this.resolve = null; this.txt = {};
+    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '确定', shoot: null, dash: null, act: '确定', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>←→</b> 选择 · <b>空格</b> 确定'); this.tok = bt.tok(); makeTownTextures(this); this.cards = []; this.pick = -1; this.resolve = null; this.txt = {};
     this.n = bt.jr.next() || 1; const J = bt.jr.state();
     this.shown = { t: J.t, warm: J.warm, bat: J.bat, bond: bt.G.bond || 0, coins: bt.G.coins || 0 };
     if (J.last && this.n > 1) { const l = J.last; this.shown.t = J.t - l.dt; this.shown.warm = Math.min(100, J.warm + l.cold); this.shown.bat = Math.min(100, J.bat + l.bat); this.shown.coins = (bt.G.coins || 0) - l.coins; }
@@ -66,8 +67,8 @@ export class Journey extends Phaser.Scene {
     // how the grade was worked out, line by line, then what it costs the night
     const parts: [string, number][] = l.parts || []; parts.forEach((p, i) => { T.push(this.add.text(x - 40, y - 150 + i * 40, p[0], { fontFamily: FONT, fontSize: '26px', color: '#c8d4f0' })); T.push(this.add.text(x + 390, y - 150 + i * 40, i === 0 ? String(p[1]) : (p[1] > 0 ? '+' : p[1] < 0 ? '−' : '±') + Math.abs(p[1]), { fontFamily: FONT, fontSize: '26px', color: p[1] > 0 && i ? '#8affb0' : p[1] < 0 ? '#ff9a8a' : '#c8d4f0' }).setOrigin(1, 0)); });
     { const yy = y - 150 + parts.length * 40 + 6; const ln = this.add.graphics().setDepth(81); ln.lineStyle(2, 0x5a6a9a, 1).lineBetween(x - 40, yy, x + 390, yy); T.push(this.add.text(x - 40, yy + 8, '总分 ' + (l.sc ?? '') + '（S ≥ 90 · A ≥ 76 · B ≥ 58）', { fontFamily: FONT, fontSize: '26px', color: '#ffe7b0' })); T.push(this.add.text(x - 40, yy + 52, `夜里过去 ${l.dt} 分钟 · 体温 ${l.cold > 0 ? '−' + l.cold : '+' + (-l.cold)} · 电量 −${l.bat} · 金币 +${l.coins}`, { fontFamily: FONT, fontSize: '22px', color: '#8a9ac8' })); (this as any).gradeLn = ln; }
-    T.push(this.add.text(x, y + 215, '评价越高，夜里花的时间越少 · 按 E / 点击继续', { fontFamily: FONT, fontSize: '22px', color: '#8a9ac8' }).setOrigin(.5));
-    T.forEach(t => t.setDepth(81)); bt.AU.sfx(l.g >= 2 ? 'perfect' : 'uiOpen');
+    T.push(this.add.text(x, y + 215, '评价越高，夜里花的时间越少 · 按空格 / 点击继续', { fontFamily: FONT, fontSize: '22px', color: '#8a9ac8' }).setOrigin(.5));
+    T.forEach(t => t.setDepth(81)); bt.AU.sfx(l.g >= 2 ? 'perfect' : 'uiOpen'); if (l.g >= 2) this.time.delayedCall(380, () => celebrate(this, l.g >= 3, 90));
     this.tweens.add({ targets: big, scale: 1, alpha: 1, duration: 420, ease: 'Back.Out' });
     this.tweens.add({ targets: this.shown, t: bt.jr.state().t, warm: bt.jr.state().warm, bat: bt.jr.state().bat, coins: bt.G.coins || 0, duration: 1400, delay: 400 });
     await this.waitPress(8); box.destroy(); T.forEach(t => t.destroy()); (this as any).gradeLn?.destroy();
@@ -87,7 +88,7 @@ export class Journey extends Phaser.Scene {
       if (d.coins) chips.push([`金币 ${d.coins > 0 ? '+' : '−'}${Math.abs(d.coins)}`, d.coins > 0 ? 0x8affc0 : 0xffd86a]); if (d.bond) chips.push([`默契 +${d.bond}`, 0xff9ac8]);
       chips.forEach(([s, col], j) => { const cx = x + 30 + (j % 2) * 215, cy = y0 + 170 + Math.floor(j / 2) * 52; c.g.fillStyle(col, .18).fillRoundedRect(cx, cy, 200, 40, 20); T.push(this.add.text(cx + 100, cy + 20, s, { fontFamily: FONT, fontSize: '22px', color: '#' + col.toString(16).padStart(6, '0') }).setOrigin(.5).setDepth(92)); });
       this.cards.push(c); });
-    T.push(this.add.text(960, y0 + ch + 34, '← → 选择 · E / 点击 确定', { fontFamily: FONT, fontSize: '22px', color: '#8a9ac8', stroke: '#0a1230', strokeThickness: 6 }).setOrigin(.5).setDepth(91));
+    T.push(this.add.text(960, y0 + ch + 34, '← → 选择 · 空格 / 点击 确定', { fontFamily: FONT, fontSize: '22px', color: '#8a9ac8', stroke: '#0a1230', strokeThickness: 6 }).setOrigin(.5).setDepth(91));
     this.pick = 0; bt.AU.sfx('uiOpen');
     return new Promise<string>(res => { this.resolve = (k: string) => { this.cards.forEach(c => { c.g.destroy(); c.zone.destroy(); }); this.cards = []; T.forEach(t => t.destroy()); this.resolve = null; res(k); }; });
   }
@@ -128,7 +129,7 @@ export class Journey extends Phaser.Scene {
     if (this.cards.length) { const k = this.keys; if (Phaser.Input.Keyboard.JustDown(k.LEFT) || Phaser.Input.Keyboard.JustDown(k.A) || this.edge('left')) { this.pick = (this.pick + this.cards.length - 1) % this.cards.length; bt.AU.sfx('uiHover'); }
       if (Phaser.Input.Keyboard.JustDown(k.RIGHT) || Phaser.Input.Keyboard.JustDown(k.D) || this.edge('right')) { this.pick = (this.pick + 1) % this.cards.length; bt.AU.sfx('uiHover'); }
       this.cards.forEach((c, i) => { const on = i === this.pick; c.g.clear(); c.g.fillStyle(on ? 0x1a2a5a : 0x0c1734, .96).fillRoundedRect(c.x, c.y, 480, 330, 22); c.g.lineStyle(on ? 5 : 2, on ? 0xffd47a : 0x5a6a9a, 1).strokeRoundedRect(c.x, c.y, 480, 330, 22); });
-      if (Phaser.Input.Keyboard.JustDown(k.E) || Phaser.Input.Keyboard.JustDown(k.ENTER) || Phaser.Input.Keyboard.JustDown(k.J) || Phaser.Input.Keyboard.JustDown(k.SPACE) || this.edge('act') || this.edge('jump')) this.confirm(); }
-    else if (this.pressCb) { const k = this.keys; if (Phaser.Input.Keyboard.JustDown(k.E) || Phaser.Input.Keyboard.JustDown(k.ENTER) || Phaser.Input.Keyboard.JustDown(k.SPACE) || this.edge('act') || this.edge('jump')) { const f = this.pressCb; this.pressCb = null; f(); } }
+      if (Phaser.Input.Keyboard.JustDown(k.SPACE) || this.edge('jump')) this.confirm(); }
+    else if (this.pressCb) { const k = this.keys; if (Phaser.Input.Keyboard.JustDown(k.SPACE) || this.edge('jump')) { const f = this.pressCb; this.pressCb = null; f(); } }
   }
 }

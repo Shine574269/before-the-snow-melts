@@ -24,14 +24,14 @@ const LINKS: [string, string, string][] = [
 export class Archive extends Phaser.Scene {
   constructor() { super('Archive'); }
   tok = 0; c!: Phaser.GameObjects.Container; keys: any; prevHeld: Record<string, boolean> = {}; q: string | null = null;
-  create() { const bt = BT(); bt.AU && bt.AU.play('clue', 1.2); bt.touchLabels && bt.touchLabels({ jump: '确定', shoot: null, dash: null, act: '确定', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选择 · <b>J</b>/<b>E</b> 确定'); this.tok = bt.tok(); this.keys = this.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,J,E,SPACE,ENTER,ONE,TWO,THREE,FOUR', false); this.add.rectangle(0, 0, W, H, 0x2a1a24).setOrigin(0); this.run(); }
+  create() { const bt = BT(); bt.AU && bt.AU.play('clue', 1.2); bt.touchLabels && bt.touchLabels({ jump: '确定', shoot: null, dash: null, act: '确定', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选择 · <b>空格</b> 确定'); this.tok = bt.tok(); this.keys = this.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,J,E,SPACE,ENTER,ONE,TWO,THREE,FOUR', false); this.add.rectangle(0, 0, W, H, 0x2a1a24).setOrigin(0); this.run(); }
   snap(k: string) { const key = 'snap_' + k; if (!this.textures.exists(key)) { const cv = BT().memSnap(k); this.textures.addCanvas(key, cv); } return key; }
   // taps on cards / lanes queue an action, so every lock works on a phone too
   tap(o: any, fn: () => void) { o.setInteractive({ useHandCursor: true }).on('pointerdown', fn); }
   edgeT(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
   pressAny(): string | null { if (this.q) { const a = this.q; this.q = null; return a; }
     for (const a of ['left', 'right', 'up', 'down']) if (this.edgeT(a)) return a; if (this.edgeT('act') || this.edgeT('shoot') || this.edgeT('jump')) return 'ok';
-    const k = this.keys, JD = Phaser.Input.Keyboard.JustDown; for (const [n, ks] of Object.entries({ left: [k.LEFT, k.A], right: [k.RIGHT, k.D], up: [k.UP, k.W], down: [k.DOWN, k.S], ok: [k.J, k.E, k.SPACE, k.ENTER], n1: [k.ONE], n2: [k.TWO], n3: [k.THREE], n4: [k.FOUR] })) if ((ks as any[]).some(q => JD(q))) return n; return null; }
+    const k = this.keys, JD = Phaser.Input.Keyboard.JustDown; for (const [n, ks] of Object.entries({ left: [k.LEFT, k.A], right: [k.RIGHT, k.D], up: [k.UP, k.W], down: [k.DOWN, k.S], ok: [k.SPACE], n1: [k.ONE], n2: [k.TWO], n3: [k.THREE], n4: [k.FOUR] })) if ((ks as any[]).some(q => JD(q))) return n; return null; }
   wait(fn: () => boolean) { return new Promise<void>(res => { const ev = this.time.addEvent({ delay: 16, loop: true, callback: () => { if (fn()) { ev.remove(); res(); } } }); }); }
   async run() {
     const bt = BT(), tok = this.tok; await bt.fade(0, .6); if (!bt.alive(tok)) return;

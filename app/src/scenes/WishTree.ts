@@ -37,7 +37,7 @@ export class WishTree extends Phaser.Scene {
     const L: Record<string, [string, string]> = {
       choose: ['三段代码，会画出三棵不一样的树。先读读代码，猜猜它会画出什么样的树，再选一段运行。', '<b>←→</b> 选代码 · <b>J</b> / 点击 运行'],
       grow: ['运行中……', ''],
-      decorate: ['挂装饰：选一种（1–6 或点下面的按钮），再点树上的位置。挂够三个，按回车（或点右下角）放上树顶的星星。', '点树 = 挂装饰 · <b>1</b>–<b>6</b> 换装饰 · 方向键 + <b>J</b> 也能挂 · <b>Z</b> 撤销 · 挂够 3 个后按 <b>回车</b> 放星星'],
+      decorate: ['挂装饰：选一种（1–6 或点下面的按钮），再点树上的位置。挂够三个，按空格（或点右下角）放上树顶的星星。', '点树 = 挂装饰 · <b>1</b>–<b>6</b> 换装饰 · 方向键 + <b>J</b> 也能挂 · <b>Z</b> 撤销 · 挂够 3 个后按 <b>空格</b> 放星星'],
       star: ['', ''], wish: ['写一个圣诞愿望，挂到树上。同学们挂的愿望也在树上——鼠标移上去就能看到。', ''],
       show: ['树上每一张小纸条都是一个愿望。鼠标移上去看看大家写了什么。', (this.story ? '<b>J</b> / 点击右下角 继续' : '<b>Esc</b> 离开')] };
     this.sub.setText(L[p][0]); if (L[p][1]) bt.keyLegend && bt.keyLegend(L[p][1]);
@@ -94,7 +94,7 @@ export class WishTree extends Phaser.Scene {
     for (let i = 0; i < 60; i++) { const x = (i * 211 + t * 20 * (1 + i % 3)) % W, y = (i * 137 + t * 40 * (1 + i % 2)) % H; g.fillStyle(0xffffff, .25).fillCircle(x, y, 2 + i % 3); }
     if (!typing && JD(k.ESC) && !this.story) { this.finish(); return; }
     if (this.phase === 'choose') {
-      if (!typing) { if (JD(k.LEFT) || JD(k.A)) this.sel = (this.sel + 2) % 3; if (JD(k.RIGHT) || JD(k.D)) this.sel = (this.sel + 1) % 3; if (JD(k.J) || JD(k.SPACE) || JD(k.ENTER)) { this.run(); return; } }
+      if (!typing) { if (JD(k.LEFT) || JD(k.A)) this.sel = (this.sel + 2) % 3; if (JD(k.RIGHT) || JD(k.D)) this.sel = (this.sel + 1) % 3; if (JD(k.SPACE)) { this.run(); return; } }
       CODES.forEach((_, i) => { const x = 70 + i * 600, on = i === this.sel; g.fillStyle(on ? 0x22306a : 0x18224e, 1).fillRoundedRect(x, 160, 580, 820, 22); g.lineStyle(on ? 6 : 2, on ? 0xffd47a : 0x4a5a9a, 1).strokeRoundedRect(x, 160, 580, 820, 22);         g.fillStyle(0x0a1230, 1).fillRoundedRect(x + 14, 270, 552, 620, 12); });
       return;
     }
@@ -115,16 +115,16 @@ export class WishTree extends Phaser.Scene {
       if (!typing) { [k.ONE, k.TWO, k.THREE, k.FOUR, k.FIVE, k.SIX].forEach((q: any, i: number) => { if (JD(q)) this.orn = i; }); const sp = 420 * dt; if (k.LEFT.isDown || k.A.isDown) this.cur.x -= sp; if (k.RIGHT.isDown || k.D.isDown) this.cur.x += sp; if (k.UP.isDown || k.W.isDown) this.cur.y -= sp; if (k.DOWN.isDown || k.S.isDown) this.cur.y += sp;
         this.cur.x = Phaser.Math.Clamp(this.cur.x, AX - BW, AX + BW); this.cur.y = Phaser.Math.Clamp(this.cur.y, AY, BY);
         if (JD(k.Z) && this.placed.length) this.placed.pop();
-        if ((JD(k.J) || JD(k.SPACE)) && this.inside(this.cur.x, this.cur.y)) this.place(this.cur.x, this.cur.y);
-        if (JD(k.ENTER) && this.placed.length >= 3) this.putStar(); }
+        if (JD(k.J) && this.inside(this.cur.x, this.cur.y)) this.place(this.cur.x, this.cur.y);
+        if (JD(k.SPACE) && this.placed.length >= 3) this.putStar(); }
       g.lineStyle(3, this.inside(this.cur.x, this.cur.y) ? 0xffd47a : 0x8a8aa8, 1).strokeCircle(this.cur.x, this.cur.y, 20); this.ornament(g, this.orn, this.cur.x, this.cur.y, t, .8);
       // palette
       for (let i = 0; i < 6; i++) { const x = W / 2 - 3 * 190 + i * 190 + 95, on = i === this.orn; g.fillStyle(on ? 0x2e3e74 : 0x1a2450, 1).fillRoundedRect(x - 85, 960, 170, 100, 16); g.lineStyle(on ? 4 : 2, on ? 0xffd47a : 0x4a5a9a, 1).strokeRoundedRect(x - 85, 960, 170, 100, 16); this.ornament(g, i, x, 996, t); P(x, 1040, (i + 1) + ' ' + ORN[i].n, 20, on ? '#ffe7b0' : '#c8d4f0'); }
-      const ready = this.placed.length >= 3; g.fillStyle(ready ? 0xe8a83a : 0x2a3050, 1).fillRoundedRect(1580, 960, 300, 100, 16); P(1730, 1010, ready ? '放上星星 · 回车' : '再挂 ' + (3 - this.placed.length) + ' 个', 26, ready ? '#1a1020' : '#8a94b8');
+      const ready = this.placed.length >= 3; g.fillStyle(ready ? 0xe8a83a : 0x2a3050, 1).fillRoundedRect(1580, 960, 300, 100, 16); P(1730, 1010, ready ? '放上星星 · 空格' : '再挂 ' + (3 - this.placed.length) + ' 个', 26, ready ? '#1a1020' : '#8a94b8');
       P(260, 1010, '已挂 ' + this.placed.length + ' 个', 24, '#c8d4f0');
     }
     if (this.phase === 'decorate' || this.phase === 'star' || this.phase === 'wish') P(330, 220, '代码 ' + 'ABC'[this.pick] + ' · ' + CODES[this.pick].n, 26, '#ffe7b0');
     if (this.phase === 'grow') { const lines = CODES[this.pick].code.split('\n'); const li = Math.floor(this.growT * lines.length * 2) % lines.length; P(330, 300, '>>> 运行 ' + CODES[this.pick].n, 26, '#8affb0'); P(330, 350, lines[li].trim(), 24, '#dfe8ff'); }
-    if (this.phase === 'show') { const c = [0, 0, 0]; for (const w of this.wishes.concat(this.mine ? [this.mine] : [])) if (w.tree != null) c[(w.tree | 0) % 3]++; if (c[0] + c[1] + c[2] > 1) P(330, 980, `大家选的树：分形 ${c[0]} · 松树 ${c[1]} · 螺旋 ${c[2]}`, 22, '#c8d4f0'); if (!typing && (JD(k.J) || JD(k.ENTER)) && this.story) this.finish(); }
+    if (this.phase === 'show') { const c = [0, 0, 0]; for (const w of this.wishes.concat(this.mine ? [this.mine] : [])) if (w.tree != null) c[(w.tree | 0) % 3]++; if (c[0] + c[1] + c[2] > 1) P(330, 980, `大家选的树：分形 ${c[0]} · 松树 ${c[1]} · 螺旋 ${c[2]}`, 22, '#c8d4f0'); if (!typing && JD(k.SPACE) && this.story) this.finish(); }
   }
 }

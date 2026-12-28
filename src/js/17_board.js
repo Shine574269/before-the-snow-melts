@@ -35,11 +35,14 @@ async function submitScore(name){const sc=runScore(),dk=runDiff(),nm=String(name
   try{await BOARD.db.doc('scores/'+BOARD.uid).set({name:nm,d,at:Date.now()});return'ok'}catch(e){return'denied'}}
  const row=Object.assign({name:nm,diff:dk},e);
  BOARD.local.push(row);BOARD.local.sort((a,b)=>b.score-a.score);lbSaveLocal();renderBoard();return'local'}
+const LB_NPC=[{npc:1,name:'老陈',score:9200,mem:6,mins:150},{npc:1,name:'摆摊的奶奶',score:7400,mem:5,mins:170},{npc:1,name:'小黄鸭',score:5600,mem:3,mins:190}];
 function renderBoard(){document.querySelectorAll('.lbList').forEach(box=>{box.innerHTML='';
- const all=BOARD.live?BOARD.rows.flatMap(entries):BOARD.local.map(r=>Object.assign({diff:r.diff||'normal'},r));const best={};for(const r of all){const k=r.id||r.name;if(!best[k]||r.score>best[k].score)best[k]=r}const rows=Object.values(best).sort((a,b)=>b.score-a.score);
+ const all=BOARD.live?BOARD.rows.flatMap(entries):BOARD.local.map(r=>Object.assign({diff:r.diff||'normal'},r));const best={};for(const r of all){const k=r.id||r.name;if(!best[k]||r.score>best[k].score)best[k]=r}const real=Object.values(best).sort((a,b)=>b.score-a.score);
+ // until three real players have finished, three people from the game keep the board company. They carry no rank number and never count for the prizes (rankOf only looks at real entries).
+ const rows=real.length>=3?real:real.concat(LB_NPC).sort((a,b)=>b.score-a.score);
  if(!rows.length){const w=document.createElement('div');w.className='lbEmptyBox';const im=document.createElement('img');im.alt='';const IMG=window.K_IMG||{};if(IMG.hSnowman)im.src=IMG.hSnowman;const p=document.createElement('p');p.className='lbEmpty';p.textContent=(BOARD.live?'还没有人上榜。通关后留下你的名字吧。':'这台设备上还没有记录。');w.append(im,p);box.appendChild(w);return}
- rows.slice(0,10).forEach((r,i)=>{const li=document.createElement('div');li.className='lbRow'+(i<3?' r'+(i+1):'')+(BOARD.live&&r.id===BOARD.uid?' me':'');
-  [String(i+1),String(r.name||'匿名同学')+' · '+((DIFF[r.diff]||DIFF.normal).n),String(r.score|0),(r.mem|0)+' 件 · '+(r.mins|0)+' 分钟'].forEach((t,k)=>{const s=document.createElement('span');s.textContent=t;li.appendChild(s)});box.appendChild(li)})});
+ let n=0;rows.slice(0,10).forEach(r=>{const npc=!!r.npc,i=npc?-1:n++;const li=document.createElement('div');li.className='lbRow'+(npc?' npc':i<3?' r'+(i+1):'')+(BOARD.live&&r.id===BOARD.uid?' me':'');
+  [npc?'·':String(i+1),String(r.name||'匿名同学')+' · '+(npc?'镇上的居民':(DIFF[r.diff]||DIFF.normal).n),String(r.score|0),(r.mem|0)+' 件 · '+(r.mins|0)+' 分钟'].forEach((t,k)=>{const s=document.createElement('span');s.textContent=t;li.appendChild(s)});box.appendChild(li)})});
  document.querySelectorAll('.lbNote').forEach(n=>{n.textContent=BOARD.live?'同学们共用一份排行榜，每人保留最好成绩；难度高的分数有加成（故事 ×0.8 · 标准 ×1 · 挑战 ×1.25）。':'暂时连不上共享排行榜，这份榜单先保存在这台设备上。'})}
 function showBoard(){$('#lbPanel').hidden=false;renderBoard();renderRewards(null);if(BOARD.sheet)sheetLoad().catch(()=>{})}
 

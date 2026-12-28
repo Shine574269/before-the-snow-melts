@@ -18,7 +18,7 @@ function ChTrain(){
   // player
   const ctl=S.ctrl&&!S.dead;const dir=(ctl&&held('right')?1:0)-(ctl&&held('left')?1:0);if(dir)p.face=dir;
   p.duck=ctl&&held('down')&&p.g;p.vx+=((p.duck?0:dir*95)-p.vx)*Math.min(1,dt*(p.g?14:6));
-  if(ctl&&p.g&&(hit('jump')||hit('up'))){p.vy=-270;p.g=false;AU.sfx('jump')}
+  if(ctl&&p.g&&hit('jump')){p.vy=-270;p.g=false;AU.sfx('jump')}
   p.vy+=900*dt;p.x=clamp(p.x+p.vx*dt,CARGO[1]-2,312);p.y+=p.vy*dt;
   if(p.y>=ROOF-13&&p.vy>=0){if(onRoof(p.x)||p.y>ROOF-13+6){if(onRoof(p.x)&&p.y<ROOF-13+6){p.y=ROOF-13;p.vy=0;p.g=true}else p.g=false}}else p.g=false;
   if(p.y>H+20){p.hp=Math.max(1,p.hp-1);p.x=120;p.y=ROOF-40;p.vy=0;p.inv=1.5;AU.sfx('hurt');bark('小心车厢缝隙！')}

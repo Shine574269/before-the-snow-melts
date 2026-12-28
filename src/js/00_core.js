@@ -13,7 +13,7 @@ const fr=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
 
 // ---- input ----
 let TOUCH=false;
-const KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'jump',KeyK:'dash',KeyJ:'shoot',KeyE:'act',Enter:'act',Escape:'pause',KeyP:'pause',Tab:'skip',KeyQ:'skip',Digit1:'n1',Digit2:'n2',Digit3:'n3',Numpad1:'n1',Numpad2:'n2',Numpad3:'n3'};
+const KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'jump',KeyK:'dash',KeyJ:'shoot',KeyE:'act',KeyP:'pause',Escape:'back',Tab:'skip',Digit1:'n1',Digit2:'n2',Digit3:'n3',Numpad1:'n1',Numpad2:'n2',Numpad3:'n3'};
 const IN={held:{},hit:{},any:false};
 const held=a=>!!IN.held[a],hit=a=>!!IN.hit[a];
 function press(a){if(!IN.held[a])IN.hit[a]=true;IN.held[a]=true;IN.any=true;AU.init()}
@@ -80,9 +80,9 @@ const HINT_NONE=['Arcade','Rooftop','HillSled','Sewer','Boss','Dawn','Journey','
 function hintScene0(){try{const on=x=>x.sys.settings.status>=2&&x.sys.settings.status<=6;const S=window.__ph.scene.scenes;if(S.some(x=>x.sys.settings.status===5&&HINT_NONE.includes(x.scene.key)))return null;const sc0=S.find(x=>HINT_ON.includes(x.scene.key)&&on(x)&&typeof x.hintNow==='function')||S.find(x=>on(x)&&typeof HINTS!=='undefined'&&HINTS[x.scene.key])||null;if(sc0&&(sc0.mini||sc0.mg)&&typeof sc0.hintNow!=='function')return null;return sc0}catch(e){return null}}
 function hintOK(){return !!hintScene0()}
 function keySlots(html){const e2=document.getElementById('keyhint2');if(!e2)return;e2.textContent='';
- for(const seg of String(html||'').split(/\s·\s/)){const ks=[];seg.replace(/<(b|kbd)>(.*?)<\/\1>/g,(m,_,k)=>{ks.push(...keyTokens(k));return m});const sp=document.createElement('span');sp.className='slot';sp.innerHTML=seg;sp.dataset.k='|'+ks.join('|')+'|';e2.appendChild(sp)}
+ const WA=!/WASD/.test(String(html||''));let wDone=false;for(let seg of String(html||'').split(/\s·\s/)){const ks=[];if(WA&&!wDone&&/<(b|kbd)>[^<]*[←→↑↓][^<]*<\/(b|kbd)>/.test(seg)){seg=seg.replace(/(<(b|kbd)>[^<]*[←→↑↓][^<]*<\/\2>)/,'$1 / <b>WASD</b>');wDone=true}seg.replace(/<(b|kbd)>(.*?)<\/\1>/g,(m,_,k)=>{ks.push(...keyTokens(k));return m});const sp=document.createElement('span');sp.className='slot';sp.innerHTML=seg;sp.dataset.k='|'+ks.join('|')+'|';e2.appendChild(sp)}
  if(hintOK()){const sp=document.createElement('span');sp.className='slot';sp.innerHTML='<b>H</b> 卡关提示';sp.dataset.k='|H|';e2.appendChild(sp)}
- {const h=String(html||'');const add=(t,k)=>{const sp=document.createElement('span');sp.className='slot';sp.innerHTML=t;sp.dataset.k=k;e2.appendChild(sp)};if(/[←→↑↓]/.test(h)&&!/WASD/.test(h))add('<b>WASD</b> = 方向键','|W|A|S|D|');if(h&&!/暂停/.test(h))add('<b>P</b> 暂停','|P|')}
+ {const h=String(html||'');const add=(t,k)=>{const sp=document.createElement('span');sp.className='slot';sp.innerHTML=t;sp.dataset.k=k;e2.appendChild(sp)};if(h&&!/暂停/.test(h))add('<b>P</b> 暂停','|P|')}
  if(typeof keycaps==='function')keycaps(e2)}
 const CODE2K={Space:['空格','SPACE'],Enter:['回车','ENTER'],ShiftLeft:['SHIFT'],ShiftRight:['SHIFT'],ArrowUp:['↑','W'],ArrowDown:['↓','S'],ArrowLeft:['←','A'],ArrowRight:['→','D'],Tab:['TAB']};
 addEventListener('keydown',e=>{const e2=document.getElementById('keyhint2');if(!e2||e2.hidden)return;let ks=CODE2K[e.code]||[];if(/^Key[A-Z]$/.test(e.code))ks=[e.code.slice(3)].concat({KeyW:['↑'],KeyS:['↓'],KeyA:['←'],KeyD:['→']}[e.code]||[]);else if(/^Digit\d$/.test(e.code))ks=[e.code.slice(5)];

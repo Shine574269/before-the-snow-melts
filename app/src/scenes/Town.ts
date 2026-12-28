@@ -208,7 +208,7 @@ class RingToss {
     const F = (size: number, color: string) => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: size + 'px', color, stroke: '#1a1030', strokeThickness: 5 });
     this.c.add(s.add.image(this.ox - 120, this.oy + 6, (BT().G.gender === 'f' ? 'tMeF' : BT().G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, 1).setScale(.8));
     this.c.add(s.add.image(this.ox + 130, this.oy + 6, 'tDream').setOrigin(.5, 1).setScale(.8));
-    this.t = s.add.text(W / 2, 925, '捞小鸭 · 鱼钩自己左右摆，摆到想要的鸭子那边按 J / 空格（手机：点屏幕）· 越大的奖品拉得越慢', F(26, '#ffe7b0')).setOrigin(.5, 0); this.c.add(this.t);
+    this.t = s.add.text(W / 2, 925, '捞小鸭 · 鱼钩自己左右摆，摆到想要的鸭子那边按 J（手机：点屏幕）· 越大的奖品拉得越慢', F(26, '#ffe7b0')).setOrigin(.5, 0); this.c.add(this.t);
     this.info = s.add.text(960, 985, '', F(32, '#ffffff')).setOrigin(.5, 0); this.c.add(this.info);
     const D = (name: string, item: string, w: number, gold = false) => this.ducks.push({ x: 0, y: 0, v: 0, name, item, w, gold, bob: Math.random() * 6 });
     D('糖果', 'candy', 1); D('暖手宝', 'warmer', 1.6); D('热可可券', 'cocoa', 1.2); D('白羊座钥匙扣', 'keychain', 1.8); D('金色小鸭（镇摊之宝）', 'ringmem', 2.6, true); D('小铃铛', 'bell', 2.2); D('糖果', 'candy', 1); D('蜜蜂毛线帽', 'beehat', 2.4);
@@ -217,7 +217,7 @@ class RingToss {
     for (let i = 0; i < this.ducks.length; i++) { const tx = s.add.text(0, 0, '', F(22, '#ffffff')).setOrigin(.5); this.tags.push(tx); this.c.add(tx); }
     this.tLab = s.add.text(0, 0, '', F(24, '#ffffff')).setOrigin(.5).setVisible(false); this.c.add(this.tLab);
     this.c.add(s.add.zone(0, 0, W, H).setOrigin(0).setInteractive().on('pointerdown', () => { this.tapQ = true; }));
-    BT().keyLegend && BT().keyLegend('<b>J</b> / <b>空格</b> 放钩（鱼钩自己左右摆）');
+    BT().keyLegend && BT().keyLegend('<b>J</b> 放钩（鱼钩自己左右摆）');
     BT().bark('像黄金矿工一样：鱼钩自己在摆，对准了就按 J 甩出去。八次机会！');
   }
   tip() { return { x: this.ox + Math.sin(this.ang) * this.len, y: this.oy + Math.cos(this.ang) * this.len }; }
@@ -240,21 +240,21 @@ class RingToss {
         d.diveIn = (d.diveIn ?? 3 + Math.random() * 3) - dt; if (d.diveIn <= 0 && !(d.dive! > 0)) { d.dive = .9 + Math.random() * .6; d.diveIn = 3.5 + Math.random() * 3.5; } if (d.dive! > 0) d.dive! -= dt; }
       d.x += d.v * dt; if (d.x < 180 || d.x > 1740) { d.v *= -1; if (d.tv) d.tv *= -1; d.x = Phaser.Math.Clamp(d.x, 180, 1740); } }
     if (!this.done) {
-      if (this.mode === 'swing') { this.ang = Math.sin(this.tm * 1.9) * 1.2; const fire = JD(k.J) || JD(k.SPACE) || this.s.edge('shoot') || this.s.edge('jump') || this.tapQ; this.tapQ = false;
+      if (this.mode === 'swing') { this.ang = Math.sin(this.tm * 1.9) * 1.2; const fire = JD(k.J) || this.s.edge('shoot') || this.s.edge('jump') || this.tapQ; this.tapQ = false;
         if (fire && this.tries > 0) { this.mode = 'out'; this.tries--; bt.AU.sfx('uiSelect'); } }
       else if (this.mode === 'out') { this.len += 1000 * dt; const p = this.tip();
         const hit = this.ducks.find(d => !d.won && !(d.gold && (d.dive ?? 0) > 0) && Math.hypot(d.x - p.x, d.y - 10 - p.y) < 56);
-        if (hit) { this.held = hit; this.mode = 'back'; bt.AU.sfx(hit.gold ? 'perfect' : 'pickup', .6); if (hit.gold) { this.tension = 0; this.yankIn = .6; bt.bark('钩住金色小鸭了！按住 J 收线；它会猛拽，线变红就松手，不然线会断！'); bt.keyLegend && bt.keyLegend('<b>按住 J</b> / 空格 收线 · 线变红就<b>松手</b>，别让它断'); } }
+        if (hit) { this.held = hit; this.mode = 'back'; bt.AU.sfx(hit.gold ? 'perfect' : 'pickup', .6); if (hit.gold) { this.tension = 0; this.yankIn = .6; bt.bark('钩住金色小鸭了！按住 J 收线；它会猛拽，线变红就松手，不然线会断！'); bt.keyLegend && bt.keyLegend('<b>按住 J</b> 收线 · 线变红就<b>松手</b>，别让它断'); } }
         else if (p.x < 80 || p.x > 1840 || p.y > 900) { this.mode = 'back'; bt.AU.sfx('miss', .4); } }
-      else if (this.held && this.held.gold) { const d = this.held, pull = k.J.isDown || k.SPACE.isDown || this.s.input.activePointer.isDown; this.tapQ = false;
+      else if (this.held && this.held.gold) { const d = this.held, pull = k.J.isDown || this.s.input.activePointer.isDown; this.tapQ = false;
         this.yankIn -= dt; if (this.yankIn <= 0) { this.yankIn = .7 + Math.random() * .9; this.tension += 12 + Math.random() * 10; this.len += 26; this.shake = .25; bt.AU.sfx('swish', .7); }
         if (pull) { this.len -= 300 * dt; this.tension += 30 * dt; } else { this.len += 50 * dt; this.tension = Math.max(0, this.tension - 60 * dt); }
         this.len = Math.min(this.len, 760); this.shake = Math.max(0, (this.shake || 0) - dt);
         const p = this.tip(), j = (this.shake || 0) > 0 ? Math.sin(this.tm * 60) * 10 : 0; d.x = p.x + j; d.y = p.y + 30;
         if (this.tension >= 100) { // snap! the duck flops back into the pond, warier than before
           this.held = null; this.tension = 0; d.wary = (d.wary || 0) + 1; d.y = Phaser.Math.Clamp(d.y + 120, 520, 790); d.x = Phaser.Math.Clamp(d.x, 200, 1720); d.v = (Math.random() < .5 ? -1 : 1) * 200; d.next = 0; d.dive = 1.1;
-          this.s.cameras.main.shake(180, .006); bt.AU.sfx('break', .8); bt.AU.sfx('lose', .6); bt.bark(['啪——线断了！金色小鸭扑腾着逃回水里，好像更警惕了。', '又断了！它游得更快了……下次早点松手。', '线又断了。Dream：「……要不，我来？」'][Math.min(2, d.wary - 1)]); bt.keyLegend && bt.keyLegend('<b>J</b> / <b>空格</b> 放钩（鱼钩自己左右摆）'); }
-        else if (this.len <= 90) { this.len = 90; this.mode = 'swing'; this.collect(); bt.keyLegend && bt.keyLegend('<b>J</b> / <b>空格</b> 放钩（鱼钩自己左右摆）'); } }
+          this.s.cameras.main.shake(180, .006); bt.AU.sfx('break', .8); bt.AU.sfx('lose', .6); bt.bark(['啪——线断了！金色小鸭扑腾着逃回水里，好像更警惕了。', '又断了！它游得更快了……下次早点松手。', '线又断了。Dream：「……要不，我来？」'][Math.min(2, d.wary - 1)]); bt.keyLegend && bt.keyLegend('<b>J</b> 放钩（鱼钩自己左右摆）'); }
+        else if (this.len <= 90) { this.len = 90; this.mode = 'swing'; this.collect(); bt.keyLegend && bt.keyLegend('<b>J</b> 放钩（鱼钩自己左右摆）'); } }
       else { const sp = this.held ? 1000 / this.held.w : 1300; this.len -= sp * dt; if (this.held) { const p = this.tip(); this.held.x = p.x; this.held.y = p.y + 30; }
         if (this.len <= 90) { this.len = 90; this.mode = 'swing'; if (this.held) this.collect(); else if (this.tries <= 0) this.finish(); else bt.bark(Phaser.Utils.Array.GetRandom(['空的！等钩子摆到鸭子那边再按。', '差一点！钩子是直着甩出去的，看准方向。', '鸭子会游，提前一点点按。'])); } }
     }
@@ -333,7 +333,7 @@ class Crackers {
   }
   update(dt: number) {
     const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown, bt = BT(); this.tm += dt; this.wait -= dt;
-    const go = JD(k.J) || JD(k.SPACE) || this.s.edge('shoot') || this.s.edge('jump'), up = JD(k.UP) || JD(k.W) || this.s.edge('up'), down = JD(k.DOWN) || JD(k.S) || this.s.edge('down');
+    const go = JD(k.J) || this.s.edge('shoot'), up = JD(k.UP) || JD(k.W) || this.s.edge('up'), down = JD(k.DOWN) || JD(k.S) || this.s.edge('down');
     const J = this.list[this.round];
     if (this.mode === 'pull') { this.bar = Math.sin(this.tm * 2.6) ; if (go) { this.won = Math.abs(this.bar) < .28; this.mode = 'bang'; this.wait = 1; bt.AU.sfx('boom', .5); this.s.cameras.main.shake(150, .006); if (this.won) this.hats++; } }
     else if (this.mode === 'bang') { if (this.wait <= 0) { this.mode = 'ask'; this.sel = 0; this.order = Phaser.Utils.Array.Shuffle([1, 2, 3]); bt.bark(this.won ? '大半边是你的！纸皇冠戴上，笑话你来念。' : '大半边被 Dream 抢走了——她戴着皇冠，清了清嗓子给你念笑话。'); } }

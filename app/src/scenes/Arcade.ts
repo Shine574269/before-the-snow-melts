@@ -2,6 +2,7 @@
 // Dream as your partner, gesture dance). Opened from a stall at the Christmas market, or from the title screen.
 import Phaser from 'phaser';
 import { makeTownTextures } from '../townArt';
+import { celebrate } from '../fx';
 import { GestureDance } from './gesture';
 import { Memory, Quiz, MATH, FillQuiz, RIDDLE_FILL } from './arcade2';
 
@@ -37,7 +38,7 @@ const GAMES = [
   { k: 'link', n: '连连看', d: '一样的图案、路线最多拐两个弯就能连掉。六关计时，越快分越高，最后给评级。', col: 0x4ac0ff },
   { k: 'match', n: '消消乐', d: '八关，每关有目标：分数、收集、打碎冰块。四连出条纹、L/T 出炸弹、五连出彩虹。', col: 0xff8ad8 },
   { k: 'snake', n: '贪吃蛇', d: '吃热可可变长，捡道具，躲雪人。六关，每关更快、雪人更多。', col: 0x8affb0 },
-  { k: 'hop', n: '跳一跳', d: '按住 J 蓄力，松开起跳，落在下一个礼物盒上。六关，盒子越来越小、越来越远，后面还会移动。', col: 0xffd23a },
+  { k: 'hop', n: '跳一跳', d: '按住空格蓄力，松开起跳，落在下一个礼物盒上。六关，盒子越来越小、越来越远，后面还会移动。', col: 0xffd23a },
   { k: 'bump', n: '碰碰车', d: 'Dream 和你一队，一轮 60 秒，去撞对面两辆车。', col: 0xff9a5a },
   { k: 'cards', n: '对家打牌', d: '你和 Dream 是对家一队，三局两胜；每局 13 墩里拿下 7 墩就赢这一局。', col: 0xc8a0ff },
   { k: 'memory', n: '翻牌记忆', d: '翻开两张一样的图案就消掉。五关，牌越来越多、偷看时间越来越短，后两关翻错还会换牌。', col: 0x8ad8ff },
@@ -60,9 +61,9 @@ export class Arcade extends Phaser.Scene {
     this.keys = this.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,J,K,L,E,Q,V,SPACE,ENTER,ESC,BACKSPACE,H,Z,R,ONE,TWO,THREE,FOUR,FIVE,SIX,SEVEN,EIGHT,NINE', false);
     this.texts.push(this.add.text(W / 2, 60, '圣诞游戏厅', F(64, '#ffe7b0')).setOrigin(.5, 0));
     HUB.forEach((gm, i) => { const x = 330 + (i % 4) * 420, y = 300 + Math.floor(i / 4) * 360; this.texts.push(this.add.text(x, y + 60, gm.n, F(40)).setOrigin(.5)); this.texts.push(this.add.text(x, y + 150, '', F(22, '#c8d4f0', { align: 'center', wordWrap: { width: 340 } })).setOrigin(.5, 0)); });
-    this.hint = this.add.text(W / 2, 1010, '←→↑↓ 选游戏 · J / 回车 开始 · E / Esc ' + (this.from ? '回到市集' : '回标题'), F(26, '#9fb0d8')).setOrigin(.5); this.texts.push(this.hint);
+    this.hint = this.add.text(W / 2, 1010, '←→↑↓ 选游戏 · 空格 开始 · Esc ' + (this.from ? '回到市集' : '回标题'), F(26, '#9fb0d8')).setOrigin(.5); this.texts.push(this.hint);
     if (this.from === 'Festival') { const n = (bt.G.arcadeP || []).filter((k: string) => !MAINLINE.includes(k)).length; this.texts.push(this.add.text(W / 2, 150, n >= 3 ? '已经玩过 3 种，奖券拿到啦——想玩就继续玩' : `玩满 3 种不同的游戏，可以换一串奖券（纪念品 + 本章挑战分）· 已玩 ${n} / 3 · 不玩也能继续主线`, F(24, '#ffd47a')).setOrigin(.5)); }
-    bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选游戏 · <b>J</b> 开始 · <b>E</b> 离开');
+    bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选游戏 · <b>空格</b> 开始 · <b>Esc</b> 离开');
     this.input.on('pointerdown', (p: any) => { if (this.mini) return; const x = p.x * W / this.scale.width, y = p.y * H / this.scale.height; HUB.forEach((gm, i) => { const cx = 330 + (i % 4) * 420, cy = 300 + Math.floor(i / 4) * 360; if (Math.abs(x - cx) < 190 && Math.abs(y - cy - 90) < 150) { if (this.sel === i) this.open(i); else this.sel = i; } }); });
     bt.AU && bt.AU.play('arcade', 1);
     if (this.only) { const i = GAMES.findIndex(g => g.k === this.only); if (i >= 0) this.time.delayedCall(50, () => this.open(i)); }
@@ -80,23 +81,23 @@ export class Arcade extends Phaser.Scene {
     c.add(this.add.rectangle(0, 0, W, H, 0x000000, .55).setOrigin(0)); c.add(this.add.rectangle(W / 2, H / 2, 900, 560, 0x1e1848, .97).setStrokeStyle(6, GAMES[i].col));
     c.add(this.add.text(W / 2, 300, GAMES[i].n + ' · 结束', F2(56, '#ffe7b0')).setOrigin(.5)); c.add(this.add.text(W / 2, 400, msg, F2(34)).setOrigin(.5));
     c.add(this.add.text(W / 2, 500, score + ' 分', F2(84, '#9affb0')).setOrigin(.5)); c.add(this.add.text(W / 2, 590, rec ? (prev ? '新纪录！（之前 ' + prev + '）' : '第一次的成绩') : '最高 ' + this.best[GAMES[i].k], F2(28, rec ? '#ffd47a' : '#c8d4f0')).setOrigin(.5));
-    const back = this.only ? (this.from ? '继续' : '回标题') : '回游戏厅';
+    const back = this.only ? (this.from ? '继续' : '回标题') : '回游戏厅'; if (rec && score > 0) celebrate(this, !!prev, 9900);
     const once = GAMES[i].k === 'dance'; // the dance uses the camera: once it is over, never ask for the camera again from here
-    const b1 = this.add.text(once ? -9999 : W / 2 - 200, 710, '↻ 再玩一次（J）', F2(32)).setOrigin(.5).setPadding(22, 12, 22, 12).setBackgroundColor('#3a5a9a').setInteractive({ useHandCursor: true }).on('pointerdown', () => this.closeResult(true));
-    const b2 = this.add.text(once ? W / 2 : W / 2 + 200, 710, back + (once ? '（J）' : '（E）'), F2(32)).setOrigin(.5).setPadding(22, 12, 22, 12).setBackgroundColor('#5a3a6a').setInteractive({ useHandCursor: true }).on('pointerdown', () => this.closeResult(false)); c.add([b1, b2]);
-    bt.keyLegend && bt.keyLegend(once ? '<b>J</b> / <b>E</b> ' + back : '<b>J</b> 再玩一次 · <b>E</b> ' + back); bt.AU.sfx(rec ? 'perfect' : 'gate', .6); }
+    const b1 = this.add.text(once ? -9999 : W / 2 - 200, 710, '↻ 再玩一次（空格）', F2(32)).setOrigin(.5).setPadding(22, 12, 22, 12).setBackgroundColor('#3a5a9a').setInteractive({ useHandCursor: true }).on('pointerdown', () => this.closeResult(true));
+    const b2 = this.add.text(once ? W / 2 : W / 2 + 200, 710, back + (once ? '（空格）' : '（Esc）'), F2(32)).setOrigin(.5).setPadding(22, 12, 22, 12).setBackgroundColor('#5a3a6a').setInteractive({ useHandCursor: true }).on('pointerdown', () => this.closeResult(false)); c.add([b1, b2]);
+    bt.keyLegend && bt.keyLegend(once ? '<b>空格</b> / <b>Esc</b> ' + back : '<b>空格</b> 再玩一次 · <b>Esc</b> ' + back); bt.AU.sfx(rec ? 'perfect' : 'gate', .6); }
   closeResult(again: boolean) { const i = this.resI; if (GAMES[i] && GAMES[i].k === 'dance') again = false; this.res?.destroy(); this.res = null; this.mini?.destroy(); this.mini = null; if (again) { this.open(i); return; }
-    if (this.only) { this.leave(); return; } this.texts.forEach(t => t.setVisible(true)); const bt = BT(); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选游戏 · <b>J</b> 开始 · <b>E</b> 离开'); bt.AU && bt.AU.play('arcade', 1); }
-  quitGame() { if (this.only) { this.leave(); return; } this.mini?.destroy(); this.mini = null; this.texts.forEach(t => t.setVisible(true)); const bt = BT(); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选游戏 · <b>J</b> 开始 · <b>E</b> 离开'); }
+    if (this.only) { this.leave(); return; } this.texts.forEach(t => t.setVisible(true)); const bt = BT(); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选游戏 · <b>空格</b> 开始 · <b>Esc</b> 离开'); bt.AU && bt.AU.play('arcade', 1); }
+  quitGame() { if (this.only) { this.leave(); return; } this.mini?.destroy(); this.mini = null; this.texts.forEach(t => t.setVisible(true)); const bt = BT(); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选游戏 · <b>空格</b> 开始 · <b>Esc</b> 离开'); }
   leave() { const bt = BT(); this.mini?.destroy(); this.mini = null; if (this.from) { this.game.events.emit('arcade-done', { played: this.played, score: this.lastScore, msg: this.lastMsg }); this.scene.stop(); this.scene.resume(this.from); const s: any = this.scene.get(this.from); s && s.legend && s.legend(); } else (window as any).__toTitle && (window as any).__toTitle(); }
   update(_t: number, dms: number) {
     const dt = Math.min(dms / 1000, .05), k = this.keys, JD = Phaser.Input.Keyboard.JustDown, bt = BT();
     if (bt.paused && bt.paused()) return;
-    if (this.res) { if (JD(k.J) || JD(k.ENTER) || JD(k.SPACE)) this.closeResult(true); else if (JD(k.E) || JD(k.ESC)) this.closeResult(false); return; }
+    if (this.res) { if (JD(k.SPACE)) this.closeResult(true); else if (JD(k.ESC)) this.closeResult(false); return; }
     if (this.mini) { if (JD(k.ESC)) { this.quitGame(); return; } this.mini.update(dt); return; }
     if (JD(k.LEFT) || JD(k.A)) this.sel = (this.sel + HUB.length - 1) % HUB.length; if (JD(k.RIGHT) || JD(k.D)) this.sel = (this.sel + 1) % HUB.length;
     if (JD(k.UP) || JD(k.W)) this.sel = Math.max(0, this.sel - 4); if (JD(k.DOWN) || JD(k.S)) this.sel = Math.min(HUB.length - 1, this.sel + 4);
-    if (JD(k.J) || JD(k.ENTER) || JD(k.SPACE)) { this.open(this.sel); return; } if (JD(k.E) || JD(k.ESC)) { this.leave(); return; }
+    if (JD(k.SPACE)) { this.open(this.sel); return; } if (JD(k.ESC)) { this.leave(); return; }
     const g = this.g, t = this.time.now / 1000; g.clear();
     for (let i = 0; i < 30; i++) g.fillStyle([0xffd23a, 0xff8ad8, 0x8affc0, 0x9fd8ff][i % 4], .5 + .5 * Math.sin(t * 3 + i)).fillCircle(60 + i * 62, 180 + Math.sin(i) * 10, 7);
     HUB.forEach((gm, i) => { const x = 330 + (i % 4) * 420, y = 300 + Math.floor(i / 4) * 360, on = i === this.sel; g.fillStyle(on ? 0x2e2660 : 0x221a46, 1).fillRoundedRect(x - 190, y - 40, 380, 300, 24); g.lineStyle(on ? 6 : 3, gm.col, on ? 1 : .5).strokeRoundedRect(x - 190, y - 40, 380, 300, 24);
@@ -145,7 +146,7 @@ class Link implements Mini {
   update(dt: number) { const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown; this.banner -= dt; this.big.setAlpha(Math.max(0, Math.min(1, this.banner * 2))).setVisible(this.big.text !== '');
     if (!this.over && this.banner <= 0) { this.time -= dt; this.used += dt; if (this.time <= 0) { this.over = true; this.done(this.score, '超时了！停在第 ' + (this.lv + 1) + ' 关'); } }
     if (JD(k.LEFT) || JD(k.A)) this.cx = Math.max(0, this.cx - 1); if (JD(k.RIGHT) || JD(k.D)) this.cx = Math.min(this.C - 1, this.cx + 1); if (JD(k.UP) || JD(k.W)) this.cy = Math.max(0, this.cy - 1); if (JD(k.DOWN) || JD(k.S)) this.cy = Math.min(this.R - 1, this.cy + 1);
-    if (JD(k.J) || JD(k.SPACE)) this.select(); if (JD(k.H)) { const p = this.anyPair(); if (p) { this.pick = p[0]; this.cx = p[1][0]; this.cy = p[1][1]; this.penalty(5, '用了提示'); } }
+    if (JD(k.J)) this.select(); if (JD(k.H)) { const p = this.anyPair(); if (p) { this.pick = p[0]; this.cx = p[1][0]; this.cy = p[1][1]; this.penalty(5, '用了提示'); } }
     this.big.setVisible(this.big.text !== ''); const g = this.g, cs = this.cs, tt = this.s.time.now / 1000; g.clear(); this.pathT -= dt;
     g.fillStyle(0x16123a, 1).fillRoundedRect(this.ox - 20, this.oy - 20, this.C * cs + 40, this.R * cs + 40, 24);
     const rule = LINK_RULES[this.lv][1]; g.fillStyle(0xffd47a, .5 + .3 * Math.sin(tt * 4)); // an arrow showing which way the tiles move
@@ -263,7 +264,7 @@ class Match3 implements Mini {
         bot = top - 1; } } }
   settle() { this.busy = 0; const bt = BT();
     if (this.won()) { const stars = 1 + (this.moves >= 3 ? 1 : 0) + (this.moves >= 7 ? 1 : 0); const bonus = this.moves * 150; this.score += bonus; this.total += this.score; this.between = true; this.over = this.lv >= capOf(this.s, M3_LV.length) - 1;
-      this.big.setText('第 ' + (this.lv + 1) + ' 关过了！ ' + '★'.repeat(stars) + '☆'.repeat(3 - stars) + '\n剩余 ' + this.moves + ' 步奖励 ' + bonus + ' 分\n' + (this.over ? (this.lv + 1) + ' 关全部通过！' : '按 J / 点击 进入下一关')); bt.AU.sfx('win', 1);
+      this.big.setText('第 ' + (this.lv + 1) + ' 关过了！ ' + '★'.repeat(stars) + '☆'.repeat(3 - stars) + '\n剩余 ' + this.moves + ' 步奖励 ' + bonus + ' 分\n' + (this.over ? (this.lv + 1) + ' 关全部通过！' : '按空格 / 点击 进入下一关')); bt.AU.sfx('win', 1);
       if (this.over) this.done(this.total, (this.lv + 1) + ' 关全部通过！'); return; }
     if (this.moves <= 0) { this.over = true; this.between = true; this.pleadStart(); return; }
     if (!this.hasMove()) { const all = this.b.flat(); for (let i = 0; i < 40 && (i === 0 || !this.hasMove() || this.hasRun()); i++) { Phaser.Utils.Array.Shuffle(all); let n = 0; for (let y = 0; y < this.N; y++) for (let x = 0; x < this.N; x++) this.b[y][x] = all[n++];
@@ -282,13 +283,13 @@ class Match3 implements Mini {
     { const inp = this.pInp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 40; inp.autocomplete = 'off'; inp.placeholder = this.rec ? '也可以在这里打字撒娇，回车发送' : '在这里打字对奶奶撒娇，回车发送';
       inp.style.cssText = 'position:fixed;left:50%;top:74%;transform:translate(-50%,-50%);z-index:50;font:600 22px/1.2 "Kuaile","Fredoka",system-ui,sans-serif;padding:12px 16px;width:min(520px,60vw);border-radius:14px;border:3px solid #ffd47a;background:#fffbe8;color:#2a1a10;outline:none';
       inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !(e as any).isComposing) { e.preventDefault(); const v = inp.value.trim(); if (v && this.plead) { this.plead.heard = v; inp.value = ''; this.pleadHear(v); } } else if (e.key === 'Escape') inp.blur(); }); document.body.appendChild(inp); }
-    bt.keyLegend && bt.keyLegend((this.rec ? '<b>V</b> 对奶奶说话 · ' : '') + '在框里打字也行 · <b>E</b> 不玩了（求奶奶放过）');
+    bt.keyLegend && bt.keyLegend((this.rec ? '<b>V</b> 对奶奶说话 · ' : '') + '在框里打字也行 · <b>Esc</b> 不玩了（求奶奶放过）');
     this.pleadDraw(); }
   pInp: HTMLInputElement | null = null; pT: any = 0; pDone = false;
   pleadEnd() { clearTimeout(this.pT); try { this.rec && this.rec.abort(); } catch (e) { } this.rec = null; if (this.pInp) { this.pInp.remove(); this.pInp = null; } }
   pleadDraw() { const P = this.plead; if (!P) return; const head = '步数用完了……停在第 ' + (this.lv + 1) + ' 关\n\n';
-    if (!this.rec) { this.big.setText(head + (P.reply ? '奶奶：' + P.reply + '\n\n' : '奶奶眯着眼睛看着你：「还想玩呀？」\n\n') + (P.heard ? '你说：「' + P.heard + '」\n' : '') + '在下面的框里打字：撒个娇求她再让你玩一次，\n或者求她放过你（比如「奶奶放过我吧」）\n\nE 不玩了'); return; }
-    this.big.setText(head + (P.reply ? '奶奶：' + P.reply + '\n\n' : '奶奶眯着眼睛看着你：「还想玩呀？」\n\n') + (P.listening ? '🎤 在听……' + (P.heard ? '「' + P.heard + '」' : '') : (P.heard ? '你说：「' + P.heard + '」\n' : '') + '按 V 说话（或在下面打字）对奶奶撒个娇，求她再让你玩一次\n不想玩了也可以求她放过你（比如「奶奶放过我吧」）') + '\n\nE 不玩了'); }
+    if (!this.rec) { this.big.setText(head + (P.reply ? '奶奶：' + P.reply + '\n\n' : '奶奶眯着眼睛看着你：「还想玩呀？」\n\n') + (P.heard ? '你说：「' + P.heard + '」\n' : '') + '在下面的框里打字：撒个娇求她再让你玩一次，\n或者求她放过你（比如「奶奶放过我吧」）\n\nEsc 不玩了'); return; }
+    this.big.setText(head + (P.reply ? '奶奶：' + P.reply + '\n\n' : '奶奶眯着眼睛看着你：「还想玩呀？」\n\n') + (P.listening ? '🎤 在听……' + (P.heard ? '「' + P.heard + '」' : '') : (P.heard ? '你说：「' + P.heard + '」\n' : '') + '按 V 说话（或在下面打字）对奶奶撒个娇，求她再让你玩一次\n不想玩了也可以求她放过你（比如「奶奶放过我吧」）') + '\n\nEsc 不玩了'); }
   pleadListen() { const P = this.plead; if (!P || !this.rec || P.listening) return; try { if (!(window as any).__micTold) { (window as any).__micTold = true; BT().bark('第一次会问你能不能用麦克风。说的话由 Chrome 自带的语音识别转成文字（Chrome 会把声音发给 Google 处理），游戏本身不录音、不保存。'); } this.pDone = false; this.rec.start(); P.listening = true; P.heard = ''; P.reply = ''; BT().AU.sfx('blip', 1500); } catch (e) { } this.pleadDraw(); }
   pleadHear(text: string) { const P = this.plead, bt = BT(); if (!P) return; const t = text.toLowerCase().replace(/[\s，。！？,.!?~～]+/g, '');
     if (/放过|饶了|不玩了|不想玩|太难了|玩不了|算了|帮我理|你来理|letmeoff|toohard|giveup|skip|nomore/.test(t)) { P.reply = '好吧好吧，看你们愁的。剩下的奶奶自己理——快走吧！'; bt.AU.sfx('page', .8); bt.bark('……奶奶摆摆手放过我们了。'); this.pleadDraw(); if (this.pInp) this.pInp.style.display = 'none'; this.s.time.delayedCall(1600, () => { if (!this.plead) return; this.plead = null; this.pleadEnd(); this.total += this.score; this.big.setText('奶奶放过了你们\n（消消乐停在第 ' + (this.lv + 1) + ' 关）'); this.done(this.total, '奶奶放过了你们 · 停在第 ' + (this.lv + 1) + ' 关'); }); return; }
@@ -307,9 +308,9 @@ class Match3 implements Mini {
   }
   pleadQuitNow() { const P = this.plead; if (!P) return; this.plead = null; this.pleadEnd(); this.total += this.score; this.big.setText('步数用完了……\n停在第 ' + (this.lv + 1) + ' 关'); this.done(this.total, '停在第 ' + (this.lv + 1) + ' 关'); }
   update(dt: number) { const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown; this.busy -= dt; this.idle += dt;
-    if (this.plead) { const typing = document.activeElement === this.pInp; if (!typing && JD(k.V) && this.rec) this.pleadListen(); else if (!typing && JD(k.E)) this.pleadQuit(); }
-    else if (this.between) { if (JD(k.J) || JD(k.SPACE) || JD(k.ENTER)) this.next(); }
-    else { const hold = k.J.isDown || k.SPACE.isDown; const D: [number, number][] = []; if (JD(k.LEFT) || JD(k.A)) D.push([-1, 0]); if (JD(k.RIGHT) || JD(k.D)) D.push([1, 0]); if (JD(k.UP) || JD(k.W)) D.push([0, -1]); if (JD(k.DOWN) || JD(k.S)) D.push([0, 1]);
+    if (this.plead) { const typing = document.activeElement === this.pInp; if (!typing && JD(k.V) && this.rec) this.pleadListen(); else if (!typing && JD(k.ESC)) this.pleadQuit(); }
+    else if (this.between) { if (JD(k.SPACE)) this.next(); }
+    else { const hold = k.J.isDown; const D: [number, number][] = []; if (JD(k.LEFT) || JD(k.A)) D.push([-1, 0]); if (JD(k.RIGHT) || JD(k.D)) D.push([1, 0]); if (JD(k.UP) || JD(k.W)) D.push([0, -1]); if (JD(k.DOWN) || JD(k.S)) D.push([0, 1]);
       for (const [dx, dy] of D) { const nx = this.cx + dx, ny = this.cy + dy; if (nx < 0 || ny < 0 || nx >= this.N || ny >= this.N) continue; if (hold) this.swap(this.cx, this.cy, nx, ny); this.cx = nx; this.cy = ny; }
       if (this.idle > 6 && !this.hintM && this.busy <= 0) this.hintM = this.hasMove(); }
     const g = this.g, cs = this.cs, tt = this.s.time.now / 1000; g.clear();
@@ -438,7 +439,7 @@ class Hop implements Mini {
   // six levels: boxes get narrower and further apart, and from level 4 some of them slide back and forth
   addPlat() { const L = this.plats[this.plats.length - 1], lv = Math.min(6, 1 + Math.floor((this.hops + this.plats.length) / 7)); const w = Phaser.Math.Between(Math.max(62, 100 - lv * 8), Math.max(100, 200 - lv * 18)), x = (L.base ?? L.x) + Phaser.Math.Between(260 + lv * 25, Math.min(780, 560 + lv * 35));
     const mv = lv >= 4 && Math.random() < (lv >= 6 ? 1 : .3 + (lv - 4) * .3); this.plats.push({ x, w, c: [0xe84a5a, 0x4ac0ff, 0x8affb0, 0xffd23a, 0xc8a0ff][Phaser.Math.Between(0, 4)], base: x, amp: mv ? 40 + lv * 14 : 0, ph: Math.random() * 6 }); }
-  update(dt: number) { const k = this.s.keys, down = k.J.isDown || k.SPACE.isDown || this.pdown, bt = BT(), GY = 760;
+  update(dt: number) { const k = this.s.keys, down = k.SPACE.isDown || this.pdown, bt = BT(), GY = 760;
     if (!this.flying && !this.over) { if (down) { this.charge = Math.min(1.6, this.charge + dt); this.hold = true; } else if (this.hold) { this.hold = false; this.flying = true; const d = this.charge * 520; this.vx = d / .7; this.vy = -900; this.fx = this.px; this.charge = 0; bt.AU.sfx('jump', .6); bt.AU.sfx('whoosh', .5); } }
     if (this.flying) { this.px += this.vx * dt; this.py += this.vy * dt; this.vy += 2571 * dt; if (this.py >= 0 && this.vy > 0) { this.py = 0; this.flying = false; const p = this.plats.find(q => Math.abs(q.x - this.px) <= q.w / 2 + 12); const cur = this.plats[0];
         if (!p) { this.falling = 1; this.over = true; bt.AU.sfx('crash'); this.s.time.delayedCall(900, () => this.done(this.score, '掉下去了！')); }
@@ -544,7 +545,7 @@ class Cards implements Mini {
     `4. 谁赢这一墩：本局的主牌是 ${T}。有人出了主牌，最大的主牌赢；没人出主牌，就是跟第一张同花色里最大的赢。大小：2 最小，然后 3…10、J、Q、K，A 最大。别的花色再大也不算。\n` +
     `5. 赢了这一墩的人，下一墩先出牌。\n` +
     `6. 13 墩打完，你和 Dream 加起来拿到 7 墩或更多，你们就赢。\n\n` +
-    `小窍门：Dream 已经在赢的时候，你出最小的牌就好；对手在赢的时候，用刚好能压过它的牌；没有那个花色时，可以用主牌「杀」。\n\n按 J / 点击 开始 · 打牌中按 R 可以再看一遍`; }
+    `小窍门：Dream 已经在赢的时候，你出最小的牌就好；对手在赢的时候，用刚好能压过它的牌；没有那个花色时，可以用主牌「杀」。\n\n按空格 / 点击 开始 · 打牌中按 R 可以再看一遍`; }
   suit(c: number) { return Math.floor(c / 13); } rank(c: number) { return c % 13; }
   legal(p: number) { const h = this.hands[p]; if (!this.trick.length) return h; const ls = this.suit(this.trick[0][1]); const f = h.filter(c => this.suit(c) === ls); return f.length ? f : h; }
   beats(a: number, b: number, ls: number) { const sa = this.suit(a), sb = this.suit(b); if (sa === sb) return this.rank(a) > this.rank(b); if (sa === this.trump) return true; if (sb === this.trump) return false; return sb !== ls && sa === ls; }
@@ -568,8 +569,8 @@ class Cards implements Mini {
     return follow + '  ' + (mate ? (w[0] === 2 ? 'Dream 在赢，出一张小牌就好。' : '') : hasSuit ? '想赢就出一张比它大的 ' + SUITS[ls] + '。' : '你没有 ' + SUITS[ls] + '：可以出主牌 ' + SUITS[this.trump] + ' 去压，或者扔一张没用的小牌。'); }
   tryPlay() { const c = this.hands[0][this.sel]; if (c === undefined) return; if (!this.legal(0).includes(c)) { this.msg = '要跟同花色的牌（有的话必须跟）'; BT().AU.sfx('uiErr'); return; } this.play(0, c); this.sel = Math.min(this.sel, this.hands[0].length - 1); }
   update(dt: number) { const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown; if (this.over) return;
-    if (JD(k.R)) { this.rules = !this.rules; this.rulesT.setVisible(this.rules); } this.seats.forEach(t => t.setVisible(!this.rules)); if (this.rules) { if (JD(k.J) || JD(k.SPACE) || JD(k.ENTER)) { this.rules = false; this.rulesT.setVisible(false); } return; } this.wait -= dt;
-    if (this.turn === 0) { if (JD(k.LEFT) || JD(k.A)) this.sel = Math.max(0, this.sel - 1); if (JD(k.RIGHT) || JD(k.D)) this.sel = Math.min(this.hands[0].length - 1, this.sel + 1); if (JD(k.J) || JD(k.SPACE) || JD(k.ENTER)) this.tryPlay(); }
+    if (JD(k.R)) { this.rules = !this.rules; this.rulesT.setVisible(this.rules); } this.seats.forEach(t => t.setVisible(!this.rules)); if (this.rules) { if (JD(k.SPACE)) { this.rules = false; this.rulesT.setVisible(false); } return; } this.wait -= dt;
+    if (this.turn === 0) { if (JD(k.LEFT) || JD(k.A)) this.sel = Math.max(0, this.sel - 1); if (JD(k.RIGHT) || JD(k.D)) this.sel = Math.min(this.hands[0].length - 1, this.sel + 1); if (JD(k.J)) this.tryPlay(); }
     else if (this.turn > 0 && this.wait <= 0) this.play(this.turn, this.ai(this.turn));
     const g = this.g; g.clear(); this.texts.forEach(t => t.setVisible(false)); let ti = 0; g.fillStyle(0x1f5a3a, 1).fillRoundedRect(200, 150, 1520, 640, 60); g.lineStyle(8, 0x8a5a3a, 1).strokeRoundedRect(200, 150, 1520, 640, 60);
     const card = (c: number, x: number, y: number, hi = false, dim = false) => { g.fillStyle(dim ? 0xb8b8c8 : 0xffffff, 1).fillRoundedRect(x - 44, y - 64, 88, 128, 10); g.lineStyle(hi ? 6 : 2, hi ? 0xffd47a : 0x5a5a6a, 1).strokeRoundedRect(x - 44, y - 64, 88, 128, 10); const t = this.texts[ti++]; if (t) t.setPosition(x, y).setText(RANKS[this.rank(c)] + '\n' + SUITS[this.suit(c)]).setColor(this.suit(c) % 2 ? '#d8202a' : '#1a1a2a').setAlign('center').setVisible(true); };

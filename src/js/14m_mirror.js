@@ -16,7 +16,7 @@ function ChMirror(){
  async function hurt(){if(S.inv>0)return;S.hp--;S.inv=1.2;S.flash=.6;AU.sfx('hurt');cam.shake=4;if(S.hp<=0){S.ctrl=false;const tok=sceneTok;bark(failLine());await fade(1,.4);if(!alive(tok))return;S.d=0;S.hp=3;S.rot=0;S.rotT=0;S.obs.forEach(o=>o.hit=false);S.plates.forEach(p=>p.on=false);S.jy=0;S.vy=0;S.air=false;await fade(0,.4);S.ctrl=true}}
  S.update=function(dt){S.t+=dt;S.inv-=dt;S.flash=Math.max(0,S.flash-dt*2);
   if(S.ctrl&&!S.done){S.d+=SPD*dt;
-   if(!S.air&&(hit('jump')||hit('up'))){S.vy=-235;S.air=true;AU.sfx('jump2',.7)}
+   if(!S.air&&hit('jump')){S.vy=-235;S.air=true;AU.sfx('jump2',.7)}
    if(S.air){S.vy+=720*dt;S.jy+=S.vy*dt;if(S.jy>=0){S.jy=0;S.vy=0;S.air=false}}
    for(const o of S.obs){if(o.hit)continue;const sx=o.x-S.d;if(sx<PX+5&&sx>PX-7){const ok=o.k==='low'?h()>12:h()<9;if(!ok){o.hit=true;hurt();pop(PX,o.l==='b'?FLOOR-20:MID-40,o.k==='low'?'要跳！':'别跳！','#ffb0a0')}}}
    for(const p of S.plates){const sx=p.x-S.d;if(!p.on&&Math.abs(sx-PX)<8&&!S.air){p.on=true;AU.sfx('perfect',.6);pop(PX,MID,'同时踩下机关！','#ffd47a');S.hp=Math.min(3,S.hp+1)}}

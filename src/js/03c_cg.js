@@ -54,4 +54,4 @@ function cg(key,caption,hold=6){return new Promise(async res=>{const el=$('#cg')
  const im=await cgImg(key);if(im){g.drawImage(im,0,0,CGW,CGH);cgFinish(g,key)}else CG[key](g);
  el.querySelector('p').textContent=caption||'';el.hidden=false;el.classList.remove('kb');void el.offsetWidth;el.classList.add('kb');cgLiveSnow(el,key);AU.sfx&&AU.sfx('blip',500);
  let done=false;const fin=()=>{if(done)return;done=true;el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out');cancelAnimationFrame(cgAnim);res()},700)};
- setTimeout(()=>{el.onclick=fin;const kd=e=>{if(['KeyE','Space','Enter','KeyJ'].includes(e.code)){removeEventListener('keydown',kd,true);fin()}};addEventListener('keydown',kd,true)},900);setTimeout(fin,hold*1000)})}
+ setTimeout(()=>{el.onclick=fin;const kd=e=>{if(e.code==='Space'){removeEventListener('keydown',kd,true);fin()}};addEventListener('keydown',kd,true)},900);setTimeout(fin,hold*1000)})}

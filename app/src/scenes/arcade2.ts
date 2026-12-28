@@ -26,12 +26,12 @@ export class Memory implements Mini {
         if (this.cards.every(q => q.got)) this.clear(); }
       else { this.miss++; this.combo = 0; this.wait = .8; BT().AU.sfx('miss', .3); } } }
   clear() { const n = this.cards.length / 2, st = this.miss <= n * .4 ? 3 : this.miss <= n ? 2 : 1, bonus = Math.max(0, Math.round((n * 6 - this.used) * 10)) + Math.max(0, (n - this.miss) * 30); this.score += bonus; this.stars.push(st);
-    this.between = true; const last = this.lv >= capOf(this.s, MEM_LV.length) - 1; this.big.setText('第 ' + (this.lv + 1) + ' 关过了！ ' + '★'.repeat(st) + '☆'.repeat(3 - st) + '\n翻错 ' + this.miss + ' 次 · 用时 ' + this.used.toFixed(1) + ' 秒 · 奖励 +' + bonus + '\n' + (last ? '' : '按 J / 点击 进入下一关')); BT().AU.sfx('win', 1);
+    this.between = true; const last = this.lv >= capOf(this.s, MEM_LV.length) - 1; this.big.setText('第 ' + (this.lv + 1) + ' 关过了！ ' + '★'.repeat(st) + '☆'.repeat(3 - st) + '\n翻错 ' + this.miss + ' 次 · 用时 ' + this.used.toFixed(1) + ' 秒 · 奖励 +' + bonus + '\n' + (last ? '' : '按空格 / 点击 进入下一关')); BT().AU.sfx('win', 1);
     if (last) { this.over = true; const s = this.stars.reduce((a, b) => a + b, 0); this.done(this.score, (this.lv + 1) + ' 关全部记住了！★ ' + s + ' / ' + (this.lv + 1) * 3); } }
   next() { if (this.over || !this.between) return; this.lv++; this.deal(); }
   update(dt: number) { const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown, L = this.L;
-    if (this.between) { if (JD(k.J) || JD(k.SPACE) || JD(k.ENTER)) this.next(); }
-    else { if (JD(k.LEFT) || JD(k.A)) this.cx = Math.max(0, this.cx - 1); if (JD(k.RIGHT) || JD(k.D)) this.cx = Math.min(L.c - 1, this.cx + 1); if (JD(k.UP) || JD(k.W)) this.cy = Math.max(0, this.cy - 1); if (JD(k.DOWN) || JD(k.S)) this.cy = Math.min(L.r - 1, this.cy + 1); if (JD(k.J) || JD(k.SPACE)) this.flip();
+    if (this.between) { if (JD(k.SPACE)) this.next(); }
+    else { if (JD(k.LEFT) || JD(k.A)) this.cx = Math.max(0, this.cx - 1); if (JD(k.RIGHT) || JD(k.D)) this.cx = Math.min(L.c - 1, this.cx + 1); if (JD(k.UP) || JD(k.W)) this.cy = Math.max(0, this.cy - 1); if (JD(k.DOWN) || JD(k.S)) this.cy = Math.min(L.r - 1, this.cy + 1); if (JD(k.J)) this.flip();
       if (this.peek > 0 && !this.big.text) { this.peek -= dt; if (this.peek <= 0) this.cards.forEach(c => { c.up = false; c.flip = 0; }); }
       else if (this.peek <= 0) this.used += dt;
       if (this.wait > 0) { this.wait -= dt; if (this.wait <= 0) { const [a, b] = this.open; this.cards[a].up = this.cards[b].up = false; this.cards[a].flip = this.cards[b].flip = 0; this.open = [];
@@ -90,15 +90,15 @@ export class Quiz implements Mini {
     else { this.streak = 0; bt.AU.sfx('miss', .5); this.why.setText('✗ 正确答案是「' + this.Q.o[this.Q.a] + '」\n' + this.Q.why + '\n（按 J / 点一下 继续）'); } }
   next() { if (this.answered < 0) return; this.qi++; if (this.qi < this.set[this.lv].length) { this.ask(); return; }
     const n = this.set[this.lv].length, st = this.lvRight >= n ? 3 : this.lvRight >= n - 1 ? 2 : this.lvRight >= Math.ceil(n / 2) ? 1 : 0; const last = this.lv >= capOf(this.s, this.set.length) - 1; this.between = true; this.answered = -2; this.why.setText('');
-    this.big.setText('第 ' + (this.lv + 1) + ' 轮：答对 ' + this.lvRight + ' / ' + n + '  ' + '★'.repeat(st) + '☆'.repeat(3 - st) + '\n' + (last ? '' : '按 J / 点击 进入下一轮'));
+    this.big.setText('第 ' + (this.lv + 1) + ' 轮：答对 ' + this.lvRight + ' / ' + n + '  ' + '★'.repeat(st) + '☆'.repeat(3 - st) + '\n' + (last ? '' : '按空格 / 点击 进入下一轮'));
     if (last) { this.over = true; this.done(this.score, '一共答对 ' + this.right + ' / ' + this.total + ' 题'); } }
   nextLv() { if (this.over || !this.between) return; this.lv++; this.startLv(); }
   update(dt: number) { const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown;
-    if (this.between) { if (JD(k.J) || JD(k.SPACE) || JD(k.ENTER)) this.nextLv(); }
+    if (this.between) { if (JD(k.SPACE)) this.nextLv(); }
     else if (this.answered === -1) { this.tl = Math.max(0, this.tl - dt); [k.ONE, k.TWO, k.THREE, k.FOUR].forEach((q: any, i: number) => { if (q && JD(q)) { this.sel = i; this.answer(i); } });
       if (JD(k.LEFT) || JD(k.A)) this.sel = this.sel % 2 ? this.sel - 1 : this.sel; if (JD(k.RIGHT) || JD(k.D)) this.sel = this.sel % 2 ? this.sel : this.sel + 1; if (JD(k.UP) || JD(k.W)) this.sel = this.sel >= 2 ? this.sel - 2 : this.sel; if (JD(k.DOWN) || JD(k.S)) this.sel = this.sel >= 2 ? this.sel : this.sel + 2;
-      if (JD(k.J) || JD(k.SPACE) || JD(k.ENTER)) this.answer(this.sel); if (this.tl <= 0) { this.answered = 9; this.total++; this.streak = 0; BT().AU.sfx('miss', .5); this.why.setText('⏰ 时间到！正确答案是「' + this.Q.o[this.Q.a] + '」\n' + this.Q.why + '\n（按 J / 点一下 继续）'); } }
-    else if (this.answered >= 0) { if (JD(k.J) || JD(k.SPACE) || JD(k.ENTER)) this.next(); }
+      if (JD(k.J)) this.answer(this.sel); if (this.tl <= 0) { this.answered = 9; this.total++; this.streak = 0; BT().AU.sfx('miss', .5); this.why.setText('⏰ 时间到！正确答案是「' + this.Q.o[this.Q.a] + '」\n' + this.Q.why + '\n（按 J / 点一下 继续）'); } }
+    else if (this.answered >= 0) { if (JD(k.SPACE)) this.next(); }
     this.big.setVisible(this.big.text !== '');
     const g = this.g; g.clear(); const show = this.answered !== -2 && !this.between;
     this.qt.setText(show ? (this.qi + 1) + '. ' + this.Q.q : '').setVisible(show);
@@ -151,11 +151,11 @@ export class FillQuiz implements Mini {
   reveal(head: string) { this.state = 'shown'; this.box.style.display = 'none'; try { this.inp.blur(); } catch (e) { } this.why.setText(head + '\n答案：' + this.Q.show + '\n' + this.Q.why + '\n（按 J / 点一下 继续）'); }
   next() { if (this.state !== 'shown') return; this.qi++; if (this.qi < this.set[this.lv].length) { this.ask(); return; }
     const n = this.set[this.lv].length, st = this.lvRight >= n ? 3 : this.lvRight >= n - 1 ? 2 : this.lvRight >= Math.ceil(n / 2) ? 1 : 0, last = this.lv >= capOf(this.s, this.set.length) - 1; this.state = 'between'; this.why.setText('');
-    this.big.setText('第 ' + (this.lv + 1) + ' 轮：答对 ' + this.lvRight + ' / ' + n + '  ' + '★'.repeat(st) + '☆'.repeat(3 - st) + '\n' + (last ? '' : '按 J / 点击 进入下一轮'));
+    this.big.setText('第 ' + (this.lv + 1) + ' 轮：答对 ' + this.lvRight + ' / ' + n + '  ' + '★'.repeat(st) + '☆'.repeat(3 - st) + '\n' + (last ? '' : '按空格 / 点击 进入下一轮'));
     if (last) { this.state = 'over'; this.done(this.score, '一共猜中 ' + this.right + ' 题'); } }
   click() { if (this.state === 'between') { this.lv++; this.startLv(); } else if (this.state === 'shown') this.next(); }
   update(dt: number) { const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown; const typing = document.activeElement === this.inp;
-    if (!typing && (JD(k.J) || JD(k.SPACE) || JD(k.ENTER))) { if (this.state === 'between') { this.lv++; this.startLv(); } else if (this.state === 'shown') this.next(); }
+    if (!typing && (JD(k.SPACE))) { if (this.state === 'between') { this.lv++; this.startLv(); } else if (this.state === 'shown') this.next(); }
     if (this.state === 'ask') { this.tl = Math.max(0, this.tl - dt); if (this.tl <= 0) this.reveal('⏰ 时间到'); }
     this.big.setVisible(this.big.text !== ''); const g = this.g; g.clear(); const show = this.state === 'ask' || this.state === 'shown';
     this.qt.setText(show ? (this.qi + 1) + '. ' + this.Q.q : '').setVisible(show);

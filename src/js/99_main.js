@@ -28,7 +28,7 @@ window.__go=startCh;window.__dbg={get S(){return S},HB,AU,G,UI};
 let TITLEIMG=null;{const src=(window.K_CG||{}).title;if(src){const i=new Image();i.onload=()=>TITLEIMG=i;i.src=src}}
 function Title(){const S={t:0};
  S.start=async function(){SNOW.wind=-14;SNOW.dens=.7;SNOW.fall=1;AU.play('title',2);AU.wind(.08);buildMenu();$('#menu').hidden=false;await fade(0,1.2)};
- S.update=dt=>{S.t+=dt;cam.x+=dt*5;if(S.t>1.5&&!$('#menu').hidden&&$('#mpanel').hidden&&$('#lbPanel').hidden){if(!$('#pick').hidden){if(hit('left')){PICK.sel=(PICK.sel+2)%3;markPick()}if(hit('right')){PICK.sel=(PICK.sel+1)%3;markPick()}if(hit('act')||hit('jump'))pickGender(['m','f','n'][PICK.sel]||'m')}else if(G.unlocked===1&&(hit('act')||hit('jump')))showPick(true)}};
+ S.update=dt=>{S.t+=dt;cam.x+=dt*5;if(S.t>1.5&&!$('#menu').hidden&&$('#mpanel').hidden&&$('#lbPanel').hidden){if(!$('#pick').hidden){if(hit('left')){PICK.sel=(PICK.sel+2)%3;markPick()}if(hit('right')){PICK.sel=(PICK.sel+1)%3;markPick()}if(hit('jump'))pickGender(['m','f','n'][PICK.sel]||'m')}else if(G.unlocked===1&&hit('jump'))showPick(true)}};
  S.draw=function(){if(TITLEIMG){const k=1.06+Math.sin(S.t*.05)*.02,dx=Math.sin(S.t*.07)*4;ctx.drawImage(TITLEIMG,(W-W*k)/2+dx,(H-H*k)/2,W*k,H*k);ctx.fillStyle=lg(0,0,W*.62,0,['rgba(6,10,34,.72)','rgba(6,10,34,0)']);ctx.fillRect(0,0,W*.62,H);return}ctx.drawImage(BG.sky,0,0,W,H);moon(236,34);layer(BG.mtn,.2,46);layer(BG.manc,.35,48);fogBand(115,40,.18);
   const gy=150;fr(0,gy,W,H-gy,'#26304b');fr(0,gy,W,5,'#eef4ff');fr(0,gy+5,W,1,'#b5c6e4');for(let x=0;x<W;x+=24)fr(x+4,gy+12,14,1,'#353e62');
   drawOxRoad(140,gy,200);drawDec({k:'lamp'},214,gy);drawDec({k:'bench'},232,gy);drawDec({k:'clock'},290,gy);
@@ -77,7 +77,7 @@ function askResume(n,f){return new Promise(res=>{const b=$('#pickResume');if(!b)
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;realT+=dt;
  try{
- if(hit('pause')&&S&&S.isCh&&$('#lbPanel').hidden&&$('#album').hidden)setPause(!PAUSED);
+ if(hit('pause')&&S&&S.isCh&&$('#lbPanel').hidden&&$('#album').hidden)setPause(!PAUSED);else if(PAUSED&&hit('back'))setPause(false);
  if(PAUSED){ctx.setTransform(SC,0,0,SC,0,0);IN.hit={};requestAnimationFrame(frame);return}
  UI.update(dt);tickCombo(dt);updQTE(dt);
  const paused=UI.active()||HITSTOP>0;if(HITSTOP>0)HITSTOP-=dt;

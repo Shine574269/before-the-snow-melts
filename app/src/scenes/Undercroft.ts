@@ -279,7 +279,7 @@ export class Undercroft extends Phaser.Scene {
     if (this.atk.chainT <= 0) this.atk.chain = 0;
     const [ax, ay] = this.axis(); const len = Math.hypot(ax, ay) || 1; if (ax || ay) { p.fx = ax / len; p.fy = ay / len; }
     // dash (also cancels attack recovery)
-    if ((JD(k.K) || JD(k.SHIFT)) && this.dash.cd <= 0) {
+    if (JD(k.K) && this.dash.cd <= 0) {
       if (this.atk.rec > 0) { this.addStyle(8, '取消'); this.atk.rec = 0; }
       this.dash.t = .2; this.dash.cd = .55 * this.buff.dashCd; this.dash.dx = ax || ay ? ax / len : p.fx; this.dash.dy = ax || ay ? ay / len : p.fy; this.dash.perfectChk = .16; this.inv = Math.max(this.inv, .24); BT().AU.sfx('dash', .6);
       if (this.skills.has('hook')) { const f = this.nearest(p.x, p.y, 520); if (f && !f.boss) { this.tweens.add({ targets: f, x: p.x + this.dash.dx * 90, y: p.y + this.dash.dy * 90, duration: 160 }); f.stun = 1.2; this.addFrost(f, 2); this.line(p.x, p.y - 40, f.x, f.y - 30, 0xd8c08a); } }

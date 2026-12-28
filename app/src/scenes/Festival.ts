@@ -136,12 +136,12 @@ export class Festival extends Phaser.Scene {
     const c = this.add.container(0, 0).setScrollFactor(0).setDepth(30000); const gg = this.add.graphics(); const tx = this.add.text(960, 60, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '32px', color: '#ffe7b0', align: 'center' }).setOrigin(.5, 0);
     c.add([this.add.rectangle(0, 0, 1920, 1080, 0x0a0a28).setOrigin(0), gg, tx]);
     let slot = 0, field = 0; const k = this.keys, JD = Phaser.Input.Keyboard.JustDown;
-    const drawD = () => { gg.clear(); plan.forEach((p, i) => { const x = 360 + i * 300; gg.fillStyle(i === slot ? 0x3a3a7a : 0x1a1a4a, 1).fillRoundedRect(x - 130, 300, 260, 420, 20); this.preview(gg, x, 480, p, 1); }); dreamPlan.forEach((p, i) => this.preview(gg, 1320 + i * 200, 480, p, .7)); tx.setText(`设计你的三发烟花（←→ 选择烟花 · ↑↓ 选择项目 · J/空格 修改 · 回车 完成 · 触屏：跳 = 修改，互动 = 完成）\n\n第 ${slot + 1} 发：${['形状', '颜色', '高度'][field]} ▶  形状 ${SHAPES[plan[slot].shape]} · 颜色 ${CNAME[plan[slot].col]} · 高度 ${Math.round(plan[slot].h * 100)}%            右边三发是 Dream 设计的`); };
+    const drawD = () => { gg.clear(); plan.forEach((p, i) => { const x = 360 + i * 300; gg.fillStyle(i === slot ? 0x3a3a7a : 0x1a1a4a, 1).fillRoundedRect(x - 130, 300, 260, 420, 20); this.preview(gg, x, 480, p, 1); }); dreamPlan.forEach((p, i) => this.preview(gg, 1320 + i * 200, 480, p, .7)); tx.setText(`设计你的三发烟花（←→ 选择烟花 · ↑↓ 选择项目 · J 修改 · 空格 完成 · 触屏：跳 = 修改，互动 = 完成）\n\n第 ${slot + 1} 发：${['形状', '颜色', '高度'][field]} ▶  形状 ${SHAPES[plan[slot].shape]} · 颜色 ${CNAME[plan[slot].col]} · 高度 ${Math.round(plan[slot].h * 100)}%            右边三发是 Dream 设计的`); };
     drawD();
     await new Promise<void>(res => { const ev = this.time.addEvent({ delay: 30, loop: true, callback: () => {
       if (JD(k.LEFT) || JD(k.A) || this.edge('left')) slot = (slot + 2) % 3; if (JD(k.RIGHT) || JD(k.D) || this.edge('right')) slot = (slot + 1) % 3; if (JD(k.UP) || JD(k.W) || this.edge('up')) field = (field + 2) % 3; if (JD(k.DOWN) || JD(k.S) || this.edge('down')) field = (field + 1) % 3;
-      if (JD(k.J) || JD(k.SPACE) || this.edge('jump') || this.edge('shoot')) { const p = plan[slot]; if (field === 0) p.shape = (p.shape + 1) % SHAPES.length; if (field === 1) p.col = (p.col + 1) % COLS.length; if (field === 2) p.h = p.h >= .8 ? .3 : p.h + .1; BT().AU.sfx('blip', 900); }
-      drawD(); if (JD(k.ENTER) || this.edge('act')) { ev.remove(); res(); } } }); });
+      if (JD(k.J) || this.edge('shoot')) { const p = plan[slot]; if (field === 0) p.shape = (p.shape + 1) % SHAPES.length; if (field === 1) p.col = (p.col + 1) % COLS.length; if (field === 2) p.h = p.h >= .8 ? .3 : p.h + .1; BT().AU.sfx('blip', 900); }
+      drawD(); if (JD(k.SPACE) || this.edge('jump')) { ev.remove(); res(); } } }); });
     if (!bt.alive(tok)) return;
     bt.G.fireworks = [...plan, ...dreamPlan]; bt.save();
     // performance: shells rise on a beat; press J when yours reach their height; Dream's go off by themselves

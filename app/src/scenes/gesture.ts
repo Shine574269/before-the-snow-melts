@@ -127,7 +127,7 @@ export class GestureDance implements Mini {
   }
   update(dt: number) {
     const k = (this.s as any).keys, JD = Phaser.Input.Keyboard.JustDown, bt = BT();
-    if (this.mode === 'menu') { if (JD(k.J) || JD(k.SPACE) || JD(k.ENTER)) { if ((this as any).canCam) this.startCam(); } this.draw(); return; }
+    if (this.mode === 'menu') { if (JD(k.SPACE)) { if ((this as any).canCam) this.startCam(); } this.draw(); return; }
     if (this.mode === 'loading') { this.draw(); return; }
     if (this.cam && this.rec && this.video && this.video.readyState >= 2 && this.video.currentTime !== this.lastVid) { this.lastVid = this.video.currentTime; try { const r = this.rec.recognizeForVideo(this.video, performance.now()); const G = (r && r.gestures) || [], LM = (r && r.landmarks) || [];
         let name = ''; const best = G.map((g: any) => g && g[0]).filter((c: any) => c && c.categoryName !== 'None' && c.score > .55).sort((a: any, b: any) => b.score - a.score)[0]; if (best) name = best.categoryName;

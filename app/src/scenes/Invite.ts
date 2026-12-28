@@ -17,9 +17,9 @@ export class Invite extends Phaser.Scene {
     const bt = BT(); (window as any).__noClock = true; makeLand(this); this.phase = 'env'; this.texts = []; this.finished = false;
     this.add.rectangle(0, 0, W, H, 0x0b1430, .92).setOrigin(0); this.g = this.add.graphics();
     this.keys = this.input.keyboard!.addKeys('J,SPACE,ENTER,E', false);
-    this.hint = this.add.text(W / 2, 1010, 'Dream 递过来一个信封 · 按 J / 点击 打开', { fontFamily: '"Kuaile",sans-serif', fontSize: '30px', color: '#ffe7b0', stroke: '#0a1430', strokeThickness: 5 }).setOrigin(.5).setDepth(20);
+    this.hint = this.add.text(W / 2, 1010, 'Dream 递过来一个信封 · 按空格 / 点击 打开', { fontFamily: '"Kuaile",sans-serif', fontSize: '30px', color: '#ffe7b0', stroke: '#0a1430', strokeThickness: 5 }).setOrigin(.5).setDepth(20);
     this.input.on('pointerdown', () => this.next());
-    bt.keyLegend && bt.keyLegend('<b>J</b> / 点击 继续');
+    bt.keyLegend && bt.keyLegend('<b>空格</b> / 点击 继续');
     this.buildStops();
   }
   buildStops() { // no fixed list of places: from Manchester to your home, then a loop round the world that trails off
@@ -48,8 +48,8 @@ export class Invite extends Phaser.Scene {
     T(620, 230, '—— Dream\n圣诞节清晨 · Piccadilly', 28, { align: 'right', lineSpacing: 8 }).setOrigin(1, 0);
     T(-620, 230, '附：机票还没买，路线也没定。\n但你答应了，就不许反悔。', 22, { color: '#7a6040', lineSpacing: 8 });
     this.tweens.add({ targets: c, scale: 1, alpha: 1, y: H / 2, duration: 700, ease: 'Back.Out' });
-    this.hint.setText('按 J / 点击 接受邀请');
-    bt.keyLegend && bt.keyLegend('<b>J</b> / 点击 接受邀请');
+    this.hint.setText('按空格 / 点击 接受邀请');
+    bt.keyLegend && bt.keyLegend('<b>空格</b> / 点击 接受邀请');
   }
   accept() {
     const bt = BT(); this.phase = 'done'; bt.AU.sfx('block'); bt.AU.sfx('perfect', .7);
@@ -57,12 +57,12 @@ export class Invite extends Phaser.Scene {
     st.add(this.add.text(0, -16, '已接受', { fontFamily: '"Kuaile",sans-serif', fontSize: '50px', color: '#d0302a' }).setOrigin(.5)); st.add(this.add.text(0, 40, 'ACCEPTED', { fontFamily: '"Fredoka",sans-serif', fontSize: '26px', color: '#d0302a' }).setOrigin(.5));
     st.setRotation(-.25).setScale(2.4).setAlpha(0); this.paper.add(st); this.tweens.add({ targets: st, scale: 1, alpha: .92, duration: 260, ease: 'Quad.In', onComplete: () => this.cameras.main.shake(120, .004) });
     bt.addMem && bt.addMem('trip'); bt.G.trip = 1; bt.save && bt.save();
-    this.hint.setText('按 J / 点击 继续'); bt.keyLegend && bt.keyLegend('<b>J</b> / 点击 继续');
+    this.hint.setText('按空格 / 点击 继续'); bt.keyLegend && bt.keyLegend('<b>空格</b> / 点击 继续');
   }
   finish() { if (this.finished) return; this.finished = true; (window as any).__noClock = false; if (this.from) { this.game.events.emit('overlay-done', { stops: this.stops.map(s => s.n) }); this.scene.stop(); this.scene.resume(this.from); } else (window as any).__toTitle && (window as any).__toTitle(); }
   update(_t: number, dms: number) {
     const dt = Math.min(dms / 1000, .05), k = this.keys, JD = Phaser.Input.Keyboard.JustDown, t = this.time.now / 1000;
-    if (JD(k.J) || JD(k.SPACE) || JD(k.ENTER)) this.next();
+    if (JD(k.SPACE)) this.next();
     const g = this.g; g.clear();
     if (this.phase === 'env' || this.phase === 'open') { // the envelope
       const op = this.phase === 'open' ? Math.min(1, (this.time.now - this.t0) / 900) : 0, bob = this.phase === 'env' ? Math.sin(t * 2) * 8 : 0, x = W / 2, y = H / 2 + bob;
