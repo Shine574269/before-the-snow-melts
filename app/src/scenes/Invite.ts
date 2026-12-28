@@ -18,7 +18,7 @@ export class Invite extends Phaser.Scene {
     this.add.rectangle(0, 0, W, H, 0x0b1430, .92).setOrigin(0); this.g = this.add.graphics();
     this.keys = this.input.keyboard!.addKeys('J,SPACE,ENTER,E', false);
     this.hint = this.add.text(W / 2, 1010, 'Dream 递过来一个信封 · 按空格 / 点击 打开', { fontFamily: '"Kuaile",sans-serif', fontSize: '30px', color: '#ffe7b0', stroke: '#0a1430', strokeThickness: 5 }).setOrigin(.5).setDepth(20);
-    this.input.on('pointerdown', () => this.next());
+    this.input.on('pointerdown', () => this.next()); BT().touchKeys && BT().touchKeys({ joy: false, esc: null });
     bt.keyLegend && bt.keyLegend('<b>空格</b> / 点击 继续');
     this.buildStops();
   }
@@ -59,7 +59,7 @@ export class Invite extends Phaser.Scene {
     bt.addMem && bt.addMem('trip'); bt.G.trip = 1; bt.save && bt.save();
     this.hint.setText('按空格 / 点击 继续'); bt.keyLegend && bt.keyLegend('<b>空格</b> / 点击 继续');
   }
-  finish() { if (this.finished) return; this.finished = true; (window as any).__noClock = false; if (this.from) { this.game.events.emit('overlay-done', { stops: this.stops.map(s => s.n) }); this.scene.stop(); this.scene.resume(this.from); } else (window as any).__toTitle && (window as any).__toTitle(); }
+  finish() { if (this.finished) return; this.finished = true; BT().touchKeys && BT().touchKeys(null); (window as any).__noClock = false; if (this.from) { this.game.events.emit('overlay-done', { stops: this.stops.map(s => s.n) }); this.scene.stop(); this.scene.resume(this.from); } else (window as any).__toTitle && (window as any).__toTitle(); }
   update(_t: number, dms: number) {
     const dt = Math.min(dms / 1000, .05), k = this.keys, JD = Phaser.Input.Keyboard.JustDown, t = this.time.now / 1000;
     if (JD(k.SPACE)) this.next();

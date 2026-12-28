@@ -32,7 +32,7 @@ export class WishTree extends Phaser.Scene {
     this.dom = overlay(this); this.setPhase('choose');
     bt.homes.load().then((l: any[]) => { if (!this.scene.isActive()) return; this.uid = bt.homes.uid(); this.wishes = (l || []).filter(r => r.wish).map(r => ({ id: r.id, name: r.name, wish: r.wish, tree: r.tree })); const m = bt.homes.mine(); if (m && m.wish) this.mine = { id: this.uid, name: m.name, wish: m.wish, tree: m.tree }; }).catch(() => { });
   }
-  setPhase(p: WishTree['phase']) { this.phase = p; const bt = BT(), ch = p === 'choose';
+  setPhase(p: WishTree['phase']) { this.phase = p; const bt = BT(), ch = p === 'choose'; bt.touchKeys && bt.touchKeys({ joy: false, esc: this.story ? null : '离开', throw: p === 'decorate' ? ['撤销', 'KeyZ'] : null });
     this.codes.forEach((t, i) => t.setVisible(ch)); this.names.forEach(t => t.setVisible(ch));
     const L: Record<string, [string, string]> = {
       choose: ['三段代码，会画出三棵不一样的树。先读读代码，猜猜它会画出什么样的树，再选一段运行。', '<b>←→</b> 选代码 · <b>J</b> / 点击 运行'],
@@ -61,10 +61,10 @@ export class WishTree extends Phaser.Scene {
     ok.onclick = async () => { const wish = ta.value.trim().slice(0, 120); if (!wish) { ta.focus(); return; } const name = nm.value.trim().slice(0, 12) || '匿名同学'; try { localStorage.setItem('btsm-name', name); } catch (e) { }
       ok.disabled = true; ok.textContent = '挂上去……'; const r = await bt.homes.save({ wish, name, tree: this.pick }); if (!this.scene.isActive()) return;
       this.mine = { id: this.uid, name, wish, tree: this.pick }; this.wishes = this.wishes.filter(w => w.id !== this.uid && w.id !== 'me'); card.remove(); bt.AU.sfx('pickup', .7); bt.UI.toast(r === 'ok' ? '愿望挂好了' : '愿望挂在这台设备上了', '圣诞快乐'); this.setPhase('show'); };
-    setTimeout(() => ta.focus(), 30); ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ok.click(); } });
+    if (!BT().coarse) setTimeout(() => ta.focus(), 30); ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ok.click(); } });
   }
   showButtons() { if (!this.story) return; const b = el('button', this.dom.root, 'main', '继续'); b.style.cssText = 'position:absolute;right:60px;bottom:40px;pointer-events:auto;font-size:30px;padding:14px 40px;border-radius:16px;border:0;background:#e8a83a;color:#1a1020;cursor:pointer;font-family:inherit'; b.onclick = () => this.finish(); }
-  finish() { if (this.finished) return; this.finished = true; (window as any).__noClock = false; if (this.from) { this.game.events.emit('overlay-done', { wish: this.mine?.wish || '' }); this.scene.stop(); this.scene.resume(this.from); } else (window as any).__toTitle && (window as any).__toTitle(); }
+  finish() { if (this.finished) return; this.finished = true; BT().touchKeys && BT().touchKeys(null); (window as any).__noClock = false; if (this.from) { this.game.events.emit('overlay-done', { wish: this.mine?.wish || '' }); this.scene.stop(); this.scene.resume(this.from); } else (window as any).__toTitle && (window as any).__toTitle(); }
   // ---- the three trees; k in 0..1 is how much of it has been drawn ----
   drawTree(g: Phaser.GameObjects.Graphics, which: number, cx: number, base: number, sc: number, k: number, t: number) {
     if (which === 0) { // recursive fir: the trunk keeps growing upwards, every step sprouts two shorter side branches

@@ -62,7 +62,7 @@ export class Mirror extends Phaser.Scene {
     this.busy = true; this.place(true);
     await bt.card('LAYER ' + (i + 1), this.L.name, '', 1.6); if (!bt.alive(tok)) return;
     await bt.say(LINES[KEEP[i]]); if (!bt.alive(tok)) return;
-    bt.hint(this.L.tip + '<br><kbd>方向键</kbd> 移动 · <kbd>Z</kbd> 撤销 · <kbd>R</kbd> 重来（触屏：冲刺 = 撤销，雪球 = 重来）' + (this.L.rule === 'switch' || this.L.rule === 'elem' ? ' · <kbd>空格</kbd> 切换' : '') + (this.L.rule === 'echo' ? ' · <kbd>E</kbd> 录制 / 回溯' : ''), 12);
+    bt.hint(this.L.tip + '<br><kbd>方向键</kbd> 移动 · <kbd>Z</kbd> 撤销 · <kbd>R</kbd> 重来' + (this.L.rule === 'switch' || this.L.rule === 'elem' ? ' · <kbd>空格</kbd> 切换' : '') + (this.L.rule === 'echo' ? ' · <kbd>E</kbd> 录制 / 回溯' : ''), 12);
     this.busy = false;
   }
   find(g: string[], c: string): V { for (let y = 0; y < g.length; y++) { const x = g[y].indexOf(c); if (x >= 0) return [x, y]; } return [0, 0]; }

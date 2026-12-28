@@ -31,7 +31,7 @@ export class MajorTree extends Phaser.Scene {
     this.g = this.add.graphics();
     this.add.text(70, 40, '专业之树', F(46, '#ffe7b0'));
     this.add.text(70, 104, '每一盏灯是一个走到这里的人，枝条是 TA 的专业。', F(24, '#c8d4f0', { strokeThickness: 0 }));
-    bt.keyLegend && bt.keyLegend('<b>空格</b> 继续'); this.keys = this.input.keyboard!.addKeys('SPACE', false);
+    bt.touchKeys && bt.touchKeys({ joy: false, esc: null, jump: ['继续', 'Space'] }); bt.keyLegend && bt.keyLegend('<b>空格</b> 继续'); this.keys = this.input.keyboard!.addKeys('SPACE', false);
     this.prep().then(() => this.build(), () => this.build());
   }
   // make sure everyone's latest majors are here and ours is on the shared list (no name shown on the tree); never waits more than 4 s
@@ -82,5 +82,5 @@ export class MajorTree extends Phaser.Scene {
     if (grow >= 1) { const s = 26 + 3 * Math.sin(T * 3); g.fillStyle(0xffd47a, 1); g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? s * .45 : s; const x = TX + Math.cos(a) * rr, y = TY1 - 40 + Math.sin(a) * rr; k ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); g.fillPath(); }
     if (this.ready && Phaser.Input.Keyboard.JustDown(this.keys.SPACE)) this.finish();
   }
-  finish() { if (this.done) return; this.done = true; (window as any).__noClock = false; if (this.from) { this.game.events.emit('overlay-done', {}); this.scene.stop(); this.scene.resume(this.from); } }
+  finish() { if (this.done) return; this.done = true; BT().touchKeys && BT().touchKeys(null); (window as any).__noClock = false; if (this.from) { this.game.events.emit('overlay-done', {}); this.scene.stop(); this.scene.resume(this.from); } }
 }

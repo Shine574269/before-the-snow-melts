@@ -8,7 +8,7 @@ const lum = (c: string) => { const n = parseInt(c.slice(1), 16); return ((n >> 1
 const font = (s: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: lum(c) < .45 ? '#fffaf0' : '#1a1a3a', strokeThickness: lum(c) < .45 ? 5 : 6 });
 export interface Game { update(dt: number): void; }
 type Done = (res: any) => void;
-const FEST_TL = { jump: '跳', shoot: null, dash: null, act: '互动', throw: null, finisher: null, tactic: null, swap: null, swappos: null };
+const FEST_TL = { jump: null, shoot: null, dash: null, act: '互动', throw: null, finisher: null, tactic: null, swap: null, swappos: null };
 const TL = (m: any, leg?: string) => { const bt = BT(); if (bt && bt.touchLabels) bt.touchLabels(m); if (bt && bt.keyLegend) bt.keyLegend(leg || '<b>↑↓←→</b> 走 · <b>E</b> 互动 · <b>空格</b> 确认'); };
 const edgeOf = (store: Record<string, boolean>) => (a: string) => { const v = !!BT().held(a); const w = !!store[a]; store[a] = v; return v && !w; };
 
@@ -487,19 +487,25 @@ const SONGS: { n: string; bpm: number[]; diff: string; seed: number; len: number
   { n: '《两颗心跳》（原创）', bpm: [110, 140, 96], diff: '困难', seed: 13, len: 96 },
 ];
 const MULT: Record<string, number> = { 简单: 1, 普通: 1.25, 困难: 1.5 };
+const CON_MENU = { ...FEST_TL, act: null, jump: '开始' }, CON_PLAY = { ...FEST_TL, act: null, joy: false };
 export class Concert implements Game {
+  fing: Record<number, number> = {}; onTouch: any = null; offTouch() { for (const ev of ['touchstart', 'touchend', 'touchcancel']) window.removeEventListener(ev, this.onTouch, true); }
   kk: any; capT: Phaser.GameObjects.Text[] = []; carol: any = null;
   s: Phaser.Scene; done: Done; c: Phaser.GameObjects.Container; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; j: Phaser.GameObjects.Text; pick = -1; sel = 0; notes: any[] = []; tt = -2; beatT: number[] = []; lastBeat = -1; combo = 0; best = 0; judge = ''; jt = 0; perfect = 0; good = 0; miss = 0; finished = false; holdOn: any[] = [null, null, null, null]; prev: Record<string, boolean> = {}; layer = 0; menu: Phaser.GameObjects.Text; tries = 0; bestRes: any = null; result = false;
   // two voices: the left pair is your cool part (冰), the right pair is Dream's warm part (火); chords always need both
   mprev: Record<string, boolean> = {}; medge = edgeOf(this.mprev); LANE = ['left', 'down', 'up', 'right']; COL = [0x9fd8ff, 0x6aa8ff, 0xffb070, 0xff7a5a]; duet = 0; duetT = -9;
   constructor(s: Phaser.Scene, done: Done) {
-    TL({ act: '冰 1', shoot: '冰 2', dash: '火 1', jump: '火 2', throw: null, finisher: null, tactic: null, swap: null, swappos: null }, '四个并排的键：<b>D</b> <b>F</b> <b>J</b> <b>K</b>（左手 D F，右手 J K）· 音符落到圈里时按'); this.s = s; this.done = done; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(30000);
+    // phones: the screen is split into four columns, one per lane; touches go straight to the judge like key presses do
+    this.onTouch = (e: TouchEvent) => { const go = e.type === 'touchstart'; for (const t of Array.from(e.changedTouches)) { if (go) { if (this.pick < 0 || this.finished || this.result || this.lastR < 0 || (e.target as HTMLElement)?.closest?.('button')) continue; const l = Math.min(3, Math.floor(t.clientX / innerWidth * 4)); this.fing[t.identifier] = l; this.kbDown[l] = true; this.hitLane(l, this.songNow()); } else { const l = this.fing[t.identifier]; if (l === undefined) continue; delete this.fing[t.identifier]; if (!Object.values(this.fing).includes(l)) this.kbDown[l] = false; } } };
+    for (const ev of ['touchstart', 'touchend', 'touchcancel']) window.addEventListener(ev, this.onTouch, { passive: true, capture: true });
+    s.events.once('shutdown', () => this.offTouch());
+    TL(CON_MENU, '四个并排的键：<b>D</b> <b>F</b> <b>J</b> <b>K</b>（左手 D F，右手 J K）· 音符落到圈里时按'); this.s = s; this.done = done; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(30000);
     this.c.add(s.add.rectangle(0, 0, W, H, 0x1a1040).setOrigin(0)); this.g = s.add.graphics(); this.c.add(this.g);
     this.t = s.add.text(40, 24, '', font(26, '#ffe7b0')).setOrigin(0, 0); this.j = s.add.text(W / 2, 480, '', font(64, '#fff2c0')).setOrigin(.5); this.c.add([this.t, this.j]);
     this.menu = s.add.text(W / 2, 520, '', font(40, '#ffffff')).setOrigin(.5).setAlign('center'); this.c.add(this.menu); this.drawMenu();
     this.kk = s.input.keyboard!.addKeys('D,F,J,K', false); this.onKey = (e: KeyboardEvent) => { if (e.repeat) return; const l = ({ KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3 } as any)[e.code]; if (l === undefined || this.pick < 0 || this.finished || this.result || this.lastR < 0) return; this.kbDown[l] = true; this.hitLane(l, this.songNow()); }; this.onKeyUp = (e: KeyboardEvent) => { const l = ({ KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3 } as any)[e.code]; if (l !== undefined) this.kbDown[l] = false; }; window.addEventListener('keyup', this.onKeyUp, true); window.addEventListener('keydown', this.onKey, true); this.capT = ['D', 'F', 'J', 'K'].map((L, i) => { const t = s.add.text(660 + i * 200, 905, L, font(44, '#ffffff')).setOrigin(.5).setVisible(false); this.c.add(t); return t; });
   }
-  drawMenu() { this.menu.setText('选一首歌（↑↓ 选择，空格 开始 · 触屏：摇杆上下选，跳开始）\n共 3 次机会，算最高的一次 · 等级看准确率 × 难度：简单最高 A，困难才拿得到 S' + (this.bestRes ? '（目前最高 ' + this.bestRes.score + ' 分 · ' + this.bestRes.song + '）' : '') + ' · 第 ' + (this.tries + 1) + ' / 3 次\n\n' + SONGS.map((s, i) => (i === this.sel ? '▶ ' : '   ') + s.n + '  ·  ' + s.diff + '（分数 ×' + MULT[s.diff] + '）  ·  BPM ' + s.bpm.join('→')).join('\n\n') + '\n\n左边两条是你的冰声部，右边两条是 Dream 的火声部\n和弦 = 冰火和声（两边同时按）· 单击 · 长按 · 连打'); }
+  drawMenu() { this.menu.setText('选一首歌（↑↓ 选择，空格 开始 · 手机：摇杆上下选；弹的时候屏幕从左到右分成四块，对应四条线）\n共 3 次机会，算最高的一次 · 等级看准确率 × 难度：简单最高 A，困难才拿得到 S' + (this.bestRes ? '（目前最高 ' + this.bestRes.score + ' 分 · ' + this.bestRes.song + '）' : '') + ' · 第 ' + (this.tries + 1) + ' / 3 次\n\n' + SONGS.map((s, i) => (i === this.sel ? '▶ ' : '   ') + s.n + '  ·  ' + s.diff + '（分数 ×' + MULT[s.diff] + '）  ·  BPM ' + s.bpm.join('→')).join('\n\n') + '\n\n左边两条是你的冰声部，右边两条是 Dream 的火声部\n和弦 = 冰火和声（两边同时按）· 单击 · 长按 · 连打'); }
   build(song: typeof SONGS[0]) {
     const R = new Phaser.Math.RandomDataGenerator([String(song.seed)]); this.notes = []; this.beatT = []; let t = 2, b = 0;
     if (song.carol) { // chart straight from the melody: lane follows pitch, so rising tunes climb across D F J K
@@ -526,7 +532,7 @@ export class Concert implements Game {
   update(dt: number) {
     const k = (this.s as any).keys, bt = BT(), JD = Phaser.Input.Keyboard.JustDown;
     if (this.result) { if (JD(k.SPACE) || this.medge('jump')) this.retry(); else if ((k.ESC && JD(k.ESC)) || this.medge('act')) this.end(); return; }
-    if (this.pick < 0) { this.press = []; this.lastR = -1; const mu = this.medge('up'), md = this.medge('down'), mg = this.medge('jump') || this.medge('act') || this.medge('shoot'); if (JD(k.UP) || JD(k.W) || mu) { this.sel = (this.sel + SONGS.length - 1) % SONGS.length; this.drawMenu(); } if (JD(k.DOWN) || JD(k.S) || md) { this.sel = (this.sel + 1) % SONGS.length; this.drawMenu(); } if (JD(k.SPACE) || mg) { this.pick = this.sel; this.menu.setVisible(false); this.build(SONGS[this.pick]); { const A = bt.AU; A.cur = 'concert'; A.arr = null; if (A.c) { const g = A.mus.gain; g.cancelScheduledValues(A.c.currentTime); g.setTargetAtTime(.6, A.c.currentTime, .05); } } this.capT.forEach(t => t.setVisible(true)); bt.bark(bt.quest('busk') === 'done' ? '看——那个弹吉他的也来了！他说要给我们伴奏。' : '你弹旋律，我来和声。打得越准，我加的声部越多。'); } return; }
+    if (this.pick < 0) { this.press = []; this.lastR = -1; const mu = this.medge('up'), md = this.medge('down'), mg = this.medge('jump') || this.medge('act') || this.medge('shoot'); if (JD(k.UP) || JD(k.W) || mu) { this.sel = (this.sel + SONGS.length - 1) % SONGS.length; this.drawMenu(); } if (JD(k.DOWN) || JD(k.S) || md) { this.sel = (this.sel + 1) % SONGS.length; this.drawMenu(); } if (JD(k.SPACE) || mg) { this.pick = this.sel; bt.touchLabels && bt.touchLabels(CON_PLAY); this.menu.setVisible(false); this.build(SONGS[this.pick]); { const A = bt.AU; A.cur = 'concert'; A.arr = null; if (A.c) { const g = A.mus.gain; g.cancelScheduledValues(A.c.currentTime); g.setTargetAtTime(.6, A.c.currentTime, .05); } } this.capT.forEach(t => t.setVisible(true)); bt.bark(bt.quest('busk') === 'done' ? '看——那个弹吉他的也来了！他说要给我们伴奏。' : '你弹旋律，我来和声。打得越准，我加的声部越多。'); } return; }
     if (this.finished) { this.press = []; return; } const nowR = performance.now() / 1000; if (this.lastR < 0) this.lastR = nowR; { const gap = Math.max(0, nowR - this.lastR); this.tt += gap > 2 ? 1 / 60 : gap; /* a long gap means the game was paused or hidden */ } this.lastR = nowR; this.jt -= dt; const lat = bt.G.lat || 0, now = this.tt - lat - this.outLat();
     const AU = bt.AU, INS = bt.INS, mf = bt.mf; const ok = AU.ok && AU.ok();
     // backing track; layers grow with combo
@@ -553,10 +559,10 @@ export class Concert implements Game {
     this.finished = true; TL(FEST_TL); const tot = this.perfect + this.good + this.miss || 1; const acc = (this.perfect + this.good * .6) / tot;
     { const bt = BT(); bt.G.harmony = Math.max(bt.G.harmony || 0, Math.round(acc * 100) / 100); bt.G.duets = Math.max(bt.G.duets || 0, this.duet); bt.save(); bt.UI.toast('和声 ' + Math.round(acc * 100) + '% · 冰火和声 ×' + this.duet, '这段节奏会留在你们身上：地牢里联合槽蓄能更快，最终战的心跳判定更宽'); } const wAcc = acc * MULT[SONGS[this.pick].diff], grade = wAcc >= 1.25 ? 'S' : wAcc >= 1 ? 'A' : wAcc >= .75 ? 'B' : 'C'; // the grade weighs difficulty: easy tops out at A, S needs hard (≥ 84%) or a perfect normal
     const song = SONGS[this.pick], res = { acc, grade, best: this.best, song: song.n, score: Math.round((Math.round(acc * 2000) + this.best * 10) * MULT[song.diff]) }; this.tries++; const better = !this.bestRes || res.score > this.bestRes.score; if (better) this.bestRes = res;
-    this.s.time.delayedCall(800, () => { if (this.tries >= 3) { this.end(); return; } this.result = true; this.capT.forEach(t => t.setVisible(false)); this.g.clear(); this.j.setText(''); this.t.setText('');
+    this.s.time.delayedCall(800, () => { if (this.tries >= 3) { this.end(); return; } this.result = true; BT().touchLabels && BT().touchLabels({ ...FEST_TL, jump: '再来', act: '下台', joy: false }); this.capT.forEach(t => t.setVisible(false)); this.g.clear(); this.j.setText(''); this.t.setText('');
       this.menu.setVisible(true).setText('第 ' + this.tries + ' / 3 次：' + song.n + ' · ' + song.diff + '\n评价 ' + grade + ' · 准确率 ' + Math.round(acc * 100) + '% · 最大连击 ' + this.best + '\n本次 ' + res.score + ' 分' + (better ? '（新的最高！）' : '') + ' · 最高 ' + this.bestRes.score + ' 分\n\n空格：再挑战一次（可以换一首更难的，困难分数 ×1.5）\nEsc：就用最高的这次，下台'); BT().bark(this.tries === 1 ? '还能再上台两次——要不要试试难一点的？' : '最后一次机会了！'); });
   }
-  end() { window.removeEventListener('keydown', this.onKey, true); window.removeEventListener('keyup', this.onKeyUp, true); const r = this.bestRes; this.c.destroy(); this.done(r); }
+  end() { TL(FEST_TL); this.offTouch(); window.removeEventListener('keydown', this.onKey, true); window.removeEventListener('keyup', this.onKeyUp, true); const r = this.bestRes; this.c.destroy(); this.done(r); }
   onKey: any = null; onKeyUp: any = null; kbDown = [false, false, false, false]; press: { l: number; at: number }[] = []; lastR = -1;
   // what you hear lags what the code schedules by the audio output latency, so judging and drawing use the heard time
   outLat() { const c = BT().AU && BT().AU.c; return Math.min(.3, Math.max(0, c ? (c.outputLatency || c.baseLatency || 0) : 0)); }
@@ -566,7 +572,7 @@ export class Concert implements Game {
     if (best && bd < .2) { best.hit = 1; const pf = bd < .08; this.score(pf, best.lane); if (best.chord || this.notes.some(o => o !== best && o.chord && Math.abs(o.t - best.t) < .01)) { if (Math.abs(this.duetT - best.t) < .01) { this.duet++; this.setJ('冰火和声'); } else this.duetT = best.t; } if (best.len > 0) this.holdOn[l] = best;
       if (ok) { const m = best.m != null ? best.m : MEL[(Math.floor(best.t * 4) + l) % 6]; INS.piano(AU.c.currentTime + .002, mf(m), pf ? .13 : .09, 1.2); if (best.m != null) INS.bell(AU.c.currentTime + .002, mf(m + 12), pf ? .04 : .025); } }
     else if (ok) INS.hat(AU.c.currentTime + .002, .03); }
-  retry() { Object.assign(this, { press: [], lastR: -1, result: false, pick: -1, notes: [], tt: -2, beatT: [], lastBeat: -1, combo: 0, best: 0, judge: '', jt: 0, perfect: 0, good: 0, miss: 0, finished: false, holdOn: [null, null, null, null], layer: 0, duet: 0, duetT: -9 }); this.drawMenu(); }
+  retry() { BT().touchLabels && BT().touchLabels(CON_MENU); this.fing = {}; Object.assign(this, { press: [], lastR: -1, result: false, pick: -1, notes: [], tt: -2, beatT: [], lastBeat: -1, combo: 0, best: 0, judge: '', jt: 0, perfect: 0, good: 0, miss: 0, finished: false, holdOn: [null, null, null, null], layer: 0, duet: 0, duetT: -9 }); this.drawMenu(); }
   draw(now: number) {
     const g = this.g; g.clear(); const t = this.s.time.now / 1000;
     for (let i = 0; i < 10; i++) { const a = -1.3 + i * .29 + Math.sin(t * .7 + i) * .1; g.fillStyle(this.COL[i % 4], .08 + this.layer * .03).fillTriangle(960, -20, 960 + Math.cos(a + 1.57) * 1400 - 80, H, 960 + Math.cos(a + 1.57) * 1400 + 80, H); }

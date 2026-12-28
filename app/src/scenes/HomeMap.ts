@@ -41,7 +41,7 @@ export class HomeMap extends Phaser.Scene {
     this.input.on('pointerdown', (p: any) => { this.down = { x: p.x, y: p.y, cl: this.cl, ca: this.ca }; this.drag = false; });
     this.input.on('pointermove', (p: any) => { if (this.down && p.isDown) { const dx = p.x - this.down.x, dy = p.y - this.down.y; if (Math.hypot(dx, dy) > 8) this.drag = true; if (this.drag) { this.cl = this.down.cl - dx / (K0 * this.z); this.ca = this.down.ca + dy / (K0 * this.z); this.clamp(); } } });
     this.input.on('pointerup', (p: any) => { if (this.down && !this.drag && !this.form && p.y > 150 && p.y < 1000) { const [lon, lat] = this.toLL(p.x, p.y); if (lat < TOPLAT && lat > BOTLAT) this.pick(lat, lon); } this.down = null; });
-    this.dom = overlay(this); this.buildSearch();
+    this.dom = overlay(this); this.buildSearch(); bt.touchKeys && bt.touchKeys({ joy: false, esc: this.story ? null : '离开', throw: ['放大 ＋', 'KeyZ'], finisher: ['缩小 －', 'KeyX'] });
     if (!this.story && !this.from) { const row = el('div', this.dom.root); row.style.cssText = 'position:absolute;left:40px;bottom:14px;display:flex;gap:14px;pointer-events:auto';
       const a = el('button', row, '', '← 回标题'); a.onclick = () => this.finish(); const b = el('button', row, 'main', '去许愿树 →'); b.onclick = () => { (window as any).__noClock = false; this.scene.start('WishTree'); }; }
     bt.keyLegend && bt.keyLegend('点地图 = 钉下你的家 · 滚轮 / <b>Z</b> <b>X</b> 放大缩小 · 拖动 / <b>↑↓←→</b> 移动 · 右上角可以搜城市' + (this.story ? '' : ' · <b>Esc</b> 离开'));
@@ -79,12 +79,12 @@ export class HomeMap extends Phaser.Scene {
       this.mine = Object.assign({ id: this.uid }, this.mine || {}, rec) as Pin; this.pins = (bt.homes.mode() === 'local' ? this.pins : (await bt.homes.load().catch(() => this.pins)) || this.pins).filter((p: Pin) => p.id !== this.uid && p.id !== 'me').concat([this.mine]);
       this.closeForm(); this.pend = null; this.setSub(); bt.AU.sfx('perfect', .6); bt.UI.toast(r === 'ok' ? '钉好了' : '钉在这台设备上了', rec.city || '你的家');
       if (this.story) this.time.delayedCall(1600, () => this.finish()); };
-    setTimeout(() => (ms.value ? ok : ct).focus(), 30);
+    if (!BT().coarse) setTimeout(() => (ms.value ? ok : ct).focus(), 30); // on a phone this would throw the keyboard over the form
     ms.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ok.click(); } });
     if (this.story) { const skip = el('button', row, '', '先不留了'); row.insertBefore(skip, back); skip.onclick = () => { this.closeForm(); this.finish(); }; }
   }
   closeForm() { this.form?.remove(); this.form = null; (document.activeElement as HTMLElement)?.blur?.(); }
-  finish() { if (this.finished) return; this.finished = true; (window as any).__noClock = false; const city = this.mine ? this.mine.city : '';
+  finish() { if (this.finished) return; this.finished = true; BT().touchKeys && BT().touchKeys(null); (window as any).__noClock = false; const city = this.mine ? this.mine.city : '';
     if (this.from) { this.game.events.emit('overlay-done', { city }); this.scene.stop(); this.scene.resume(this.from); } else (window as any).__toTitle && (window as any).__toTitle(); }
   update(_t: number, dms: number) {
     const dt = Math.min(dms / 1000, .05), k = this.keys, JD = Phaser.Input.Keyboard.JustDown, typing = !!(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName));

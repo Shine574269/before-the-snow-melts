@@ -11,7 +11,7 @@ const W = 1920, H = 1080;
 // projected from the 3D scene (tools/labrun.py → labmarks.json)
 const MK: Record<string, [number, number]> = { pid: [480, 838], arm: [266, 449], bot: [1241, 770], board: [768, 361], door: [1728, 332], coffee: [1787, 799], tree: [1521, 439], dog: [842, 770], window: [1440, 342], spawn: [620, 692] };
 const SOLID = [[1093, 517, 59, 39], [7, 273, 1906, 61], [74, 371, 162, 414], [273, 300, 266, 83], [938, 300, 266, 83], [369, 756, 222, 68], [1817, 424, 103, 419], [1462, 322, 133, 88], [687, 846, 369, 63], [812, 707, 59, 34]].map(([x, y, w, h]) => ({ x, y, w, h }));
-const LAB_TL = { jump: '运行', shoot: null, dash: '删除', act: '互动', throw: null, finisher: null, tactic: null, swap: null, swappos: null };
+const LAB_TL = { jump: null, shoot: null, dash: null, act: '互动', throw: null, finisher: null, tactic: null, swap: null, swappos: null };
 const FONT = '"Fredoka","Kuaile",sans-serif', STORY = '"Wenkai",serif';
 
 type Mini = { update(dt: number): void; destroy(): void };
@@ -202,7 +202,7 @@ class PidGame implements Mini {
     this.sc = sc; this.P = new Panel(sc, '周三实验课 · 修电路板', '鼠标左键 顺时针转 · 右键 逆时针转 · 方向键 选格子 · J 顺时针 · K 逆时针 · R 重来这块 · Esc 离开'); const P = this.P;
     this.title = P.text(1290, 230, '', 34, '#ffe7b0'); this.ask = P.text(1290, 285, '', 25, '#eef3ff', { wordWrap: { width: 430, useAdvancedWrap: true }, lineSpacing: 8 });
     this.info = P.text(1290, 560, '', 26, '#bfe8ff', { lineSpacing: 10 }); this.tip = P.text(1290, 720, '', 26, '#9affb0', { wordWrap: { width: 430, useAdvancedWrap: true }, lineSpacing: 8 });
-    this.pd = (p: any) => this.click(p); sc.input.on('pointerdown', this.pd); this.noMenu = (e: Event) => e.preventDefault(); sc.game.canvas.addEventListener('contextmenu', this.noMenu);
+    BT().touchLabels && BT().touchLabels({ joy: false, jump: '下一块', shoot: null, dash: null, act: null, tactic: null, throw: null, finisher: null, swap: null, swappos: null }); this.pd = (p: any) => this.click(p); sc.input.on('pointerdown', this.pd); this.noMenu = (e: Event) => e.preventDefault(); sc.game.canvas.addEventListener('contextmenu', this.noMenu);
     const c0 = Math.min(2, (BT().sub && BT().sub.get('circStep')) | 0); this.setStep(c0); if (c0 > 0) BT().bark('接着上次的进度：从第 ' + (c0 + 1) + ' 块电路板开始。');
   }
   setStep(s: number) { this.step = s; const bt = BT(); if (bt.sub) bt.sub.set('circStep', s); const R = CIRC_R[s]; this.n = R.n; this.cell = Math.floor(640 / R.n); this.ox = 720 - this.cell * R.n / 2; this.oy = 570 - this.cell * R.n / 2;
@@ -267,7 +267,7 @@ class PidGame implements Mini {
     this.info.setText('第 ' + (this.step + 1) + ' / ' + CIRC_R.length + ' 块\n通电 ' + lit + ' / ' + n * n + ' 格\n灯泡亮了 ' + litB + ' / ' + bulbs + '\n转了 ' + this.moves + ' 下（最少 ' + this.par + ' 下）' + (this.hints ? '\n用了提示 ' + this.hints + ' 次' : ''));
     // stack the side texts so they never overlap, whatever their length (Chinese or English)
     this.info.y = Math.max(470, this.ask.y + this.ask.height + 26); this.tip.y = this.info.y + this.info.height + 22; }
-  destroy() { this.sc.input.off('pointerdown', this.pd); if (this.noMenu) this.sc.game.canvas.removeEventListener('contextmenu', this.noMenu); this.P.destroy(); }
+  destroy() { BT().touchLabels && BT().touchLabels(LAB_TL); this.sc.input.off('pointerdown', this.pd); if (this.noMenu) this.sc.game.canvas.removeEventListener('contextmenu', this.noMenu); this.P.destroy(); }
 }
 
 // ---------- TurtleBot · Christmas delivery: a little programming puzzle (Lightbot style) ----------

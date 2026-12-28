@@ -3,7 +3,7 @@ function PhaserCh(key){return function(){const S={isPh:1,update(){},draw(){ctx.f
  start(){const el=$('#ph');if(el)el.hidden=false;window.PH&&window.PH.start(key)},leave(){const el=$('#ph');if(el)el.hidden=true;window.PH&&window.PH.stop()}};return S}}
 CHS[1]=PhaserCh('Town');CHS[2]=PhaserCh('Rooftop');CHS[3]=PhaserCh('HillSled');CHS[4]=PhaserCh('Festival');CHS[5]=PhaserCh('TrainDef');CHS[6]=PhaserCh('Survival');CHS[7]=PhaserCh('Sewer');CHS[8]=PhaserCh('Mirror');CHS[9]=PhaserCh('Dawn');CHS[0]=PhaserCh('Lab');CHS.journey=PhaserCh('Journey');CHN.splice(0,CHN.length,'实验室的最后一夜','错过末班车','屋顶狂奔','雪坡越野 · 冰湖','圣诞庆典','列车雪球大作战','失散','地下管道','钟楼镜廊 · 共享心跳','在雪融化之前');
 window.BT={G,save,say,bark,hint,card,fade,wait,addMem,addClue,addAch,addKill,failLine,nextCh,AU,UI,pop,MEM,
- paused:()=>PAUSED,ITEMS,SETS,FOOD,hasItem,giveItem,takeItem,setDone,coins,quest,addFood,INS,mf,held:a=>TOUCH&&held(a),hit:a=>TOUCH&&hit(a),bond,bondTier,tok:()=>sceneTok,alive:t=>alive(t),hudHide:id=>hudHide(id)};
+ paused:()=>PAUSED,touchKeys:m=>touchKeys(m),coarse:COARSE,ITEMS,SETS,FOOD,hasItem,giveItem,takeItem,setDone,coins,quest,addFood,INS,mf,held:a=>TOUCH&&held(a),hit:a=>TOUCH&&hit(a),bond,bondTier,tok:()=>sceneTok,alive:t=>alive(t),hudHide:id=>hudHide(id)};
 window.__phgo=k=>{AU.init();$('#menu').hidden=true;go(PhaserCh(k));S.isCh=true};
 
 // after the Phaser mirror hall: the memory lock and the deduction run in the classic engine, then the final boss

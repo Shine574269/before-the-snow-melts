@@ -19,7 +19,7 @@ export class Town extends Phaser.Scene {
   state = 'arrive'; busy = true; obj!: Phaser.GameObjects.Text; prompt!: Phaser.GameObjects.Text; tram: any; bees = 0; mini: any = null; prevHeld: Record<string, boolean> = {};
 
   create() {
-    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '放钩', shoot: '放钩', dash: null, act: '互动', throw: null, finisher: null, tactic: '切换', swap: null, swappos: null }); this.legend(); this.tok = bt.tok(); makeTownTextures(this);
+    const bt = BT(); bt.touchLabels && bt.touchLabels(TOWN_TL); this.legend(); this.tok = bt.tok(); makeTownTextures(this);
     Object.assign(this, { state: 'arrive', busy: true, bees: 0, mini: null, solid: [], npcs: [], props: [] });
     this.lightQ = []; this.cameras.main.setBounds(0, 0, WW, WH).setBackgroundColor('#0b1440');
     this.add.tileSprite(0, 0, WW, WH, 'tSnow').setOrigin(0).setDepth(-100);
@@ -182,7 +182,7 @@ export class Town extends Phaser.Scene {
   }
   startMini(m: any) { this.mini = m; this.prompt.setVisible(false); this.obj.setVisible(false); }
   legend() { const bt = BT(); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 走 · <b>E</b> 互动'); }
-  endMini() { this.mini = null; this.obj.setVisible(true); }
+  endMini() { BT().touchLabels && BT().touchLabels(TOWN_TL); this.mini = null; this.obj.setVisible(true); }
   async afterRing(won: string[], mine = false) {
     const bt = BT(), tok = this.tok; this.busy = true;
     await bt.say(mine
@@ -196,12 +196,13 @@ export class Town extends Phaser.Scene {
 }
 
 // ================= hook-a-duck, Gold Miner style: the hook swings by itself, press to shoot it out and reel a duck in =================
+const TOWN_TL = { jump: null, shoot: null, dash: null, act: '互动', tactic: null, throw: null, finisher: null, swap: null, swappos: null };
 class RingToss {
   s: Town; c: Phaser.GameObjects.Container; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; info: Phaser.GameObjects.Text; tags: Phaser.GameObjects.Text[] = [];
   ducks: { x: number; y: number; v: number; name: string; item: string; w: number; gold?: boolean; won?: boolean; bob: number; tv?: number; next?: number; dive?: number; diveIn?: number; wary?: number; yb?: number; yo?: number; cd?: number; dash?: number }[] = []; goldMine = false;
   ox = 960; oy = 250; ang = 0; len = 90; tension = 0; yankIn = 0; shake = 0; tLab!: Phaser.GameObjects.Text; mode: 'swing' | 'out' | 'back' = 'swing'; held: any = null; tries = 8; score = 0; won: string[] = []; done = false; tm = 0; tapQ = false;
   constructor(s: Town) {
-    this.s = s; const W = 1920, H = 1080;
+    this.s = s; const W = 1920, H = 1080; BT().touchLabels && BT().touchLabels({ ...TOWN_TL, act: null, jump: '放钩', joy: false });
     this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(20000);
     this.c.add(s.add.rectangle(0, 0, W, H, 0x2a1a4a).setOrigin(0));
     this.g = s.add.graphics(); this.c.add(this.g);
@@ -318,7 +319,7 @@ class Crackers {
   s: Town; c: Phaser.GameObjects.Container; g: Phaser.GameObjects.Graphics; q: Phaser.GameObjects.Text; opts: Phaser.GameObjects.Text[] = []; info: Phaser.GameObjects.Text; ex: Phaser.GameObjects.Text;
   list: typeof JOKES = []; round = 0; mode: 'pull' | 'bang' | 'ask' | 'reveal' | 'end' = 'pull'; bar = 0; tm = 0; sel = 0; order: number[] = []; right = 0; hats = 0; won = false; wait = 0; hatCol = [0xff4a5a, 0x4ac0ff, 0xffd23a, 0x6ad86a, 0xc87aff];
   constructor(s: Town) {
-    this.s = s; const W = 1920, H = 1080; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(20000);
+    this.s = s; const W = 1920, H = 1080; BT().touchLabels && BT().touchLabels({ ...TOWN_TL, act: null, shoot: '拉 / 选' }); this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(20000);
     this.c.add(s.add.rectangle(0, 0, W, H, 0x241436).setOrigin(0)); this.g = s.add.graphics(); this.c.add(this.g);
     const F = (size: number, color: string, extra: any = {}) => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: size + 'px', color, stroke: '#140a20', strokeThickness: 5, ...extra });
     this.c.add(s.add.image(560, 540, (BT().G.gender === 'f' ? 'tMeF' : BT().G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, 1).setScale(1.3));
@@ -335,8 +336,8 @@ class Crackers {
     const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown, bt = BT(); this.tm += dt; this.wait -= dt;
     const go = JD(k.J) || this.s.edge('shoot'), up = JD(k.UP) || JD(k.W) || this.s.edge('up'), down = JD(k.DOWN) || JD(k.S) || this.s.edge('down');
     const J = this.list[this.round];
-    if (this.mode === 'pull') { this.bar = Math.sin(this.tm * 2.6) ; if (go) { this.won = Math.abs(this.bar) < .28; this.mode = 'bang'; this.wait = 1; bt.AU.sfx('boom', .5); this.s.cameras.main.shake(150, .006); if (this.won) this.hats++; } }
-    else if (this.mode === 'bang') { if (this.wait <= 0) { this.mode = 'ask'; this.sel = 0; this.order = Phaser.Utils.Array.Shuffle([1, 2, 3]); bt.bark(this.won ? '大半边是你的！纸皇冠戴上，笑话你来念。' : '大半边被 Dream 抢走了——她戴着皇冠，清了清嗓子给你念笑话。'); } }
+    if (this.mode === 'pull') { this.bar = Math.sin(this.tm * 2.6) ; if (go) { this.won = Math.abs(this.bar) < .28; this.mode = 'bang'; this.sel = 0; this.order = Phaser.Utils.Array.Shuffle([1, 2, 3]); this.wait = 1; bt.AU.sfx('boom', .5); this.s.cameras.main.shake(150, .006); if (this.won) this.hats++; } }
+    else if (this.mode === 'bang') { if (this.wait <= 0) { this.mode = 'ask'; bt.bark(this.won ? '大半边是你的！纸皇冠戴上，笑话你来念。' : '大半边被 Dream 抢走了——她戴着皇冠，清了清嗓子给你念笑话。'); } }
     else if (this.mode === 'ask') { if (up) this.sel = (this.sel + 2) % 3; if (down) this.sel = (this.sel + 1) % 3;
       const kb = this.s.input.keyboard as any; for (let i = 0; i < 3; i++) { const key = kb.addKey(49 + i, false); if (JD(key)) { this.sel = i; this.pick(); } }
       if (go) this.pick(); }
@@ -377,7 +378,7 @@ class Gallery {
   s: Town; c: Phaser.GameObjects.Container; g: Phaser.GameObjects.Graphics; info: Phaser.GameObjects.Text; cx = 960; cy = 540; t = 40; wp = 0; mag = [6, 20, 4]; ammo = [6, 20, 4]; reserve = 48; rel = 0; cd = 0; recoil = 0; mult = 1; score = 0; hits = 0; shots = 0; tg: any[] = []; spawnT = 0; done = false; bolts: any[] = [];
   W = ['手枪 · 精准', '连发 · 快速', '弹射弩 · 反弹'];
   constructor(s: Town) {
-    this.s = s; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(20000);
+    BT().touchLabels && BT().touchLabels({ ...TOWN_TL, act: null, shoot: '射击', dash: '装填', tactic: '换枪' }); this.s = s; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(20000);
     this.c.add(s.add.rectangle(0, 0, 1920, 1080, 0x1a2a5a).setOrigin(0)); this.g = s.add.graphics(); this.c.add(this.g);
     this.c.add(s.add.text(960, 30, '射击摊 · 方向键/鼠标瞄准 · J/点击射击 · 1/2/3 换枪 · R 装填 · 别打到 Dream 的纸板和小朋友！', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#ffe7b0' }).setOrigin(.5, 0));
     this.info = s.add.text(60, 84, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffffff' }); this.c.add(this.info);
@@ -420,7 +421,7 @@ class Gallery {
     const sp = 900 * dt; if (k.LEFT.isDown || k.A.isDown || bt.held('left')) this.cx -= sp; if (k.RIGHT.isDown || k.D.isDown || bt.held('right')) this.cx += sp; if (k.UP.isDown || k.W.isDown || bt.held('up')) this.cy -= sp; if (k.DOWN.isDown || k.S.isDown || bt.held('down')) this.cy += sp;
     this.cx = Phaser.Math.Clamp(this.cx, 0, 1920); this.cy = Phaser.Math.Clamp(this.cy, 120, 960);
     if (JD(k.ONE)) this.wp = 0; if (JD(k.TWO)) this.wp = 1; if (JD(k.THREE)) this.wp = 2; if (s.edge('tactic')) this.wp = (this.wp + 1) % 3; if (JD(k.R) || s.edge('dash')) this.reload();
-    if (k.J.isDown || bt.held('shoot')) { if (this.wp === 1 || JD(k.J)) this.fire(); }
+    if (k.J.isDown || bt.held('shoot')) { if (this.wp === 1 || JD(k.J) || s.edge('shoot')) this.fire(); } else s.edge('shoot');
     if (this.spawnT <= 0) { this.spawnT = Phaser.Math.FloatBetween(.35, .8); this.spawn(); }
     for (const t of this.tg) { t.x += t.v * dt; t.ang += dt * 2.2; } this.tg = this.tg.filter(t => !t.dead && t.x > -120 && t.x < 2040);
     for (const b of this.bolts) { b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; if ((b.y < 160 || b.y > 900) && b.b < 1) { b.vy *= -1; b.b++; } if ((b.x < 0 || b.x > 1920) && b.b < 1) { b.vx *= -1; b.b++; } for (const t of this.tg) if (!t.dead && Math.hypot(b.x - t.x, b.y - t.y) < 50) { this.hitAt(t.x, t.y, b.b > 0 || t.kind === 'armor' && Math.sign(b.vx) !== Math.sign(t.v)); b.life = 0; } }

@@ -136,7 +136,7 @@ export class FillQuiz implements Mini {
     inp.style.cssText = 'font:600 26px/1.2 "Kuaile","Fredoka",system-ui,sans-serif;padding:14px 18px;width:min(520px,60vw);border-radius:14px;border:3px solid #ffd47a;background:#fffbe8;color:#2a1a10;outline:none';
     const btn = document.createElement('button'); btn.textContent = '提交'; btn.style.cssText = 'font:700 24px "Kuaile",system-ui,sans-serif;padding:14px 22px;border-radius:14px;border:0;background:#ffd47a;color:#2a1a10;cursor:pointer';
     inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !(e as any).isComposing) { e.preventDefault(); this.submit(); } else if (e.key === 'Escape' && !(e as any).isComposing) { inp.blur(); s.quitGame(); } });
-    btn.addEventListener('click', () => this.submit()); box.append(inp, btn); document.body.appendChild(box);
+    if (BT().coarse) { inp.addEventListener('focus', () => { box.style.top = '15%'; }); inp.addEventListener('blur', () => { box.style.top = '58%'; }); } /* above the question, clear of the phone's keyboard */ btn.addEventListener('click', () => this.submit()); box.append(inp, btn); document.body.appendChild(box);
     BT().keyLegend && BT().keyLegend('在框里打字回答 · <b>回车</b> 提交 · 答错一次会给提示，两次机会 · 答完按 <b>J</b> 下一题 · <b>Esc</b> 退出');
     s.input.on('pointerdown', this.click, this); this.startLv(); }
   get Q() { return this.set[this.lv][this.qi]; }

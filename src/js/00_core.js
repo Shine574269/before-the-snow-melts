@@ -21,23 +21,44 @@ function release(a){IN.held[a]=false}
 addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;const a=KEYMAP[e.code];if(!a)return;if(e.target&&e.target.tagName==='BUTTON'&&(a==='jump'||a==='act'))e.preventDefault();if(['jump','left','right','up','down','skip'].includes(a)&&!(S&&S.isPh))e.preventDefault();TOUCH=false;if(e.repeat)return;press(a)});
 addEventListener('keyup',e=>{const a=KEYMAP[e.code];if(a)release(a)});
 addEventListener('blur',()=>{IN.held={}});
+// Some scenes (the arcade games, the maps, the wishing tree) only listen to the keyboard. For those, touchKeys() makes the
+// on-screen buttons and the joystick send real key events; everywhere else they set held/hit as before.
+const COARSE=(()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}})();
+let TK=null;const TDOWN={},TKC={left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown',esc:'Escape'};
+const KCODE={Space:32,Escape:27,Enter:13,ArrowLeft:37,ArrowUp:38,ArrowRight:39,ArrowDown:40};
+function keyEv(type,code){const kc=KCODE[code]||(/^Key/.test(code)?code.charCodeAt(3):/^Digit/.test(code)?code.charCodeAt(5):0),e=new KeyboardEvent(type,{code,key:code==='Space'?' ':code.replace(/^Key|^Digit/,'').replace(/^([A-Z])$/,m=>m.toLowerCase()),bubbles:true,cancelable:true});
+ for(const k of['keyCode','which'])if(e[k]!==kc)Object.defineProperty(e,k,{get:()=>kc});document.body.dispatchEvent(e)}
+// a very quick tap can start and end between two frames, and the game would never see it: every touch is held for at least two frames
+const TAT={},soon=(a,f)=>{const n=TAT[a]=(TAT[a]||0)+1,t0=performance.now();let k=0;const w=()=>{if(TAT[a]!==n)return;if(++k>2&&performance.now()-t0>30)f();else requestAnimationFrame(w)};requestAnimationFrame(w)};
+function tdown(a){TAT[a]=(TAT[a]||0)+1;if(TDOWN[a])tupNow(a);const code=a==='esc'?'Escape':TK&&(TK[a]?TK[a][1]:TKC[a]);if(code){AU.init();TDOWN[a]=code;keyEv('keydown',code);if(!TK)TOUCH=true}else press(a)}
+function tup(a){soon(a,()=>tupNow(a))}
+function tupNow(a){if(TDOWN[a]){keyEv('keyup',TDOWN[a]);delete TDOWN[a]}else release(a)}
 document.querySelectorAll('#touch button').forEach(b=>{const a=b.dataset.a;
- const on=e=>{e.preventDefault();b.classList.add('on');press(a)},off=e=>{e.preventDefault();b.classList.remove('on');release(a)};
- b.addEventListener('pointerdown',e=>{TOUCH=true;on(e)});b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off)});
+ const on=e=>{e.preventDefault();b.classList.add('on');tdown(a)},off=e=>{e.preventDefault();b.classList.remove('on');tup(a)};
+ b.addEventListener('pointerdown',e=>{TOUCH=true;try{b.setPointerCapture(e.pointerId)}catch(_){}on(e)});b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off)});
 $('#stage').addEventListener('pointerdown',()=>AU.init());
 // floating joystick (landscape phones): touch anywhere in the left zone, drag to move; maps onto the same held/hit actions as the keys
-{const zone=$('#joyzone'),joy=$('#joy'),knob=joy&&joy.querySelector('i');let id=null,ox=0,oy=0,dirs={left:0,right:0,up:0,down:0};
- const set=(a,v)=>{if(dirs[a]===v)return;dirs[a]=v;v?press(a):release(a)};
- const move=(x,y)=>{let dx=x-ox,dy=y-oy;const d=Math.hypot(dx,dy),R=52;if(d>R){dx*=R/d;dy*=R/d}knob.style.transform=`translate(${dx}px,${dy}px)`;const nx=dx/R,ny=dy/R;set('left',nx<-.35);set('right',nx>.35);set('up',ny<-.55);set('down',ny>.55)};
+{const zone=$('#joyzone'),joy=$('#joy'),knob=joy&&joy.querySelector('i');let id=null,ox=0,oy=0,t0=0,far=0,dirs={left:0,right:0,up:0,down:0};
+ const set=(a,v)=>{if(dirs[a]===v)return;dirs[a]=v;v?tdown(a):tup(a)};
+ const move=(x,y)=>{let dx=x-ox,dy=y-oy;const d=Math.hypot(dx,dy),R=52;if(d>R){dx*=R/d;dy*=R/d}knob.style.transform=`translate(${dx}px,${dy}px)`;far=Math.max(far,d);const nx=dx/R,ny=dy/R;
+  if(TK&&TK.four){const h=Math.abs(nx)>Math.abs(ny);set('left',h&&nx<-.4);set('right',h&&nx>.4);set('up',!h&&ny<-.4);set('down',!h&&ny>.4);return} // one direction at a time
+  set('left',nx<-.35);set('right',nx>.35);set('up',ny<-.55);set('down',ny>.55)};
+ // a quick tap in the joystick zone was meant for whatever is under it: pass it on to the game
+ const under=(x,y)=>{const el=document.elementsFromPoint(x,y).find(n=>!n.closest('#touch'));if(!el)return;if(el.tagName!=='CANVAS'){el.click();return}const ev=(t,b)=>el.dispatchEvent(new MouseEvent(t,{clientX:x,clientY:y,button:0,buttons:b,bubbles:true,cancelable:true,view:window}));ev('mousemove',0);ev('mousedown',1);setTimeout(()=>{ev('mouseup',0);el.click()},60)};
  const end=()=>{id=null;joy.classList.remove('live');joy.style.left=joy.style.bottom='';joy.style.top='';joy.style.transform='';knob.style.transform='';for(const a in dirs)set(a,0)};
- if(zone){zone.addEventListener('pointerdown',e=>{if(id!==null)return;e.preventDefault();TOUCH=true;AU.init();id=e.pointerId;zone.setPointerCapture(id);const r=zone.getBoundingClientRect();ox=e.clientX;oy=e.clientY;joy.style.left=(ox-r.left)+'px';joy.style.top=(oy-r.top)+'px';joy.style.bottom='auto';joy.style.transform='none';joy.classList.add('live');move(ox,oy)});
-  zone.addEventListener('pointermove',e=>{if(e.pointerId===id)move(e.clientX,e.clientY)});for(const ev of['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(ev,e=>{if(e.pointerId===id)end()})}
+ if(zone){zone.addEventListener('pointerdown',e=>{if(id!==null)return;e.preventDefault();TOUCH=true;AU.init();id=e.pointerId;zone.setPointerCapture(id);const r=zone.getBoundingClientRect();ox=e.clientX;oy=e.clientY;t0=performance.now();far=0;joy.style.left=(ox-r.left)+'px';joy.style.top=(oy-r.top)+'px';joy.style.bottom='auto';joy.style.transform='none';joy.classList.add('live');move(ox,oy)});
+  zone.addEventListener('pointermove',e=>{if(e.pointerId===id)move(e.clientX,e.clientY)});for(const ev of['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(ev,e=>{if(e.pointerId===id){const tap=ev==='pointerup'&&far<10&&performance.now()-t0<280;end();if(tap)under(e.clientX,e.clientY)}})}
  // dim and disable the controls while a menu, panel or dialogue is up, so taps reach the UI underneath
  setInterval(()=>{const ui=!$('#menu').hidden||!!document.querySelector('#stage .pe:not([hidden]):not(#pauseBtn)');document.body.classList.toggle('ui',ui);if(ui&&id!==null)end()},150)}
 // portrait phones: ask to rotate; try fullscreen + landscape lock where the browser allows it
 {const rot=$('#rot');const fs=async()=>{try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'})}catch(e){}try{await screen.orientation.lock('landscape')}catch(e){}};
  if(rot){$('#rotFs').onclick=async()=>{AU.init();await fs();setTimeout(()=>{if(matchMedia('(orientation:portrait)').matches)rot.querySelector('p').textContent='这个浏览器不能自动横屏，请打开手机的自动旋转后把手机横过来'},600)};$('#rotNo').onclick=()=>{rot.classList.add('no')}}
- addEventListener('orientationchange',()=>{if(matchMedia('(pointer:coarse)').matches&&document.fullscreenElement==null&&screen.orientation&&screen.orientation.type.startsWith('landscape'))fs()})}
+ addEventListener('orientationchange',()=>{if(COARSE&&document.fullscreenElement==null&&screen.orientation&&screen.orientation.type.startsWith('landscape'))fs()});
+ if(COARSE){ // phones: go full screen on the first tap on a menu button, keep the screen on, and unlock sound on touch end (iOS)
+  if(rot&&!document.documentElement.requestFullscreen)$('#rotFs').hidden=true;
+  const first=e=>{if(!e.target.closest||!e.target.closest('#menu button'))return;removeEventListener('click',first,true);if(!document.fullscreenElement)fs()};addEventListener('click',first,true);
+  addEventListener('touchend',()=>AU.init(),{passive:true});
+  let wl=null;const awake=async()=>{try{if(navigator.wakeLock&&document.visibilityState==='visible'&&(!wl||wl.released))wl=await navigator.wakeLock.request('screen')}catch(e){}};addEventListener('click',awake);document.addEventListener('visibilitychange',awake)}}
 
 
 // ---- save ----
@@ -70,7 +91,10 @@ const wait=s=>new Promise(r=>timers.push({t:s,r,tok:sceneTok}));
 function tickTimers(dt){if(!timers.length)return;for(const t of timers)t.t-=dt;const d=timers.filter(t=>t.t<=0);timers=timers.filter(t=>t.t>0);d.forEach(t=>{if(t.tok===sceneTok)t.r()})}
 // per-scene touch labels: each chapter names what the on-screen buttons do there (null hides one); go() resets them
 const TLDEF={};document.querySelectorAll('#touch [data-a]').forEach(b=>TLDEF[b.dataset.a]=b.innerHTML);
-function touchLabels(m){document.querySelectorAll('#touch .acts [data-a]').forEach(b=>{const a=b.dataset.a,v=m?m[a]:undefined;if(v===null){b.style.display='none';return}b.style.display='';if(v===undefined){b.innerHTML=TLDEF[a];return}const big=b.classList.contains('c');b.innerHTML='';b.append(v);if(big){const s=document.createElement('small');s.textContent=(TLDEF[a].match(/<small>(.*?)<\/small>/)||[])[1]||'';b.append(s)}})}
+let TLAST=null;
+// touchKeys({jump:['确定','Space'],…,joy:false,four:true,esc:'退出'}): buttons send these keys, the rest are hidden; touchKeys(null) puts the chapter's own buttons back
+function touchKeys(m){for(const a in TDOWN)tupNow(a);if(!m){touchLabels(TLAST);return}const L=TLAST,o={esc:m.esc===undefined?'退出':m.esc,joy:m.joy,keys:1};document.querySelectorAll('#touch .acts [data-a]').forEach(b=>{const a=b.dataset.a;o[a]=m[a]?m[a][0]:null});touchLabels(o);TLAST=L;TK=m}
+function touchLabels(m){for(const a in TDOWN)tupNow(a);TK=null;TLAST=m;const eb=$('#tEsc');if(eb){eb.hidden=!(m&&m.esc);if(m&&m.esc)eb.textContent='✕ '+m.esc}document.body.classList.toggle('nojoy',!!(m&&m.joy===false));document.querySelectorAll('#touch .acts [data-a]').forEach(b=>{const a=b.dataset.a,v=m?m[a]:undefined;if(v===null){b.style.display='none';return}b.style.display='';b.classList.remove('lng');if(v===undefined){b.innerHTML=TLDEF[a];return}const big=b.classList.contains('c');b.innerHTML='';b.append(v);b.classList.toggle('lng',big&&String(v).replace(/[\x20-\x7e]{2}/g,'x').length>3);if(big&&!m.keys){const s=document.createElement('small');s.textContent=(TLDEF[a].match(/<small>(.*?)<\/small>/)||[])[1]||'';b.append(s)}})}
 // the key legend in the header can be rewritten by a chapter (its own controls); go() puts the default back
 // in-chapter legend (top right): one slot per action; pressing a key lights up the action it does, so keys and skills line up
 function keyTokens(t){t=t.replace(/<[^>]+>/g,'').trim();const out=[];for(const p of t.split(/[\/\s·,，]+/)){if(!p)continue;if(/^[↑↓←→]+$/.test(p))out.push(...p);else if(/^[A-Z0-9]-[A-Z0-9]$/.test(p)){for(let c=p.charCodeAt(0);c<=p.charCodeAt(2);c++)out.push(String.fromCharCode(c))}else out.push(p.toUpperCase())}return out}
@@ -78,7 +102,7 @@ function keyTokens(t){t=t.replace(/<[^>]+>/g,'').trim();const out=[];for(const p
 const HINT_ON=['Lab','Mirror','Archive','TrainDef','IceMaze'];
 // the chapter scene that is running now: one with its own live hint (hintNow), or one with written hints in HINTS (99_main)
 // hints only where you can actually get stuck (puzzles, finding the way); none in action games or inside a mini-game that has no hint of its own
-const HINT_NONE=['Arcade','Rooftop','HillSled','Sewer','Boss','Dawn','Journey','Sled','Invite','WishTree','HomeMap','Undercroft0'];
+const HINT_NONE=['Arcade','Rooftop','HillSled','Sewer','Boss','Dawn','Journey','Sled','Invite','Graph','WishTree','HomeMap','Undercroft0'];
 function hintScene0(){try{const on=x=>x.sys.settings.status>=2&&x.sys.settings.status<=6;const S=window.__ph.scene.scenes;if(S.some(x=>x.sys.settings.status===5&&HINT_NONE.includes(x.scene.key)))return null;const sc0=S.find(x=>HINT_ON.includes(x.scene.key)&&on(x)&&typeof x.hintNow==='function')||S.find(x=>on(x)&&typeof HINTS!=='undefined'&&HINTS[x.scene.key])||null;if(sc0&&(sc0.mini||sc0.mg)&&typeof sc0.hintNow!=='function')return null;return sc0}catch(e){return null}}
 function hintOK(){return !!hintScene0()}
 function keySlots(html){const e2=document.getElementById('keyhint2');if(!e2)return;e2.textContent='';
@@ -124,11 +148,12 @@ const MEM={
  photo:{f:'甜',n:'一张失焦的极光照片',d:'滑过冰湖的那一刻，曼彻斯特的天空亮了。Dream说：失焦才证明那一刻是真的，不是摆拍。'},
  glove:{f:'苦',n:'一只手套',d:'失散的那几条街上，沿途的灯都是 Dream 点亮的。手套里塞着一张纸条：「戴上。别冻着。」'},
  arcade:{f:'辣',n:'一串雪球蛇奖券',d:'庆典上雪球蛇摊赢来的奖券，长长一串拖到地上。Dream 一直在旁边喊「左！左！你的左！」——你一个都没听懂，还是赢了。'},
+ curve:{f:'甜',n:'车窗上的函数',d:'起雾的车窗，两根手指画的坐标轴。把 k 推到最右边，y = |x|^(2/3) + 0.9 sin(kx) √(3 − x²) 就会变成一颗心。雾会散，方程不会。'},
  bday:{f:'甜',n:'手写的生日卡',d:'圣诞树下那个密码礼物盒里的卡片。密码是 0408，Dream 的生日。你们提前几个月吹灭了一根蜡烛，火星飞上去，连成了白羊座。'},
  trip:{f:'甜',n:'一封邀请函',d:'「从今往后，和我一起去环游世界吧。」目的地一栏是空的——世界上的地方太多了，一张纸写不下。上面盖着一个红色的「已接受」。'},
  heart:{f:'甜',n:'重新跳动的钟芯',d:'市政厅的大钟重新对上了节拍。两个人，一条生命值。咚——咚——咚。它现在还是温的。'}
 };
-const MEMORDER=['ticket','ring','bell','musicbox','soup','photo','firework','arcade','bday','glove','heart','booth','promise','trip'];
+const MEMORDER=['ticket','ring','bell','musicbox','soup','photo','firework','arcade','bday','glove','heart','booth','curve','promise','trip'];
 function addMem(k){if(G.mem.includes(k))return;G.mem.push(k);save();UI.toast('获得纪念品',MEM[k].n);AU.sfx('pickup')}
 
 // fail lines: from teasing to encouraging

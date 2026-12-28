@@ -76,6 +76,10 @@ export class Dawn extends Phaser.Scene {
       if ((bt.G.bond || 0) >= 100) L.push('yao|说真的，今晚之前，我没想过会跟谁这么合拍。');
       else if ((bt.G.bond || 0) < 40) L.push('yao|我们一开始配合得真烂。……不过后来还行。');
       if (L.length) { await bt.say(L); if (!ok()) return; } }
+    // 车窗上的函数: three curves on the fogged-up train window
+    await bt.say(['|列车的窗户上起了一层雾。', '|Dream 伸出手指，在玻璃上画了两条线，一横一竖。', 'me|……坐标轴？', 'yao|嗯。我画，你来转参数。', 'yao|高数课上学的，总算有地方用了。']); if (!ok()) return;
+    await this.overlay('Graph'); if (!ok()) return;
+    await bt.say(['|天边的第一道光，从那颗心里透了进来。', 'yao|等雾散了，它就没了。', 'me|方程还在。', 'yao|……对。方程还在，随时都能再画一遍。']); if (!ok()) return;
     await bt.say(['yao|天快亮了。', 'yao|等太阳出来，雪就会化。曼彻斯特又会变回平常那个下雨的曼彻斯特。', 'yao|不过——今晚还挺好玩的，对吧？']); if (!ok()) return;
     if ((bt.G.mem || []).includes('glove')) { const gl = (bt.G.cho || {}).glove;
       await bt.say(gl === 1 ? ['yao|手套我收好了。……另一只，你留着吧。', 'me|你不是说到站再还？', 'yao|你已经当面还过一次了。这次是送的。'] : gl === 0 ? ['me|到站了。手套还你——被我戴了一路，有点旧了。', 'yao|旧了才好。一只留着吧。', (this.vis ? 'yao|以后看到它，就会想起今晚。' : 'yao|下学期在实验室看到它，就会想起今晚。')] : ['me|到站了。手套，还你。', 'yao|……一只留着吧。', (this.vis ? 'yao|以后看到它，就会想起今晚。' : 'yao|下学期在实验室看到它，就会想起今晚。')]); if (!ok()) return; }

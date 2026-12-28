@@ -42,7 +42,7 @@ export class GestureDance implements Mini {
     this.s = s; this.done = done; this.g = s.add.graphics(); this.t = s.add.text(40, 30, '', F(28)); this.big = s.add.text(W / 2, 460, '', F(40, '#ffffff', { align: 'center', lineSpacing: 14, wordWrap: { width: 1500 } })).setOrigin(.5);
     for (let i = 0; i < 40; i++) this.pool.push(s.add.text(0, 0, '', F(30)).setOrigin(.5).setVisible(false));
     const canCam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && !(window as any).claude;
-    this.big.setText('手势舞\n\n跟着节拍，在手势图标落到圈里的那一刻，摆出同样的手势。\n先学五个：✋ 张开手 · ✊ 握拳 · ✌️ 比耶 · 👍 点赞 · ☝️ 食指朝上\n第二段加上 👎 倒赞；最后一段要用两只手：🙌 双手举高 · 💗 双手比心\n\n' + (canCam ? 'J  打开摄像头开始（画面只在你的电脑上处理，不会上传）' : '这里打不开摄像头。\n手势舞必须用摄像头才能继续：请换一台带摄像头的电脑，\n或者检查浏览器有没有禁止这个网页使用摄像头。\n\nEsc 先回到市集') + '\n\nEsc 退出');
+    this.big.setText('手势舞\n\n跟着节拍，在手势图标落到圈里的那一刻，摆出同样的手势。\n先学五个：✋ 张开手 · ✊ 握拳 · ✌️ 比耶 · 👍 点赞 · ☝️ 食指朝上\n第二段加上 👎 倒赞；最后一段要用两只手：🙌 双手举高 · 💗 双手比心\n\n' + (canCam ? 'J  打开摄像头开始（画面只在你的设备上处理，不会上传）' : '这里打不开摄像头。\n手势舞必须用摄像头才能继续：请换一台带摄像头的电脑或手机，\n或者检查浏览器有没有禁止这个网页使用摄像头。\n\nEsc 先回到市集') + '\n\nEsc 退出');
     BT().keyLegend && BT().keyLegend(canCam ? '<b>J</b> 打开摄像头 · <b>Esc</b> 退出' : '<b>Esc</b> 回到市集');
     (this as any).canCam = canCam;
   }
@@ -57,14 +57,15 @@ export class GestureDance implements Mini {
       const url = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
       const mp: any = await import(/* @vite-ignore */ url + '/vision_bundle.mjs'); if (this.dead) return this.stopCam();
       const fs = await mp.FilesetResolver.forVisionTasks(url + '/wasm');
-      this.rec = await mp.GestureRecognizer.createFromOptions(fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task', delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 2 });
+      const mk = (delegate: string) => mp.GestureRecognizer.createFromOptions(fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task', delegate }, runningMode: 'VIDEO', numHands: 2 });
+      try { this.rec = await mk('GPU'); } catch (e) { this.rec = await mk('CPU'); } // some phones have no usable GPU path
       if (this.dead) return this.stopCam(); this.cam = true; this.begin();
     } catch (e) { this.stopCam(); this.big.setText('摄像头没打开（可能是没有点「允许」，或者网络加载不到识别模型）。\n手势舞必须用摄像头才能继续。\n\nJ  再试一次（浏览器问的时候点「允许」）· Esc 先回到市集'); this.mode = 'menu'; (this as any).camFail = true; BT().keyLegend && BT().keyLegend('<b>J</b> 再试一次 · <b>Esc</b> 回到市集'); }
   }
   skip() { (this.s as any).played = true; (this.s as any).lastScore = 0; (this.s as any).leave(); } // no camera: this part is skipped, scored 0
   stopCam() { try { this.stream?.getTracks().forEach(t => t.stop()); } catch (e) { } this.video?.remove(); this.video = null; this.stream = null; try { this.rec?.close(); } catch (e) { } this.rec = null; }
   begin() {
-    this.mode = 'play'; this.big.setText(''); this.tt = -3; const bt = BT();
+    this.mode = 'play'; BT().touchKeys && BT().touchKeys({ joy: false }); this.big.setText(''); this.tt = -3; const bt = BT();
     BT().keyLegend && BT().keyLegend('对着摄像头摆手势 · <b>Esc</b> 退出');
     // a prompt every two beats; from bar 9 on, some come one beat apart
     const R = new Phaser.Math.RandomDataGenerator(['dance' + Date.now()]); let prev = -1;

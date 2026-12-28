@@ -16,7 +16,7 @@ export class Festival extends Phaser.Scene {
   giftLid!: Phaser.GameObjects.Rectangle;
   tok = 0; p: any; d: any; keys: any; solid: { x: number; y: number; w: number; h: number }[] = []; spots: any[] = []; done: Record<string, any> = {}; busy = true; mg: Game | null = null; prompt!: Phaser.GameObjects.Text; obj!: Phaser.GameObjects.Text; bulbs: Phaser.GameObjects.Arc[] = []; crowd: Phaser.GameObjects.Image[] = []; code = ''; lockOn = false; prevHeld: Record<string, boolean> = {}; clockHand!: Phaser.GameObjects.Rectangle; stopped = false;
 
-  create() { { const b = BT(); b.touchLabels && b.touchLabels({ jump: '跳', shoot: '引爆', dash: null, act: '互动', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); b.keyLegend && b.keyLegend('<b>↑↓←→</b> 走 · <b>E</b> 互动 · 小游戏按键看屏幕上方说明'); }
+  create() { { const b = BT(); b.touchLabels && b.touchLabels({ jump: null, shoot: null, dash: null, act: '互动', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); b.keyLegend && b.keyLegend('<b>↑↓←→</b> 走 · <b>E</b> 互动 · 小游戏按键看屏幕上方说明'); }
     const bt = BT(); this.tok = bt.tok(); makeTownTextures(this);
     Object.assign(this, { done: {}, busy: true, mg: null, code: '', lockOn: false, stopped: false, solid: [], spots: [], bulbs: [], crowd: [] });
     this.cameras.main.setBounds(0, 0, WW, WH).setBackgroundColor('#f4f8ff');
@@ -68,16 +68,16 @@ export class Festival extends Phaser.Scene {
     { const t = this.time.now / 1000; autoWalk(this.p, this.p.spr, (BT().G.gender === 'f' ? 'tMeF' : BT().G.gender === 'n' ? 'tMeN' : 'tMe'), t); autoWalk(this.d, this.d.spr, 'tDream', t); }
     if (!busy && !this.lockOn) this.interact();
     // on-screen keypad for the gift-box lock (number keys alone left phones with no way to type)
-    if (this.lockOn && !this.pad) { this.prompt.setVisible(false); const c = this.pad = this.add.container(0, 0).setDepth(9500); const F = (sz: number, col = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: sz + 'px', color: col });
+    if (this.lockOn && !this.pad) { this.prompt.setVisible(false); const c = this.pad = this.add.container(0, 0).setDepth(9500); bt.touchLabels && bt.touchLabels({ jump: null, shoot: null, dash: null, act: null, throw: null, finisher: null, tactic: null, swap: null, swappos: null, joy: false, esc: '放弃' }); const F = (sz: number, col = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: sz + 'px', color: col });
       c.add(this.add.rectangle(1500, 560, 520, 860, 0x0c1734, .95).setStrokeStyle(4, 0xffd47a)); c.add(this.add.text(1500, 170, '四位数密码锁', F(30, '#ffe7b0')).setOrigin(.5));
       const disp = this.add.text(1500, 232, '', F(46, '#9affb0')).setOrigin(.5); c.add(disp);
       const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '💡'];
       keys.forEach((n, i) => { const x = 1380 + (i % 3) * 120, y = 330 + Math.floor(i / 3) * 104; const r = this.add.rectangle(x, y, 100, 86, n === '💡' ? 0x5a4a1a : n === '⌫' ? 0x3a2a3a : 0x22314e).setStrokeStyle(2, 0x5a6a9a).setInteractive({ useHandCursor: true }); const t = this.add.text(x, y, n, F(n.length > 1 ? 36 : 46)).setOrigin(.5);
         r.on('pointerover', () => r.setFillStyle(0x34508a)); r.on('pointerout', () => r.setFillStyle(n === '💡' ? 0x5a4a1a : n === '⌫' ? 0x3a2a3a : 0x22314e)); r.on('pointerdown', () => n === '⌫' ? this.backspace() : n === '💡' ? this.moreHint() : this.digit(n)); c.add([r, t]); });
       const hint = this.add.text(1500, 860, '', { ...F(22, '#ffe7b0'), align: 'center', wordWrap: { width: 460, useAdvancedWrap: true }, lineSpacing: 6 }).setOrigin(.5, 0); c.add(hint);
-      c.add(this.add.text(1500, 960, '点按钮或按数字键 · ⌫ 删除 · 💡 再给一点提示 · Esc 放弃', F(18, '#9aa8c8')).setOrigin(.5));
+      if (!bt.coarse) c.add(this.add.text(1500, 960, '点按钮或按数字键 · ⌫ 删除 · 💡 再给一点提示 · Esc 放弃', F(18, '#9aa8c8')).setOrigin(.5));
       (this as any).padDisp = disp; (this as any).padHint = hint; c.setScrollFactor(0); c.list.forEach((o: any) => o.setScrollFactor(0)); /* children need it too, or their click areas follow the camera */ this.refreshPad(); }
-    if (!this.lockOn && this.pad) { this.pad.destroy(); this.pad = null; }
+    if (!this.lockOn && this.pad) { this.pad.destroy(); this.pad = null; bt.touchLabels && bt.touchLabels({ jump: null, shoot: null, dash: null, act: '互动', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); }
     if (this.lockOn && (Phaser.Input.Keyboard.JustDown(this.keys.ESC) || this.edge('act'))) { this.lockOn = false; this.prompt.setVisible(false); bt.bark('想不出来就算啦。'); }
   }
   move(dt: number) {
@@ -90,7 +90,7 @@ export class Festival extends Phaser.Scene {
   interact() {
     const p = this.p; const s = this.spots.find(q => (Math.hypot(q.x - p.x, q.y - p.y) < 140 || Math.hypot(q.x - p.x, q.y - 240 - p.y) < 150 || (Math.abs(q.x - p.x) < 170 && Math.abs(q.y - 120 - p.y) < 150)) && !(this.done[q.id] && q.id !== 'fire' ));
     const firelock = s?.id === 'fire' && ['snow', 'music', 'dance', 'bump', 'snake'].some(k => !this.done[k]);
-    this.prompt.setVisible(!!s).setText(s ? (firelock ? '烟花台 · 先把六个庆典项目都玩一遍' : s.label + '  ·  E') : '');
+    this.prompt.setVisible(!!s).setText(s ? (firelock ? '烟花台 · 先把五个庆典项目都玩一遍' : s.label + '  ·  E') : '');
     if (s && !firelock && (Phaser.Input.Keyboard.JustDown(this.keys.E) || this.edge('act'))) this.start(s.id);
   }
   async start(id: string) {
@@ -100,7 +100,7 @@ export class Festival extends Phaser.Scene {
     if (id === 'music') { await bt.say(['yao|乐队键盘手没来……我会弹一点。你呢？', 'me|我会按键盘——D F J K 那种。', 'yao|够了。你弹旋律，我来和声。']); if (!bt.alive(tok)) return; this.mg = new Concert(this, r => this.finish('music', r)); }
     if (id === 'lock') { await bt.say(['|圣诞树下压着一个系红丝带的礼物盒，挂着一把四位数的密码锁。', '|标签上写着：「给猜得出密码的人。提示：不是今天。」字迹……有点眼熟。', 'yao|别看我。我什么都不知道。']); if (!bt.alive(tok)) return; this.lockOn = true; this.code = ''; this.prompt.setVisible(true).setText('🔒  · · · ·   （数字键输入 · Esc 放弃）'); this.busy = false; return; }
     if (id === 'snake') { await bt.say(['|广场东边有个铺满雪的小围栏，一个小孩正推着一串雪球满场跑。', '|摊主：「雪球蛇！一串雪球去吃热可可，越吃越长。撞到墙、撞到自己、撞到雪人就输。」', 'yao|路上那些发光的是道具——磁铁、冰冻、无敌星。捡！', '|（贪吃蛇：方向键转向，吃热可可变长，捡道具，躲雪人。过 6 关算赢。）']); if (!bt.alive(tok)) return; this.busy = false; const r = await playMini(this, 'snake'); if (!bt.alive(tok) || !r.played) return; /* left with Esc: back to the square, come again any time */ if (bt.G.run) bt.G.run.pts = (bt.G.run.pts || 0) + (r.score || 0); this.finish('snake', { score: r.score }); return; }
-    if (id === 'dance') { await bt.say(['|广场南边的小舞台上，主持人举着话筒：「下一组！会跟着节拍做手势的上来！」', 'yao|……他在看我们。', 'me|我不会跳舞。', 'yao|不用跳，比手势就行。张开手、握拳、比耶——跟着节拍来。', '|（这一段要用电脑的摄像头：浏览器会问你要不要允许，点「允许」就行，画面只在你的电脑上识别、不会上传。这一段必须用摄像头才能过，没有摄像头就没法继续。）', 'yao|上！']); if (!bt.alive(tok)) return; (window as any).__noClock = true; this.busy = false; this.scene.pause(); this.game.events.once('arcade-done', (r: any) => { if (r && r.played) this.finish('dance', { score: r.score }); }); this.scene.launch('Arcade', { from: 'Festival', only: 'dance' }); this.scene.bringToTop('Arcade'); return; }
+    if (id === 'dance') { await bt.say(['|广场南边的小舞台上，主持人举着话筒：「下一组！会跟着节拍做手势的上来！」', 'yao|……他在看我们。', 'me|我不会跳舞。', 'yao|不用跳，比手势就行。张开手、握拳、比耶——跟着节拍来。', '|（这一段要用摄像头：浏览器会问你要不要允许，点「允许」就行，画面只在你的设备上识别、不会上传。用手机的话，先把手机靠着东西横着立好。没有摄像头就没法继续。）', 'yao|上！']); if (!bt.alive(tok)) return; (window as any).__noClock = true; this.busy = false; this.scene.pause(); this.game.events.once('arcade-done', (r: any) => { if (r && r.played) this.finish('dance', { score: r.score }); }); this.scene.launch('Arcade', { from: 'Festival', only: 'dance' }); this.scene.bringToTop('Arcade'); return; }
     if (id === 'bump') { await bt.say(['|广场东南角围起了一圈碰碰车场，音箱里放着很吵的圣诞歌。', '|管理员：「两人一队！你们两个——对面是那两个穿雪人和驯鹿玩偶服的。一轮六十秒，撞到对方算分。」', 'yao|我开橙色的。你别撞我，撞他们。', 'me|我尽量。', 'yao|「尽量」？']); if (!bt.alive(tok)) return; (window as any).__noClock = true; this.busy = false; this.scene.pause(); this.game.events.once('arcade-done', (r: any) => { if (r && r.played) this.finish('bump', { score: r.score }); }); this.scene.launch('Arcade', { from: 'Festival', only: 'bump' }); this.scene.bringToTop('Arcade'); return; }
     if (id === 'fire') { this.fireworks(); return; }
     this.obj.setVisible(false);
@@ -137,6 +137,7 @@ export class Festival extends Phaser.Scene {
   async fireworks() {
     const bt = BT(), tok = this.tok;
     await bt.say(['|你们在烟花台前停下。放烟花的大叔说，今晚压轴这一场交给你们设计。', 'yao|你设计左边三发，我设计右边三发——最后一起放。', 'yao|按着节拍点火，两边同时炸开会特别好看。']); if (!bt.alive(tok)) return;
+    const TLF = (m: any) => bt.touchLabels && bt.touchLabels({ dash: null, act: null, tactic: null, throw: null, finisher: null, swap: null, swappos: null, ...m }); TLF({ jump: '完成', shoot: '修改' });
     const plan: any[] = []; for (let i = 0; i < 3; i++) plan.push({ shape: 0, col: i, h: .5, side: 0 });
     const dreamPlan = [{ shape: 1, col: 0, h: .6, side: 1 }, { shape: 2, col: 1, h: .45, side: 1 }, { shape: 5, col: 5, h: .7, side: 1 }];
     const c = this.add.container(0, 0).setScrollFactor(0).setDepth(30000); const gg = this.add.graphics(); const tx = this.add.text(960, 60, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '32px', color: '#ffe7b0', align: 'center' }).setOrigin(.5, 0);
@@ -149,7 +150,7 @@ export class Festival extends Phaser.Scene {
       if (JD(k.J) || this.edge('shoot')) { const p = plan[slot]; if (field === 0) p.shape = (p.shape + 1) % SHAPES.length; if (field === 1) p.col = (p.col + 1) % COLS.length; if (field === 2) p.h = p.h >= .8 ? .3 : p.h + .1; BT().AU.sfx('blip', 900); }
       drawD(); if (JD(k.SPACE) || this.edge('jump')) { ev.remove(); res(); } } }); });
     if (!bt.alive(tok)) return;
-    bt.G.fireworks = [...plan, ...dreamPlan]; bt.save();
+    bt.G.fireworks = [...plan, ...dreamPlan]; bt.save(); TLF({ jump: null, shoot: '点火' });
     // performance: shells rise on a beat; press J when yours reach their height; Dream's go off by themselves
     const shells = [...plan.map((p, i) => ({ ...p, beat: 2 + i * 4 })), ...dreamPlan.map((p, i) => ({ ...p, beat: 2 + i * 4 }))];
     const spb = .6; let t = -1, good = 0, sync = 0; const sparks: any[] = []; tx.setText('烟花秀 · 左边是你设计的，右边是 Dream 的');
@@ -160,7 +161,7 @@ export class Festival extends Phaser.Scene {
         if (s.side === 1 && y <= ty) fire(); else if (s.side === 0 && y <= ty) fire(); else if (y < 60) fire(); }
       for (const p of sparks) { p.x += p.vx * .016; p.y += p.vy * .016; p.vy += 60 * .016; p.vx *= .99; p.life -= .016; gg.fillStyle(p.c, Math.max(0, p.life)).fillCircle(p.x, p.y, 4); }
       if (t > (2 + 12) * spb + 3) { ev.remove(); res(); } } }); });
-    c.destroy(); if (!bt.alive(tok)) return; bt.addMem('firework'); bt.bond(good + sync >= 4 ? 4 : 2);
+    TLF({ jump: null, shoot: null, act: '互动' }); c.destroy(); if (!bt.alive(tok)) return; bt.addMem('firework'); bt.bond(good + sync >= 4 ? 4 : 2);
     await bt.cg('fireworks', '最后一发，是一颗金色的心。'); if (!bt.alive(tok)) return;
     await bt.say(['|最后一发是大叔自己放的。一颗巨大的金色心形，在钟楼上方慢慢散开。', 'yao|……今天是我来曼城以后，最开心的一天。', 'me|才过了半个晚上。', 'yao|那也算。', 'yao|要是时间能停在这一刻就好了。']); if (!bt.alive(tok)) return;
     { const c = await bt.choose(['别乱许愿。圣诞节许的愿会成真的。', '……我也是。', '时间停了，你的飞机怎么办？']); if (!bt.alive(tok)) return; bt.G.cho = bt.G.cho || {}; bt.G.cho.wish = c; bt.save();

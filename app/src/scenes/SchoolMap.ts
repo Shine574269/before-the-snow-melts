@@ -36,7 +36,7 @@ export class SchoolMap extends Phaser.Scene {
     this.g = this.add.graphics();
     this.add.text(W / 2, 34, '散落世界各地 · 一起拼搏', F(54, '#ffd47a')).setOrigin(.5, 0);
     this.add.text(W / 2, 104, '每一盏灯笼，是一位在那所学校拼搏的中国留学生', F(26, '#f3d9c0', { strokeThickness: 0 })).setOrigin(.5, 0);
-    bt.keyLegend && bt.keyLegend('<b>空格</b> 继续'); this.keys = this.input.keyboard!.addKeys('SPACE', false);
+    bt.touchKeys && bt.touchKeys({ joy: false, esc: null, jump: ['继续', 'Space'] }); bt.keyLegend && bt.keyLegend('<b>空格</b> 继续'); this.keys = this.input.keyboard!.addKeys('SPACE', false);
     this.prep().then(() => this.build(), () => this.build());
   }
   // make sure everyone's latest schools are here and ours is on the shared list (no names on the map); never waits more than 4 s
@@ -88,5 +88,5 @@ export class SchoolMap extends Phaser.Scene {
       if (s.me) { g.lineStyle(2, 0xffd47a, .6 + .4 * Math.sin(T * 4)).strokeCircle(x, y, 22 * sz); } }
     if (this.ready && Phaser.Input.Keyboard.JustDown(this.keys.SPACE)) this.finish();
   }
-  finish() { if (this.done) return; this.done = true; (window as any).__noClock = false; if (this.from) { this.game.events.emit('overlay-done', {}); this.scene.stop(); this.scene.resume(this.from); } }
+  finish() { if (this.done) return; this.done = true; BT().touchKeys && BT().touchKeys(null); (window as any).__noClock = false; if (this.from) { this.game.events.emit('overlay-done', {}); this.scene.stop(); this.scene.resume(this.from); } }
 }

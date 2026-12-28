@@ -47,6 +47,11 @@ const GAMES = [
   { k: 'dance', n: '手势舞', d: '跟着节拍做手势：摄像头认你的手（没摄像头就用 1–5 键）。', col: 0xff6a7a },
 ];
 const MAINLINE = ['dance', 'bump', 'cards']; // played in the story (festival stage, bumper rink, dawn waiting room), so not offered in the arcade
+// what the on-screen buttons do in each game on a phone (they send these keys); games you play by tapping only keep the exit button
+const TOUCH_KEYS: Record<string, any> = {
+  snake: { four: true }, hop: { joy: false, jump: ['蓄力', 'Space'] }, bump: { jump: ['油门', 'ArrowUp'], shoot: ['倒车', 'ArrowDown'] },
+  cards: { joy: false, throw: ['规则', 'KeyR'] }, link: { joy: false, throw: ['提示', 'KeyH'] }, match: { joy: false }, memory: { joy: false }, math: { joy: false }, riddle: { joy: false }, dance: { joy: false, shoot: ['开始', 'KeyJ'] },
+};
 const HUB = GAMES.filter(g => !MAINLINE.includes(g.k));
 
 // each mini-game has its own original loop
@@ -75,6 +80,7 @@ export class Arcade extends Phaser.Scene {
       const prev = this.best[k] || 0, rec = score > prev; if (rec) { this.best[k] = score; bt.G.arcade = this.best; bt.save && bt.save(); } if (!this.only) bt.coins && bt.coins(Math.min(30, Math.round(score / 50)));
       this.time.delayedCall(900, () => this.showResult(i, score, msg, rec, prev)); };
     this.mini = k === 'link' ? new Link(this, done) : k === 'match' ? new Match3(this, done) : k === 'snake' ? new Snake(this, done) : k === 'hop' ? new Hop(this, done) : k === 'bump' ? new Bumper(this, done) : k === 'cards' ? new Cards(this, done) : k === 'memory' ? new Memory(this, done) : k === 'math' ? new Quiz(this, done, MATH, '圣诞奥数', 45) : k === 'riddle' ? new FillQuiz(this, done, RIDDLE_FILL) : new GestureDance(this, done);
+    bt.touchKeys && bt.touchKeys(TOUCH_KEYS[k] || { joy: false });
   }
   // a proper end screen for every game: result, best, and play again / back
   res: Phaser.GameObjects.Container | null = null; resI = -1;
@@ -87,11 +93,11 @@ export class Arcade extends Phaser.Scene {
     const once = GAMES[i].k === 'dance'; // the dance uses the camera: once it is over, never ask for the camera again from here
     const b1 = this.add.text(once ? -9999 : W / 2 - 200, 710, '↻ 再玩一次（空格）', F2(32)).setOrigin(.5).setPadding(22, 12, 22, 12).setBackgroundColor('#3a5a9a').setInteractive({ useHandCursor: true }).on('pointerdown', () => this.closeResult(true));
     const b2 = this.add.text(once ? W / 2 : W / 2 + 200, 710, back + (once ? '（空格）' : '（Esc）'), F2(32)).setOrigin(.5).setPadding(22, 12, 22, 12).setBackgroundColor('#5a3a6a').setInteractive({ useHandCursor: true }).on('pointerdown', () => this.closeResult(false)); c.add([b1, b2]);
-    bt.keyLegend && bt.keyLegend(once ? '<b>空格</b> / <b>Esc</b> ' + back : '<b>空格</b> 再玩一次 · <b>Esc</b> ' + back); bt.AU.sfx(rec ? 'perfect' : 'gate', .6); }
+    bt.touchKeys && bt.touchKeys({ joy: false, esc: null }); bt.keyLegend && bt.keyLegend(once ? '<b>空格</b> / <b>Esc</b> ' + back : '<b>空格</b> 再玩一次 · <b>Esc</b> ' + back); bt.AU.sfx(rec ? 'perfect' : 'gate', .6); }
   closeResult(again: boolean) { const i = this.resI; if (GAMES[i] && GAMES[i].k === 'dance') again = false; this.res?.destroy(); this.res = null; this.mini?.destroy(); this.mini = null; if (again) { this.open(i); return; }
-    if (this.only) { this.leave(); return; } this.texts.forEach(t => t.setVisible(true)); const bt = BT(); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选游戏 · <b>空格</b> 开始 · <b>Esc</b> 离开'); bt.AU && bt.AU.play('arcade', 1); }
-  quitGame() { if (this.only) { this.leave(); return; } this.mini?.destroy(); this.mini = null; this.texts.forEach(t => t.setVisible(true)); const bt = BT(); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选游戏 · <b>空格</b> 开始 · <b>Esc</b> 离开'); }
-  leave() { const bt = BT(); this.mini?.destroy(); this.mini = null; if (this.from) { this.game.events.emit('arcade-done', { played: this.played, score: this.lastScore, msg: this.lastMsg }); this.scene.stop(); this.scene.resume(this.from); const s: any = this.scene.get(this.from); s && s.legend && s.legend(); } else (window as any).__toTitle && (window as any).__toTitle(); }
+    if (this.only) { this.leave(); return; } this.texts.forEach(t => t.setVisible(true)); const bt = BT(); bt.touchKeys && bt.touchKeys({ joy: false, esc: '离开' }); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选游戏 · <b>空格</b> 开始 · <b>Esc</b> 离开'); bt.AU && bt.AU.play('arcade', 1); }
+  quitGame() { if (this.only) { this.leave(); return; } BT().touchKeys && BT().touchKeys({ joy: false, esc: '离开' }); this.mini?.destroy(); this.mini = null; this.texts.forEach(t => t.setVisible(true)); const bt = BT(); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选游戏 · <b>空格</b> 开始 · <b>Esc</b> 离开'); }
+  leave() { const bt = BT(); this.mini?.destroy(); this.mini = null; bt.touchKeys && bt.touchKeys(null); if (this.from) { this.game.events.emit('arcade-done', { played: this.played, score: this.lastScore, msg: this.lastMsg }); this.scene.stop(); this.scene.resume(this.from); const s: any = this.scene.get(this.from); s && s.legend && s.legend(); } else (window as any).__toTitle && (window as any).__toTitle(); }
   update(_t: number, dms: number) {
     const dt = Math.min(dms / 1000, .05), k = this.keys, JD = Phaser.Input.Keyboard.JustDown, bt = BT();
     if (bt.paused && bt.paused()) return;

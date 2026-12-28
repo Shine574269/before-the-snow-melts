@@ -20,6 +20,10 @@ export function wrapCJK(text: string, ctx: CanvasRenderingContext2D, width: numb
   }
   return out.join('\n');
 }
+// Phones show the 1920-wide stage at about a third of its size, so the smallest lettering is drawn a little larger there.
+try { if (matchMedia('(pointer:coarse)').matches) { const SP: any = (Phaser.GameObjects as any).TextStyle.prototype, up = (v: any) => { const n = parseFloat(v); return n > 0 && n < 30 ? Math.min(30, Math.round(n * 1.22)) + 'px' : v; };
+  const ss = SP.setStyle; SP.setStyle = function (st: any, u: any, d: any) { return ss.call(this, st && st.fontSize ? { ...st, fontSize: up(st.fontSize) } : st, u, d); };
+  const sf = SP.setFontSize; SP.setFontSize = function (z: any) { return sf.call(this, up(z)); }; } } catch (e) { }
 const TP: any = (Phaser.GameObjects.Text as any).prototype;
 TP.advancedWordWrap = function (text: string, context: CanvasRenderingContext2D, w: number) { return wrapCJK(text, context, w); };
 TP.basicWordWrap = function (text: string, context: CanvasRenderingContext2D, w: number) { return wrapCJK(text, context, w); };
