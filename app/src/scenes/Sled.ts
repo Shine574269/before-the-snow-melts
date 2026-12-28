@@ -242,14 +242,29 @@ export class Sled extends Phaser.Scene {
   tipsSaid(k: string) { const a = this as any; a._ts = a._ts || {}; if (a._ts[k]) return true; a._ts[k] = 1; return false; }
   tip2(k: string, s: string) { if (!this.tipsSaid(k)) BT().bark(s); }
   melt() { const bt = BT(); if (this.meltG < 1) { bt.bark('等一下，手还没热起来……'); return; } this.meltG = 0; bt.AU.sfx('boom', .4); let any = false; const base = Math.floor((this.pos + PLAYER_Z) / SEG); for (let n = 0; n < 70; n++) { const s = this.segs[(base + n) % this.segs.length]; for (const q of s.spr) if (q.k === 'sIce' && q.hit && !q.done) { q.done = true; q.hit = false; (q as any).melted = 1; any = true; } } this.flash = .3; this.addPop(any ? 'Dream：融掉了！' : 'Dream：……前面没冰啊？', '#ffb060'); }
-  // Dream's constellation: four faint stars in the aurora for a few seconds; only clicking them finds it (no longer free)
+  // Dream's constellation: several star maps appear in the aurora at once; only clicking the right one (Aries) finds it
   showAries() {
-    const bt = BT(); if ((bt.G.ach || []).includes('aries')) return; bt.bark('……极光里，有几颗星特别亮。');
-    const P = [[1070, 185], [1140, 160], [1202, 182], [1230, 236]]; const g = this.add.graphics().setScrollFactor(0).setDepth(120);
-    const z = this.add.zone(1150, 198, 280, 150).setScrollFactor(0).setDepth(121).setInteractive({ useHandCursor: true });
-    let t = 0, got = false; const draw = () => { g.clear(); const a = got ? 1 : .4 + .25 * Math.sin(t * 4); g.lineStyle(got ? 4 : 2, 0xcfe6ff, got ? .9 : a * .45); for (let i = 0; i < 3; i++) g.lineBetween(P[i][0], P[i][1], P[i + 1][0], P[i + 1][1]); P.forEach(p => { g.fillStyle(got ? 0xffe7b0 : 0xffffff, Math.min(1, a + .3)).fillCircle(p[0], p[1], got ? 8 : 5); }); };
-    const ev = this.time.addEvent({ delay: 30, loop: true, callback: () => { t += .03; draw(); if (!got && t > 7) { ev.remove(); g.destroy(); z.destroy(); } } });
-    z.once('pointerdown', () => { got = true; z.destroy(); draw(); bt.AU.sfx('perfect', .6); bt.bark('你也看到了？四颗星连成一个钩子。白羊座，我的星座。'); bt.addAch('aries'); this.time.delayedCall(2600, () => { ev.remove(); this.tweens.add({ targets: g, alpha: 0, duration: 600, onComplete: () => g.destroy() }); }); });
+    const bt = BT(); if ((bt.G.ach || []).includes('aries')) return; bt.bark('……极光里出来好多星座！我的星座也在里面——你认得出是哪个吗？（点它）');
+    const C: { n: string; say: string; p: number[][]; l: number[][]; win?: boolean }[] = [
+      { n: '白羊座', say: '', p: [[0, 20], [42, 4], [84, 14], [100, 60]], l: [[0, 1], [1, 2], [2, 3]], win: true },
+      { n: '三角座', say: '那是三角座，就在白羊座旁边，长得很像吧？可它只是个三角形。', p: [[0, 50], [70, 0], [96, 56]], l: [[0, 1], [1, 2], [2, 0]] },
+      { n: '仙后座', say: '那个像 W 的是仙后座。不是我的。', p: [[0, 10], [28, 50], [56, 18], [84, 56], [112, 12]], l: [[0, 1], [1, 2], [2, 3], [3, 4]] },
+      { n: '北斗七星', say: '那是北斗七星，大勺子。再找找。', p: [[0, 0], [32, 8], [60, 20], [88, 32], [92, 66], [132, 70], [136, 34]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]] },
+      { n: '猎户座', say: '中间三颗排成一排的是猎户座的腰带。我的星座小一点。', p: [[0, 0], [86, 6], [34, 46], [46, 50], [58, 54], [-4, 96], [90, 100]], l: [[0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6]] },
+    ];
+    const slots = Phaser.Utils.Array.Shuffle([[250, 150], [540, 190], [830, 140], [1110, 185], [1380, 150]]);
+    const g = this.add.graphics().setScrollFactor(0).setDepth(120); const zones: Phaser.GameObjects.Zone[] = [];
+    const st = C.map((c, k) => ({ c, x: slots[k][0], y: slots[k][1], gone: 0, hit: 0 }));
+    let t = 0, done = false, miss = 0;
+    const draw = () => { g.clear(); for (const o of st) { if (o.gone >= 1) continue; const a = (o.hit ? 1 : .7 + .2 * Math.sin(t * 3 + o.x)) * (1 - o.gone); const col = o.hit ? 0xffe7b0 : 0xcfe6ff;
+      g.lineStyle(o.hit ? 4 : 2, col, a * (o.hit ? .9 : .6)); for (const [u, v] of o.c.l) g.lineBetween(o.x + o.c.p[u][0], o.y + o.c.p[u][1], o.x + o.c.p[v][0], o.y + o.c.p[v][1]);
+      for (const q of o.c.p) g.fillStyle(o.hit ? 0xffe7b0 : 0xffffff, Math.min(1, a + .25)).fillCircle(o.x + q[0], o.y + q[1], o.hit ? 7 : 4.5); } };
+    const end = () => { done = true; this.time.delayedCall(0, () => zones.forEach(z => z.destroy())); this.tweens.add({ targets: st, gone: 1, duration: 900, onComplete: () => { ev.remove(); g.destroy(); } }); };
+    st.forEach(o => { const xs = o.c.p.map(q => q[0]), ys = o.c.p.map(q => q[1]); const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const z = this.add.zone(o.x + (x0 + x1) / 2, o.y + (y0 + y1) / 2, x1 - x0 + 40, y1 - y0 + 40).setScrollFactor(0).setDepth(121).setInteractive({ useHandCursor: true }); zones.push(z);
+      z.on('pointerdown', () => { if (done || o.gone) return; if (o.c.win) { o.hit = 1; bt.AU.sfx('perfect', .6); bt.bark('就是它！四颗星连成一个钩子——白羊座，我的星座。你居然认得。'); bt.addAch('aries'); this.time.delayedCall(2400, end); done = true; zones.forEach(q => q.disableInteractive()); }
+        else { miss++; bt.AU.sfx('miss', .5); z.disableInteractive(); this.tweens.add({ targets: o, gone: 1, duration: 500 }); if (miss >= 2) { bt.bark(o.c.say + '……算了，看路吧，星星跑不掉的。'); end(); } else bt.bark(o.c.say); } }); });
+    const ev = this.time.addEvent({ delay: 30, loop: true, callback: () => { t += .03; draw(); if (!done && t > 10) { bt.bark('星座散掉了……下次再一起找吧。'); end(); } } });
   }
   trackEvents(seg: Seg) {
     const bt = BT(); if (seg.stage !== this.stage && !this.busy) { this.nextStage(seg.stage); return; }

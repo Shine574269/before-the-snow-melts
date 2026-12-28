@@ -214,6 +214,8 @@ body:has(#dlg:not([hidden])) #ph canvas,body:has(#dlg:not([hidden])) #cv{filter:
 /* ===== storybook UI skin (Kenney UI Pack Adventure, recoloured for the winter night) ===== */
 #menu button,.btn{border-radius:0;border:9px solid transparent;border-image:var(--uBtnNight) 16 fill / 9px stretch;background:none;padding:.45em 1.1em;text-shadow:0 1px 2px #0008;transition:filter .15s,transform .15s}
 #menu button:hover,#menu button:focus-visible,.btn:hover,.btn:focus-visible{background:none;border-color:transparent;filter:brightness(1.25);transform:translateY(-1px)}
+/* text sits in the optical middle of the button on every platform: flex-centred, and in Chinese the line box takes Kuaile's even metrics (880/-120) instead of Fredoka's */
+.btn{display:inline-flex;align-items:center;justify-content:center;line-height:1.15}html[lang=zh-CN] .btn{font-family:"Kuaile","Fredoka",sans-serif}
 #menu button.main,.btn.main{border-image:var(--uBtnGold) 16 fill / 9px stretch;color:#3a2008;text-shadow:none;font-weight:800}
 #menu .more button{border-width:7px;border-image-width:7px;padding:.3em .8em;opacity:.92}
 #menu nav button::before,#menu .more button::before,.pbtns .btn::before{content:"";display:inline-block;width:1.05em;height:1.05em;margin-right:.45em;vertical-align:-.16em;background-position:center;background-size:contain;background-repeat:no-repeat}
