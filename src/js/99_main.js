@@ -1,6 +1,6 @@
 // ===== title, flow, loop =====
 const CHS={1:Ch1,2:Ch2,3:Ch3,4:ChFest,5:ChTrain,6:Ch4,7:ChMirror,8:Ch6};// 7 is replaced by the Phaser chapter in 99z_bridge.js
-const CHN=['','末班车','屋顶狂奔','失控的雪橇','圣诞庆典','列车泡泡堂','失散','共享心跳','在雪融化之前'];
+const CHN=['','末班车','屋顶狂奔','失控的雪橇','圣诞庆典','列车雪球大作战','失散','共享心跳','在雪融化之前'];
 async function nextCh(n){const prev=G.last;G.sub=null;G.unlocked=Math.max(G.unlocked,n);G.last=n;save();const tok=sceneTok;await fade(1,.8);if(!alive(tok))return;
  if(jrRoute(prev,n)){if(prev>=1)jrFinish(prev);else if(!G.jr)G.jr=jrNew();G.jrNext=n;save();go(CHS.journey);S.isCh=true;$('#pauseBtn').hidden=true;return}
  startCh(n)}

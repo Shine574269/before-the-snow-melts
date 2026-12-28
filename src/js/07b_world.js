@@ -57,7 +57,7 @@ const CHGOAL={
  8:['在钟楼镜廊拼出真相，让大钟重新走起来',['detective','ss','bond100']],
  9:['在雪融化之前',['ontime','dreamquiz']],
 };
-const ACHHINT={goldduck:'圣诞市集捞小鸭：钩住金色那只以后，线变红就松手，等它累了再收',trainfast:'列车泡泡堂：四节车厢的清怪用时加起来不超过 150 秒（对话和走路不算）',scavenger:'第 6 章暴雪里的废弃小店，一家都别漏（招牌在黑暗里也看得见）',snake3:'庆典上的雪球蛇拿到 1500 分以上',sewer0:'下水道：看准再跳，坑边可以先停一下',musicbox0:'阁楼的八音盒：光圈收到中间那一圈再按',bees:'城里藏着八只蜜蜂',shopper:'唐人街后面好像有条小巷',kind:'路人们好像都有心事',aries:'滑过冰湖以后，极光里会同时出现好几个星座，认出她的白羊座',dreamquiz:'天亮前 Dream 会考你今晚有没有认真听她说话',nocrash:'落地时让雪橇和坡面平行',snowking:'打赢 Dream',spicy:'厨房里有一份隐藏菜单',maestro:'音乐会同步率 90%',p0408:'礼物盒的密码……一个对她很重要的日子',setmanc:'暖手宝、小铃铛、蜜蜂帽',ss:'地牢评价拿到 SS',detective:'把九月的那一夜拼完整',bond100:'默契满格',roofshard:'星星碎片都悬在烟囱上方，跳起来才拿得到',sledice:'冰湖滑行：每片冰面都用最少步数捡齐礼物',steamturret:'发光的冰块里冻着礼物'};
+const ACHHINT={goldduck:'圣诞市集捞小鸭：钩住金色那只以后，线变红就松手，等它累了再收',trainfast:'列车雪球大作战：四节车厢的清怪用时加起来不超过 150 秒（对话和走路不算）',scavenger:'第 6 章暴雪里的废弃小店，一家都别漏（招牌在黑暗里也看得见）',snake3:'庆典上的雪球蛇拿到 1500 分以上',sewer0:'下水道：看准再跳，坑边可以先停一下',musicbox0:'阁楼的八音盒：光圈收到中间那一圈再按',bees:'城里藏着八只蜜蜂',shopper:'唐人街后面好像有条小巷',kind:'路人们好像都有心事',aries:'滑过冰湖以后，极光里会同时出现好几个星座，认出她的白羊座',dreamquiz:'天亮前 Dream 会考你今晚有没有认真听她说话',nocrash:'落地时让雪橇和坡面平行',snowking:'打赢 Dream',spicy:'厨房里有一份隐藏菜单',maestro:'音乐会同步率 90%',p0408:'礼物盒的密码……一个对她很重要的日子',setmanc:'暖手宝、小铃铛、蜜蜂帽',ss:'地牢评价拿到 SS',detective:'把九月的那一夜拼完整',bond100:'默契满格',roofshard:'星星碎片都悬在烟囱上方，跳起来才拿得到',sledice:'冰湖滑行：每片冰面都用最少步数捡齐礼物',steamturret:'发光的冰块里冻着礼物'};
 const CHSTRUCT={1:['走路与对话','捞小鸭 · 拉炮 · 消消乐','支线 + 商店','八只蜜蜂','委托顺序自由 · 秘密商店'],2:['三条道换道','跳烟囱 · 滑招牌','冰墙 · 断开的屋顶','阁楼八音盒','五段 · 星星碎片'],3:['推 · 刹车 · 空中摆正','空翻 · 雪花 · 热可可','四段雪坡','五片冰湖','最少步数 · 礼物 · 极光'],4:['各个摊位','雪球 · 厨房','音乐会 · 手势舞 · 碰碰车','烟花设计','贪吃蛇 · 密码礼物盒'],5:['放炸弹 · 躲十字线','快雪魇 · 路口埋伏','冰甲 · 首领','四节车厢','清怪用时'],6:['体温 · 灯油 · 光','三种怪物','冰封 · 烧灯 · 制作','钟楼下被包围','火把位置 · 路线'],7:['跑 · 跳 · 踩','「?」方块 · 手套 · 火苗','结冰的地面 · 二段跳','蒸汽管道 · 跳箱子','四小关 · 检查点'],8:['同步','镜像 · 交替','滑行 · 冰与火','回声','九层 · 多种顺序'],9:['','','','','']};
 function journalHTML(){const box=document.createElement('div');box.className='jr';const ch=G.last||1;
  const sec=(t)=>{const h=document.createElement('h4');h.textContent=t;box.appendChild(h)};const row=(t,s,cls)=>{const e=document.createElement('div');e.className='jrow '+(cls||'');const a=document.createElement('b');a.textContent=t;e.appendChild(a);if(s){const p=document.createElement('span');p.textContent=s;e.appendChild(p)}box.appendChild(e)};
@@ -96,7 +96,7 @@ function eqHTML(){eqInit();const box=document.createElement('div');box.className
 const CHOICES={
  meet:{n:'初遇时的回答',o:['「好啊，反正也走不了」','「……你请客的话」','「先说好，我捞小鸭很菜」'],fx:['搭档风格「默契」：地牢里 Dream 主动进攻、联合槽蓄能 +15%、联合反击范围更大；最终战心跳判定更宽','搭档风格「较劲」：Dream 火力 +20%，最终战凤凰突袭 +25%；但她不会主动给你糖','搭档风格「照顾」：Dream 默认救援，每个房间第一次濒危时拉你一把；最终战共享生命 +2']},
  attic:{n:'阁楼里最后做的事',o:['录下八音盒的旋律','拍下书上的「两座钟」','钉牢天窗'],fx:['钟楼记忆锁的旋律题会提示下一个音','证据板上「惠更斯 ↔ 设计图」自动连好；最终战共享心跳可以离得更远','屋顶上的风雪追得更慢']},
- wish:{n:'烟花下的回应',o:['「别乱许愿」','「……我也是」','「你的飞机怎么办？」'],fx:['证据板上「传说 ↔ 愿望」自动连好','最终同步只需 6 次','列车泡泡堂：开局就能同时放 2 颗炸弹']},
+ wish:{n:'烟花下的回应',o:['「别乱许愿」','「……我也是」','「你的飞机怎么办？」'],fx:['证据板上「传说 ↔ 愿望」自动连好','最终同步只需 6 次','列车雪球大作战：开局就能同时放 2 颗炸弹']},
  glove:{n:'暴雪里的手套',o:['戴上','揣着，当面还给她'],fx:['剩下的暴雪里更耐寒；地牢开局护盾 +1','重逢多一段对白；地牢开局 Dream 的火满格、射速 +20%']},
 };
 function choicesHTML(){const ch=G.cho||{},box=document.createElement('div');box.className='jr';const keys=Object.keys(CHOICES).filter(k=>ch[k]!==undefined);

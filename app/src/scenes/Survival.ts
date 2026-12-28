@@ -52,7 +52,7 @@ export class Survival extends Phaser.Scene {
     this.cameras.main.startFollow(this.p.spr, true, .1, .1);
     this.snow = this.add.graphics().setScrollFactor(0).setDepth(6000); for (let i = 0; i < 260; i++) this.flakes.push({ x: Math.random() * 1920, y: Math.random() * 1080, z: Math.random() });
     this.dark = this.add.renderTexture(0, 0, 1920, 1080).setOrigin(0).setScrollFactor(0).setDepth(5000); this.light = this.make.image({ key: 'light', add: false }).setOrigin(.5);
-    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,F,L,C,J,K,V,ONE,TWO,THREE,SHIFT', false); this.duo = new DuoHud(this, '冰封（耗体温）', '烧灯取暖（耗灯油）', 5, 4); this.duo.t2.setText('K  烧灯取暖（耗灯油）'); this.duo.t1.setX(1500); this.duo.t2.setX(1720);
+    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,F,L,C,J,K,V,ONE,TWO,THREE,SHIFT', false); this.duo = new DuoHud(this, '冰封（耗体温）', '烧灯取暖（耗灯油）', 5, 4); this.duo.t2.setText('K  烧灯取暖（耗灯油）'); this.duo.t1.setX(1500); this.duo.t2.setX(1720); this.duo.fit();
     const st = (s: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: '#0a0c18', strokeThickness: 6 });
     this.hud.g = this.add.graphics().setScrollFactor(0).setDepth(7000); this.hud.t = this.add.text(40, 40, '', st(26)).setScrollFactor(0).setDepth(7001).setLineSpacing(14); this.hud.p = this.add.text(960, 940, '', st(30, '#ffe7b0')).setOrigin(.5).setScrollFactor(0).setDepth(7001);
     bt.AU.play('night', 2); bt.AU.wind(.7); this.intro();

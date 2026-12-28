@@ -1,4 +1,4 @@
-// CHAPTER 02 — 屋顶狂奔 · a three-lane endless-runner chase (Subway Surfers style) across the Northern Quarter roofs,
+// CHAPTER 02 — 屋顶狂奔 · a three-lane endless-runner chase across the Northern Quarter roofs,
 // with the blizzard right behind you. ←→ change lane, ↑ jump (Dream gives a second jump), ↓ slide, E Dream burns an ice wall.
 import Phaser from 'phaser';
 import { makeTownTextures } from '../townArt';
@@ -9,7 +9,7 @@ const HOR = 400, GY = 930, LW = 340, CAM = 9;
 type Kind = 'chimney' | 'sign' | 'wall' | 'gap' | 'flake' | 'shard' | 'item' | 'aflake' | 'astar';
 type Pw = 'magnet' | 'boots' | 'x2' | 'fly' | 'shield';
 interface Ob { z: number; lane: number; k: Kind; len: number; done?: boolean; melted?: boolean; pw?: Pw }
-// power-ups on the roofs, Subway Surfers style
+// power-ups on the roofs
 const PW: Record<Pw, { n: string; d: string; t: number; c: number }> = {
   magnet: { n: '雪花磁铁', d: '三条道上的金色雪花都会飞过来', t: 9, c: 0xff5a6a }, boots: { n: '弹簧靴', d: '跳得特别高，冰墙也能跳过去', t: 9, c: 0x6ad86a },
   x2: { n: '双倍雪花', d: '每片雪花算两片', t: 12, c: 0xffd23a }, fly: { n: 'Dream 的暖风', d: '手心的火把你们托起来，飞一小段', t: 5, c: 0xff9a3a }, shield: { n: '暖宝宝护盾', d: '下一次撞到东西不算数', t: 0, c: 0x6ac8ff } };
@@ -94,7 +94,7 @@ export class Rooftop extends Phaser.Scene {
     else { this.vy -= 26 * dt; this.h = Math.max(0, this.h + this.vy * dt); if (this.h === 0) { this.vy = 0; this.jumps = 0; if (this.jumpBuf > 0) { this.jumpBuf = 0; this.vy = this.pw.boots > 0 ? 13.5 : 9.2; this.jumps = 1; bt.AU.sfx('jump', .5); } } } this.slide = Math.max(0, this.slide - dt);
     this.fireCd -= dt; this.inv -= dt; this.safeLand = Math.max(0, (this.safeLand || 0) - dt); this.stumbleT -= dt; this.chaseT -= dt; if (this.chaseT <= 0) this.chase = 0;
     if (fire) { if (this.fireCd > 0) bt.bark('手还没热起来……（' + Math.ceil(this.fireCd) + ' 秒）'); else { const w = this.obs.find(o => o.k === 'wall' && !o.melted && o.z > 0 && o.z < 40 && o.lane === this.lane); this.fireCd = 6; if (w) { w.melted = true; bt.AU.sfx('boom', .4); this.cameras.main.flash(120, 255, 170, 90); bt.bark('Dream：烧开了！'); } else bt.bark('Dream：……前面这条道上没有冰墙呀？'); } }
-    // like Subway Surfers: it never stops speeding up (only a catch slows you back down a little)
+    // it never stops speeding up (only a catch slows you back down a little)
     const v = this.speed * (this.stumbleT > 0 ? .55 : 1) * (this.pw.fly > 0 ? 1.15 : 1); this.dist += v * dt; this.speed = Math.min(this.sec >= SECTIONS - 1 ? 44 : 40, this.speed + dt * (this.sec >= SECTIONS - 1 ? .35 : .28));
     const myLane = Math.round(this.lx);
     for (const o of this.obs) { const pz = o.z; o.z -= v * dt; if (o.done) continue;

@@ -18,12 +18,14 @@ export class DuoHud {
     this.g = sc.add.graphics().setScrollFactor(0).setDepth(depth);
     this.t1 = sc.add.text(x - 70, y + 50, 'J  ' + iceLabel, F(24, '#bfe8ff')).setOrigin(.5).setScrollFactor(0).setDepth(depth + 1);
     this.t2 = sc.add.text(x + 90, y + 50, 'E  ' + fireLabel, F(24, '#ffc890')).setOrigin(.5).setScrollFactor(0).setDepth(depth + 1);
-    (this as any).x = x; (this as any).y = y;
+    (this as any).x = x; (this as any).y = y; this.fit();
   }
   ready(o: Orb) { return o.cd <= 0; }
   use(o: Orb, k = 1) { o.cd = o.max * k; }
+  // the two key labels must never overlap (English ones are long): shrink both until they clear each other and the screen edge
+  fit() { const a = this.t1, b = this.t2; for (let fs = 24; fs >= 14; fs--) { a.setFontSize(fs); b.setFontSize(fs); const gap = (b.x - b.width * b.originX) - (a.x + a.width * (1 - a.originX)); const right = b.x + b.width * (1 - b.originX); if (gap >= 14 && right <= 1910) break; } }
   update(dt: number) {
-    const x = (this as any).x, y = (this as any).y; this.ice.cd = Math.max(0, this.ice.cd - dt); this.fire.cd = Math.max(0, this.fire.cd - dt);
+    const x = (this as any).x, y = (this as any).y; if (!(this as any)._fit || (this as any)._fitK !== this.t1.text + this.t2.text + this.t1.x + this.t2.x) { (this as any)._fit = 1; (this as any)._fitK = this.t1.text + this.t2.text + this.t1.x + this.t2.x; this.fit(); } this.ice.cd = Math.max(0, this.ice.cd - dt); this.fire.cd = Math.max(0, this.fire.cd - dt);
     const g = this.g; g.clear();
     const orb = (cx: number, o: Orb, col: number) => { const f = 1 - o.cd / o.max; g.fillStyle(0x0a1024, .75).fillCircle(cx, y, 38); g.fillStyle(col, f >= 1 ? .95 : .35).slice(cx, y, 34, -Math.PI / 2, -Math.PI / 2 + f * 6.283, false).fillPath(); g.lineStyle(4, col, f >= 1 ? 1 : .4).strokeCircle(cx, y, 38); };
     orb(x - 70, this.ice, 0x9fd8ff); orb(x + 90, this.fire, 0xff9a4a);

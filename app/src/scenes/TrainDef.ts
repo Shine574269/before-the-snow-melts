@@ -1,4 +1,4 @@
-// CHAPTER 05 — 列车上的雪球泡泡堂 · a top-down Bomberman-style chapter across three freight cars.
+// CHAPTER 05 — 列车上的雪球大作战 · a top-down snowball-bomb chapter across three freight cars.
 // Drop snowball bombs: they burst in a cross, break ice blocks, freeze snow wraiths. Clear a car and the door opens.
 import Phaser from 'phaser';
 import { requireMini } from './Arcade';
@@ -45,7 +45,7 @@ export class TrainDef extends Phaser.Scene {
   }
   async intro() {
     const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;
-    await bt.card('CHAPTER 05', '列车上的雪球泡泡堂', 'Snowball Bombers on the Christmas Train', 2.6); if (!bt.alive(tok)) return;
+    await bt.card('CHAPTER 05', '列车上的雪球大作战', 'Snowball Bombers on the Christmas Train', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|你们穿过停摆的城市，在 Castlefield 的高架桥下跳上了一列货运列车。', '|四节车厢里装着今晚要送去 Piccadilly 的圣诞礼物——可是雪魇已经钻进去了，还把礼物冻进了冰块里。', 'yao|它们怕冷又怕火。你的雪球一炸，它们就冻住碎掉。', 'yao|我在车厢门口帮你。冰块太多堵住路了就按 E，我把你身边的冰块全融了。', 'me|一节一节清过去。']);
     if (!bt.alive(tok)) return;
     await ruleCard('trainbomb', ['按 J 或空格，在脚下放一颗雪球炸弹。2 秒后它会往上下左右炸开（十字形）。', '十字范围里的冰块会碎、雪魇会被冻碎——你自己站在里面也会掉一颗心。放完马上躲到旁边的格子里。', '每节车厢有 3 份礼物，藏在发光的冰块里：炸开后走上去捡，每份回 1 颗心；一节的 3 份全捡到，心回满、Dream 的融冰马上能再用。礼物只是帮你，不算分，也不用全捡。', '评分只看「清怪用时」：每节车厢从开始到雪魇全部冻碎的时间，对话和走路不算。', '别的冰块里可能有道具：雪球 = 多放一颗炸弹 · 火苗 = 炸得更远 · 靴子 = 跑得更快。', '一节车厢的雪魇全部清掉，右边的门就会打开，走过去进下一节。三颗心用完就重来这一节。', '浅蓝色的方块是冰块，和墙一样走不过去：用炸弹炸开，或者按 E 让 Dream 融掉你身边一圈的冰块（要等一会儿才能再用）。']); if (!bt.alive(tok)) return;

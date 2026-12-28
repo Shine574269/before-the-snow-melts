@@ -38,7 +38,7 @@ const GAMES = [
   { k: 'link', n: '连连看', d: '一样的图案、路线最多拐两个弯就能连掉。六关计时，越快分越高，最后给评级。', col: 0x4ac0ff },
   { k: 'match', n: '消消乐', d: '八关，每关有目标：分数、收集、打碎冰块。四连出条纹、L/T 出炸弹、五连出彩虹。', col: 0xff8ad8 },
   { k: 'snake', n: '贪吃蛇', d: '吃热可可变长，捡道具，躲雪人。六关，每关更快、雪人更多。', col: 0x8affb0 },
-  { k: 'hop', n: '跳一跳', d: '按住空格蓄力，松开起跳，落在下一个礼物盒上。六关，盒子越来越小、越来越远，后面还会移动。', col: 0xffd23a },
+  { k: 'hop', n: '跳礼盒', d: '按住空格蓄力，松开起跳，落在下一个礼物盒上。六关，盒子越来越小、越来越远，后面还会移动。', col: 0xffd23a },
   { k: 'bump', n: '碰碰车', d: 'Dream 和你一队，一轮 60 秒，去撞对面两辆车。', col: 0xff9a5a },
   { k: 'cards', n: '对家打牌', d: '你和 Dream 是对家一队，三局两胜；每局 13 墩里拿下 7 墩就赢这一局。', col: 0xc8a0ff },
   { k: 'memory', n: '翻牌记忆', d: '翻开两张一样的图案就消掉。五关，牌越来越多、偷看时间越来越短，后两关翻错还会换牌。', col: 0x8ad8ff },
@@ -432,7 +432,7 @@ class Snake implements Mini {
   destroy() { this.g.destroy(); this.t.destroy(); this.pops.forEach(p => p.destroy()); this.icons.forEach(p => p.destroy()); }
 }
 
-// ---------- 跳一跳 ----------
+// ---------- 跳礼盒 ----------
 class Hop implements Mini {
   s: Arcade; done: any; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; plats: { x: number; w: number; c: number; base?: number; amp?: number; ph?: number }[] = []; hops = 0; tt = 0; px = 0; py = 0; charge = 0; flying = false; fx = 0; vy = 0; vx = 0; camX = 0; score = 0; combo = 0; over = false; hold = false; pdown = false; falling = 0;
   constructor(s: Arcade, done: any) { this.s = s; this.done = done; this.g = s.add.graphics(); this.t = s.add.text(40, 30, '', F(28)); this.plats = [{ x: 400, w: 200, c: 0xe84a5a }]; for (let i = 0; i < 3; i++) this.addPlat(); this.px = 400; BT().keyLegend && BT().keyLegend('按住 <b>J</b> / <b>空格</b> / 鼠标 蓄力，松开起跳 · <b>Esc</b> 退出');
@@ -455,7 +455,7 @@ class Hop implements Mini {
     const X = this.px - cx, Y = GY - 40 + this.py, sq = 1 - this.charge * .25; if (!this.falling) g.fillStyle(0x000000, .25).fillEllipse(X, GY - 36, 60, 14); g.fillStyle(0xf4f8ff, 1).fillEllipse(X, Y - 40 * sq, 56, 80 * sq); g.fillStyle(0xe8303a, 1).fillRect(X - 26, Y - 50 * sq, 52, 10); g.fillStyle(0x1a1a3a, 1).fillCircle(X - 9, Y - 64 * sq, 4).fillCircle(X + 9, Y - 64 * sq, 4);
     if (this.falling) g.fillStyle(0x2a2458, 1).fillRect(0, GY + 40, W, 300);
     if (this.hold) { g.fillStyle(0x101830, .7).fillRect(X - 60, Y - 140, 120, 14); g.fillStyle(0xffd47a, 1).fillRect(X - 60, Y - 140, 120 * this.charge / 1.6, 14); }
-    this.t.setText(`跳一跳 · 第 ${this.lvl} / ${capOf(this.s, 6)} 关（${this.hops} / ${capOf(this.s, 6) * 7} 跳）    分数 ${this.score}${this.combo > 1 ? '    连续跳中心 ×' + this.combo : ''}`); }
+    this.t.setText(`跳礼盒 · 第 ${this.lvl} / ${capOf(this.s, 6)} 关（${this.hops} / ${capOf(this.s, 6) * 7} 跳）    分数 ${this.score}${this.combo > 1 ? '    连续跳中心 ×' + this.combo : ''}`); }
   destroy() { this.s.input.off('pointerdown', this.pd, this); this.s.input.off('pointerup', this.pu, this); this.g.destroy(); this.t.destroy(); }
 }
 

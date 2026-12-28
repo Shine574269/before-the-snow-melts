@@ -218,7 +218,7 @@ class RingToss {
     this.tLab = s.add.text(0, 0, '', F(24, '#ffffff')).setOrigin(.5).setVisible(false); this.c.add(this.tLab);
     this.c.add(s.add.zone(0, 0, W, H).setOrigin(0).setInteractive().on('pointerdown', () => { this.tapQ = true; }));
     BT().keyLegend && BT().keyLegend('<b>J</b> 放钩（鱼钩自己左右摆）');
-    BT().bark('像黄金矿工一样：鱼钩自己在摆，对准了就按 J 甩出去。八次机会！');
+    BT().bark('鱼钩自己在摆，对准了就按 J 甩出去。八次机会！');
   }
   tip() { return { x: this.ox + Math.sin(this.ang) * this.len, y: this.oy + Math.cos(this.ang) * this.len }; }
   update(dt: number) {

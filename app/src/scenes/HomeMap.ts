@@ -47,7 +47,7 @@ export class HomeMap extends Phaser.Scene {
     bt.keyLegend && bt.keyLegend('点地图 = 钉下你的家 · 滚轮 / <b>Z</b> <b>X</b> 放大缩小 · 拖动 / <b>↑↓←→</b> 移动 · 右上角可以搜城市' + (this.story ? '' : ' · <b>Esc</b> 离开'));
     this.uid = bt.homes ? bt.homes.uid() : 'me'; this.loadPins(); this.clamp();
   }
-  async loadPins() { const bt = BT(); try { this.pins = (await bt.homes.load()) || []; } catch (e) { this.pins = []; } this.uid = bt.homes.uid(); this.mine = this.pins.find(p => p.id === this.uid) || bt.homes.mine() || null;
+  async loadPins() { const bt = BT(); try { this.pins = ((await bt.homes.load()) || []).filter((p: any) => p.city || p.lat || p.lon || p.msg); } catch (e) { this.pins = []; } this.uid = bt.homes.uid(); this.mine = this.pins.find(p => p.id === this.uid) || bt.homes.mine() || null;
     if (this.mine && !this.pins.includes(this.mine)) this.pins.push(this.mine); this.setSub(); }
   setSub() { const n = this.pins.filter(p => p.city || p.msg).length, mode = BT().homes.mode();
     this.sub.setText((this.mine ? '你的家：' + (this.mine.city || '已钉好') + '（点地图可以重新钉）' : '在地图上点一下你家的位置。不想说得太细，钉在城市或者国家附近就好。') + '\n' + (mode === 'local' ? '这里只能存在这台设备上。' : n ? `已经有 ${n} 位同学在这面墙上留下了家。` : '你是第一个在这面墙上留下家的人。')); }

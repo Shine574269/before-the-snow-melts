@@ -36,7 +36,7 @@ export class Festival extends Phaser.Scene {
     this.p = { x: 1600, y: 1400, fx: 0, fy: -1, spr: this.add.image(0, 0, g).setOrigin(.5, .92).setScale(1.3) };
     this.d = { x: 1500, y: 1440, spr: this.add.image(0, 0, 'tDream').setOrigin(.5, .92).setScale(1.3) };
     this.cameras.main.startFollow(this.p.spr, true, .12, .12);
-    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,J,K,L,Q,SPACE,ENTER,ONE,TWO,THREE,R', false);
+    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,J,K,L,Q,SPACE,ENTER,ESC,ONE,TWO,THREE,R', false);
     const sty = { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#2a2a5a', backgroundColor: '#ffffffd8', padding: { x: 16, y: 10 } };
     this.obj = this.add.text(40, 40, '', sty).setScrollFactor(0).setDepth(9000).setVisible(false); this.prompt = this.add.text(960, 980, '', { ...sty, color: '#ffffff', backgroundColor: '#2a2a5ad8' }).setOrigin(.5).setScrollFactor(0).setDepth(9000).setVisible(false);
     this.input.keyboard!.on('keydown', (e: KeyboardEvent) => { if (!this.lockOn) return; if (/^(Digit|Numpad)\d$/.test(e.code)) this.digit(e.code.slice(-1)); else if (e.code === 'Backspace') this.backspace(); });
@@ -66,17 +66,17 @@ export class Festival extends Phaser.Scene {
     { const t = this.time.now / 1000; autoWalk(this.p, this.p.spr, (BT().G.gender === 'f' ? 'tMeF' : BT().G.gender === 'n' ? 'tMeN' : 'tMe'), t); autoWalk(this.d, this.d.spr, 'tDream', t); }
     if (!busy && !this.lockOn) this.interact();
     // on-screen keypad for the gift-box lock (number keys alone left phones with no way to type)
-    if (this.lockOn && !this.pad) { const c = this.pad = this.add.container(0, 0).setDepth(9500); const F = (sz: number, col = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: sz + 'px', color: col });
+    if (this.lockOn && !this.pad) { this.prompt.setVisible(false); const c = this.pad = this.add.container(0, 0).setDepth(9500); const F = (sz: number, col = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: sz + 'px', color: col });
       c.add(this.add.rectangle(1500, 560, 520, 860, 0x0c1734, .95).setStrokeStyle(4, 0xffd47a)); c.add(this.add.text(1500, 170, '四位数密码锁', F(30, '#ffe7b0')).setOrigin(.5));
       const disp = this.add.text(1500, 232, '', F(46, '#9affb0')).setOrigin(.5); c.add(disp);
       const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '💡'];
       keys.forEach((n, i) => { const x = 1380 + (i % 3) * 120, y = 330 + Math.floor(i / 3) * 104; const r = this.add.rectangle(x, y, 100, 86, n === '💡' ? 0x5a4a1a : n === '⌫' ? 0x3a2a3a : 0x22314e).setStrokeStyle(2, 0x5a6a9a).setInteractive({ useHandCursor: true }); const t = this.add.text(x, y, n, F(n.length > 1 ? 36 : 46)).setOrigin(.5);
         r.on('pointerover', () => r.setFillStyle(0x34508a)); r.on('pointerout', () => r.setFillStyle(n === '💡' ? 0x5a4a1a : n === '⌫' ? 0x3a2a3a : 0x22314e)); r.on('pointerdown', () => n === '⌫' ? this.backspace() : n === '💡' ? this.moreHint() : this.digit(n)); c.add([r, t]); });
       const hint = this.add.text(1500, 860, '', { ...F(22, '#ffe7b0'), align: 'center', wordWrap: { width: 460, useAdvancedWrap: true }, lineSpacing: 6 }).setOrigin(.5, 0); c.add(hint);
-      c.add(this.add.text(1500, 960, '点按钮或按数字键 · ⌫ 删除 · 💡 再给一点提示 · E 放弃', F(18, '#9aa8c8')).setOrigin(.5));
+      c.add(this.add.text(1500, 960, '点按钮或按数字键 · ⌫ 删除 · 💡 再给一点提示 · Esc 放弃', F(18, '#9aa8c8')).setOrigin(.5));
       (this as any).padDisp = disp; (this as any).padHint = hint; c.setScrollFactor(0); c.list.forEach((o: any) => o.setScrollFactor(0)); /* children need it too, or their click areas follow the camera */ this.refreshPad(); }
     if (!this.lockOn && this.pad) { this.pad.destroy(); this.pad = null; }
-    if (this.lockOn && (Phaser.Input.Keyboard.JustDown(this.keys.E) || this.edge('act'))) { this.lockOn = false; this.prompt.setVisible(false); bt.bark('想不出来就算啦。'); }
+    if (this.lockOn && (Phaser.Input.Keyboard.JustDown(this.keys.ESC) || this.edge('act'))) { this.lockOn = false; this.prompt.setVisible(false); bt.bark('想不出来就算啦。'); }
   }
   move(dt: number) {
     const k = this.keys, h = BT().held; const ax = (k.D.isDown || k.RIGHT.isDown || h('right') ? 1 : 0) - (k.A.isDown || k.LEFT.isDown || h('left') ? 1 : 0), ay = (k.S.isDown || k.DOWN.isDown || h('down') ? 1 : 0) - (k.W.isDown || k.UP.isDown || h('up') ? 1 : 0);
@@ -96,7 +96,7 @@ export class Festival extends Phaser.Scene {
     if (id === 'snow') { await bt.say(['yao|三局两胜。输了的人请赢的人喝热可可！', 'me|成交。']); if (!bt.alive(tok)) return; this.mg = new Snowball(this, g, r => this.finish('snow', r)); }
     if (id === 'cook') { await bt.say(['yao|热食摊老板腰闪了，问我们能不能顶一会儿。', 'yao|两口锅，左边那口归你，右边那口归我。', 'yao|你是主厨：点右边的按钮（或按按钮上标的键）叫我拿牛奶、热牛奶、切菜、下锅、盛菜、出餐、洗盘子。菜单一开始只有两道，做得多了会上新菜。', 'me|收钱谁来？', 'yao|收钱是最需要智商的，当然是我。']); if (!bt.alive(tok)) return; this.mg = new Kitchen(this, g, r => this.finish('cook', r)); }
     if (id === 'music') { await bt.say(['yao|乐队键盘手没来……我会弹一点。你呢？', 'me|我会按键盘——D F J K 那种。', 'yao|够了。你弹旋律，我来和声。']); if (!bt.alive(tok)) return; this.mg = new Concert(this, r => this.finish('music', r)); }
-    if (id === 'lock') { await bt.say(['|圣诞树下压着一个系红丝带的礼物盒，挂着一把四位数的密码锁。', '|标签上写着：「给猜得出密码的人。提示：不是今天。」字迹……有点眼熟。', 'yao|别看我。我什么都不知道。']); if (!bt.alive(tok)) return; this.lockOn = true; this.code = ''; this.prompt.setVisible(true).setText('🔒  · · · ·   （数字键输入 · E 放弃）'); this.busy = false; return; }
+    if (id === 'lock') { await bt.say(['|圣诞树下压着一个系红丝带的礼物盒，挂着一把四位数的密码锁。', '|标签上写着：「给猜得出密码的人。提示：不是今天。」字迹……有点眼熟。', 'yao|别看我。我什么都不知道。']); if (!bt.alive(tok)) return; this.lockOn = true; this.code = ''; this.prompt.setVisible(true).setText('🔒  · · · ·   （数字键输入 · Esc 放弃）'); this.busy = false; return; }
     if (id === 'snake') { await bt.say(['|广场东边有个铺满雪的小围栏，一个小孩正推着一串雪球满场跑。', '|摊主：「雪球蛇！一串雪球去吃热可可，越吃越长。撞到墙、撞到自己、撞到雪人就输。」', 'yao|路上那些发光的是道具——磁铁、冰冻、无敌星。捡！', '|（贪吃蛇：方向键转向，吃热可可变长，捡道具，躲雪人。过 6 关算赢。）']); if (!bt.alive(tok)) return; this.busy = false; const r = await requireMini(this, 'snake'); if (!bt.alive(tok)) return; this.finish('snake', { score: r.score }); return; }
     if (id === 'dance') { await bt.say(['|广场南边的小舞台上，主持人举着话筒：「下一组！会跟着节拍做手势的上来！」', 'yao|……他在看我们。', 'me|我不会跳舞。', 'yao|不用跳，比手势就行。张开手、握拳、比耶——跟着节拍来。', '|（这一段要用电脑的摄像头：浏览器会问你要不要允许，点「允许」就行，画面只在你的电脑上识别、不会上传。这一段必须用摄像头才能过，没有摄像头就没法继续。）', 'yao|上！']); if (!bt.alive(tok)) return; (window as any).__noClock = true; this.busy = false; this.scene.pause(); this.game.events.once('arcade-done', (r: any) => { if (r && r.played) this.finish('dance', { score: r.score }); }); this.scene.launch('Arcade', { from: 'Festival', only: 'dance' }); this.scene.bringToTop('Arcade'); return; }
     if (id === 'bump') { await bt.say(['|广场东南角围起了一圈碰碰车场，音箱里放着很吵的圣诞歌。', '|管理员：「两人一队！你们两个——对面是那两个穿雪人和驯鹿玩偶服的。一轮六十秒，撞到对方算分。」', 'yao|我开橙色的。你别撞我，撞他们。', 'me|我尽量。', 'yao|「尽量」？']); if (!bt.alive(tok)) return; (window as any).__noClock = true; this.busy = false; this.scene.pause(); this.game.events.once('arcade-done', (r: any) => { if (r && r.played) this.finish('bump', { score: r.score }); }); this.scene.launch('Arcade', { from: 'Festival', only: 'bump' }); this.scene.bringToTop('Arcade'); return; }
@@ -118,7 +118,7 @@ export class Festival extends Phaser.Scene {
   backspace() { if (!this.lockOn || !this.code.length) return; this.code = this.code.slice(0, -1); BT().AU.sfx('blip', 500); this.refreshPad(); }
   moreHint() { (this as any).hintLv = Math.min(4, ((this as any).hintLv || 0) + 1); BT().AU.sfx('blip', 1100); this.refreshPad(); }
   refreshPad() { const lv = Math.max((this as any).hintLv || 0, Math.min(4, (this as any).tries || 0)); const shown = (this.code + '····').slice(0, 4).split('').join(' ');
-    this.prompt.setText('🔒  ' + shown + '   （点密码锁上的数字，或按数字键 · E 放弃）'); const d = (this as any).padDisp; if (d) d.setText(shown);
+    this.prompt.setText('🔒  ' + shown + '   （点密码锁上的数字，或按数字键 · Esc 放弃）'); const d = (this as any).padDisp; if (d) d.setText(shown);
     const H = ['标签上写着「不是今天」，所以不是 1225。\n密码是一个日期：月月日日。', '和 Dream 有关的日子——她的生日？', '还记得冰湖那晚的极光吗？她认出了自己的星座：白羊座。', '白羊座的生日在 3 月 21 日到 4 月 19 日之间。', '四月，前十天里的某一天。开头是 04。'];
     const h = (this as any).padHint; if (h) h.setText('💡 ' + H.slice(0, lv + 1).slice(-2).join('\n💡 ')); }
   async tryCode() {
