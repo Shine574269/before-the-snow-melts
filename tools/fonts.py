@@ -6,8 +6,8 @@ from fontTools.ttLib import TTFont
 from fontTools import subset
 from fontTools.merge import Merger
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FD = os.environ.get('FONTDIR', '/tmp/claude-0/s/942361880688/scratchpad/fonts')
-files = glob.glob(root + '/src/js/*.js') + [f for f in glob.glob(root + '/app/src/**/*.ts', recursive=True) if not os.path.basename(f).startswith(('kassets', 'kfonts'))] + [root + '/src/shell.html'] + glob.glob(root + '/src/**/*.json', recursive=True) + glob.glob(root + '/app/src/**/*.json', recursive=True)
+FD = os.environ.get('FONTDIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts'))
+files = glob.glob(root + '/src/js/*.js') + [f for f in glob.glob(root + '/app/src/**/*.ts', recursive=True) if not os.path.basename(f).startswith(('kassets', 'kfonts', 'cities'))] + [root + '/src/shell.html'] + glob.glob(root + '/src/**/*.json', recursive=True) + glob.glob(root + '/app/src/**/*.json', recursive=True)
 chars = set(chr(i) for i in range(32, 127)) | set('，。！？：；、“”‘’（）《》…—～·「」『』【】×÷←→↑↓★☆♪♥◆●○■□▲△')
 for f in files: chars |= set(c for c in open(f, encoding='utf-8').read() if ord(c) > 127)
 text = ''.join(sorted(chars))

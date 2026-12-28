@@ -1,5 +1,5 @@
 // 想家地图 · the homesick wall at Piccadilly: find your home on a world map, pin it, leave a memory of it.
-// Everyone's pins are shared (Google Sheet on the GitHub build, the page's database inside Claude).
+// Everyone's pins are shared (Google Sheet on the GitHub build, the host page's database on the embedded version).
 import Phaser from 'phaser';
 import LAND from '../land.json';
 import { CITIES } from '../cities';
@@ -59,12 +59,12 @@ export class HomeMap extends Phaser.Scene {
   buildSearch() {
     const card = el('div', this.dom.root, 'card'); card.style.cssText = 'right:30px;top:168px;width:420px;padding:14px 16px';
     const inp = el('input', card); inp.placeholder = '搜城市（中文或英文）'; const res = el('div', card, 'res');
-    inp.addEventListener('input', () => { res.textContent = ''; const q = inp.value.trim().toLowerCase(); if (!q) return; CITIES.filter(c => c[0].includes(q) || c[1].toLowerCase().includes(q)).slice(0, 6).forEach(c => { const b = el('button', res, '', c[0] + ' · ' + c[1]); b.onclick = () => { inp.value = ''; res.textContent = ''; inp.blur(); this.z = 6; this.cl = c[3]; this.ca = c[2]; this.clamp(); this.pick(c[2], c[3], c[0]); }; }); });
+    inp.addEventListener('input', () => { res.textContent = ''; const q = inp.value.trim().toLowerCase(); if (!q) return; CITIES.filter(c => (c[0] && c[0].includes(q)) || c[1].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))).slice(0, 6).forEach(c => { const b = el('button', res, '', ((c[0] && !(window as any).__EN) ? c[0] + ' · ' : '') + c[1]); b.onclick = () => { inp.value = ''; res.textContent = ''; inp.blur(); this.z = 6; this.cl = c[3]; this.ca = c[2]; this.clamp(); this.pick(c[2], c[3], c[0] || c[1]); }; }); });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { const b = res.querySelector('button') as HTMLButtonElement | null; if (b) b.click(); } if (e.key === 'Escape') inp.blur(); });
   }
   pick(lat: number, lon: number, city?: string) {
     if (this.form) return; this.pend = { lat, lon }; BT().AU.sfx('pickup', .5);
-    const near = city || (this.nearestCity(lat, lon)?.[0] ?? ''); const bt = BT();
+    const near = city || ((n: any) => n ? (n[0] || n[1]) : '')(this.nearestCity(lat, lon)); const bt = BT();
     const card = el('div', this.dom.root, 'card'); card.style.cssText = 'left:50%;bottom:110px;transform:translateX(-50%);width:820px'; this.form = card;
     el('h3', card, '', '钉在这里？');
     el('label', card, '', '你的名字（会显示在图钉上，可以写昵称）'); const nm = el('input', card); nm.value = (this.mine && this.mine.name) || bt.homes.name() || ''; limit(nm, 20);
@@ -94,7 +94,7 @@ export class HomeMap extends Phaser.Scene {
     const s = K0 * this.z / TPD, [ix, iy] = this.toXY(-180, TOPLAT); this.img.setPosition(ix, iy).setScale(s);
     const g = this.g, t = this.time.now / 1000; g.clear(); this.labels.forEach(l => l.setVisible(false));
     // city names once zoomed in, skipping ones that would collide
-    if (this.z >= 4) { const used: number[][] = []; let li = 0; for (const c of CITIES) { const [x, y] = this.toXY(c[3], c[2]); if (x < 20 || x > W - 20 || y < 170 || y > 990) continue; if (used.some(u => Math.abs(u[0] - x) < 110 && Math.abs(u[1] - y) < 30)) continue; used.push([x, y]); g.fillStyle(0xdfe8ff, .8).fillCircle(x, y, 3); const l = this.labels[li++]; if (!l) break; l.setText(c[0]).setPosition(x, y - 6).setVisible(true); } }
+    if (this.z >= 4) { const used: number[][] = []; let li = 0; for (const c of CITIES) { const [x, y] = this.toXY(c[3], c[2]); if (x < 20 || x > W - 20 || y < 170 || y > 990) continue; if (used.some(u => Math.abs(u[0] - x) < 110 && Math.abs(u[1] - y) < 30)) continue; used.push([x, y]); g.fillStyle(0xdfe8ff, .8).fillCircle(x, y, 3); const l = this.labels[li++]; if (!l) break; l.setText((window as any).__EN ? c[1] : (c[0] || c[1])).setPosition(x, y - 6).setVisible(true); } }
     // everyone's pins; yours is the red one
     const p0 = this.input.activePointer, px = p0.x, py = p0.y; let hov: Pin | null = null, hd = 22;
     for (const p of this.pins) { if (!p || (p.lat === 0 && p.lon === 0)) continue; const [x, y] = this.toXY(p.lon, p.lat); if (x < -20 || x > W + 20 || y < 140 || y > 1010) continue; const me = this.mine && p.id === this.mine.id;

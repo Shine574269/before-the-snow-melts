@@ -1,5 +1,5 @@
 // ===== run stats, score and the friends' leaderboard =====
-// Claude-hosted version: shared board in the artifact's db (one best entry per player).
+// Embedded version: shared board in the host page's database (one best entry per player).
 // Anywhere else (GitHub Pages, a local file): a board kept only on this device.
 const BOARD={db:null,uid:null,rows:[],live:false,local:[],tab:null};
 const DRANK={story:0,normal:1,hard:2};
