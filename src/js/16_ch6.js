@@ -72,7 +72,7 @@ function Ch6(){
   await say(['yao|天快亮了。','yao|等太阳出来，雪就会化。曼彻斯特又会变回平常那个下雨的曼彻斯特。','yao|不过——今晚还挺好玩的，对吧？']);
   if(G.mem.includes('glove'))await say(['me|到站了。手套，还你。','yao|……一只留着吧。','yao|下学期在实验室看到它，就会想起今晚。']);
   await say(['yao|对了，这个给你。','|她撕下一张便签，在上面写了几行字。','yao|「下学期 lab 见。我请你吃辣椒炒肉——不放香菜。」','yao|别弄丢了，这是约定。']);addMem('promise');
-  await say(['yao|那——就到这里吧。','yao|梦结束了，也不代表发生过的事情就不存在了。','yao|下次有机会，再一起冒险吧。','yao|一路顺风，队友。','yao|下学期实验室见。别再把小车撞墙了。','me|……你也是。']);
+  await say(['yao|那——就到这里吧。','yao|梦结束了，也不代表发生过的事情就不存在了。','yao|下次有机会，再一起冒险吧。','yao|一路顺风，队友。','yao|下学期实验室见。别再让 TurtleBot 撞墙了。','me|……你也是。']);
   S.me.st='idle';S.me.x-=2;S.board=60;await wait(3);if(!alive(tok))return;AU.sfx('horn');S.train.state='out';S.train.v=0;await wait(1.5);
   S.yao.st='idle';S.yao.face=-1;bark('拜拜——！','yao',3);await wait(2.5);if(!alive(tok))return;
   await fade(1,2.5);G.unlocked=9;G.done=true;save();showEnd()};

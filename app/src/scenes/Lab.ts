@@ -33,8 +33,8 @@ export class Lab extends Phaser.Scene {
     this.p = { x: MK.spawn[0], y: MK.spawn[1], fx: 1, fy: 0, spr: this.add.image(MK.spawn[0], MK.spawn[1], g).setOrigin(.5, .92).setScale(1.25) };
     const N = (key: string, x: number, y: number, name: string, lines: () => string[], flip = false) => { const spr = this.add.image(x, y, key).setOrigin(.5, .92).setDepth(y).setScale(1.2).setFlipX(flip); this.tweens.add({ targets: spr, scaleY: 1.23, duration: 900 + Math.random() * 300, yoyo: true, repeat: -1 }); this.npcs.push({ x, y, name, lines, spr, n: 0 }); };
     N('nMate1', 560, 470, '实验课坐你旁边的同学', () => this.done.pid
-      ? ['|同学：调好了？给我看看曲线——', '|同学：……超调这么小？你偷偷加了前馈吧。', '|同学：我的 Gazebo 刚刚又崩了。今晚就到这里吧，圣诞快乐！']
-      : ['|同学：colcon build，第七次了。', '|同学：每次都是同一个包挂掉，我怀疑它在针对我。', '|同学：对了，你的机械臂还在抖？积分项记得限幅，不然会饱和。']);
+      ? ['|同学：修好了？给我看看——', '|同学：……一盏都没漏？你是不是偷看了答案。', '|同学：我的仿真又崩了。今晚就到这里吧，圣诞快乐！']
+      : ['|同学：编译，第七次了。', '|同学：每次都是同一个包挂掉，我怀疑它在针对我。', '|同学：对了，那几块电路板还没接通？先从角落下手。']);
     N('nMate2', 1640, 880, '收拾背包的同学', () => ['|同学：我先撤了，明天一早的飞机回家。', '|同学：白板上大家都留了话，你也去写一句吧。', '|同学：Semester 2 见！别熬太晚。'], true);
     N('nTA', 1000, 470, '助教', () => this.done.pid
       ? ['|助教：灯串是你修好的？那几块板子坏了一个星期了。', '|助教：比我当年修得快多了。……这句不许说出去。', '|助教：走之前记得把机械臂回零位。']
@@ -51,10 +51,10 @@ export class Lab extends Phaser.Scene {
   async intro() {
     const bt = BT(), tok = this.tok;
     { const saved = (bt.sub && bt.sub.get('labDone')) || {}; this.done = new Proxy({ ...saved }, { set: (o: any, k: any, v: any) => { o[k] = v; const b = BT(); if (b.sub) b.sub.set('labDone', { ...o }); return true; } });
-      if (Object.keys(saved).length) { await bt.fade(0, .8); if (!bt.alive(tok)) return; await bt.say(['|你回到实验室，上次做到的都还在。']); if (!bt.alive(tok)) return; this.busy = false; this.setObj(this.done.pid ? '23:48 的末班车！去门口（有时间的话可以四处看看）' : '去周三实验课常坐的那张桌子，把平衡小车立住'); return; } }
+      if (Object.keys(saved).length) { await bt.fade(0, .8); if (!bt.alive(tok)) return; await bt.say(['|你回到实验室，上次做到的都还在。']); if (!bt.alive(tok)) return; this.busy = false; this.setObj(this.done.pid ? '23:48 的末班车！去门口（有时间的话可以四处看看）' : '去周三实验课常坐的那张桌子，修好那块电路板'); return; } }
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('PROLOGUE', '实验室的最后一夜', 'Last Night in the Lab', 2.8); if (!bt.alive(tok)) return;
-    { const who = bt.who ? bt.who() : { robo: true, label: 'Robotics 硕士' }; await bt.say(who.robo ? ['|平安夜，晚上十一点零五分。曼彻斯特大学，工程楼的机器人实验室。', '|你是曼大 ' + who.label + ' 的学生。', '|窗外的雪越下越大。你借了实验室的机械臂，想在放假前把实验台上那几块坏了的电路板修好。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。'] : ['|平安夜，晚上十一点零五分。曼彻斯特大学，工程楼的机器人实验室。', ...((who as any).uom === false ? ['|你是' + (who as any).school + ' ' + who.label + ' 的学生——不是曼大的，今晚来曼城找朋友。'] : ['|你是曼大 ' + who.label + ' 的学生——不是这个实验室的人。']), '|你的 Robotics 朋友今晚的飞机回家，走之前塞给你一张门禁卡：「帮我把实验台上那几块电路板修好，拜托拜托，回来请你吃饭！」', '|于是，你在一间全是机器人的实验室里，对着一台机械臂发呆。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。']); } if (!bt.alive(tok)) return;
+    { const who = bt.who ? bt.who() : { robo: true, label: 'Robotics 硕士' }; await bt.say(who.robo ? ['|平安夜，晚上十一点零五分。曼彻斯特大学，工程楼的机器人实验室。', '|你是曼大 ' + who.label + ' 的学生。', '|窗外的雪越下越大。你借了实验室的机械臂，想在放假前把实验台上那几块坏了的电路板修好。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。'] : ['|平安夜，晚上十一点零五分。曼彻斯特大学，工程楼的机器人实验室。', ...((who as any).uom === false ? ['|你是' + (who as any).school + ' ' + who.label + ' 的学生——不是曼大的，今晚来曼城找朋友。'] : ['|你是曼大 ' + who.label + ' 的学生——不是这个实验室的人。']), '|你的 Robotics 朋友今晚的飞机回家，走之前塞给你一张门禁卡：「帮我把实验台上那几块电路板修好，拜托拜托，回来请你吃饭！」', '|于是，你在一间全是机器人的实验室里，对着几块电路板发呆。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。']); } if (!bt.alive(tok)) return;
     this.busy = false; this.setObj('去周三实验课常坐的那张桌子，把电路板修好');
   }
   setObj(t: string) { this.obj.setText('◆ ' + t).setVisible(!!t); }
@@ -100,7 +100,7 @@ export class Lab extends Phaser.Scene {
     for (const [k, l] of spots) { const [x, y] = MK[k]; if (Math.hypot(x - p.x, y - p.y) < 120) { near = { k }; label = l; } }
     if (Math.hypot(560 - p.x, 820 - p.y) < 90 && !this.done.duck) { near = { k: 'duck' }; label = '桌上的小黄鸭'; }
     this.prompt.setVisible(!!near).setText(label + '  ·  E');
-    if (near && (this.jd('E') || this.jd('ENTER') || this.edge('act'))) this.use(near);
+    if (near && (this.jd('E') || this.edge('act'))) this.use(near);
   }
   async use(t: any) {
     const bt = BT(), tok = this.tok, ok = () => bt.alive(tok); this.busy = true; this.prompt.setVisible(false);
@@ -111,7 +111,7 @@ export class Lab extends Phaser.Scene {
       case 'arm': await this.runMini(new ArmGame(this)); break;
       case 'board': await this.board(); break;
       case 'duck': await this.duck(); break;
-      case 'dog': await bt.say(this.done.dog ? ['|机器狗歪了一下头。圣诞帽又掉下来一点。'] : ['|一只四足机器狗，有人给它戴了一顶圣诞帽。', '|你摸了摸它的头。它的 IMU 好像以为自己被推了，往旁边踏了两步，站稳了。', 'me|……平衡控制不错嘛。']); this.done.dog = true; break;
+      case 'dog': await bt.say(this.done.dog ? ['|机器狗歪了一下头。圣诞帽又掉下来一点。'] : ['|一只四足机器狗，有人给它戴了一顶圣诞帽。', '|你摸了摸它的头。它好像以为自己被推了，往旁边踏了两步，站稳了。', 'me|……站得还挺稳。']); this.done.dog = true; break;
       case 'coffee': await bt.say(this.done.coffee ? ['|咖啡机：今日已罢工。'] : ['|咖啡机上贴着一张纸：「圣诞假期暂停服务。去喝热巧克力吧。」', '|你按了一下按钮。它吐出半杯热水，然后熄灭了。', 'me|……谢谢。']); this.done.coffee = true; break;
       case 'tree': await bt.say(['|有人从市集买回来的小圣诞树。树顶还空着，没有星星。', '|……等今晚结束了，再来给它找一颗星星吧。']); break;
       case 'window': await bt.say(['|窗外，Oxford Road 上的路灯被雪包成了一团团暖黄色。', '|今年是第一次在这里过圣诞。九月来的时候，你连去实验室的路都会走错。', '|我们专业没有固定工位，可每周三的实验课，你总坐在这张桌子前。现在闭着眼都能找到它。']); break;
@@ -124,25 +124,25 @@ export class Lab extends Phaser.Scene {
   advance(min: number) { this.minute = Math.min(29, this.minute + min); this.tick(); }
   async board() {
     const bt = BT(), tok = this.tok, ok = () => bt.alive(tok);
-    await bt.say(['|白板上写满了公式，角落里贴着几张便利贴。', '|黄色便利贴：「Gazebo 今天崩了七次。我回家了。—— 周三 3 号桌」', '|粉色便利贴：「谁拿了我的六角扳手，请放回工具箱。真的。」', '|蓝色便利贴：「Semester 2 见！Merry Christmas!」', '|绿色便利贴：「环境装好了吗？装好了记得在群里说一声。」', '|白板右下角是老师的字：「祝大家圣诞快乐。记住：先仿真，再上真机；先按急停，再找原因。」', '|下面还有一行小字：「deadline 不会因为下雪延期 :)」']); if (!ok()) return;
-    const c = await bt.choose(['在白板上留一句话', '做一下角落里的「机器人小测验」', '走开']); if (!ok()) return;
+    await bt.say(['|白板上写满了公式，角落里贴着几张便利贴。', '|黄色便利贴：「仿真软件今天崩了七次。我回家了。—— 周三 3 号桌」', '|粉色便利贴：「谁拿了我的六角扳手，请放回工具箱。真的。」', '|蓝色便利贴：「Semester 2 见！Merry Christmas!」', '|绿色便利贴：「环境装好了吗？装好了记得在群里说一声。」', '|白板右下角是老师的字：「祝大家圣诞快乐。记住：先仿真，再上真机；先按急停，再找原因。」', '|下面还有一行小字：「deadline 不会因为下雪延期 :)」']); if (!ok()) return;
+    const c = await bt.choose(['在白板上留一句话', '做一下角落里的「圣诞冷知识小测验」', '走开']); if (!ok()) return;
     if (c === 0) { const w = await bt.choose(['「第一个圣诞，在曼城，在实验室。」', '「写给组员：谢谢你们陪我一起熬夜装环境、debug、赶 demo——和你们一组，真好。」', '「谢谢老师们，这学期学到好多。」']); if (!ok()) return; await bt.say(['|你在空白的角落写下这句话，画了一个小小的机械臂。', '|它看起来有点像一只长颈鹿。']); (bt.G.cho = bt.G.cho || {}).labNote = w; bt.save(); }
     else if (c === 1) await this.quiz();
   }
   async quiz() {
     const bt = BT(), tok = this.tok, ok = () => bt.alive(tok);
-    // questions follow the semester-1 units (Robotic Systems, Software for Robotics, Cognitive Robotics & CV); 6 of 10 per try
+    // general winter / Manchester / everyday-science trivia anyone can play (no coursework jargon); 6 of 10 per try
     const ALL: [string, string[], number, string][] = [
-      ['【控制 · PID】D（微分）项主要的作用是？', ['增加阻尼，减小超调', '消除稳态误差', '让系统跑得更快'], 0, 'D 看的是误差变化的趋势，相当于给系统加阻尼。'],
-      ['【运动学】已知末端要到的位置，反过来求各关节角，叫？', ['逆运动学', '正运动学', '动力学'], 0, '逆运动学（IK）。正运动学是反过来：知道关节角，求末端位置。'],
-      ['【状态估计】把运动模型的预测和传感器测量融合起来，最经典的方法是？', ['傅里叶变换', '卡尔曼滤波', '梯度下降'], 1, '卡尔曼滤波：先预测，再用测量修正，按两边的不确定度加权。'],
-      ['【路径规划】A* 比 Dijkstra 多用了什么？', ['更多的内存', '随机采样', '启发函数（估计到终点的代价）'], 2, '有了启发函数，A* 会优先往终点方向搜，通常快很多。'],
-      ['【机器人软件】ROS 2 里，节点之间最常用的通信方式是？', ['共享一个全局变量', '发邮件', '话题（Topic）的发布与订阅'], 2, 'publisher 发、subscriber 收，中间是 DDS。'],
-      ['【机器人软件】要执行很久、能中途汇报进度、还能取消的任务，ROS 2 用？', ['Action', 'Topic', 'Parameter'], 0, 'Action = goal + feedback + result，还能 cancel。导航到某个点就是典型的 Action。'],
-      ['【机器人软件】ROS 2 里负责维护各个坐标系之间关系的是？', ['rosbag', 'tf2', 'colcon'], 1, 'tf2 管坐标变换树：base_link、odom、map……RViz 里那一堆坐标轴就是它。'],
-      ['【计算机视觉】SIFT 特征最大的优点是？', ['计算特别快', '对尺度和旋转不变', '只需要彩色图像'], 1, '尺度和旋转都变了也能匹配上，所以特别适合物体识别。'],
-      ['【计算机视觉】双目相机估计深度，靠的是左右两张图之间的？', ['视差', '亮度差', '色差'], 0, '视差越大，物体越近：Z = f·B / d。'],
-      ['【实验室安全】机械臂突然出现危险动作，第一件事是？', ['先截图发群里', '按急停', '再调一次参数看看'], 1, '永远先按急停。白板上老师都写了。'],
+      ['【冷知识】雪花几乎都是几重对称的？', ['四重', '六重', '八重'], 1, '六重。水分子结冰时排成六边形的格子，雪花就顺着这六个方向长。'],
+      ['【曼城】1948 年在曼彻斯特大学跑起来的世界第一台「存储程序」电子计算机，昵称叫？', ['Baby', 'Colossus', 'ENIAC'], 0, '「Manchester Baby」。Colossus 在布莱切利园，ENIAC 在美国，都不存程序。'],
+      ['【曼城】2004 年第一次被分离出来的石墨烯，是在哪里？', ['剑桥', '曼彻斯特', '牛津'], 1, '曼彻斯特大学，用的是透明胶带。2010 年拿了诺贝尔物理学奖。'],
+      ['【电路】两个灯泡串联，拧掉其中一个，另一个会？', ['更亮', '不变', '熄灭'], 2, '串联只有一条路，断了一处，整条路都没电。刚才那块电路板就是这个道理。'],
+      ['【电路】圣诞灯串里的 LED，L 代表？', ['Light', 'Laser', 'Line'], 0, 'Light-Emitting Diode，发光二极管。'],
+      ['【冷知识】二进制的 1010 等于十进制的？', ['8', '10', '12'], 1, '8 + 2 = 10。'],
+      ['【冷知识】阳光从太阳走到地球，大约要多久？', ['8 秒', '8 分钟', '8 小时'], 1, '大约 8 分 20 秒。你现在看到的太阳，是 8 分钟前的太阳。'],
+      ['【冷知识】声音在哪里传得最快？', ['空气', '水', '钢铁'], 2, '越硬越密的东西传得越快：空气约 340 m/s，水约 1500，钢约 5000。'],
+      ['【冷知识】0 °C 等于多少华氏度？', ['0 °F', '32 °F', '100 °F'], 1, '°F = °C × 9/5 + 32。'],
+      ['【实验室安全】设备突然冒烟、乱动，第一件事是？', ['先拍照发群里', '断电 / 按急停', '再试一次看看'], 1, '永远先断电、按急停。白板上老师都写了。'],
     ];
     const Q = ALL.slice().sort(() => Math.random() - .5).slice(0, 6);
     let score = 0;
@@ -152,7 +152,7 @@ export class Lab extends Phaser.Scene {
   }
   async duck() {
     const bt = BT(), tok = this.tok; this.done.duck = true;
-    await bt.say(['|桌上有一只小黄鸭。实验室的传统：代码跑不通的时候，就把问题一句一句讲给它听。', 'me|好吧。我的机械臂会往目标转，但总是差一点点到不了……', 'me|因为有重力。比例项越接近目标，力就越小，最后跟重力打平了……', 'me|……所以需要积分项，把那一点点误差一直累积起来。', '|小黄鸭什么也没说。', 'me|谢谢你。']);
+    await bt.say(['|桌上有一只小黄鸭。实验室的传统：代码跑不通的时候，就把问题一句一句讲给它听。', 'me|好吧。这块板子我每一格都转过了，可最后那盏灯就是不亮……', 'me|……等等。我一直在转中间那几块。角落那块只有一个方向接得上，我根本没碰过它。', 'me|……所以要先从能转的方向最少的地方下手。', '|小黄鸭什么也没说。', 'me|谢谢你。']);
     if (!bt.alive(tok)) return; bt.addAch('duck');
   }
   async leave() {

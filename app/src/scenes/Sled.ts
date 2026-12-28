@@ -6,6 +6,7 @@ import { DuoHud, ruleCard } from '../core';
 import { makeTownTextures } from '../townArt';
 import { Kitchen } from './festGames';
 import { Shop } from '../shop';
+import { starPick } from '../stars';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080, SEG = 200, ROAD = 2200, DRAW = 220, CAM_H = 1100, FOV = 100, DEPTH = 1 / Math.tan((FOV / 2) * Math.PI / 180);
@@ -94,7 +95,7 @@ export class Sled extends Phaser.Scene {
     bt.addClue('fire');
     await bt.say(['|你们用摊子上剩下的东西煮了一锅汤：辣椒是她倒的，糖是你加的，醋是不小心碰翻的。']); if (!bt.alive(tok)) return;
     bt.addMem('soup');
-    await bt.say(['yao|酸是我想家，甜是今晚，苦是赶不上车，辣是——我就是爱吃辣。', 'yao|好了，吃饱了。……那边停着一架雪橇。就是它！', 'me|这东西有刹车吗？', 'yao|设计图上应该是有的。放心，我们俩加起来学过一整学期的控制理论。', 'yao|出发前，先把转向的控制参数调一下。']); if (!bt.alive(tok)) return;
+    await bt.say(['yao|酸是我想家，甜是今晚，苦是赶不上车，辣是——我就是爱吃辣。', 'yao|好了，吃饱了。……那边停着一架雪橇。就是它！', 'me|这东西有刹车吗？', 'yao|设计图上应该是有的。放心，我修过的东西比这复杂多了。', 'yao|出发前，先把方向的手感调一下。']); if (!bt.alive(tok)) return;
     bt.AU.play('sled', 1); bt.AU.wind(.35); Object.assign(this.pid, { kp: 2.6, ki: .4, kd: 1 }); this.go();
   }
   // ---------- PID tuning ----------
@@ -102,9 +103,9 @@ export class Sled extends Phaser.Scene {
     const bt = BT(); this.tuning = true; const cont = this.add.container(0, 0).setDepth(20000); let sel = 0;
     cont.add(this.add.rectangle(0, 0, W, H, 0x050a18, .9).setOrigin(0));
     const T = (x: number, y: number, s: string, size: number, col = '#ffe7b0') => this.add.text(x, y, s, { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: size + 'px', color: col });
-    cont.add(T(W / 2, 90, '出发前：调一下雪橇的转向控制器', 52).setOrigin(.5));
-    cont.add(T(W / 2, 160, '↑↓ 选择 · ←→ 调整 · 空格 出发    右边是转向的阶跃响应：和实验室里一样，Kp 管快慢，Kd 管晃不晃，Ki 管冰面上慢慢偏掉的那一点', 26, '#b8c6e8').setOrigin(.5));
-    const names = [['Kp', '比例 · 转向灵敏度', 'kp', .4, 6], ['Ki', '积分 · 修正偏移（冰面更稳）', 'ki', 0, 2], ['Kd', '微分 · 阻尼，防止来回摆', 'kd', 0, 3]] as const;
+    cont.add(T(W / 2, 90, '出发前：调一下雪橇的方向手感', 52).setOrigin(.5));
+    cont.add(T(W / 2, 160, '↑↓ 选择 · ←→ 调整 · 空格 出发    右边的曲线是「打一下方向，雪橇怎么转过去」：冲过头太多会晃，爬得太慢弯道会冲出去', 26, '#b8c6e8').setOrigin(.5));
+    const names = [['灵敏度', '打方向时转得多快', 'kp', .4, 6], ['纠偏', '冰面上慢慢偏掉时自动拉回来', 'ki', 0, 2], ['稳定度', '防止左右来回摆', 'kd', 0, 3]] as const;
     const rows = names.map((n, i) => { const y = 320 + i * 150; const t = T(160, y, '', 34, '#ffffff'); const bar = this.add.rectangle(160, y + 70, 560, 14, 0x2a3450).setOrigin(0, .5); const fill = this.add.rectangle(160, y + 70, 0, 14, 0xffd47a).setOrigin(0, .5); cont.add([t, bar, fill]); return { t, fill }; });
     const plot = this.add.graphics(); cont.add(plot); const note = T(1000, 860, '', 28, '#ffe7b0'); cont.add(note);
     const presets = T(160, 800, '预设（按 1 / 2 / 3，或直接点）：', 26, '#9fd8ff'); cont.add(presets);
@@ -119,7 +120,7 @@ export class Sled extends Phaser.Scene {
       for (let k = 0; k <= 240; k++) { const dt = 1 / 60; const e = 1 - w; I += e * dt; const d = (e - ep) / dt; ep = e; w += (this.pid.kp * e + this.pid.ki * I + this.pid.kd * d * .05) * dt * 3.2 - w * .4 * dt; over = Math.max(over, w - 1); if (Math.abs(1 - w) > .05) settle = k; const x = 980 + k / 240 * 780, y = 780 - Math.max(-.2, Math.min(1.8, w)) * 320; k ? plot.lineTo(x, y) : plot.moveTo(x, y); }
       plot.strokePath();
       const fast = settle < 60, wobbly = over > .25;
-      note.setText(`超调 ${(over * 100).toFixed(0)}%   ·   稳定时间 ${(settle / 60).toFixed(2)} 秒\n` + (wobbly ? 'Dream：Kd 太小会来回晃……控制课第三周讲过。' : !fast ? 'Dream：太迟钝了，弯道会冲出去。Kp 加一点？' : 'Dream：这个手感可以。漂移靠你了。'));
+      note.setText(`冲过头 ${(over * 100).toFixed(0)}%   ·   稳下来要 ${(settle / 60).toFixed(2)} 秒\n` + (wobbly ? 'Dream：稳定度太低会来回晃，往右调一点。' : !fast ? 'Dream：太迟钝了，弯道会冲出去。灵敏度加一点？' : 'Dream：这个手感可以。漂移靠你了。'));
     };
     draw();
     const kb = this.input.keyboard!;
@@ -242,30 +243,8 @@ export class Sled extends Phaser.Scene {
   tipsSaid(k: string) { const a = this as any; a._ts = a._ts || {}; if (a._ts[k]) return true; a._ts[k] = 1; return false; }
   tip2(k: string, s: string) { if (!this.tipsSaid(k)) BT().bark(s); }
   melt() { const bt = BT(); if (this.meltG < 1) { bt.bark('等一下，手还没热起来……'); return; } this.meltG = 0; bt.AU.sfx('boom', .4); let any = false; const base = Math.floor((this.pos + PLAYER_Z) / SEG); for (let n = 0; n < 70; n++) { const s = this.segs[(base + n) % this.segs.length]; for (const q of s.spr) if (q.k === 'sIce' && q.hit && !q.done) { q.done = true; q.hit = false; (q as any).melted = 1; any = true; } } this.flash = .3; this.addPop(any ? 'Dream：融掉了！' : 'Dream：……前面没冰啊？', '#ffb060'); }
-  // Dream's constellation: several star maps appear in the aurora at once; only clicking the right one (Aries) finds it
-  showAries() {
-    const bt = BT(); if ((bt.G.ach || []).includes('aries')) return; bt.bark('……极光里出来好多星座！我的星座也在里面——你认得出是哪个吗？（点它）');
-    const C: { n: string; say: string; p: number[][]; l: number[][]; win?: boolean }[] = [
-      { n: '白羊座', say: '', p: [[0, 20], [42, 4], [84, 14], [100, 60]], l: [[0, 1], [1, 2], [2, 3]], win: true },
-      { n: '三角座', say: '那是三角座，就在白羊座旁边，长得很像吧？可它只是个三角形。', p: [[0, 50], [70, 0], [96, 56]], l: [[0, 1], [1, 2], [2, 0]] },
-      { n: '仙后座', say: '那个像 W 的是仙后座。不是我的。', p: [[0, 10], [28, 50], [56, 18], [84, 56], [112, 12]], l: [[0, 1], [1, 2], [2, 3], [3, 4]] },
-      { n: '北斗七星', say: '那是北斗七星，大勺子。再找找。', p: [[0, 0], [32, 8], [60, 20], [88, 32], [92, 66], [132, 70], [136, 34]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]] },
-      { n: '猎户座', say: '中间三颗排成一排的是猎户座的腰带。我的星座小一点。', p: [[0, 0], [86, 6], [34, 46], [46, 50], [58, 54], [-4, 96], [90, 100]], l: [[0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6]] },
-    ];
-    const slots = Phaser.Utils.Array.Shuffle([[250, 150], [540, 190], [830, 140], [1110, 185], [1380, 150]]);
-    const g = this.add.graphics().setScrollFactor(0).setDepth(120); const zones: Phaser.GameObjects.Zone[] = [];
-    const st = C.map((c, k) => ({ c, x: slots[k][0], y: slots[k][1], gone: 0, hit: 0 }));
-    let t = 0, done = false, miss = 0;
-    const draw = () => { g.clear(); for (const o of st) { if (o.gone >= 1) continue; const a = (o.hit ? 1 : .7 + .2 * Math.sin(t * 3 + o.x)) * (1 - o.gone); const col = o.hit ? 0xffe7b0 : 0xcfe6ff;
-      g.lineStyle(o.hit ? 4 : 2, col, a * (o.hit ? .9 : .6)); for (const [u, v] of o.c.l) g.lineBetween(o.x + o.c.p[u][0], o.y + o.c.p[u][1], o.x + o.c.p[v][0], o.y + o.c.p[v][1]);
-      for (const q of o.c.p) g.fillStyle(o.hit ? 0xffe7b0 : 0xffffff, Math.min(1, a + .25)).fillCircle(o.x + q[0], o.y + q[1], o.hit ? 7 : 4.5); } };
-    const end = () => { done = true; this.time.delayedCall(0, () => zones.forEach(z => z.destroy())); this.tweens.add({ targets: st, gone: 1, duration: 900, onComplete: () => { ev.remove(); g.destroy(); } }); };
-    st.forEach(o => { const xs = o.c.p.map(q => q[0]), ys = o.c.p.map(q => q[1]); const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-      const z = this.add.zone(o.x + (x0 + x1) / 2, o.y + (y0 + y1) / 2, x1 - x0 + 40, y1 - y0 + 40).setScrollFactor(0).setDepth(121).setInteractive({ useHandCursor: true }); zones.push(z);
-      z.on('pointerdown', () => { if (done || o.gone) return; if (o.c.win) { o.hit = 1; bt.AU.sfx('perfect', .6); bt.bark('就是它！四颗星连成一个钩子——白羊座，我的星座。你居然认得。'); bt.addAch('aries'); this.time.delayedCall(2400, end); done = true; zones.forEach(q => q.disableInteractive()); }
-        else { miss++; bt.AU.sfx('miss', .5); z.disableInteractive(); this.tweens.add({ targets: o, gone: 1, duration: 500 }); if (miss >= 2) { bt.bark(o.c.say + '……算了，看路吧，星星跑不掉的。'); end(); } else bt.bark(o.c.say); } }); });
-    const ev = this.time.addEvent({ delay: 30, loop: true, callback: () => { t += .03; draw(); if (!done && t > 10) { bt.bark('星座散掉了……下次再一起找吧。'); end(); } } });
-  }
+  // Dream's constellation (time-trial mode only; the story has it after the ice lake)
+  showAries() { if ((BT().G.ach || []).includes('aries')) return; starPick(this); }
   trackEvents(seg: Seg) {
     const bt = BT(); if (seg.stage !== this.stage && !this.busy) { this.nextStage(seg.stage); return; }
     if (!seg.ev || this.said.has(seg.ev + seg.i)) return; this.said.add(seg.ev + seg.i);
@@ -301,7 +280,7 @@ export class Sled extends Phaser.Scene {
     const bt = BT(), tok = this.tok; this.busy = true; const t = this.raceT;
     if (bt.mode() === 'sledtt') { await bt.fade(1, .6); bt.modeDone('sledtt', { t }); return; } if (this.crashes === 0) bt.addAch('nocrash'); bt.coins(40 + this.landN * 5); const best = bt.G.sledBest || 0; if (!best || t < best) bt.G.sledBest = t; bt.save();
     if (bt.G.run) bt.G.run.pts = (bt.G.run.pts || 0) + this.nearN * 40 + this.landN * 120 + Math.max(0, Math.round(3000 - t * 10));
-    await bt.say(['|雪橇冲出峡谷，在雪地上滑出很长很长一段，终于停了。', 'yao|呼……我们刚才……飞起来了吧？', 'yao|用时 ' + t.toFixed(1) + ' 秒。擦边 ' + this.nearN + ' 次，完美落地 ' + this.landN + ' 次。', 'yao|PID 调得不错嘛。期末考要是这么调就好了。', 'yao|走吧，前面是 Castlefield 的运河。']);
+    await bt.say(['|雪橇冲出峡谷，在雪地上滑出很长很长一段，终于停了。', 'yao|呼……我们刚才……飞起来了吧？', 'yao|用时 ' + t.toFixed(1) + ' 秒。擦边 ' + this.nearN + ' 次，完美落地 ' + this.landN + ' 次。', 'yao|手感调得不错嘛。', 'yao|走吧，前面是 Castlefield 的运河。']);
     if (!bt.alive(tok)) return;
     await bt.cg('aurora', '曼彻斯特很少能看见极光。今晚它在头顶亮了很久——白羊座在里面。'); if (!bt.alive(tok)) return;
     await bt.say(['|雪橇停在 Deansgate 的尽头。远处，市政厅的钟楼下灯火通明。', 'yao|是圣诞市集！Albert Square 那边还没散！', 'yao|离下一班车还早……去逛逛？', 'me|你已经在往那边走了。', 'yao|——快点跟上！']);

@@ -9,6 +9,7 @@ const BT = () => (window as any).BT;
 const WW = 4400, WH = 4400, TOWER = { x: 2200, y: 380 };
 interface Mon { frz?: number; kind: 'shade' | 'moth' | 'tall'; x: number; y: number; vx: number; vy: number; t: number; spr: Phaser.GameObjects.Container; path?: [number, number][]; pi?: number; alert?: number; }
 
+const nm = () => String(BT().G.name || '').trim() || '我的搭档';
 export class Survival extends Phaser.Scene {
   constructor() { super('Survival'); }
   tok = 0; duo: any; p: any; keys: any; solid: { x: number; y: number; w: number; h: number }[] = []; temp = 100; fuel = 70; hp = 5; lightK = 1; lamp = true; shelters: any[] = []; shops: any[] = []; lamps: any[] = []; mons: Mon[] = []; prints: any[] = []; dark!: Phaser.GameObjects.RenderTexture; light!: Phaser.GameObjects.Image; hud: any = {}; busy = true; phase = 0; wind = 0; snow!: Phaser.GameObjects.Graphics; flakes: any[] = []; prevHeld: Record<string, boolean> = {}; inv = 0; panel: Phaser.GameObjects.Container | null = null; ended = false; tips = new Set<string>();
@@ -59,7 +60,7 @@ export class Survival extends Phaser.Scene {
   async intro() {
     const bt = BT(), tok = this.tok; await bt.fade(0, 1); if (!bt.alive(tok)) return;
     if (this.side) { await bt.card('番外', '那几盏灯', 'Dream, Alone in the Blizzard', 2.6); if (!bt.alive(tok)) return;
-      await bt.say(['|【番外 · Dream 视角】雪崩过后，Dream 一个人醒在另一条街上。', 'yao|……人呢？', 'yao|提灯在他手里。那他至少看得见。', 'yao|我看不见他。但他能看见灯。', 'yao|——那我就把回钟楼的路，一盏一盏点亮。']); if (!bt.alive(tok)) return;
+      await bt.say(['|【番外 · Dream 视角】雪崩过后，Dream 一个人醒在另一条街上。', 'yao|……人呢？', `yao|提灯在${nm()}手里。至少那边是亮的。`, `yao|我看不见${nm()}。可灯是看得见的。`, 'yao|——那我就把回钟楼的路，一盏一盏点亮。']); if (!bt.alive(tok)) return;
       this.busy = false; return; }
     await bt.card('CHAPTER 06', '失散', 'Alone in the Blizzard', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|雪崩过后，你一个人醒在陌生的街口。', '|Dream 不见了。手里只剩她塞给你的提灯。', '|风雪里，远处有一盏灯亮着。又一盏。——是她点的吗？', 'me|……Dream？']); if (!bt.alive(tok)) return;
@@ -177,7 +178,7 @@ export class Survival extends Phaser.Scene {
   }
   async sideEnd() {
     const bt = BT(), tok = this.tok; this.ended = true; this.busy = true;
-    await bt.say(['|钟楼底下。Dream 回头看了一眼——一路点过来的灯，像一条发光的线。', this.litN >= 10 ? 'yao|……都点上了。这下他想走错都难。' : 'yao|还有几盏没点上……希望够了。', 'yao|我就在这里等他。', 'yao|要是他不来呢？', 'yao|……他会来的。', '|远处，有一盏小小的提灯，正跟着灯光一点一点靠近。']); if (!bt.alive(tok)) return;
+    await bt.say(['|钟楼底下。Dream 回头看了一眼——一路点过来的灯，像一条发光的线。', this.litN >= 10 ? `yao|……都点上了。这下${nm()}想走错都难。` : 'yao|还有几盏没点上……希望够了。', `yao|我就在这里等${nm()}。`, 'yao|要是没人来呢？', `yao|……${nm()}会来的。`, '|远处，有一盏小小的提灯，正跟着灯光一点一点靠近。']); if (!bt.alive(tok)) return;
     await bt.fade(1, 1.2); bt.modeDone('dreamside', {});
   }
   async ambush() {
@@ -187,7 +188,7 @@ export class Survival extends Phaser.Scene {
     this.cameras.main.flash(500, 255, 160, 80); bt.AU.sfx('boom', .8); this.lamp = true; this.fuel = 100; this.temp = 100;
     await new Promise(r => this.time.delayedCall(900, r)); if (!bt.alive(tok)) return;
     await bt.cg('reunion', '一道火光从背后扫过来。有人提着灯，跑了回来。'); if (!bt.alive(tok)) return;
-    bt.bond(4); await bt.say(['|一道火光从背后扫过来，雪魇尖叫着散开。', 'yao|怎么又把自己搞成这样？', 'yao|在钟楼下面等你半天，看你那盏灯一直不动，就跑回来了。', ...((bt.G.cho?.glove === 1) ? ['|你从口袋里掏出那只手套，塞回她手里。', 'yao|……你没戴？手都冻紫了！', 'me|说好了要当面还的。', 'yao|笨蛋。……谢谢。'] : ['me|手套。你剩下的那只，你也留给我了。', 'yao|……你一路捡过来的？留着吧，到站再还。']), 'yao|我就知道你会跟着灯走。比任何定位算法都准。', '|你打开技能界面——那些灰掉的格子，一格一格重新亮了起来。', 'yao|钟楼的大门被冰封死了。……市政厅地下有维多利亚时代的检修隧道，一直通到钟楼底部。', 'yao|我提灯，你开路。']);
+    bt.bond(4); await bt.say(['|一道火光从背后扫过来，雪魇尖叫着散开。', 'yao|怎么又把自己搞成这样？', 'yao|在钟楼下面等你半天，看你那盏灯一直不动，就跑回来了。', ...((bt.G.cho?.glove === 1) ? ['|你从口袋里掏出那只手套，塞回她手里。', 'yao|……你没戴？手都冻紫了！', 'me|说好了要当面还的。', 'yao|笨蛋。……谢谢。'] : ['me|手套。你剩下的那只，你也留给我了。', 'yao|……你一路捡过来的？留着吧，到站再还。']), 'yao|我就知道你会跟着灯走。比任何导航都准。', '|你打开技能界面——那些灰掉的格子，一格一格重新亮了起来。', 'yao|钟楼的大门被冰封死了。……市政厅地下有维多利亚时代的检修隧道，一直通到钟楼底部。', 'yao|我提灯，你开路。']);
     if (!bt.alive(tok)) return; await bt.fade(1, .6); bt.nextCh(7);
   }
   drawSnow(dt: number) { const g = this.snow; g.clear(); for (const f of this.flakes) { f.x -= (300 + this.wind * 900) * dt * (.5 + f.z); f.y += (120 + f.z * 200) * dt; if (f.x < 0) f.x += 1920; if (f.y > 1080) f.y -= 1080; g.fillStyle(0xffffff, .5 + f.z * .5).fillRect(f.x, f.y, 2 + f.z * 6 + this.wind * 8, 2 + f.z * 2); } }

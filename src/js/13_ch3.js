@@ -12,9 +12,9 @@ function Ch3(){
  S.start=async function(){const tok=sceneTok;SNOW.wind=-160;SNOW.dens=.8;SNOW.fall=1;AU.play('sled',.8);AU.wind(.25);cam.y=S.y-110;await fade(0,.8);await card('CHAPTER 03','失控的雪橇','Faster Than the Wind',2.8);
   await say(['|路边的热汤摊没人看着，炉子冻得点不着火。','yao|我来。','|Dream 拢起双手凑到炉口。她的手心里亮起一小团橘色的火——炉子「噗」地一声着了。','me|……你刚才是怎么做到的？','yao|我外婆说，心里有火的人不会被冻住。','yao|……别问。我自己也不知道。今晚之前它从来没这样过。']);if(!alive(tok))return;addClue('fire');
   await kitchen();
-  await say(['yao|好了，吃饱了。就是它！','me|这东西有刹车吗？','yao|有啊。','yao|……我是说，设计图上应该是有的。','yao|放心，我们俩加起来学过一整学期的控制理论。','me|那门课你考得怎么样？','yao|……出发前，先把转向的控制参数调一下。']);if(!alive(tok))return;
+  await say(['yao|好了，吃饱了。就是它！','me|这东西有刹车吗？','yao|有啊。','yao|……我是说，设计图上应该是有的。','yao|放心，我们俩加起来学过一整学期的控制理论。','me|那门课你考得怎么样？','yao|……出发前，先把方向的手感调一下。']);if(!alive(tok))return;
   await fade(1,.4);if(!alive(tok))return;go(PhaserCh('Sled'));S.isCh=true};
- const barks=[[700,'哈哈哈哈——太快了！！'],[2150,'左边！不对，右边！这玩意儿是开环控制！！'],[3150,'低头！前面有树枝！'],[4600,'树要倒了——跳！'],[5450,'早知道该给它装个 PID 的——！'],[6900,'前面……没路了？！'],[2900,'冰面在裂！别停下！'],[5050,'后面——雪崩追上来了！！'],[7250,'……其实，我有点恐高。'],[7470,'闭上眼睛也行。我稳着。','me']];
+ const barks=[[700,'哈哈哈哈——太快了！！'],[2150,'左边！不对，右边！这玩意儿是开环控制！！'],[3150,'低头！前面有树枝！'],[4600,'树要倒了——跳！'],[5450,'早知道该给它装个刹车的——！'],[6900,'前面……没路了？！'],[2900,'冰面在裂！别停下！'],[5050,'后面——雪崩追上来了！！'],[7250,'……其实，我有点恐高。'],[7470,'闭上眼睛也行。我稳着。','me']];
  async function iceSaved(){const tok=sceneTok;$('#hint').hidden=true;AU.sfx('pickup');S.yaoOff=false;await wait(.4);if(!alive(tok))return;
   await say(['yao|……冷、冷死了！','me|抓紧，上来了。','yao|你刚才……是不是想都没想就伸手了？','me|那不然呢。','yao|……谢了。这次换你救我了。']);S.iceDone=true;S.iceEv=null;S.ctrl=true}
  async function crash(){if(S.crash>0)return;S.crash=1.1;AU.sfx('crash');cam.shake=6;burst(SX,S.y-cam.y-6,24,['#fff','#cfe0ff','#6d4c36'],90,{g:120});

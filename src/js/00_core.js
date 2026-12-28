@@ -129,7 +129,7 @@ const MEMORDER=['ticket','ring','snowman','bell','musicbox','soup','photo','fire
 function addMem(k){if(G.mem.includes(k))return;G.mem.push(k);save();UI.toast('获得纪念品',MEM[k].n);AU.sfx('pickup')}
 
 // fail lines: from teasing to encouraging
-const FAILL=[['不是吧，这都能掉下去？','哈，脚滑了？','这一下可以写进实验报告。','……你确定刚才那是故意的？'],['这次算风的锅。','再调一次参数？','你行不行啊？……开玩笑的。','没事，我也差点。'],['慢一点也没关系。','我们不急。','深呼吸，再来一次。'],['你已经比刚才稳多了。','别灰心——我就在你旁边。','我等你。多久都行。']];
+const FAILL=[['不是吧，这都能掉下去？','哈，脚滑了？','这一下可以写进实验报告。','……你确定刚才那是故意的？'],['这次算风的锅。','再来一次？','你行不行啊？……开玩笑的。','没事，我也差点。'],['慢一点也没关系。','我们不急。','深呼吸，再来一次。'],['你已经比刚才稳多了。','别灰心——我就在你旁边。','我等你。多久都行。']];
 function failLine(){G.fails++;save();const tier=G.fails<3?0:G.fails<5?1:G.fails<8?2:3;return pick(FAILL[tier])}
 
 // ---- arcade juice: combo points and hit-stop ----
