@@ -5441,5 +5441,16 @@
 "<b>V</b> 对奶奶说话 · ": "<b>V</b> talk to Granny · ",
 "在框里打字也行 · <b>E</b> 算了": "or type in the box · <b>E</b> never mind",
 "在下面的框里打字，对奶奶撒个娇\\n\\nE 算了": "Type in the box below and sweet-talk Granny\\n\\nE never mind",
-"按 V 说话（或在下面打字）对奶奶撒个娇，求她再让你玩一次": "Press V to talk (or type below) and sweet-talk Granny into one more go"
+"按 V 说话（或在下面打字）对奶奶撒个娇，求她再让你玩一次": "Press V to talk (or type below) and sweet-talk Granny into one more go",
+"在框里打字也行 · <b>E</b> 不玩了（求奶奶放过）": "or type in the box · <b>E</b> stop (ask Granny to let you off)",
+"在下面的框里打字：撒个娇求她再让你玩一次，\\n或者求她放过你（比如「奶奶放过我吧」）\\n\\nE 不玩了": "Type in the box below: sweet-talk her into one more go,\\nor ask her to let you off (e.g. \"Granny, please let me off\")\\n\\nE stop",
+"按 V 说话（或在下面打字）对奶奶撒个娇，求她再让你玩一次\\n不想玩了也可以求她放过你（比如「奶奶放过我吧」）": "Press V to talk (or type below) and sweet-talk Granny into one more go\\nIf you've had enough, ask her to let you off (e.g. \"Granny, please let me off\")",
+"\\n\\nE 不玩了": "\\n\\nE stop",
+"好吧好吧，看你们愁的。剩下的奶奶自己理——快走吧！": "All right, all right, you look so worried. Granny will finish the tray herself. Off you go!",
+"……奶奶摆摆手放过我们了。": "...Granny waved us off.",
+"奶奶放过了你们\\n（消消乐停在第 ": "Granny let you off\\n(match-3 stopped at level ",
+" 关）": " )",
+"奶奶放过了你们 · 停在第 ": "Granny let you off · stopped at level ",
+"奶奶放过我吧": "Granny, please let me off",
+"yao|奶奶摆摆手说剩下的她自己来，还往我们口袋里塞了两颗拐杖糖。": "yao|Granny waved us off, said she'd finish it herself, and slipped two candy canes into our pockets."
 }

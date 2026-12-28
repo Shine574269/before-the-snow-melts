@@ -282,15 +282,16 @@ class Match3 implements Mini {
     { const inp = this.pInp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 40; inp.autocomplete = 'off'; inp.placeholder = this.rec ? '也可以在这里打字撒娇，回车发送' : '在这里打字对奶奶撒娇，回车发送';
       inp.style.cssText = 'position:fixed;left:50%;top:74%;transform:translate(-50%,-50%);z-index:50;font:600 22px/1.2 "Kuaile","Fredoka",system-ui,sans-serif;padding:12px 16px;width:min(520px,60vw);border-radius:14px;border:3px solid #ffd47a;background:#fffbe8;color:#2a1a10;outline:none';
       inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !(e as any).isComposing) { e.preventDefault(); const v = inp.value.trim(); if (v && this.plead) { this.plead.heard = v; inp.value = ''; this.pleadHear(v); } } else if (e.key === 'Escape') inp.blur(); }); document.body.appendChild(inp); }
-    bt.keyLegend && bt.keyLegend((this.rec ? '<b>V</b> 对奶奶说话 · ' : '') + '在框里打字也行 · <b>E</b> 算了');
+    bt.keyLegend && bt.keyLegend((this.rec ? '<b>V</b> 对奶奶说话 · ' : '') + '在框里打字也行 · <b>E</b> 不玩了（求奶奶放过）');
     this.pleadDraw(); }
   pInp: HTMLInputElement | null = null; pT: any = 0; pDone = false;
   pleadEnd() { clearTimeout(this.pT); try { this.rec && this.rec.abort(); } catch (e) { } this.rec = null; if (this.pInp) { this.pInp.remove(); this.pInp = null; } }
   pleadDraw() { const P = this.plead; if (!P) return; const head = '步数用完了……停在第 ' + (this.lv + 1) + ' 关\n\n';
-    if (!this.rec) { this.big.setText(head + (P.reply ? '奶奶：' + P.reply + '\n\n' : '奶奶眯着眼睛看着你：「还想玩呀？」\n\n') + (P.heard ? '你说：「' + P.heard + '」\n' : '') + '在下面的框里打字，对奶奶撒个娇\n\nE 算了'); return; }
-    this.big.setText(head + (P.reply ? '奶奶：' + P.reply + '\n\n' : '奶奶眯着眼睛看着你：「还想玩呀？」\n\n') + (P.listening ? '🎤 在听……' + (P.heard ? '「' + P.heard + '」' : '') : (P.heard ? '你说：「' + P.heard + '」\n' : '') + '按 V 说话（或在下面打字）对奶奶撒个娇，求她再让你玩一次') + '\n\nE 算了'); }
+    if (!this.rec) { this.big.setText(head + (P.reply ? '奶奶：' + P.reply + '\n\n' : '奶奶眯着眼睛看着你：「还想玩呀？」\n\n') + (P.heard ? '你说：「' + P.heard + '」\n' : '') + '在下面的框里打字：撒个娇求她再让你玩一次，\n或者求她放过你（比如「奶奶放过我吧」）\n\nE 不玩了'); return; }
+    this.big.setText(head + (P.reply ? '奶奶：' + P.reply + '\n\n' : '奶奶眯着眼睛看着你：「还想玩呀？」\n\n') + (P.listening ? '🎤 在听……' + (P.heard ? '「' + P.heard + '」' : '') : (P.heard ? '你说：「' + P.heard + '」\n' : '') + '按 V 说话（或在下面打字）对奶奶撒个娇，求她再让你玩一次\n不想玩了也可以求她放过你（比如「奶奶放过我吧」）') + '\n\nE 不玩了'); }
   pleadListen() { const P = this.plead; if (!P || !this.rec || P.listening) return; try { if (!(window as any).__micTold) { (window as any).__micTold = true; BT().bark('第一次会问你能不能用麦克风。说的话由 Chrome 自带的语音识别转成文字（Chrome 会把声音发给 Google 处理），游戏本身不录音、不保存。'); } this.pDone = false; this.rec.start(); P.listening = true; P.heard = ''; P.reply = ''; BT().AU.sfx('blip', 1500); } catch (e) { } this.pleadDraw(); }
   pleadHear(text: string) { const P = this.plead, bt = BT(); if (!P) return; const t = text.toLowerCase().replace(/[\s，。！？,.!?~～]+/g, '');
+    if (/放过|饶了|不玩了|不想玩|太难了|玩不了|算了|帮我理|你来理|letmeoff|toohard|giveup|skip|nomore/.test(t)) { P.reply = '好吧好吧，看你们愁的。剩下的奶奶自己理——快走吧！'; bt.AU.sfx('page', .8); bt.bark('……奶奶摆摆手放过我们了。'); this.pleadDraw(); if (this.pInp) this.pInp.style.display = 'none'; this.s.time.delayedCall(1600, () => { if (!this.plead) return; this.plead = null; this.pleadEnd(); this.total += this.score; this.big.setText('奶奶放过了你们\n（消消乐停在第 ' + (this.lv + 1) + ' 关）'); this.done(this.total, '奶奶放过了你们 · 停在第 ' + (this.lv + 1) + ' 关'); }); return; }
     const ask = /再|一次|一把|一局|让我|求|拜托|好不好|行不行|可不可以|嘛|again|onemore|please|letme|another/.test(t);
     const sweet = [/奶奶|婆婆|阿婆|姥姥|外婆|granny|grandma|nana/, /嘛|呀|啦|哟|呗|嘞|噢|喔|吧|啊|哦|呢/, /求求|拜托|好不好|好嘛|行嘛|可以嘛|pretty|please/, /最好|最美|最漂亮|最疼|最可爱|最善良|好人|心软|亲爱|宝贝|sweet|kind|best|lovely|dear/, /(.)\1/].filter(r => r.test(t)).length;
     const rude = /快点|凭什么|小气|抠门|赶紧|给我|必须|老太婆|stingy|hurry|now/.test(t) && sweet < 3;
@@ -302,7 +303,9 @@ class Match3 implements Mini {
     else if (ask) { say(['嗯？就这样呀？说得再甜一点嘛。', '光说「再来」可不行，奶奶要听好听的。', '再撒个娇试试？'][P.n % 3]); bt.AU.sfx('blip', 600); }
     else { say(['你说啥？奶奶耳朵不好，听不懂哟。', '想干嘛呀？想再玩就直说嘛。'][P.n % 2]); }
     this.pleadDraw(); }
-  pleadQuit() { const P = this.plead; if (!P) return; this.plead = null; this.pleadEnd(); this.total += this.score; this.big.setText('步数用完了……\n停在第 ' + (this.lv + 1) + ' 关'); this.done(this.total, '停在第 ' + (this.lv + 1) + ' 关'); }
+  pleadQuit() { const P = this.plead; if (!P) return; this.pleadHear('奶奶放过我吧'); return;
+  }
+  pleadQuitNow() { const P = this.plead; if (!P) return; this.plead = null; this.pleadEnd(); this.total += this.score; this.big.setText('步数用完了……\n停在第 ' + (this.lv + 1) + ' 关'); this.done(this.total, '停在第 ' + (this.lv + 1) + ' 关'); }
   update(dt: number) { const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown; this.busy -= dt; this.idle += dt;
     if (this.plead) { const typing = document.activeElement === this.pInp; if (!typing && JD(k.V) && this.rec) this.pleadListen(); else if (!typing && JD(k.E)) this.pleadQuit(); }
     else if (this.between) { if (JD(k.J) || JD(k.SPACE) || JD(k.ENTER)) this.next(); }
