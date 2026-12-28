@@ -76,7 +76,7 @@ export class Town extends Phaser.Scene {
     N('nBusk', 2600, 1060, '街头艺人', [['|街头艺人正在弹一首跑调的 Last Christmas。', '|艺人：我每晚都在这儿弹。昨晚弹到一半，所有人突然都不动了——就一秒钟。', '|艺人：像唱片卡住了。你们感觉到了吗？'], ['|艺人：这首歌送给你们俩，祝你们赶上车。']], 'busk');
     N('nOwner', 2420, 600, '捞小鸭摊老板', [['|老板：捞小鸭！一镑六次！牌子上写什么就送什么！', '|老板：金色那只？那可是镇摊之宝——游得最快，忽快忽慢，还会潜水。从来没人捞到过。']]);
     N('nKid', 2700, 840, '小朋友', [['|小朋友：姐姐，你知道曼彻斯特为什么到处都是蜜蜂吗？', '|小朋友：因为以前这里的工厂工人像蜜蜂一样勤快！城里藏着好多蜜蜂，我找到三只了！']]);
-    N('nProf', 2360, 2280, '路过的教授', [['|教授：曼大的学生？这么晚还没回宿舍？', '|教授：你们知道吗，1948 年曼大造出了世界上第一台能存储程序的计算机——就在那栋楼里。', '|教授：Turing 也在这儿写过程序。……扯远了，圣诞快乐。']]);
+    N('nProf', 2360, 2280, '路过的教授', [['|教授：学生吧？这么晚还没回宿舍？', '|教授：你们知道吗，1948 年曼大造出了世界上第一台能存储程序的计算机——就在那栋楼里。', '|教授：Turing 也在这儿写过程序。……扯远了，圣诞快乐。']]);
     N('nChef', 700, 1040, '中餐馆老板', [['|老板：要不要来点热的？今晚冷。', 'yao|辣椒炒肉，再来个番茄炒蛋。不要香菜。', '|老板：……小姑娘懂行。'], ['|老板：春节再来，整条街都是舞龙。']]);
     // player & Dream
     const g = (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe');
@@ -175,7 +175,7 @@ export class Town extends Phaser.Scene {
   async meet() {
     const bt = BT(), tok = this.tok; this.state = 'met'; this.busy = true; this.prompt.setVisible(false);
     { const a = (bt.G.arrive ?? 23 * 60 + 48) % 1440, hm = String(Math.floor(a / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0'); await bt.cg('station', a < 23 * 60 + 48 ? `${hm} · Oxford Road 站。电子屏在闪：因大雪，23:48 的末班车已提前发车。站台上只剩下两个人。` : `${hm} · Oxford Road 站。末班车刚刚开走，站台上只剩下两个人。`); } if (!bt.alive(tok)) return;
-    await bt.say(['yao|你也是来赶末班车的？', 'me|……我看起来像赶上了吗？', 'yao|不像。像刚跑完马拉松，发现终点线被人搬走了。', ...((bt.who ? bt.who() : { robo: true }).robo ? ['yao|等等——你是 Robotics 的吧？控制课坐第三排那个。', 'me|……你怎么知道？', 'yao|每周三的 lab，你都坐同一张桌子。想不注意都难。'] : ['yao|等等——你不是我们 Robotics 的吧？刚才在实验室帮人跑 PID 的那个？', 'me|……你怎么知道？', 'yao|我在隔壁桌收东西。看你对着机械臂叹了一晚上气，想不注意都难。', 'yao|' + (bt.who ? bt.who().major : '') + ' 的？跨专业来调 PID，挺勇的。']), 'yao|九月刚到曼城。在曼大的第一个学期、在曼城的第一个圣诞、第一次错过末班车——今晚全是第一次。', 'yao|叫我 Dream 就行，是我的昵称。', 'yao|我明早六点的飞机回家。今晚没车了……打车软件说要排一百四十个人。', '|她从口袋里摸出一块怀表看了一眼。表针停在 03:17。', 'yao|……别看，坏了，懒得修。', 'yao|反正也走不了，陪我逛逛圣诞市集？就在东北边。我请你捞小鸭。']);
+    await bt.say(['yao|你也是来赶末班车的？', 'me|……我看起来像赶上了吗？', 'yao|不像。像刚跑完马拉松，发现终点线被人搬走了。', ...((bt.who ? bt.who() : { robo: true }).robo ? ['yao|等等——你是 Robotics 的吧？控制课坐第三排那个。', 'me|……你怎么知道？', 'yao|每周三的 lab，你都坐同一张桌子。想不注意都难。'] : (bt.who && bt.who().uom === false ? ['yao|等等——你不是曼大的吧？刚才在实验室帮人跑 PID 的那个？', 'me|……你怎么知道？', 'yao|我在隔壁桌收东西。看你对着机械臂叹了一晚上气，想不注意都难。', 'yao|' + bt.who().school + ' 的？大老远来曼城，还帮朋友跑实验，挺仗义的。'] : ['yao|等等——你不是我们 Robotics 的吧？刚才在实验室帮人跑 PID 的那个？', 'me|……你怎么知道？', 'yao|我在隔壁桌收东西。看你对着机械臂叹了一晚上气，想不注意都难。', 'yao|' + (bt.who ? bt.who().major : '') + ' 的？跨专业来调 PID，挺勇的。'])), 'yao|九月刚到曼城。在曼大的第一个学期、在曼城的第一个圣诞、第一次错过末班车——今晚全是第一次。', 'yao|叫我 Dream 就行，是我的昵称。', 'yao|我明早六点的飞机回家。今晚没车了……打车软件说要排一百四十个人。', '|她从口袋里摸出一块怀表看了一眼。表针停在 03:17。', 'yao|……别看，坏了，懒得修。', 'yao|反正也走不了，陪我逛逛圣诞市集？就在东北边。我请你捞小鸭。']);
     if (!bt.alive(tok)) return;
     { const c = await bt.choose(['好啊，反正也走不了。', '……你请客的话。', '先说好，我捞小鸭很菜。']); if (!bt.alive(tok)) return; bt.G.cho = bt.G.cho || {}; bt.G.cho.meet = c; bt.save();
       await bt.say([['yao|爽快。走！', 'yao|……你这人，第一句话就谈钱。行，我请。', 'yao|没事，我也很菜。菜鸡互啄，公平。'][c]]); if (!bt.alive(tok)) return; } bt.addClue('watch'); bt.addMem('ticket'); this.d.follow = true; this.busy = false; this.setObj('去东北边的圣诞市集，找捞小鸭的摊位（路上可以和路人聊聊、找找蜜蜂）');
@@ -188,7 +188,7 @@ export class Town extends Phaser.Scene {
     await bt.say(mine
       ? ['|你把金色小鸭稳稳地拉上了岸。老板瞪圆了眼睛：「这只……十几年没人捞上来过！」', '|老板：不行不行，镇摊之宝不能拿走，换个别的——', 'yao|规矩是你写的：捞到就归我们！', '|老板伸手要抢，Dream 一把抱起小鸭。', 'yao|跑！']
       : ['|老板一回头，正好看见 Dream 伸手把那只金色小鸭直接「请」出了水槽。', '|老板：喂！你们俩——', 'yao|跑！', 'me|是你作弊的！', 'yao|那也是我们一起赢的！快跑——']);
-    if (!bt.alive(tok)) return; bt.addMem('ring'); bt.bond && bt.bond(3);
+    if (!bt.alive(tok)) return; bt.addMem('ring'); bt.bond && bt.bond(mine ? 6 : 3); if (mine) { bt.addAch && bt.addAch('goldduck'); bt.coins && bt.coins(60); bt.bark('真·镇摊之宝！默契 +6 · 金币 +60'); }
     await bt.say(['|你们一头钻到隔壁糖果摊的帆布后面。摊主是个戴圣诞帽的老奶奶，看了你们一眼，什么都没问。', '|她把一大盘被撞乱的糖果推过来：「帮我把这盘理好，就当你们一直在这儿。」', 'yao|……成交。', '|（消消乐：交换相邻的两块，横竖连成 3 个一样的就消掉。每关上方有目标和步数，8 关全部完成就能走。）']); if (!bt.alive(tok)) return;
     { const r = await requireMini(this, 'match'); if (!bt.alive(tok)) return; await bt.say([r.score > 6000 ? 'yao|奶奶说她摆了四十年糖果摊，没见过这么快的。' : 'yao|理完了。奶奶塞给我们两颗拐杖糖。', '|门口那个老板跑过去了，没往里看。', 'yao|……走，趁现在！']); if (!bt.alive(tok)) return; }
     await bt.fade(1, .5); if (!bt.alive(tok)) return; bt.nextCh(2);
@@ -247,8 +247,8 @@ class RingToss {
         if (hit) { this.held = hit; this.mode = 'back'; bt.AU.sfx(hit.gold ? 'perfect' : 'pickup', .6); if (hit.gold) { this.tension = 0; this.yankIn = .6; bt.bark('钩住金色小鸭了！按住 J 收线；它会猛拽，线变红就松手，不然线会断！'); bt.keyLegend && bt.keyLegend('<b>按住 J</b> / 空格 收线 · 线变红就<b>松手</b>，别让它断'); } }
         else if (p.x < 80 || p.x > 1840 || p.y > 900) { this.mode = 'back'; bt.AU.sfx('miss', .4); } }
       else if (this.held && this.held.gold) { const d = this.held, pull = k.J.isDown || k.SPACE.isDown || this.s.input.activePointer.isDown; this.tapQ = false;
-        this.yankIn -= dt; if (this.yankIn <= 0) { this.yankIn = .7 + Math.random() * .9; this.tension += 16 + Math.random() * 12; this.len += 30; this.shake = .25; bt.AU.sfx('swish', .7); }
-        if (pull) { this.len -= 300 * dt; this.tension += 38 * dt; } else { this.len += 50 * dt; this.tension = Math.max(0, this.tension - 60 * dt); }
+        this.yankIn -= dt; if (this.yankIn <= 0) { this.yankIn = .7 + Math.random() * .9; this.tension += 12 + Math.random() * 10; this.len += 26; this.shake = .25; bt.AU.sfx('swish', .7); }
+        if (pull) { this.len -= 300 * dt; this.tension += 30 * dt; } else { this.len += 50 * dt; this.tension = Math.max(0, this.tension - 60 * dt); }
         this.len = Math.min(this.len, 760); this.shake = Math.max(0, (this.shake || 0) - dt);
         const p = this.tip(), j = (this.shake || 0) > 0 ? Math.sin(this.tm * 60) * 10 : 0; d.x = p.x + j; d.y = p.y + 30;
         if (this.tension >= 100) { // snap! the duck flops back into the pond, warier than before

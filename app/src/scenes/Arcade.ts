@@ -163,9 +163,8 @@ class Link implements Mini {
   destroy() { this.s.input.off('pointerdown', this.click, this); this.g.destroy(); this.t.destroy(); this.big.destroy(); }
 }
 
-// Dream cheering out loud for a big combo (speech synthesis; quietly does nothing where the browser has no voice)
-let cheerAt = 0;
-function dreamCheer(text: string) { const now = Date.now(); if (now - cheerAt < 2200) return; cheerAt = now; try { const ss = window.speechSynthesis; if (!ss) return; ss.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; u.rate = 1.25; u.pitch = 1.6; u.volume = 1; const vs = ss.getVoices(), v = vs.find(v => /zh/i.test(v.lang) && /female|Ting|Mei|Xiao|Li-?mu|Yu-?shu|Sin-?ji/i.test(v.name)) || vs.find(v => /zh/i.test(v.lang)); if (v) u.voice = v; ss.speak(u); } catch (e) { } }
+// Dream cheering on a big combo (shown as text)
+function dreamCheer(_text: string) { /* Dream speaks in text only (the line is shown as a bark); no synthesized voice */ }
 const CHEER: string[][] = [[], [], [], ['哇！连起来了！', '漂亮！', '好耶！'], ['太厉害了吧！', '天哪，四连！', '你是怎么做到的！'], ['无敌了！！', '这也太强了！', '我要给你鼓掌！'], ['传说级操作！！', '整个曼城都在为你欢呼！', '我宣布你是消消乐之神！']];
 // ---------- 消消乐 (Happy-match style: levels with goals, ice to break, and special tiles) ----------
 // 4 in a row → a striped tile (clears its row or column) · L / T shape → a bomb (3×3) · 5 in a row → a rainbow (swap it to clear one kind)
@@ -182,7 +181,7 @@ const M3_LV: M3Lv[] = [
   { moves: 20, kinds: 7, score: 13200, collect: [{ k: 0, n: 34 }, { k: 6, n: 34 }], ice: ['2.2..2.2', '.2....2.', '2.2222.2', '..2..2..', '..2..2..', '2.2222.2', '.2....2.', '2.2..2.2'] },
 ];
 const KCOL = [0x2f9a44, 0xf2b81c, 0xe0403a, 0xe0a020, 0xe8507a, 0x3a9ae8, 0x8a5ad8, 0xf07a2a]; // vivid colour per tile kind, for bursts
-export const TILE_BG = [0xd8f2dc, 0xfff2c4, 0xffd9dc, 0xffe9bf, 0xffdbe8, 0x5a8ad8, 0xeadcff, 0xffe2cc]; // pastel backing per tile kind
+export const TILE_BG = [0xbfe8c4, 0xfff09a, 0xff9fa6, 0xffbf73, 0xcfe6ff, 0x5a8ad8, 0xdcc8ff, 0xbff0e2]; // backing per tile kind: green tree, lemon star, coral gift, orange bell, sky-blue candy cane, deep-blue snowflake, lilac sock, mint mitten (no two alike)
 const M3_LEG_Y = [415, 525, 635, 745];
 class Match3 implements Mini {
   legRows: Phaser.GameObjects.Text[] = [];

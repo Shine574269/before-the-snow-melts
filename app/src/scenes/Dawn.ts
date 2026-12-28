@@ -26,7 +26,7 @@ export class Dawn extends Phaser.Scene {
     { const m = (bt.G.cho || {}).meet ?? 0; await bt.cg('dawn', ['天亮了。两个人的步子，不知道什么时候变成了一样的。', '天亮了。谁也没认输，但两个人都知道，今晚是平手。', '天亮了。一整晚，你们都在确认对方有没有站稳。'][m] || '天亮了。'); } if (!ok()) return;
     this.tweens.add({ targets: this.me, x: 980, duration: 4200 }); this.tweens.add({ targets: this.yao, x: 1080, duration: 4400 }); await this.wait(4.6); if (!ok()) return;
     this.me.y = GY - 18; this.yao.y = GY - 18;
-    await bt.say(['|Piccadilly 站。危机解除了，雪变得很轻，像是不舍得落地。', 'yao|调度员说，列车二十分钟后重新发车。', 'yao|我们终于有时间坐下来了。', 'me|今晚好长。', 'yao|嗯。跑过了屋顶，坐过了雪橇，还把市政厅的大钟敲醒了。', 'yao|这些写进 CPD 报告里，老师会信吗？', 'yao|要看看吗？我们一路留下的东西。']);
+    await bt.say(['|Piccadilly 站。危机解除了，雪变得很轻，像是不舍得落地。', 'yao|调度员说，列车二十分钟后重新发车。', 'yao|我们终于有时间坐下来了。', 'me|今晚好长。', 'yao|嗯。跑过了屋顶，坐过了雪橇，还把市政厅的大钟敲醒了。', 'yao|这些讲给别人听，会有人信吗？', 'yao|要看看吗？我们一路留下的东西。']);
     if (bt.G.run && bt.G.run.timeout) { await bt.say(['|两个小时到了。雪也停了。', 'yao|……我们没能把每一段路都走完。', 'yao|不过，到这里也很好。']); if (!ok()) return; }
     { const J = bt.jr ? bt.jr.state() : null; if (J && J.log && J.log.length) { const late = J.t - bt.jr.DEADLINE, L: string[] = [];
       if (late <= 0) L.push(`yao|现在是 ${bt.jr.clock(J.t)}。……我们真的赶上了。`, 'me|还早了 ' + (-late) + ' 分钟。', 'yao|一整晚都在跟时间赛跑。', 'yao|……下次能不能换个不用跑的活动？');
@@ -45,7 +45,7 @@ export class Dawn extends Phaser.Scene {
     for (let i = 0; i < 4; i++) { bt.AU.sfx('photo'); this.flash = 1; await this.wait(.7); } if (!ok()) return; bt.addMem('booth');
     { const ch = bt.G.cho || {}, m = ch.meet ?? 0;
       await bt.say([...[['yao|……第四张，我们比了同一个手势。', 'me|没商量过。', 'yao|嗯。所以那张最好。'], ['yao|……第三张你闭眼了。', 'me|第四张你没看镜头。', 'yao|那张最好。'], ['yao|……第四张，你是不是一直在看我有没有站稳？', 'me|习惯了。', 'yao|笨蛋。那张最好。']][m],
-        ...(ch.attic === 0 ? ['yao|对了，阁楼里那段录音发我。……飞机上想听。'] : ch.attic === 1 ? ['yao|那张「两座钟」的照片也发我一份，写进 CPD 报告里。'] : ch.attic === 2 ? ['yao|回头去看看，阁楼那扇天窗还钉着没。'] : []),
+        ...(ch.attic === 0 ? ['yao|对了，阁楼里那段录音发我。……飞机上想听。'] : ch.attic === 1 ? ['yao|那张「两座钟」的照片也发我一份，留作纪念。'] : ch.attic === 2 ? ['yao|回头去看看，阁楼那扇天窗还钉着没。'] : []),
         '|远处传来列车的汽笛声。']); } if (!ok()) return; bt.AU.sfx('horn');
     this.train.tx = 200; await this.wait(3.2); if (!ok()) return;
     await bt.say(['yao|你的车到了。', 'me|你呢？', 'yao|我的在对面。去机场，回家过圣诞。']); if (!ok()) return;

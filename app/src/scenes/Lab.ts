@@ -53,7 +53,7 @@ export class Lab extends Phaser.Scene {
       if (Object.keys(saved).length) { await bt.fade(0, .8); if (!bt.alive(tok)) return; await bt.say(['|你回到实验室，上次做到的都还在。']); if (!bt.alive(tok)) return; this.busy = false; this.setObj(this.done.pid ? '23:48 的末班车！去门口（有时间的话可以四处看看）' : '去周三实验课常坐的那张桌子，把平衡小车立住'); return; } }
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('PROLOGUE', '实验室的最后一夜', 'Last Night in the Lab', 2.8); if (!bt.alive(tok)) return;
-    { const who = bt.who ? bt.who() : { robo: true, label: 'Robotics 硕士' }; await bt.say(who.robo ? ['|平安夜，晚上十一点零五分。曼彻斯特大学，工程楼的机器人实验室。', '|你是曼大 ' + who.label + ' 的学生。', '|窗外的雪越下越大。你借了实验室的机械臂，想在放假前亲手把 Week 9 讲的 PID 调一遍。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。'] : ['|平安夜，晚上十一点零五分。曼彻斯特大学，工程楼的机器人实验室。', '|你是曼大 ' + who.label + ' 的学生——不是这个实验室的人。', '|你的 Robotics 朋友今晚的飞机回家，走之前塞给你一张门禁卡：「帮我把最后一个 PID 实验跑完，拜托拜托，回来请你吃饭！」', '|于是，你在一间全是机器人的实验室里，对着一台机械臂发呆。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。']); } if (!bt.alive(tok)) return;
+    { const who = bt.who ? bt.who() : { robo: true, label: 'Robotics 硕士' }; await bt.say(who.robo ? ['|平安夜，晚上十一点零五分。曼彻斯特大学，工程楼的机器人实验室。', '|你是曼大 ' + who.label + ' 的学生。', '|窗外的雪越下越大。你借了实验室的机械臂，想在放假前亲手把课上讲的 PID 调一遍。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。'] : ['|平安夜，晚上十一点零五分。曼彻斯特大学，工程楼的机器人实验室。', ...((who as any).uom === false ? ['|你是' + (who as any).school + ' ' + who.label + ' 的学生——不是曼大的，今晚来曼城找朋友。'] : ['|你是曼大 ' + who.label + ' 的学生——不是这个实验室的人。']), '|你的 Robotics 朋友今晚的飞机回家，走之前塞给你一张门禁卡：「帮我把最后一个 PID 实验跑完，拜托拜托，回来请你吃饭！」', '|于是，你在一间全是机器人的实验室里，对着一台机械臂发呆。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。']); } if (!bt.alive(tok)) return;
     this.busy = false; this.setObj('去周三实验课常坐的那张桌子，把平衡小车立住');
   }
   setObj(t: string) { this.obj.setText('◆ ' + t).setVisible(!!t); }
@@ -123,7 +123,7 @@ export class Lab extends Phaser.Scene {
   advance(min: number) { this.minute = Math.min(29, this.minute + min); this.tick(); }
   async board() {
     const bt = BT(), tok = this.tok, ok = () => bt.alive(tok);
-    await bt.say(['|白板上写满了公式，角落里贴着几张便利贴。', '|黄色便利贴：「Gazebo 今天崩了七次。我回家了。—— 周三 3 号桌」', '|粉色便利贴：「谁拿了我的六角扳手，请放回工具箱。真的。」', '|蓝色便利贴：「Semester 2 见！Merry Christmas!」', '|绿色便利贴：「ROS 2 Jazzy 装好了吗？装好了。colcon build 过了吗？……」', '|白板右下角是老师的字：「祝大家圣诞快乐。记住：先仿真，再上真机；先按急停，再找原因。」', '|下面还有一行小字：「deadline 不会因为下雪延期 :)」']); if (!ok()) return;
+    await bt.say(['|白板上写满了公式，角落里贴着几张便利贴。', '|黄色便利贴：「Gazebo 今天崩了七次。我回家了。—— 周三 3 号桌」', '|粉色便利贴：「谁拿了我的六角扳手，请放回工具箱。真的。」', '|蓝色便利贴：「Semester 2 见！Merry Christmas!」', '|绿色便利贴：「环境装好了吗？装好了记得在群里说一声。」', '|白板右下角是老师的字：「祝大家圣诞快乐。记住：先仿真，再上真机；先按急停，再找原因。」', '|下面还有一行小字：「deadline 不会因为下雪延期 :)」']); if (!ok()) return;
     const c = await bt.choose(['在白板上留一句话', '做一下角落里的「机器人小测验」', '走开']); if (!ok()) return;
     if (c === 0) { const w = await bt.choose(['「第一个圣诞，在曼城，在实验室。」', '「写给组员：谢谢你们陪我一起熬夜装环境、debug、赶 demo——和你们一组，真好。」', '「谢谢老师们，这学期学到好多。」']); if (!ok()) return; await bt.say(['|你在空白的角落写下这句话，画了一个小小的机械臂。', '|它看起来有点像一只长颈鹿。']); (bt.G.cho = bt.G.cho || {}).labNote = w; bt.save(); }
     else if (c === 1) await this.quiz();
@@ -132,15 +132,15 @@ export class Lab extends Phaser.Scene {
     const bt = BT(), tok = this.tok, ok = () => bt.alive(tok);
     // questions follow the semester-1 units (Robotic Systems, Software for Robotics, Cognitive Robotics & CV); 6 of 10 per try
     const ALL: [string, string[], number, string][] = [
-      ['【Robotic Systems · PID】D（微分）项主要的作用是？', ['增加阻尼，减小超调', '消除稳态误差', '让系统跑得更快'], 0, 'D 看的是误差变化的趋势，相当于给系统加阻尼。'],
-      ['【Robotic Systems · 运动学】已知末端要到的位置，反过来求各关节角，叫？', ['逆运动学', '正运动学', '动力学'], 0, '逆运动学（IK）。正运动学是反过来：知道关节角，求末端位置。'],
-      ['【Robotic Systems · 状态估计】把运动模型的预测和传感器测量融合起来，最经典的方法是？', ['傅里叶变换', '卡尔曼滤波', '梯度下降'], 1, '卡尔曼滤波：先预测，再用测量修正，按两边的不确定度加权。'],
-      ['【Robotic Systems · 路径规划】A* 比 Dijkstra 多用了什么？', ['更多的内存', '随机采样', '启发函数（估计到终点的代价）'], 2, '有了启发函数，A* 会优先往终点方向搜，通常快很多。'],
-      ['【Software for Robotics】ROS 2 里，节点之间最常用的通信方式是？', ['共享一个全局变量', '发邮件', '话题（Topic）的发布与订阅'], 2, 'publisher 发、subscriber 收，中间是 DDS。'],
-      ['【Software for Robotics】要执行很久、能中途汇报进度、还能取消的任务，ROS 2 用？', ['Action', 'Topic', 'Parameter'], 0, 'Action = goal + feedback + result，还能 cancel。导航到某个点就是典型的 Action。'],
-      ['【Software for Robotics】ROS 2 里负责维护各个坐标系之间关系的是？', ['rosbag', 'tf2', 'colcon'], 1, 'tf2 管坐标变换树：base_link、odom、map……RViz 里那一堆坐标轴就是它。'],
-      ['【Cognitive Robotics & CV】SIFT 特征最大的优点是？', ['计算特别快', '对尺度和旋转不变', '只需要彩色图像'], 1, '尺度和旋转都变了也能匹配上，所以特别适合物体识别。'],
-      ['【Cognitive Robotics & CV】双目相机估计深度，靠的是左右两张图之间的？', ['视差', '亮度差', '色差'], 0, '视差越大，物体越近：Z = f·B / d。'],
+      ['【控制 · PID】D（微分）项主要的作用是？', ['增加阻尼，减小超调', '消除稳态误差', '让系统跑得更快'], 0, 'D 看的是误差变化的趋势，相当于给系统加阻尼。'],
+      ['【运动学】已知末端要到的位置，反过来求各关节角，叫？', ['逆运动学', '正运动学', '动力学'], 0, '逆运动学（IK）。正运动学是反过来：知道关节角，求末端位置。'],
+      ['【状态估计】把运动模型的预测和传感器测量融合起来，最经典的方法是？', ['傅里叶变换', '卡尔曼滤波', '梯度下降'], 1, '卡尔曼滤波：先预测，再用测量修正，按两边的不确定度加权。'],
+      ['【路径规划】A* 比 Dijkstra 多用了什么？', ['更多的内存', '随机采样', '启发函数（估计到终点的代价）'], 2, '有了启发函数，A* 会优先往终点方向搜，通常快很多。'],
+      ['【机器人软件】ROS 2 里，节点之间最常用的通信方式是？', ['共享一个全局变量', '发邮件', '话题（Topic）的发布与订阅'], 2, 'publisher 发、subscriber 收，中间是 DDS。'],
+      ['【机器人软件】要执行很久、能中途汇报进度、还能取消的任务，ROS 2 用？', ['Action', 'Topic', 'Parameter'], 0, 'Action = goal + feedback + result，还能 cancel。导航到某个点就是典型的 Action。'],
+      ['【机器人软件】ROS 2 里负责维护各个坐标系之间关系的是？', ['rosbag', 'tf2', 'colcon'], 1, 'tf2 管坐标变换树：base_link、odom、map……RViz 里那一堆坐标轴就是它。'],
+      ['【计算机视觉】SIFT 特征最大的优点是？', ['计算特别快', '对尺度和旋转不变', '只需要彩色图像'], 1, '尺度和旋转都变了也能匹配上，所以特别适合物体识别。'],
+      ['【计算机视觉】双目相机估计深度，靠的是左右两张图之间的？', ['视差', '亮度差', '色差'], 0, '视差越大，物体越近：Z = f·B / d。'],
       ['【实验室安全】机械臂突然出现危险动作，第一件事是？', ['先截图发群里', '按急停', '再调一次参数看看'], 1, '永远先按急停。白板上老师都写了。'],
     ];
     const Q = ALL.slice().sort(() => Math.random() - .5).slice(0, 6);
@@ -157,7 +157,7 @@ export class Lab extends Phaser.Scene {
   async leave() {
     const bt = BT(), tok = this.tok, ok = () => bt.alive(tok); this.leaving = true;
     const extra = ['bot', 'quiz'].filter(k => k === 'quiz' ? this.quizBest > 0 : this.done[k]).length;
-    await bt.say(['|你把机械臂回到零位，关掉显示器，按下了实验室的总电源。', ...(extra >= 2 ? ['|今晚做的事比 coursework 多得多。不过，挺开心的。'] : []), `|管理员在门口晃了晃钥匙：「23:${String(this.minute).padStart(2, '0')} 了，快跑。」`, 'me|谢谢！圣诞快乐！']); if (!ok()) return;
+    await bt.say(['|你把机械臂回到零位，关掉显示器，按下了实验室的总电源。', ...(extra >= 2 ? ['|今晚做的事比原计划多得多。不过，挺开心的。'] : []), `|管理员在门口晃了晃钥匙：「23:${String(this.minute).padStart(2, '0')} 了，快跑。」`, 'me|谢谢！圣诞快乐！']); if (!ok()) return;
     bt.G.arrive = 23 * 60 + this.minute + 12; bt.save && bt.save(); // the walk through the snow takes about twelve minutes
     bt.AU.sfx('door'); await bt.fade(1, .8); if (!ok()) return;
     await bt.say(['|你冲出工程楼。Oxford Road 上的雪已经没过了鞋面。', '|站台就在前面——']); if (!ok()) return;
@@ -198,7 +198,7 @@ class PidGame implements Mini {
   x = 0; v = 0; th = 0; om = 0; a = 0; tt = 0; zoneT = 0; got = 0; fx = 0; phase: 'idle' | 'play' | 'fall' = 'idle'; pt = 0; gust = { next: 2.5, warn: 0, on: 0, dir: 1 }; trail: number[] = [];
   title!: Phaser.GameObjects.Text; ask!: Phaser.GameObjects.Text; tip!: Phaser.GameObjects.Text; info!: Phaser.GameObjects.Text; read: Phaser.GameObjects.Text[] = []; ann: Phaser.GameObjects.Text[] = [];
   constructor(sc: Lab) {
-    this.sc = sc; this.P = new Panel(sc, '周三实验课 · 平衡小车（Robotic Systems · Week 9）', 'J / 空格 开始 · 按住 ← → 推小车 · E 离开'); const P = this.P;
+    this.sc = sc; this.P = new Panel(sc, '周三实验课 · 平衡小车', 'J / 空格 开始 · 按住 ← → 推小车 · E 离开'); const P = this.P;
     this.title = P.text(200, 186, '', 28, '#ffe7b0');
     this.ask = P.text(1180, 186, '', 22, '#dfe8ff', { lineSpacing: 8, wordWrap: { width: 550 } });
     for (let i = 0; i < 4; i++) this.read.push(P.text(1180, 440 + i * 44, '', 24, '#dfe8ff'));
@@ -291,7 +291,7 @@ const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 class BotGame implements Mini {
   sc: Lab; P: Panel; lv = 0; main: string[] = []; sub: string[] = []; row = 0; run: { x: number; y: number; d: number }[] = []; ri = -1; t = 0; onDone?: () => void;
   bot = { x: 0, y: 0, d: 0, ax: 0, ay: 0, ad: 0 }; got = new Set<string>(); info!: Phaser.GameObjects.Text; title!: Phaser.GameObjects.Text; stars: number[] = []; won = false; trail: [number, number][] = []; pops: any[] = []; flatIdx: [number, number][] = [];
-  constructor(sc: Lab) { this.sc = sc; this.P = new Panel(sc, 'TurtleBot · 圣诞快递（Path Planning · Week 11）', '↑ 前进 · ← → 转向 · ↓ 删除 · F 调用 P · C 切换行 · J / 空格 运行 · E 离开');
+  constructor(sc: Lab) { this.sc = sc; this.P = new Panel(sc, 'TurtleBot · 圣诞快递', '↑ 前进 · ← → 转向 · ↓ 删除 · F 调用 P · C 切换行 · J / 空格 运行 · E 离开');
     this.title = this.P.text(1180, 186, '', 30, '#ffe7b0'); this.info = this.P.text(1180, 236, '', 24, '#dfe8ff', { lineSpacing: 10 });
     BT().touchLabels && BT().touchLabels({ jump: '运行', act: '离开', dash: '删除', throw: '调用 P', tactic: '切换行', shoot: null, finisher: null, swap: null, swappos: null });
     { const sv = (this.sc as any).botStars || []; this.stars = BLVS.map((_, i) => sv[i] | 0); } this.lv = Math.min(BLVS.length - 1, (BT().sub && BT().sub.get('botLv')) | 0); this.load(); }
@@ -349,7 +349,7 @@ class BotGame implements Mini {
     if (this.lv < BLVS.length - 1) { this.lv++; { const b = BT(); if (b.sub) b.sub.set('botLv', this.lv); } this.main = []; this.sub = []; this.row = 0; this.load(); return; }
     const total = this.stars.reduce((a, b) => a + b, 0); (sc as any).botStars = this.stars;
     if (!sc.done.bot) { sc.done.bot = true; bt.addAch('turtle'); sc.advance(4); } bt.coins(total * 2); this.onDone?.();
-    await bt.say(['|四台 TurtleBot 背着礼物排队回到了充电桩，绿灯一盏一盏亮起来。', `|总共 ${total} / ${BLVS.length * 3} 颗星。` + (total >= 11 ? '——干净利落，像真的会写 ROS 的人。' : ' 回头还可以再来刷三星。'), 'me|晚安，小家伙们。']); }
+    await bt.say(['|四台 TurtleBot 背着礼物排队回到了充电桩，绿灯一盏一盏亮起来。', `|总共 ${total} / ${BLVS.length * 3} 颗星。` + (total >= 11 ? '——干净利落，像真的会写代码的人。' : ' 回头还可以再来刷三星。'), 'me|晚安，小家伙们。']); }
   draw() { const g = this.P.g; g.clear(); const m = this.L.m, cs = 124, ox = 205, oy = 200, t = this.sc.time.now / 1000;
     for (let y = 0; y < m.length; y++) for (let x = 0; x < m[0].length; x++) { const c = m[y][x], X = ox + x * cs, Y = oy + y * cs;
       g.fillStyle(c === '#' ? 0xe8a040 : c === '~' ? 0xbfe8ff : 0x3a4258, 1).fillRect(X + 3, Y + 3, cs - 6, cs - 6);
@@ -383,7 +383,7 @@ const ORN = [{ k: 'ball', n: '红色彩球', col: 0xe8403a, gx: 1215, gy: 690 },
 class ArmGame implements Mini {
   sc: Lab; P: Panel; t1 = 1.4; t2 = -1.9; grip = false; ik = false; ikUsed = false; base = { x: 820, y: 830 }; L1 = 360; L2 = 330; onDone?: () => void; info!: Phaser.GameObjects.Text; head!: Phaser.GameObjects.Text;
   items: { k: string; n: string; col: number; gx: number; gy: number; x: number; y: number; held: boolean; placed: boolean }[] = []; time = 0; bumps = 0; flash = 0; done = false;
-  constructor(sc: Lab) { this.sc = sc; this.P = new Panel(sc, '机械臂 · 装饰圣诞树（FK / IK · Week 4）', 'FK：←→ 肩关节 · ↑↓ 肘关节    IK：方向键直接移动夹爪    C 切换 FK / IK · J 夹 / 放 · E 离开');
+  constructor(sc: Lab) { this.sc = sc; this.P = new Panel(sc, '机械臂 · 装饰圣诞树', 'FK：←→ 肩关节 · ↑↓ 肘关节    IK：方向键直接移动夹爪    C 切换 FK / IK · J 夹 / 放 · E 离开');
     this.head = this.P.text(200, 186, '', 26, '#ffe7b0'); this.info = this.P.text(200, 226, '', 22, '#b8c6e8');
     this.items = ORN.map((o, i) => ({ ...o, x: 1000 + i * 90, y: 812, held: false, placed: false }));
     BT().touchLabels && BT().touchLabels({ jump: '夹 / 放', act: '离开', tactic: 'FK / IK', dash: null, throw: null, shoot: null, finisher: null, swap: null, swappos: null }); }
