@@ -36,8 +36,8 @@ export class Lab extends Phaser.Scene {
       : ['|同学：colcon build，第七次了。', '|同学：每次都是同一个包挂掉，我怀疑它在针对我。', '|同学：对了，你的机械臂还在抖？积分项记得限幅，不然会饱和。']);
     N('nMate2', 1640, 880, '收拾背包的同学', () => ['|同学：我先撤了，明天一早的飞机回家。', '|同学：白板上大家都留了话，你也去写一句吧。', '|同学：Semester 2 见！别熬太晚。'], true);
     N('nTA', 1000, 470, '助教', () => this.done.pid
-      ? ['|助教：曲线我看到了，很干净。', '|助教：比我当年交的那份好看多了。……这句不许说出去。', '|助教：走之前记得把机械臂回零位。']
-      : ['|助教：还没走？', '|助教：手调 PID 有顺序：先 P，再 D，最后 I。', '|助教：每次只动一个旋钮，看曲线怎么变。乱拧三个一起动，一晚上也调不出来。']);
+      ? ['|助教：灯串是你修好的？那几块板子坏了一个星期了。', '|助教：比我当年修得快多了。……这句不许说出去。', '|助教：走之前记得把机械臂回零位。']
+      : ['|助教：还没走？', '|助教：那几块电路板，先从角落和边上的格子下手——它们能转的方向最少。', '|助教：每次只动一块，看哪儿亮了。乱转一气，一晚上也接不通。']);
     N('nTech', 1560, 520, '实验室管理员', () => ['|管理员：十一点半我就锁门了哦。', '|管理员：Oxford Road 的末班车是 23:48，从这儿走过去要十分钟。', '|管理员：别让我把你锁在里面过圣诞。'], true);
     const st = { fontFamily: FONT, fontSize: '30px', color: '#2a2a5a', backgroundColor: '#ffffffd8', padding: { x: 16, y: 10 } };
     this.obj = this.add.text(40, 40, '', st).setDepth(9000).setVisible(false);
@@ -53,8 +53,8 @@ export class Lab extends Phaser.Scene {
       if (Object.keys(saved).length) { await bt.fade(0, .8); if (!bt.alive(tok)) return; await bt.say(['|你回到实验室，上次做到的都还在。']); if (!bt.alive(tok)) return; this.busy = false; this.setObj(this.done.pid ? '23:48 的末班车！去门口（有时间的话可以四处看看）' : '去周三实验课常坐的那张桌子，把平衡小车立住'); return; } }
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('PROLOGUE', '实验室的最后一夜', 'Last Night in the Lab', 2.8); if (!bt.alive(tok)) return;
-    { const who = bt.who ? bt.who() : { robo: true, label: 'Robotics 硕士' }; await bt.say(who.robo ? ['|平安夜，晚上十一点零五分。曼彻斯特大学，工程楼的机器人实验室。', '|你是曼大 ' + who.label + ' 的学生。', '|窗外的雪越下越大。你借了实验室的机械臂，想在放假前亲手把课上讲的 PID 调一遍。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。'] : ['|平安夜，晚上十一点零五分。曼彻斯特大学，工程楼的机器人实验室。', ...((who as any).uom === false ? ['|你是' + (who as any).school + ' ' + who.label + ' 的学生——不是曼大的，今晚来曼城找朋友。'] : ['|你是曼大 ' + who.label + ' 的学生——不是这个实验室的人。']), '|你的 Robotics 朋友今晚的飞机回家，走之前塞给你一张门禁卡：「帮我把最后一个 PID 实验跑完，拜托拜托，回来请你吃饭！」', '|于是，你在一间全是机器人的实验室里，对着一台机械臂发呆。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。']); } if (!bt.alive(tok)) return;
-    this.busy = false; this.setObj('去周三实验课常坐的那张桌子，把平衡小车立住');
+    { const who = bt.who ? bt.who() : { robo: true, label: 'Robotics 硕士' }; await bt.say(who.robo ? ['|平安夜，晚上十一点零五分。曼彻斯特大学，工程楼的机器人实验室。', '|你是曼大 ' + who.label + ' 的学生。', '|窗外的雪越下越大。你借了实验室的机械臂，想在放假前把实验台上那几块坏了的电路板修好。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。'] : ['|平安夜，晚上十一点零五分。曼彻斯特大学，工程楼的机器人实验室。', ...((who as any).uom === false ? ['|你是' + (who as any).school + ' ' + who.label + ' 的学生——不是曼大的，今晚来曼城找朋友。'] : ['|你是曼大 ' + who.label + ' 的学生——不是这个实验室的人。']), '|你的 Robotics 朋友今晚的飞机回家，走之前塞给你一张门禁卡：「帮我把实验台上那几块电路板修好，拜托拜托，回来请你吃饭！」', '|于是，你在一间全是机器人的实验室里，对着一台机械臂发呆。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。']); } if (!bt.alive(tok)) return;
+    this.busy = false; this.setObj('去周三实验课常坐的那张桌子，把电路板修好');
   }
   setObj(t: string) { this.obj.setText('◆ ' + t).setVisible(!!t); }
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
@@ -70,7 +70,7 @@ export class Lab extends Phaser.Scene {
       const nm = (q: string) => { const W: any = { F: '前进', L: '左转', R: '右转', P: '调用 P' }, out: string[] = []; for (let i = 0; i < q.length;) { let j = i; while (j < q.length && q[j] === q[i]) j++; out.push('「' + W[q[i]] + (j - i > 1 ? ' ×' + (j - i) : '') + '」'); i = j; } return out.join(' '); };
       return '这一关的一种三星解法：' + (SOL[1] ? '先按 C 切到 P 那一行，输入 ' + nm(SOL[1]) + '；再切回主程序输入 ' + nm(SOL[0]) : '输入 ' + nm(SOL[0])) + '，然后按 J 运行。（按 R 可以清空当前这一行）'; }
     if (m instanceof ArmGame) return m.ik ? '用方向键把夹爪移到发光的东西上面按 J 夹住，再移到树上的发光圈里按 J 放下。绕开树枝：先往上抬，再横着过去。' : '先按 C 打开 IK（逆运动学）：之后方向键直接移动夹爪，不用一个个转关节。再把夹爪移到发光的东西上按 J。';
-    if (!this.done.pid) return '去左边那张有显示器的桌子按 E，玩平衡小车：三关都过，才能离开实验室。';
+    if (!this.done.pid) return '去左边那张有显示器的桌子按 E，修电路板：三块都接通，才能离开实验室。';
     return '已经可以走了：去右上角的门口按 E 出发。';
   }
   update(_t: number, dms: number) {
@@ -95,7 +95,7 @@ export class Lab extends Phaser.Scene {
   interact() {
     const p = this.p; let near: any = null, label = '';
     for (const n of this.npcs) if (Math.hypot(n.x - p.x, n.y - p.y) < 120) { near = { npc: n }; label = '和' + n.name + '说话'; }
-    const spots: [string, string][] = [['pid', this.done.pid ? '周三实验课的桌子' : '周三实验课的桌子 · 平衡小车'], ['bot', 'TurtleBot 场地 · 圣诞快递'], ['board', '白板'], ['dog', '戴圣诞帽的机器狗'], ['coffee', '咖啡机'], ['tree', '圣诞树'], ['window', '窗外'], ['door', this.done.pid ? '出门 · 去赶末班车' : '门口']];
+    const spots: [string, string][] = [['pid', this.done.pid ? '周三实验课的桌子' : '周三实验课的桌子 · 修电路板'], ['bot', 'TurtleBot 场地 · 圣诞快递'], ['board', '白板'], ['dog', '戴圣诞帽的机器狗'], ['coffee', '咖啡机'], ['tree', '圣诞树'], ['window', '窗外'], ['door', this.done.pid ? '出门 · 去赶末班车' : '门口']];
     for (const [k, l] of spots) { const [x, y] = MK[k]; if (Math.hypot(x - p.x, y - p.y) < 120) { near = { k }; label = l; } }
     if (Math.hypot(560 - p.x, 820 - p.y) < 90 && !this.done.duck) { near = { k: 'duck' }; label = '桌上的小黄鸭'; }
     this.prompt.setVisible(!!near).setText(label + '  ·  E');
@@ -105,7 +105,7 @@ export class Lab extends Phaser.Scene {
     const bt = BT(), tok = this.tok, ok = () => bt.alive(tok); this.busy = true; this.prompt.setVisible(false);
     if (t.npc) { await bt.say(t.npc.lines()); }
     else switch (t.k) {
-      case 'pid': if (this.done.pid) await bt.say(['|屏幕上是你扶着那棵小树时的倾角曲线：一开始东倒西歪，最后几乎是一条直线。', 'me|……真好看。']); else await this.runMini(new PidGame(this)); break;
+      case 'pid': if (this.done.pid) await bt.say(['|电路板上的小灯一闪一闪，天花板上的圣诞灯串也亮着。', 'me|……真好看。']); else await this.runMini(new PidGame(this)); break;
       case 'bot': await this.runMini(new BotGame(this)); break;
       case 'arm': await this.runMini(new ArmGame(this)); break;
       case 'board': await this.board(); break;
@@ -182,95 +182,73 @@ const inp = (sc: Lab) => { const k = sc.keys, h = BT().held; const j = sc.jd('J'
   hl: k.LEFT.isDown || k.A.isDown || h('left'), hr: k.RIGHT.isDown || k.D.isDown || h('right'), hu: k.UP.isDown || k.W.isDown || h('up'), hd: k.DOWN.isDown || k.S.isDown || h('down'),
   run: j, exit: sc.jd('E') || sc.jd('ESC') || sc.edge('act'), del: sc.jd('BACKSPACE') || sc.jd('X') || sc.edge('dash'), grip: j }; };
 
-// ---------- PID tuning, taught the way people actually tune by hand: P first, then D, then I ----------
-// Plant: shoulder joint, J·θ'' = u − b·θ' − g (constant gravity load). The ghost curve updates live while you
-// turn a knob, so cause and effect are visible before you press Run. Each step unlocks one gain.
-// ===== Balance cart: keep a little Christmas tree standing on a robot cart by driving it left and right =====
-// An inverted pendulum: θ'' = k·sin θ − a·cos θ (+ a gust now and then). Whichever way it leans, drive the cart that way to catch it.
-// Round 1: just keep it up. Round 2: carry it to the far end of the bench and stop there. Round 3: gusts from an open window, and snowflakes to collect.
-const BAL_R = [
-  { k: 2.0, wind: false, goal: 'hold', T: 8, start: 0, t: '第 1 关 · 立住它', ask: '自动平衡坏了，小车上的圣诞树一直往下倒。按住 ← → 推小车把它接住：它往哪边歪，就把车往哪边推。坚持 8 秒。' },
-  { k: 2.6, wind: false, goal: 'zone', T: 0, start: -2.6, t: '第 2 关 · 送到桌子那头', ask: '扶着树把小车开到右边的绿色区域，在里面稳稳停 1.5 秒。想往右走，先让树往右歪一点点，再跟上去。' },
-  { k: 2.8, wind: true, goal: 'flakes', T: 0, start: 0, t: '第 3 关 · 有人开窗了', ask: '窗缝里会突然灌进一阵风（看上面的箭头提醒）。顶住风，同时把小车开过去碰到 3 片雪花。' },
-];
+// ===== Fix the circuit board: rotate the wire tiles until power from the battery reaches every bulb =====
+// Each board is a random spanning tree (so exactly one way to connect everything, up to symmetric tiles), then every tile is turned a random amount.
+// J / Space or a click turns the tile under the cursor clockwise, K turns it back. Three boards: 5×5, 6×6, 7×7.
+const CIRC_R = [{ n: 5, t: '第 1 块 · 热身', ask: '把每一块电线转到对的方向，让电池（左边亮黄色那格）的电流流到所有灯泡。点一下或按 J 顺时针转，K 逆时针转。' },
+  { n: 6, t: '第 2 块 · 绕一点', ask: '先找「只有一种转法」的格子：角落、边上的格子能转的方向最少，从它们开始推。' },
+  { n: 7, t: '第 3 块 · 灯串', ask: '最后一块：所有灯泡都亮，实验室的圣诞灯串就修好了。卡住了按 H 看提示。' }];
+const CD = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // up, right, down, left (bit 1, 2, 4, 8)
+const rot = (m: number, k: number) => { k = ((k % 4) + 4) % 4; for (let i = 0; i < k; i++) m = ((m << 1) | (m >> 3)) & 15; return m; };
 class PidGame implements Mini {
-  sc: Lab; P: Panel; step = 0; onDone?: () => void; lock = false; miss = 0; total = 0; won: number[] = [];
-  x = 0; v = 0; th = 0; om = 0; a = 0; tt = 0; zoneT = 0; got = 0; fx = 0; phase: 'idle' | 'play' | 'fall' = 'idle'; pt = 0; gust = { next: 2.5, warn: 0, on: 0, dir: 1 }; trail: number[] = [];
-  title!: Phaser.GameObjects.Text; ask!: Phaser.GameObjects.Text; tip!: Phaser.GameObjects.Text; info!: Phaser.GameObjects.Text; read: Phaser.GameObjects.Text[] = []; ann: Phaser.GameObjects.Text[] = [];
+  sc: Lab; P: Panel; step = 0; onDone?: () => void; moves = 0; movesAll = 0; won = false; n = 5; cell = 100; ox = 0; oy = 0; src = [0, 0];
+  sol: number[][] = []; cur: number[][] = []; cx = 0; cy = 0; lit: boolean[][] = []; flash = 0; par = 0; stars: number[] = [];
+  title!: Phaser.GameObjects.Text; ask!: Phaser.GameObjects.Text; info!: Phaser.GameObjects.Text; tip!: Phaser.GameObjects.Text; pd: (p: any) => void;
   constructor(sc: Lab) {
-    this.sc = sc; this.P = new Panel(sc, '周三实验课 · 平衡小车', 'J / 空格 开始 · 按住 ← → 推小车 · E 离开'); const P = this.P;
-    this.title = P.text(200, 186, '', 28, '#ffe7b0');
-    this.ask = P.text(1180, 186, '', 22, '#dfe8ff', { lineSpacing: 8, wordWrap: { width: 550 } });
-    for (let i = 0; i < 4; i++) this.read.push(P.text(1180, 440 + i * 44, '', 24, '#dfe8ff'));
-    this.info = P.text(1180, 640, '', 22, '#ffe7b0'); this.tip = P.text(200, 886, '', 22, '#ffd0b0', { wordWrap: { width: 920 } });
-    P.text(1180, 700, '诀窍：树往哪边歪，就把小车往哪边推；\n快扶正时提前松手，别推过头。', 20, '#9fb0d8', { lineSpacing: 6 });
-    for (let i = 0; i < 3; i++) this.ann.push(P.text(0, 0, '', 22, '#ffffff').setOrigin(.5).setVisible(false));
-    { const c0 = Math.min(2, (BT().sub && BT().sub.get('balStep')) | 0); this.setStep(c0); if (c0 > 0) { this.won = [0, 1].slice(0, c0); BT().bark('接着上次的进度：从第 ' + (c0 + 1) + ' 关开始。'); } }
+    this.sc = sc; this.P = new Panel(sc, '周三实验课 · 修电路板', '方向键移动 · J / 空格 / 点击 顺时针转 · K 逆时针转 · R 重置这块 · E 离开'); const P = this.P;
+    this.title = P.text(1290, 230, '', 34, '#ffe7b0'); this.ask = P.text(1290, 285, '', 25, '#eef3ff', { wordWrap: { width: 430, useAdvancedWrap: true }, lineSpacing: 8 });
+    this.info = P.text(1290, 560, '', 26, '#bfe8ff', { lineSpacing: 10 }); this.tip = P.text(1290, 720, '', 26, '#9affb0', { wordWrap: { width: 430, useAdvancedWrap: true }, lineSpacing: 8 });
+    this.pd = (p: any) => this.click(p); sc.input.on('pointerdown', this.pd);
+    const c0 = Math.min(2, (BT().sub && BT().sub.get('circStep')) | 0); this.setStep(c0); if (c0 > 0) BT().bark('接着上次的进度：从第 ' + (c0 + 1) + ' 块电路板开始。');
   }
-  get R() { return BAL_R[this.step]; }
-  setStep(s: number) { this.step = s; const bt = BT(); if (bt.sub) bt.sub.set('balStep', s); this.phase = 'idle'; this.lock = false; this.reset(); this.tip.setText(''); this.title.setText(this.R.t); this.ask.setText(this.R.ask); }
-  reset() { this.x = this.R.start; this.v = 0; this.th = (Math.random() < .5 ? -1 : 1) * .05; this.om = 0; this.a = 0; this.tt = 0; this.zoneT = 0; this.got = 0; this.trail = []; this.gust = { next: 2.5, warn: 0, on: 0, dir: 1 }; this.newFlake(); }
-  newFlake() { let f = 0; for (let i = 0; i < 20; i++) { f = (Math.random() * 2 - 1) * 3.4; if (Math.abs(f - this.x) > 1.6) break; } this.fx = f; }
-  hint() { return ['按 J 开始。别一直按住：树往右歪就短按 →，往左歪就短按 ←，让它在中间小幅晃。', '先轻点 → 让树往右歪一点，再按住 → 跟上去；快到绿区时按一下 ← 让树回正，车就停住了。', '看到上方「风 →」的箭头，就提前往风吹去的那一边推一点；雪花在哪边，就让树先往那边歪再开过去。'][this.step]; }
-  go() { if (this.phase !== 'idle' || this.lock) return; this.total++; this.reset(); this.phase = 'play'; this.tip.setText(''); BT().AU.sfx('uiSelect'); }
-  fall() { const bt = BT(); this.phase = 'fall'; this.pt = 0; this.miss++; bt.AU.sfx('thud', .8); bt.AU.sfx('lose', .5); this.sc.cameras.main.shake(160, .006);
-    this.tip.setText('✘ 倒了（往' + (this.th > 0 ? '右' : '左') + '）。' + (this.th > 0 ? '它往右歪的时候，要把车往右推去接住它。' : '它往左歪的时候，要把车往左推去接住它。') + (this.R.wind && this.gust.on > 0 ? '刚才那阵风很大——看到箭头就先往风的方向推。' : '') + '按 J 再来。'); }
-  win() { const bt = BT(); this.phase = 'idle'; this.lock = true; this.won.push(this.step); bt.AU.sfx('win', 1); bt.AU.sfx('sparkle', .8);
-    this.tip.setText('✔ ' + ['立住了！你刚才一直在做的，就是控制器的活：看倾角、往倒的方向推。', '送到了！先让它歪、再去追——这就是「欠驱动」机器人走路的办法。', '风也顶住了！比例、提前刹车、一直顶着风——P、D、I 你全用上了。'][this.step]);
-    this.sc.time.delayedCall(2600, () => { if (this.step < 2) this.setStep(this.step + 1); else this.finish(); }); }
-  async finish() { const bt = BT(), sc = this.sc; sc.done.pid = true; sc.advance(14); bt.addAch('pid'); const stars = this.miss <= 2 ? 3 : this.miss <= 6 ? 2 : 1; bt.coins(5 + stars * 5);
-    bt.UI.toast('平衡小车通关', '★'.repeat(stars) + '☆'.repeat(3 - stars) + ' · 倒了 ' + this.miss + ' 次');
+  setStep(s: number) { this.step = s; const bt = BT(); if (bt.sub) bt.sub.set('circStep', s); const R = CIRC_R[s]; this.n = R.n; this.cell = Math.floor(640 / R.n); this.ox = 720 - this.cell * R.n / 2; this.oy = 570 - this.cell * R.n / 2;
+    this.gen(); this.moves = 0; this.won = false; this.cx = this.src[0]; this.cy = this.src[1]; this.title.setText(R.t); this.ask.setText(R.ask); this.tip.setText(''); this.power(); }
+  gen() { const n = this.n; const m: number[][] = Array.from({ length: n }, () => Array(n).fill(0)); this.src = [0, Math.floor(n / 2)];
+    // random spanning tree (randomised depth-first search), biased away from long straight runs
+    const seen = Array.from({ length: n }, () => Array(n).fill(false)); const st: number[][] = [this.src]; seen[this.src[1]][this.src[0]] = true;
+    while (st.length) { const [x, y] = st[st.length - 1]; const opts = [0, 1, 2, 3].filter(d => { const nx = x + CD[d][0], ny = y + CD[d][1]; return nx >= 0 && ny >= 0 && nx < n && ny < n && !seen[ny][nx]; });
+      if (!opts.length) { st.pop(); continue; } const d = opts[Math.floor(Math.random() * opts.length)], nx = x + CD[d][0], ny = y + CD[d][1]; m[y][x] |= 1 << d; m[ny][nx] |= 1 << ((d + 2) % 4); seen[ny][nx] = true; if (Math.random() < .35) st.push([nx, ny]); else st.push([nx, ny]); }
+    this.sol = m.map(r => r.slice()); this.par = 0;
+    this.cur = m.map(r => r.map(v => { const k = Math.floor(Math.random() * 4); return rot(v, k); }));
+    // fewest clicks needed (symmetric tiles may need fewer turns than they were given)
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let k = 0; while (rot(this.cur[y][x], k) !== this.sol[y][x] && k < 4) k++; this.par += Math.min(k, 4 - k); }
+    if (this.par < n) this.gen(); }
+  power() { const n = this.n, L = Array.from({ length: n }, () => Array(n).fill(false)); const q = [this.src]; L[this.src[1]][this.src[0]] = true; let c = 1;
+    while (q.length) { const [x, y] = q.shift()!; for (let d = 0; d < 4; d++) { if (!(this.cur[y][x] & (1 << d))) continue; const nx = x + CD[d][0], ny = y + CD[d][1]; if (nx < 0 || ny < 0 || nx >= n || ny >= n || L[ny][nx]) continue; if (!(this.cur[ny][nx] & (1 << ((d + 2) % 4)))) continue; L[ny][nx] = true; c++; q.push([nx, ny]); } }
+    this.lit = L; return c === n * n; }
+  turn(x: number, y: number, k: number) { if (this.won) return; this.cur[y][x] = rot(this.cur[y][x], k); this.moves++; this.movesAll++; BT().AU.sfx('blip', 900 + (this.moves % 4) * 120); if (this.power()) this.win(); }
+  click(p: any) { if (this.won) return; const x = Math.floor((p.x - this.ox) / this.cell), y = Math.floor((p.y - this.oy) / this.cell); if (x < 0 || y < 0 || x >= this.n || y >= this.n) return; this.cx = x; this.cy = y; this.turn(x, y, 1); }
+  hint() { if (this.won) return '这一块已经修好了，按 J 去下一块。'; for (let y = 0; y < this.n; y++) for (let x = 0; x < this.n; x++) { if (this.cur[y][x] === this.sol[y][x]) continue; let k = 0; while (rot(this.cur[y][x], k) !== this.sol[y][x] && k < 4) k++; return `第 ${y + 1} 行第 ${x + 1} 列那块，` + (k === 3 ? '逆时针转 1 下' : '顺时针转 ' + k + ' 下') + '。（' + (this.lit[y][x] ? '它现在亮着，但方向还不对' : '它现在没通电') + '）'; } return '每一块都转对了，看看还有没有没亮的灯泡。'; }
+  win() { const bt = BT(); this.won = true; this.flash = 1; const st = this.moves <= this.par + 2 ? 3 : this.moves <= this.par * 1.6 + 2 ? 2 : 1; this.stars[this.step] = st; bt.AU.sfx('win', 1); bt.AU.sfx('sparkle', .8);
+    this.tip.setText('✔ 通电了！' + '★'.repeat(st) + '☆'.repeat(3 - st) + '\n用了 ' + this.moves + ' 下（最少 ' + this.par + ' 下）\n\n' + (this.step < CIRC_R.length - 1 ? '按 J 去下一块' : '按 J 完成'));
+    if (this.step >= CIRC_R.length - 1) { const bt2 = BT(); if (bt2.sub) bt2.sub.set('circStep', 0); } }
+  async finish() { const bt = BT(), sc = this.sc; sc.done.pid = true; sc.advance(14); bt.addAch('pid'); const tot = this.stars.reduce((a, b) => a + (b || 0), 0); bt.coins(5 + tot * 2);
+    bt.UI.toast('电路板修好了', '★ ' + tot + ' / 9 · 一共转了 ' + this.movesAll + ' 下');
     await new Promise(res => sc.time.delayedCall(800, res)); this.onDone?.();
-    await bt.say(['|三关都过了。屏幕上跳出一行字：「自动平衡已修复」。小车上的圣诞树自己稳稳立着，连晃都不晃。', '|它往哪边倒就往哪边推，快回正就提前收手，有风就一直顶着——你刚才用手做的，就是 PID 每秒做几百次的事。', 'yao|你把一棵圣诞树扶了三分钟……我们能把它带走吗？', 'me|……放回去。走了。']);
-    if (!bt.alive(sc.tok)) return; sc.setObj('23:48 的末班车！去门口（还有时间的话，可以再逛逛）'); }
-  update(dt: number) {
-    const sc = this.sc, I = inp(sc), bt = BT(), k = sc.keys, held = bt.held, R = this.R;
-    const L = k.LEFT.isDown || k.A.isDown || !!held('left'), Rt = k.RIGHT.isDown || k.D.isDown || !!held('right');
-    if (this.phase === 'idle') { if (I.run) this.go(); if (I.exit) { this.onDone?.(); return; } }
-    else if (this.phase === 'play') { const u = (Rt ? 1 : 0) - (L ? 1 : 0);
-      if (R.wind) { const gs = this.gust; if (gs.on > 0) gs.on -= dt; else if (gs.warn > 0) { gs.warn -= dt; if (gs.warn <= 0) { gs.on = .7; bt.AU.sfx('whoosh', .9); } } else { gs.next -= dt; if (gs.next <= 0) { gs.next = 2.2 + Math.random() * 1.6; gs.warn = .8; gs.dir = Math.random() < .5 ? -1 : 1; } } }
-      const gF = R.wind && this.gust.on > 0 ? this.gust.dir * 1.1 : 0;
-      for (let i = 0; i < 4; i++) { const h = dt / 4; let a = u * 7 - this.v * 1.2; if (Math.abs(this.x) > 3.7) a -= Math.sign(this.x) * (Math.abs(this.x) - 3.7) * 30 + (Math.sign(this.v) === Math.sign(this.x) ? this.v * 4 : 0); // soft rubber bumpers at the ends
-        this.v += a * h; this.x += this.v * h; this.x = Phaser.Math.Clamp(this.x, -4.3, 4.3);
-        this.a = a; this.om += (R.k * Math.sin(this.th) - a * Math.cos(this.th) * .9 + gF - .5 * this.om) * h; this.th += this.om * h; }
-      this.tt += dt; if (this.trail.length < 600 && Math.floor(this.tt * 20) > this.trail.length) this.trail.push(this.th);
-      if (Math.abs(this.th) > .8) this.fall();
-      else if (R.goal === 'hold' && this.tt >= R.T) this.win();
-      else if (R.goal === 'zone') { if (this.x > 1.8 && this.x < 3.2 && Math.abs(this.th) < .25) this.zoneT += dt; else this.zoneT = 0; if (this.zoneT >= 1.5) this.win(); }
-      else if (R.goal === 'flakes' && Math.abs(this.x - this.fx) < .35) { this.got++; bt.AU.sfx('bubble', this.got * 3); bt.AU.sfx('sparkle', .6); if (this.got >= 3) this.win(); else this.newFlake(); } }
-    else if (this.phase === 'fall') { this.pt += dt; this.th += Math.sign(this.th) * dt * 3; if (Math.abs(this.th) > 1.5) this.th = Math.sign(this.th) * 1.5; if (this.pt > 1) this.phase = 'idle'; }
-    this.draw();
-  }
-  draw() { const g = this.P.g; g.clear(); this.ann.forEach(a => a.setVisible(false)); const t = this.sc.time.now / 1000, R = this.R;
-    const L = 220, Rr = 1120, top = 240, bot = 840, cx0 = 670, S = 100, X = (x: number) => cx0 + x * S, gy = 760;
-    g.fillStyle(0x16224a, 1).fillRoundedRect(L, top, Rr - L, bot - top, 18); for (let i = 0; i < 9; i++) g.fillStyle(0x1c2a58, 1).fillRect(L + 20 + i * 100, top + 30, 60, 120);
-    g.fillStyle(0x8a6a4a, 1).fillRect(L + 10, gy + 34, Rr - L - 20, 16); g.fillStyle(0x6a4a30, 1).fillRect(L + 10, gy + 50, Rr - L - 20, 40);
-    g.fillStyle(0x3a2a20, 1).fillRect(X(-4.2) - 46, gy - 40, 10, 74).fillRect(X(4.2) + 36, gy - 40, 10, 74);
-    if (R.goal === 'zone') { g.fillStyle(0x6aff9a, .22 + .08 * Math.sin(t * 5)).fillRect(X(1.8), top + 40, X(3.2) - X(1.8), gy + 34 - top - 40); g.lineStyle(3, 0x6aff9a, .8).strokeRect(X(1.8), top + 40, X(3.2) - X(1.8), gy + 34 - top - 40); this.ann[0].setPosition(X(2.5), top + 70).setText('终点区').setColor('#9affb0').setVisible(true); }
-    if (R.goal === 'flakes' && this.phase !== 'fall') { const fy = gy - 120 + Math.sin(t * 3) * 8, fxp = X(this.fx); g.lineStyle(4, 0xbfe8ff, 1); for (let i = 0; i < 3; i++) { const an = i * Math.PI / 3 + t; g.lineBetween(fxp - Math.cos(an) * 22, fy - Math.sin(an) * 22, fxp + Math.cos(an) * 22, fy + Math.sin(an) * 22); } g.fillStyle(0xffffff, .25).fillCircle(fxp, fy, 30); }
-    if (R.wind) { const gs = this.gust; if (gs.warn > 0 || gs.on > 0) { const on = gs.on > 0; this.ann[1].setPosition(cx0, top + 70).setText(gs.dir > 0 ? (on ? '💨 风 → → →' : '小心！风要从左边吹来 →') : (on ? '← ← ← 风 💨' : '← 小心！风要从右边吹来')).setColor(on ? '#bfe8ff' : '#ffd47a').setFontSize(on ? 30 : 26).setVisible(true);
-        if (on) for (let i = 0; i < 7; i++) { const y = top + 130 + i * 70, x = gs.dir > 0 ? L + ((t * 900 + i * 170) % (Rr - L)) : Rr - ((t * 900 + i * 170) % (Rr - L)); g.lineStyle(3, 0xbfe8ff, .55).lineBetween(x, y, x - gs.dir * 80, y); } } }
-    // the cart (a little robot base) and the tree standing on it
-    const cx = X(this.x); g.fillStyle(0x000000, .3).fillEllipse(cx, gy + 36, 150, 16);
-    g.fillStyle(0x2a3a6a, 1).fillRoundedRect(cx - 70, gy - 30, 140, 50, 14); g.fillStyle(0x4a7ad8, 1).fillRoundedRect(cx - 62, gy - 26, 124, 20, 8); g.fillStyle(0x9affb0, .9).fillCircle(cx + 48, gy - 2, 5);
-    for (const wx of [-44, 44]) { g.fillStyle(0x1a1a2a, 1).fillCircle(cx + wx, gy + 22, 16); g.fillStyle(0x8a9ab8, 1).fillCircle(cx + wx, gy + 22, 6); const sp = this.x * 3; g.lineStyle(3, 0x8a9ab8, 1).lineBetween(cx + wx, gy + 22, cx + wx + Math.cos(sp) * 13, gy + 22 + Math.sin(sp) * 13); }
-    const px = cx, py = gy - 32, Lp = 300, sx = Math.sin(this.th), cy = Math.cos(this.th), tip = { x: px + sx * Lp, y: py - cy * Lp };
-    g.lineStyle(10, 0x7a4a2a, 1).lineBetween(px, py, tip.x, tip.y); g.fillStyle(0x3a3a4a, 1).fillCircle(px, py, 10);
-    for (let i = 0; i < 4; i++) { const f = .35 + i * .17, w = 70 - i * 14, mx = px + sx * Lp * f, my = py - cy * Lp * f, nx = cy, ny = sx, up = 48;
-      g.fillStyle([0x2a8a4a, 0x34a058, 0x3ab862, 0x48c870][i], 1).fillTriangle(mx - nx * w, my - ny * w, mx + nx * w, my + ny * w, mx + sx * up, my - cy * up);
-      g.fillStyle([0xff5a6a, 0xffd23a, 0x6ac8ff, 0xff9ad0][i], 1).fillCircle(mx - nx * w * .5 + sx * 6, my - ny * w * .5 - cy * 6, 5); }
-    { const tw = .7 + .3 * Math.sin(t * 6); g.fillStyle(0xffd23a, tw).fillCircle(tip.x + sx * 10, tip.y - cy * 10, 14); g.fillStyle(0xffffff, .5 * tw).fillCircle(tip.x + sx * 10, tip.y - cy * 10, 24); }
-    // how far it leans: an arc meter at the pivot
-    { const lim = .8, a0 = -Math.PI / 2; g.lineStyle(6, 0x2a3a5a, 1).beginPath(); g.arc(px, py, 70, a0 - lim, a0 + lim); g.strokePath(); const c = Math.abs(this.th) < .25 ? 0x9affb0 : Math.abs(this.th) < .5 ? 0xffd47a : 0xff6a6a; g.lineStyle(6, c, 1).beginPath(); g.arc(px, py, 70, Math.min(a0, a0 + this.th), Math.max(a0, a0 + this.th)); g.strokePath(); }
-    if (this.phase === 'idle' && !this.lock) this.ann[2].setPosition(cx0, top + 120).setText('按 J 开始').setColor('#ffe7b0').setFontSize(30).setVisible(true);
-    const deg = Math.round(this.th * 180 / Math.PI), ad = Math.abs(deg);
-    this.read[0].setText('倾角 θ = ' + ad + '°' + (ad < 3 ? '  直直的 ✓' : deg > 0 ? '  往右歪 → 往右推' : '  往左歪 → 往左推')).setColor(ad < 15 ? '#9affb0' : ad < 30 ? '#ffd47a' : '#ff8a7a');
-    this.read[1].setText(R.goal === 'hold' ? '坚持 ' + Math.min(R.T, this.tt).toFixed(1) + ' / ' + R.T + ' 秒' : R.goal === 'zone' ? '在终点区停稳 ' + this.zoneT.toFixed(1) + ' / 1.5 秒' : '雪花 ' + this.got + ' / 3').setColor('#ffe7b0');
-    this.read[2].setText('小车速度 ' + (Math.abs(this.v) < .15 ? '停着' : (this.v > 0 ? '→ ' : '← ') + Math.abs(this.v).toFixed(1))).setColor('#bfd0f0');
-    this.read[3].setText(Math.abs(this.th) > .5 && this.phase === 'play' ? '快倒了！' : '').setColor('#ff8a7a');
-    this.info.setText('已过 ' + this.won.length + ' / 3 关    倒了 ' + this.miss + ' 次');
-  }
-  destroy() { this.P.destroy(); }
+    await bt.say(['|最后一块电路板接通的那一刻，实验室天花板上那串坏了好几天的圣诞灯，一盏接一盏地亮了起来。', '|红的、绿的、金的，一路亮到门口。', 'me|……好了。这下真的可以走了。']); }
+  update(dt: number) { const I = inp(this.sc), sc = this.sc; this.flash = Math.max(0, this.flash - dt);
+    if (I.exit) { this.onDone?.(); return; }
+    if (this.won) { if (I.run) { if (this.step < CIRC_R.length - 1) this.setStep(this.step + 1); else this.finish(); } this.draw(); return; }
+    if (I.left) this.cx = (this.cx + this.n - 1) % this.n; if (I.right) this.cx = (this.cx + 1) % this.n; if (I.up) this.cy = (this.cy + this.n - 1) % this.n; if (I.down) this.cy = (this.cy + 1) % this.n;
+    if (I.run) this.turn(this.cx, this.cy, 1); if (sc.jd('K')) this.turn(this.cx, this.cy, -1); if (sc.jd('R')) { const s = this.step; this.setStep(s); }
+    this.draw(); }
+  draw() { const g = this.P.g, n = this.n, c = this.cell, t = this.sc.time.now / 1000; g.clear();
+    g.fillStyle(0x0f3a2a, 1).fillRoundedRect(this.ox - 24, this.oy - 24, c * n + 48, c * n + 48, 18); g.lineStyle(3, 0x2a6a4a, 1).strokeRoundedRect(this.ox - 24, this.oy - 24, c * n + 48, c * n + 48, 18);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const X = this.ox + x * c, Y = this.oy + y * c, m = this.cur[y][x], on = this.lit[y][x], mx = X + c / 2, my = Y + c / 2;
+      g.fillStyle(0x14503a, 1).fillRoundedRect(X + 3, Y + 3, c - 6, c - 6, 10);
+      const col = on ? (this.won ? [0xffd47a, 0xff7a8a, 0x9affb0, 0x8ad8ff][(x + y + Math.floor(t * 4)) % 4] : 0xffd47a) : 0x6a8a7a, w = Math.max(6, c * .14);
+      if (on) { g.lineStyle(w + 8, col, .18); for (let d = 0; d < 4; d++) if (m & (1 << d)) g.lineBetween(mx, my, mx + CD[d][0] * c / 2, my + CD[d][1] * c / 2); }
+      g.lineStyle(w, col, 1); for (let d = 0; d < 4; d++) if (m & (1 << d)) g.lineBetween(mx, my, mx + CD[d][0] * c / 2, my + CD[d][1] * c / 2);
+      g.fillStyle(col, 1).fillCircle(mx, my, w * .7);
+      const deg = [1, 2, 4, 8].filter(b => m & b).length;
+      if (x === this.src[0] && y === this.src[1]) { g.fillStyle(0xffc83a, 1).fillRoundedRect(mx - c * .28, my - c * .18, c * .56, c * .36, 6); g.fillStyle(0x2a1a0a, 1).fillRect(mx + c * .28, my - c * .07, c * .06, c * .14); g.fillStyle(0x2a1a0a, 1).fillRect(mx - c * .12, my - c * .03, c * .1, c * .06); }
+      else if (deg === 1) { const r = c * .2; g.fillStyle(on ? 0xfff3b0 : 0x3a4a44, 1).fillCircle(mx, my, r); if (on) { g.fillStyle(0xffe27a, .25 + .15 * Math.sin(t * 6 + x)).fillCircle(mx, my, r * 1.9); } g.lineStyle(3, 0x2a3a34, 1).strokeCircle(mx, my, r); } }
+    if (!this.won) { const X = this.ox + this.cx * c, Y = this.oy + this.cy * c; g.lineStyle(5, 0xffffff, .5 + .4 * Math.sin(t * 6)).strokeRoundedRect(X + 2, Y + 2, c - 4, c - 4, 12); }
+    if (this.flash > 0) { g.fillStyle(0xffe7b0, this.flash * .25).fillRoundedRect(this.ox - 24, this.oy - 24, c * n + 48, c * n + 48, 18); }
+    const lit = this.lit.flat().filter(Boolean).length, bulbs = this.cur.flat().filter((m, i) => [1, 2, 4, 8].filter(b => m & b).length === 1 && !(i % n === this.src[0] && Math.floor(i / n) === this.src[1])).length;
+    const litB = this.cur.flat().filter((m, i) => [1, 2, 4, 8].filter(b => m & b).length === 1 && this.lit[Math.floor(i / n)][i % n] && !(i % n === this.src[0] && Math.floor(i / n) === this.src[1])).length;
+    this.info.setText('第 ' + (this.step + 1) + ' / ' + CIRC_R.length + ' 块\n通电 ' + lit + ' / ' + n * n + ' 格\n灯泡亮了 ' + litB + ' / ' + bulbs + '\n转了 ' + this.moves + ' 下（最少 ' + this.par + ' 下）'); }
+  destroy() { this.sc.input.off('pointerdown', this.pd); this.P.destroy(); }
 }
 
 // ---------- TurtleBot · Christmas delivery: a little programming puzzle (Lightbot style) ----------

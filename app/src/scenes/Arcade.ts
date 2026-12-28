@@ -38,7 +38,7 @@ const GAMES = [
   { k: 'match', n: '消消乐', d: '八关，每关有目标：分数、收集、打碎冰块。四连出条纹、L/T 出炸弹、五连出彩虹。', col: 0xff8ad8 },
   { k: 'snake', n: '贪吃蛇', d: '吃热可可变长，捡道具，躲雪人。六关，每关更快、雪人更多。', col: 0x8affb0 },
   { k: 'hop', n: '跳一跳', d: '按住 J 蓄力，松开起跳，落在下一个礼物盒上。六关，盒子越来越小、越来越远，后面还会移动。', col: 0xffd23a },
-  { k: 'bump', n: '碰碰车', d: 'Dream 和你一队，三轮各 40 秒，去撞对面两辆车；对面一轮比一轮快。', col: 0xff9a5a },
+  { k: 'bump', n: '碰碰车', d: 'Dream 和你一队，一轮 60 秒，去撞对面两辆车。', col: 0xff9a5a },
   { k: 'cards', n: '对家打牌', d: '你和 Dream 是对家一队，三局两胜；每局 13 墩里拿下 7 墩就赢这一局。', col: 0xc8a0ff },
   { k: 'memory', n: '翻牌记忆', d: '翻开两张一样的图案就消掉。五关，牌越来越多、偷看时间越来越短，后两关翻错还会换牌。', col: 0x8ad8ff },
   { k: 'math', n: '圣诞奥数', d: '奥数难题：鸡兔同笼、周期、同余、抽屉原理、裂项……两轮八题，答得越快分越高。', col: 0xffb070 },
@@ -459,7 +459,7 @@ class Hop implements Mini {
 // car physics: speed along the nose (↑ throttle, ↓ brake then reverse, coast to a stop), steering scaled by speed, knock-back on hits
 type Car = { x: number; y: number; a: number; v: number; kx: number; ky: number; team: number; col: number; name: string; cd: number; hair: number; flash: number };
 class Bumper implements Mini {
-  s: Arcade; done: any; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; tags: Phaser.GameObjects.Text[] = []; cars: Car[] = []; time = 40; score = 0; them = 0; over = false; round = 1; sparks: { x: number; y: number; t: number }[] = [];
+  s: Arcade; done: any; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; tags: Phaser.GameObjects.Text[] = []; cars: Car[] = []; time = 60; score = 0; them = 0; over = false; round = 1; sparks: { x: number; y: number; t: number }[] = [];
   parts: { x: number; y: number; vx: number; vy: number; t: number; c: number; r: number; g?: number }[] = []; skids: { x: number; y: number; t: number }[] = []; rings: { x: number; y: number; t: number; c: number }[] = []; pops: Phaser.GameObjects.Text[] = []; popI = 0; warned = false; hud = 0;
   constructor(s: Arcade, done: any) { this.s = s; this.done = done; this.g = s.add.graphics(); this.t = s.add.text(40, 30, '', F(28));
     const C = (x: number, y: number, team: number, col: number, name: string, hair: number) => { this.cars.push({ x, y, a: team ? Math.PI : 0, v: 0, kx: 0, ky: 0, team, col, name, cd: 0, hair, flash: 0 }); this.tags.push(s.add.text(0, 0, name, F(22, team ? '#ffb0b0' : '#bfe0ff')).setOrigin(.5)); };
@@ -472,12 +472,12 @@ class Bumper implements Mini {
   drive(c: Car, th: number, steer: number, dt: number) { const MAXF = 560, MAXR = -260;
     if (th > 0) c.v = Math.min(MAXF, c.v + 620 * th * dt); else if (th < 0) c.v = c.v > 0 ? Math.max(0, c.v - 1300 * dt) : Math.max(MAXR, c.v - 420 * dt); else c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), 380 * dt);
     const grip = Math.min(1, Math.abs(c.v) / 140); c.a += steer * 2.8 * grip * Math.sign(c.v || 1) * dt; }
-  update(dt: number) { const k = this.s.keys, bt = BT(); if (!this.over) { this.time -= dt; if (this.time <= 0) { if (this.round < 3) { this.round++; this.time = 40; this.warned = false; const P0 = [[560, 440, 0], [560, 740, 0], [1360, 440, Math.PI], [1360, 740, Math.PI]]; this.cars.forEach((c, i) => Object.assign(c, { x: P0[i][0], y: P0[i][1], a: P0[i][2], v: 0, kx: 0, ky: 0 })); bt.AU.sfx('gate', .6); this.pop(W / 2, H / 2 - 100, '第 ' + this.round + ' / 3 轮 · ' + (this.round === 2 ? '对面开得更快了' : '最后一轮：对面全力追你'), '#ffd23a', 56); }
-      else { this.over = true; this.done(Math.max(0, this.score * 100 - this.them * 40), (this.score > this.them ? '三轮下来你们队赢了！' : this.score === this.them ? '平手！' : '对面撞得更多……') + ' ' + this.score + ' : ' + this.them); } } }
+  update(dt: number) { const k = this.s.keys, bt = BT(); if (!this.over) { this.time -= dt; if (this.time <= 0) { if (this.round < 1) { this.round++; this.time = 40; this.warned = false; const P0 = [[560, 440, 0], [560, 740, 0], [1360, 440, Math.PI], [1360, 740, Math.PI]]; this.cars.forEach((c, i) => Object.assign(c, { x: P0[i][0], y: P0[i][1], a: P0[i][2], v: 0, kx: 0, ky: 0 })); bt.AU.sfx('gate', .6); this.pop(W / 2, H / 2 - 100, '第 ' + this.round + ' / 3 轮 · ' + (this.round === 2 ? '对面开得更快了' : '最后一轮：对面全力追你'), '#ffd23a', 56); }
+      else { this.over = true; this.done(Math.max(0, this.score * 100 - this.them * 40), (this.score > this.them ? '你们队赢了！' : this.score === this.them ? '平手！' : '对面撞得更多……') + ' ' + this.score + ' : ' + this.them); } } }
     const L = 240, R = 1680, T = 190, B = 970; if (!this.warned && this.time < 10 && !this.over) { this.warned = true; this.pop(W / 2, H / 2 - 120, '最后 10 秒！', '#ffd23a', 64); bt.AU.sfx('gate', .5); } this.hud -= dt;
     for (const c of this.cars) { c.cd -= dt; c.flash -= dt;
       if (c.name === '你') this.drive(c, (k.UP.isDown || k.W.isDown ? 1 : 0) - (k.DOWN.isDown || k.S.isDown ? 1 : 0), (k.RIGHT.isDown || k.D.isDown ? 1 : 0) - (k.LEFT.isDown || k.A.isDown ? 1 : 0), dt);
-      else { const foes = this.cars.filter(o => o.team !== c.team); const tg = foes.sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]; const want = Math.atan2(tg.y - c.y, tg.x - c.x); const d = Math.atan2(Math.sin(want - c.a), Math.cos(want - c.a)); this.drive(c, Math.abs(d) > 2.2 ? -0.6 : c.team ? [0, .66, .78, .9][this.round] : .85, Phaser.Math.Clamp(d * 2, -1, 1), dt); }
+      else { const foes = this.cars.filter(o => o.team !== c.team); const tg = foes.sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]; const want = Math.atan2(tg.y - c.y, tg.x - c.x); const d = Math.atan2(Math.sin(want - c.a), Math.cos(want - c.a)); this.drive(c, Math.abs(d) > 2.2 ? -0.6 : c.team ? [0, .72, .78, .9][this.round] : .85, Phaser.Math.Clamp(d * 2, -1, 1), dt); }
       if ((c as any).spin) { c.a += (c as any).spin * dt; (c as any).spin *= Math.pow(.03, dt); if (Math.abs((c as any).spin) < .2) (c as any).spin = 0; }
       c.x += (Math.cos(c.a) * c.v + c.kx) * dt; c.y += (Math.sin(c.a) * c.v + c.ky) * dt; c.kx *= Math.pow(.02, dt); c.ky *= Math.pow(.02, dt);
       const sp0 = Math.abs(c.v); let wall = false;
@@ -504,7 +504,7 @@ class Bumper implements Mini {
     this.parts = this.parts.filter(p => (p.t -= dt) > 0); for (const p of this.parts) { p.vx *= Math.pow(.2, dt); p.vy *= Math.pow(.2, dt); p.vy += (p.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt; g.fillStyle(p.c, Math.min(1, p.t * 2.2)).fillCircle(p.x, p.y, p.r); }
     this.rings = this.rings.filter(r => (r.t -= dt) > 0); for (const r of this.rings) { const u = 1 - r.t / .6; g.lineStyle(10 * (1 - u) + 2, r.c, 1 - u).strokeCircle(r.x, r.y, 40 + u * 160); }
     this.sparks = this.sparks.filter(s => (s.t -= dt) > 0); for (const s of this.sparks) for (let q = 0; q < 8; q++) { const an = q * Math.PI / 4, r = (1 - s.t / .35) * 50; g.fillStyle(0xfff2a0, s.t * 3).fillCircle(s.x + Math.cos(an) * r, s.y + Math.sin(an) * r, 5); }
-    this.t.setScale(this.hud > 0 ? 1 + this.hud * .3 : 1).setColor(this.time < 10 && (tt * 2) % 1 < .5 ? '#ffd23a' : '#ffffff'); this.t.setText(`碰碰车 · 第 ${this.round} / 3 轮    你们队撞中 ${this.score} 次 · 对面 ${this.them} 次    剩 ${Math.max(0, Math.ceil(this.time))} 秒    车速 ${Math.round(Math.abs(this.cars[0].v) / 5.6)}%${this.cars[0].v < -5 ? '（倒车）' : ''}`); }
+    this.t.setScale(this.hud > 0 ? 1 + this.hud * .3 : 1).setColor(this.time < 10 && (tt * 2) % 1 < .5 ? '#ffd23a' : '#ffffff'); this.t.setText(`碰碰车    你们队撞中 ${this.score} 次 · 对面 ${this.them} 次    剩 ${Math.max(0, Math.ceil(this.time))} 秒    车速 ${Math.round(Math.abs(this.cars[0].v) / 5.6)}%${this.cars[0].v < -5 ? '（倒车）' : ''}`); }
   car(g: Phaser.GameObjects.Graphics, c: Car, tt: number) { // top-down bumper car drawn in the car's own frame
     const ca = Math.cos(c.a), sa = Math.sin(c.a), P = (fx: number, fy: number) => ({ x: c.x + fx * ca - fy * sa, y: c.y + fx * sa + fy * ca });
     const poly = (pts: number[][], col: number, al = 1) => g.fillStyle(col, al).fillPoints(pts.map(([x, y]) => P(x, y)), true);
