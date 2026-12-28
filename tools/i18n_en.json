@@ -5430,5 +5430,16 @@
 "学校（不填就是曼彻斯特大学）": "University (leave blank for the University of Manchester)",
 "你读什么专业？比如 Robotics、CS、Business": "What do you study? e.g. Robotics, CS, Business",
 "学校（不填 = 曼大）": "University (blank = Manchester)",
-"专业，比如 Robotics、CS": "Major, e.g. Robotics, CS"
+"专业，比如 Robotics、CS": "Major, e.g. Robotics, CS",
+"（麦克风没被允许。点地址栏左边的图标允许麦克风，再按 V；或者直接在下面的框里打字。）": "(The mic isn't allowed. Click the icon left of the address bar to allow it, then press V; or just type in the box below.)",
+"（这个浏览器不让用语音识别。在下面的框里打字也行。）": "(This browser won't allow speech recognition. Typing in the box below works too.)",
+"（没听到声音……离麦克风近一点，再按 V 说一次。）": "(Didn't hear anything... get closer to the mic and press V again.)",
+"（找不到麦克风。在下面的框里打字也行。）": "(No microphone found. Typing in the box below works too.)",
+"（Chrome 的语音识别要联网，现在连不上。在下面的框里打字也行。）": "(Chrome's speech recognition needs the internet and can't connect. Typing in the box below works too.)",
+"也可以在这里打字撒娇，回车发送": "Or type your sweet talk here, Enter to send",
+"在这里打字对奶奶撒娇，回车发送": "Type your sweet talk to Granny here, Enter to send",
+"<b>V</b> 对奶奶说话 · ": "<b>V</b> talk to Granny · ",
+"在框里打字也行 · <b>E</b> 算了": "or type in the box · <b>E</b> never mind",
+"在下面的框里打字，对奶奶撒个娇\\n\\nE 算了": "Type in the box below and sweet-talk Granny\\n\\nE never mind",
+"按 V 说话（或在下面打字）对奶奶撒个娇，求她再让你玩一次": "Press V to talk (or type below) and sweet-talk Granny into one more go"
 }

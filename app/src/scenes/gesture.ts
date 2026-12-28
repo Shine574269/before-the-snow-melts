@@ -119,7 +119,7 @@ export class GestureDance implements Mini {
     // shout the next gesture one beat early, like a dance game caller
     // (no spoken call-outs: the gesture names are on screen)
   }
-  say(text: string) { try { const ss = window.speechSynthesis; if (!ss) return; ss.cancel(); const u = new SpeechSynthesisUtterance(text); const en = !/[\u4e00-\u9fff]/.test(text); u.lang = en ? 'en-GB' : 'zh-CN'; u.rate = 1.5; u.pitch = 1.2; u.volume = .9; ss.speak(u); } catch (e) { } }
+  say(_text: string) { /* no synthesized voice */ }
   phase(t = this.tt) { const b = t / SPB; return b < 72 ? 0 : b < 104 ? 1 : 2; }
   current(): number { // the gesture you are holding right now
     if (this.cam && this.s.time.now / 1000 - this.seenT < .5) { const i = GS.findIndex(x => x.k === this.seen); return i; }
@@ -182,5 +182,5 @@ export class GestureDance implements Mini {
     const pass = bar >= 18 ? 1 : 0, step = pass ? Math.floor((bp - 72) * 2) % J.len2 : Math.floor((bp - 8) * 2) % J.len, line = Math.min(3, Math.floor((step / 8) / 4)), L = [LYR_ZH, LYR_EN][pass], start = L.slice(0, line).reduce((a: number, l: string) => a + syl(l).length, 0), sy = syl(L[line]);
     const cur = (pass ? J.notes2 : J.notes).filter((n: any) => n.s <= step).length - 1; let x = 0; const parts = sy.map((p, i) => { const t = this.lyr[i]; if (!t) return null; t.setText(p.s + p.tail).setColor(start + i <= cur ? '#ffd47a' : '#ffffff').setVisible(true); const w = t.width; const o = { t, x }; x += w - 8; return o; });
     const x0 = W / 2 - x / 2; parts.forEach(o => o && o.t.setPosition(x0 + o.x, 960)); }
-  destroy() { this.lyr.forEach(t => t.destroy()); try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) { } this.dead = true; this.stopCam(); this.g.destroy(); this.t.destroy(); this.big.destroy(); this.pool.forEach(p => p.destroy()); const bt = BT(); if (bt.AU.cur === 'dance') bt.AU.play('fest', 1); }
+  destroy() { this.lyr.forEach(t => t.destroy()); this.dead = true; this.stopCam(); this.g.destroy(); this.t.destroy(); this.big.destroy(); this.pool.forEach(p => p.destroy()); const bt = BT(); if (bt.AU.cur === 'dance') bt.AU.play('fest', 1); }
 }

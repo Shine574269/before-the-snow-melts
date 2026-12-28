@@ -275,30 +275,36 @@ class Match3 implements Mini {
   pleadStart() { const bt = BT(); this.plead = { heard: '', reply: '', n: 0, listening: false }; bt.AU.sfx('miss', 1);
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (SR && !(window as any).claude) { try { const r = new SR(); r.lang = (window as any).__EN ? 'en-GB' : 'zh-CN'; r.interimResults = true; r.continuous = false;
-      r.onresult = (e: any) => { let fin = '', tmp = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) fin += t; else tmp += t; } if (this.plead) { this.plead.heard = fin || tmp; this.pleadDraw(); } if (fin) this.pleadHear(fin); };
-      r.onerror = (e: any) => { if (this.plead) { this.plead.listening = false; if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { this.rec = null; this.plead.reply = '（麦克风没打开，奶奶听不见。允许 Chrome 用麦克风后再按 V。）'; } this.pleadDraw(); } };
+      r.onresult = (e: any) => { let fin = '', tmp = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) fin += t; else tmp += t; } if (!this.plead) return; this.plead.heard = fin || tmp; this.pleadDraw(); clearTimeout(this.pT);
+        if (fin) { if (!this.pDone) this.pleadHear(fin); this.pDone = false; return; } this.pT = setTimeout(() => { if (this.plead && tmp && !this.pDone) { this.pDone = true; try { this.rec && this.rec.stop(); } catch (e2) { } this.pleadHear(tmp); } }, 800); };
+      r.onerror = (e: any) => { if (this.plead) { this.plead.listening = false; const M: any = { 'not-allowed': '（麦克风没被允许。点地址栏左边的图标允许麦克风，再按 V；或者直接在下面的框里打字。）', 'service-not-allowed': '（这个浏览器不让用语音识别。在下面的框里打字也行。）', 'no-speech': '（没听到声音……离麦克风近一点，再按 V 说一次。）', 'audio-capture': '（找不到麦克风。在下面的框里打字也行。）', network: '（Chrome 的语音识别要联网，现在连不上。在下面的框里打字也行。）' }; if (M[e.error]) this.plead.reply = M[e.error]; if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') this.rec = null; this.pleadDraw(); } };
       r.onend = () => { if (this.plead) { this.plead.listening = false; this.pleadDraw(); } }; this.rec = r; } catch (e) { this.rec = null; } }
-    bt.keyLegend && bt.keyLegend(this.rec ? '<b>V</b> 对奶奶说话 · <b>E</b> 算了' : '<b>J</b> / <b>E</b> 结束');
+    { const inp = this.pInp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 40; inp.autocomplete = 'off'; inp.placeholder = this.rec ? '也可以在这里打字撒娇，回车发送' : '在这里打字对奶奶撒娇，回车发送';
+      inp.style.cssText = 'position:fixed;left:50%;top:74%;transform:translate(-50%,-50%);z-index:50;font:600 22px/1.2 "Kuaile","Fredoka",system-ui,sans-serif;padding:12px 16px;width:min(520px,60vw);border-radius:14px;border:3px solid #ffd47a;background:#fffbe8;color:#2a1a10;outline:none';
+      inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !(e as any).isComposing) { e.preventDefault(); const v = inp.value.trim(); if (v && this.plead) { this.plead.heard = v; inp.value = ''; this.pleadHear(v); } } else if (e.key === 'Escape') inp.blur(); }); document.body.appendChild(inp); }
+    bt.keyLegend && bt.keyLegend((this.rec ? '<b>V</b> 对奶奶说话 · ' : '') + '在框里打字也行 · <b>E</b> 算了');
     this.pleadDraw(); }
+  pInp: HTMLInputElement | null = null; pT: any = 0; pDone = false;
+  pleadEnd() { clearTimeout(this.pT); try { this.rec && this.rec.abort(); } catch (e) { } this.rec = null; if (this.pInp) { this.pInp.remove(); this.pInp = null; } }
   pleadDraw() { const P = this.plead; if (!P) return; const head = '步数用完了……停在第 ' + (this.lv + 1) + ' 关\n\n';
-    if (!this.rec) { this.big.setText(head + '奶奶眯着眼睛看着你。\n想再来一次的话，要开语音对她撒个娇\n（用电脑上的 Chrome 打开 GitHub 那个链接才有语音）\n\n按 J 结束'); return; }
-    this.big.setText(head + (P.reply ? '奶奶：' + P.reply + '\n\n' : '奶奶眯着眼睛看着你：「还想玩呀？」\n\n') + (P.listening ? '🎤 在听……' + (P.heard ? '「' + P.heard + '」' : '') : (P.heard ? '你说：「' + P.heard + '」\n' : '') + '按 V 对奶奶撒个娇，求她再让你玩一次') + '\n\nE 算了'); }
-  pleadListen() { const P = this.plead; if (!P || !this.rec || P.listening) return; try { if (!(window as any).__micTold) { (window as any).__micTold = true; BT().bark('第一次会问你能不能用麦克风。说的话由 Chrome 自带的语音识别转成文字（Chrome 会把声音发给 Google 处理），游戏本身不录音、不保存。'); } this.rec.start(); P.listening = true; P.heard = ''; BT().AU.sfx('blip', 1500); } catch (e) { } this.pleadDraw(); }
+    if (!this.rec) { this.big.setText(head + (P.reply ? '奶奶：' + P.reply + '\n\n' : '奶奶眯着眼睛看着你：「还想玩呀？」\n\n') + (P.heard ? '你说：「' + P.heard + '」\n' : '') + '在下面的框里打字，对奶奶撒个娇\n\nE 算了'); return; }
+    this.big.setText(head + (P.reply ? '奶奶：' + P.reply + '\n\n' : '奶奶眯着眼睛看着你：「还想玩呀？」\n\n') + (P.listening ? '🎤 在听……' + (P.heard ? '「' + P.heard + '」' : '') : (P.heard ? '你说：「' + P.heard + '」\n' : '') + '按 V 说话（或在下面打字）对奶奶撒个娇，求她再让你玩一次') + '\n\nE 算了'); }
+  pleadListen() { const P = this.plead; if (!P || !this.rec || P.listening) return; try { if (!(window as any).__micTold) { (window as any).__micTold = true; BT().bark('第一次会问你能不能用麦克风。说的话由 Chrome 自带的语音识别转成文字（Chrome 会把声音发给 Google 处理），游戏本身不录音、不保存。'); } this.pDone = false; this.rec.start(); P.listening = true; P.heard = ''; P.reply = ''; BT().AU.sfx('blip', 1500); } catch (e) { } this.pleadDraw(); }
   pleadHear(text: string) { const P = this.plead, bt = BT(); if (!P) return; const t = text.toLowerCase().replace(/[\s，。！？,.!?~～]+/g, '');
     const ask = /再|一次|一把|一局|让我|求|拜托|好不好|行不行|可不可以|嘛|again|onemore|please|letme|another/.test(t);
-    const sweet = [/奶奶|婆婆|阿婆|姥姥|外婆|granny|grandma|nana/, /嘛|呀|啦|哟|呗|嘞|噢|喔/, /求求|拜托|好不好|好嘛|行嘛|可以嘛|pretty|please/, /最好|最美|最漂亮|最疼|最可爱|最善良|好人|心软|亲爱|宝贝|sweet|kind|best|lovely|dear/, /(.)\1/].filter(r => r.test(t)).length;
+    const sweet = [/奶奶|婆婆|阿婆|姥姥|外婆|granny|grandma|nana/, /嘛|呀|啦|哟|呗|嘞|噢|喔|吧|啊|哦|呢/, /求求|拜托|好不好|好嘛|行嘛|可以嘛|pretty|please/, /最好|最美|最漂亮|最疼|最可爱|最善良|好人|心软|亲爱|宝贝|sweet|kind|best|lovely|dear/, /(.)\1/].filter(r => r.test(t)).length;
     const rude = /快点|凭什么|小气|抠门|赶紧|给我|必须|老太婆|stingy|hurry|now/.test(t) && sweet < 3;
-    const say = (s2: string) => { P.reply = s2; try { const ss = window.speechSynthesis; if (ss) { ss.cancel(); const u = new SpeechSynthesisUtterance(s2); u.lang = (window as any).__EN ? 'en-GB' : 'zh-CN'; u.rate = .95; u.pitch = .8; ss.speak(u); } } catch (e) { } };
+    const say = (s2: string) => { P.reply = s2; }; // Granny answers in text (no synthesized voice anywhere in the game)
     P.n++;
     if (rude) { say(['哟，这么凶，奶奶可不吃这一套。', '好好说话，糖才会甜。'][P.n % 2]); bt.AU.sfx('uiErr'); }
-    else if (ask && sweet >= 2) { say(['哎哟哟，拿你们这些小娃娃没办法——再来一次！', '嘴这么甜，奶奶怎么拒绝呀。去吧，再理一盘！', '好好好，就这一次哦。（她又往盘里倒了一把糖）'][Math.floor(Math.random() * 3)]); bt.AU.sfx('perfect'); bt.bark('……奶奶心软了！快，这次省着点步数。');
-      this.pleadDraw(); this.s.time.delayedCall(1800, () => { if (!this.plead) return; this.plead = null; this.rec = null; bt.keyLegend && bt.keyLegend('拖动 / 点两个相邻的 = 交换 · 方向键 + 按住 <b>J</b> 再按方向 也行 · <b>Esc</b> 退出'); this.start(this.lv); }); return; }
+    else if ((ask && sweet >= 2) || (ask && sweet >= 1 && P.n >= 2) || sweet >= 3) { say(['哎哟哟，拿你们这些小娃娃没办法——再来一次！', '嘴这么甜，奶奶怎么拒绝呀。去吧，再理一盘！', '好好好，就这一次哦。（她又往盘里倒了一把糖）'][Math.floor(Math.random() * 3)]); bt.AU.sfx('perfect'); bt.bark('……奶奶心软了！快，这次省着点步数。');
+      this.pleadDraw(); if (this.pInp) this.pInp.style.display = 'none'; this.s.time.delayedCall(1800, () => { if (!this.plead) return; this.plead = null; this.pleadEnd(); bt.keyLegend && bt.keyLegend('拖动 / 点两个相邻的 = 交换 · 方向键 + 按住 <b>J</b> 再按方向 也行 · <b>Esc</b> 退出'); this.start(this.lv); }); return; }
     else if (ask) { say(['嗯？就这样呀？说得再甜一点嘛。', '光说「再来」可不行，奶奶要听好听的。', '再撒个娇试试？'][P.n % 3]); bt.AU.sfx('blip', 600); }
     else { say(['你说啥？奶奶耳朵不好，听不懂哟。', '想干嘛呀？想再玩就直说嘛。'][P.n % 2]); }
     this.pleadDraw(); }
-  pleadQuit() { const P = this.plead; if (!P) return; this.plead = null; try { this.rec && this.rec.abort(); } catch (e) { } this.rec = null; this.total += this.score; this.big.setText('步数用完了……\n停在第 ' + (this.lv + 1) + ' 关'); this.done(this.total, '停在第 ' + (this.lv + 1) + ' 关'); }
+  pleadQuit() { const P = this.plead; if (!P) return; this.plead = null; this.pleadEnd(); this.total += this.score; this.big.setText('步数用完了……\n停在第 ' + (this.lv + 1) + ' 关'); this.done(this.total, '停在第 ' + (this.lv + 1) + ' 关'); }
   update(dt: number) { const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown; this.busy -= dt; this.idle += dt;
-    if (this.plead) { if (JD(k.V) && this.rec) this.pleadListen(); else if (JD(k.E) || (!this.rec && (JD(k.J) || JD(k.SPACE) || JD(k.ENTER)))) this.pleadQuit(); }
+    if (this.plead) { const typing = document.activeElement === this.pInp; if (!typing && JD(k.V) && this.rec) this.pleadListen(); else if (!typing && JD(k.E)) this.pleadQuit(); }
     else if (this.between) { if (JD(k.J) || JD(k.SPACE) || JD(k.ENTER)) this.next(); }
     else { const hold = k.J.isDown || k.SPACE.isDown; const D: [number, number][] = []; if (JD(k.LEFT) || JD(k.A)) D.push([-1, 0]); if (JD(k.RIGHT) || JD(k.D)) D.push([1, 0]); if (JD(k.UP) || JD(k.W)) D.push([0, -1]); if (JD(k.DOWN) || JD(k.S)) D.push([0, 1]);
       for (const [dx, dy] of D) { const nx = this.cx + dx, ny = this.cy + dy; if (nx < 0 || ny < 0 || nx >= this.N || ny >= this.N) continue; if (hold) this.swap(this.cx, this.cy, nx, ny); this.cx = nx; this.cy = ny; }
@@ -343,7 +349,7 @@ class Match3 implements Mini {
       for (let i = 0; i < 4; i++) { const a = tt * 2 + i * Math.PI / 2; g.fillStyle(0xfff2a0, 1).fillCircle(X + Math.cos(a) * 50 * s, Y + Math.sin(a) * 50 * s, 5 * s); } }
     if (sp === 4) { g.fillStyle(0x2a1a4a, 1).fillCircle(X, Y, 38 * s); for (let i = 0; i < 6; i++) { const a = tt * 2 + i * Math.PI / 3; g.fillStyle([0xff5a6a, 0xffd23a, 0x8affb0, 0x6ac8ff, 0xc8a0ff, 0xff9ad8][i], 1).fillCircle(X + Math.cos(a) * 20 * s, Y + Math.sin(a) * 20 * s, 12 * s); } g.fillStyle(0xffffff, 1).fillCircle(X, Y, 10 * s); }
   }
-  destroy() { try { this.rec && this.rec.abort(); } catch (e) { } this.rec = null; this.plead = null; this.s.input.off('pointerdown', this.pd, this); this.s.input.off('pointerup', this.pu, this); this.g.destroy(); this.t.destroy(); this.big.destroy(); this.pops.forEach(p => p.destroy()); this.leg.destroy(); this.legRows.forEach(t => t.destroy()); this.rul.destroy(); }
+  destroy() { this.pleadEnd(); this.plead = null; this.s.input.off('pointerdown', this.pd, this); this.s.input.off('pointerup', this.pu, this); this.g.destroy(); this.t.destroy(); this.big.destroy(); this.pops.forEach(p => p.destroy()); this.leg.destroy(); this.legRows.forEach(t => t.destroy()); this.rul.destroy(); }
 }
 
 // ---------- 贪吃蛇 ----------
