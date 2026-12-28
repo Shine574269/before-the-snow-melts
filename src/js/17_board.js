@@ -80,4 +80,4 @@ async function runQuiz(forRun){const tok=sceneTok;let ok=0;
  for(const [q,opts,ans] of QUIZ){if(!alive(tok))return;await say(['yao|'+q]);const c=await choose(opts);if(c===ans){ok++;AU.sfx('pickup',.6);bark(pick(['对！','可以啊，记住了。','没错～']),'yao',1.6)}else{AU.sfx('miss');bark('错啦——是「'+opts[ans]+'」。','yao',2)}await wait(.5)}
  if(!alive(tok))return;
  await say([ok===QUIZ.length?'yao|全对？！……你是不是偷偷做过功课。':ok>=4?'yao|'+ok+' 题。还不错嘛，今晚没白走。':ok>=2?'yao|'+ok+' 题……下次一起打瓦的时候，再多了解一点吧。':'yao|'+ok+' 题？！我们刚才一起跑了一整晚诶。']);
- G.quizBest=Math.max(G.quizBest||0,ok);if(forRun&&G.run&&G.run.quiz===undefined)G.run.quiz=ok;save();return ok}
+ G.quizBest=Math.max(G.quizBest||0,ok);if(ok===QUIZ.length)addAch('dreamquiz');if(forRun&&G.run&&G.run.quiz===undefined)G.run.quiz=ok;save();return ok}

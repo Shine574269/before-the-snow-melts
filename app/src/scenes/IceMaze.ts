@@ -100,7 +100,7 @@ export class IceMaze extends Phaser.Scene {
     if (this.n === 1) await bt.say(['yao|……等等，你抬头看。', '|天上有一道淡淡的绿光，在云缝里一闪一闪。', 'yao|极光？曼彻斯特平时根本看不到——要碰上特别大的太阳风暴才行，几年都不一定有一次。', 'yao|……今晚连时间都不对劲，多一道极光好像也不奇怪了。先过湖，等会儿好好看！']); if (!bt.alive(tok)) return;
     if (this.n < LV.length - 1) { this.loadLv(this.n + 1); return; } this.finish(); }
   async finish() {
-    const bt = BT(), tok = this.tok;  if (this.stars.length >= 5 && this.stars.every((x: number) => x >= 3)) bt.addAch('sledice'); bt.addAch('aries'); bt.addMem('photo');
+    const bt = BT(), tok = this.tok;  if (this.stars.length >= 5 && this.stars.every((x: number) => x >= 3)) bt.addAch('sledice'); bt.addMem('photo');
     const total = this.stars.reduce((a, b) => a + b, 0);
     await bt.say(['|雪橇最后一下撞上码头的木桩，稳稳停住了。', 'yao|过来了！五片冰面，一共 ' + total + ' 颗星，礼物捡了 ' + this.giftsGot + ' / ' + this.giftsTotal + '。', 'yao|你看天上——']); if (!bt.alive(tok)) return;
     await bt.cg('aurora', '曼彻斯特很少能看见极光。今晚它在头顶亮了很久——白羊座在里面。'); if (!bt.alive(tok)) return;

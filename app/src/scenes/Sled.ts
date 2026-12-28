@@ -242,12 +242,21 @@ export class Sled extends Phaser.Scene {
   tipsSaid(k: string) { const a = this as any; a._ts = a._ts || {}; if (a._ts[k]) return true; a._ts[k] = 1; return false; }
   tip2(k: string, s: string) { if (!this.tipsSaid(k)) BT().bark(s); }
   melt() { const bt = BT(); if (this.meltG < 1) { bt.bark('等一下，手还没热起来……'); return; } this.meltG = 0; bt.AU.sfx('boom', .4); let any = false; const base = Math.floor((this.pos + PLAYER_Z) / SEG); for (let n = 0; n < 70; n++) { const s = this.segs[(base + n) % this.segs.length]; for (const q of s.spr) if (q.k === 'sIce' && q.hit && !q.done) { q.done = true; q.hit = false; (q as any).melted = 1; any = true; } } this.flash = .3; this.addPop(any ? 'Dream：融掉了！' : 'Dream：……前面没冰啊？', '#ffb060'); }
+  // Dream's constellation: four faint stars in the aurora for a few seconds; only clicking them finds it (no longer free)
+  showAries() {
+    const bt = BT(); if ((bt.G.ach || []).includes('aries')) return; bt.bark('……极光里，有几颗星特别亮。');
+    const P = [[1070, 185], [1140, 160], [1202, 182], [1230, 236]]; const g = this.add.graphics().setScrollFactor(0).setDepth(120);
+    const z = this.add.zone(1150, 198, 280, 150).setScrollFactor(0).setDepth(121).setInteractive({ useHandCursor: true });
+    let t = 0, got = false; const draw = () => { g.clear(); const a = got ? 1 : .4 + .25 * Math.sin(t * 4); g.lineStyle(got ? 4 : 2, 0xcfe6ff, got ? .9 : a * .45); for (let i = 0; i < 3; i++) g.lineBetween(P[i][0], P[i][1], P[i + 1][0], P[i + 1][1]); P.forEach(p => { g.fillStyle(got ? 0xffe7b0 : 0xffffff, Math.min(1, a + .3)).fillCircle(p[0], p[1], got ? 8 : 5); }); };
+    const ev = this.time.addEvent({ delay: 30, loop: true, callback: () => { t += .03; draw(); if (!got && t > 7) { ev.remove(); g.destroy(); z.destroy(); } } });
+    z.once('pointerdown', () => { got = true; z.destroy(); draw(); bt.AU.sfx('perfect', .6); bt.bark('你也看到了？四颗星连成一个钩子。白羊座，我的星座。'); bt.addAch('aries'); this.time.delayedCall(2600, () => { ev.remove(); this.tweens.add({ targets: g, alpha: 0, duration: 600, onComplete: () => g.destroy() }); }); });
+  }
   trackEvents(seg: Seg) {
     const bt = BT(); if (seg.stage !== this.stage && !this.busy) { this.nextStage(seg.stage); return; }
     if (!seg.ev || this.said.has(seg.ev + seg.i)) return; this.said.add(seg.ev + seg.i);
     if (seg.ev === 'forkSign') bt.bark('左边有条近道！贴着左边走——小心石头！');
     if (seg.ev === 'fork' && this.px < -.5) { this.pos += SEG * 220; this.addPop('抄近道！', '#ffd47a'); bt.AU.sfx('perfect', .5); }
-    if (seg.ev === 'aries') { bt.bark('你看极光里——四颗星连成一个钩子。白羊座，我的星座。'); bt.addAch('aries'); }
+    if (seg.ev === 'aries') this.showAries();
     if (seg.ev === 'wall') bt.bark('前面是冰墙！按 E，我来融！');
     if (seg.ev === 'rescue') this.startRescue();
     if (seg.ev === 'ramp' && !this.said.has('rampTip')) { this.said.add('rampTip'); }

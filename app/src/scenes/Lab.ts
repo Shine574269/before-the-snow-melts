@@ -115,7 +115,7 @@ export class Lab extends Phaser.Scene {
       case 'coffee': await bt.say(this.done.coffee ? ['|咖啡机：今日已罢工。'] : ['|咖啡机上贴着一张纸：「圣诞假期暂停服务。去喝热巧克力吧。」', '|你按了一下按钮。它吐出半杯热水，然后熄灭了。', 'me|……谢谢。']); this.done.coffee = true; break;
       case 'tree': await bt.say(['|有人从市集买回来的小圣诞树。树顶还空着，没有星星。', '|……等今晚结束了，再来给它找一颗星星吧。']); break;
       case 'window': await bt.say(['|窗外，Oxford Road 上的路灯被雪包成了一团团暖黄色。', '|今年是第一次在这里过圣诞。九月来的时候，你连去实验室的路都会走错。', '|我们专业没有固定工位，可每周三的实验课，你总坐在这张桌子前。现在闭着眼都能找到它。']); break;
-      case 'door': if (!this.done.pid) { await bt.say(['me|……不行，参数还没调好。', '|你回头看了一眼桌上还在抖的机械臂。']); } else { await this.leave(); return; } break;
+      case 'door': if (!this.done.pid) { await bt.say(['me|……不行，电路板还没修好。', '|你回头看了一眼桌上那块一盏灯都没亮的板子。']); } else { await this.leave(); return; } break;
     }
     if (!ok()) return; this.busy = false;
   }

@@ -66,7 +66,9 @@ export class Arcade extends Phaser.Scene {
     bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选游戏 · <b>空格</b> 开始 · <b>Esc</b> 离开');
     this.input.on('pointerdown', (p: any) => { if (this.mini) return; const x = p.x * W / this.scale.width, y = p.y * H / this.scale.height; HUB.forEach((gm, i) => { const cx = 330 + (i % 4) * 420, cy = 300 + Math.floor(i / 4) * 360; if (Math.abs(x - cx) < 190 && Math.abs(y - cy - 90) < 150) { if (this.sel === i) this.open(i); else this.sel = i; } }); });
     bt.AU && bt.AU.play('arcade', 1);
-    if (this.only) { const i = GAMES.findIndex(g => g.k === this.only); if (i >= 0) this.time.delayedCall(50, () => this.open(i)); }
+    // the hall itself is gone from the game: every game here is opened by the story, so the hall's menu is never shown to players
+    if (this.only) { this.texts.forEach(t => t.setVisible(false)); const i = GAMES.findIndex(g => g.k === this.only); if (i >= 0) this.time.delayedCall(50, () => this.open(i)); else this.time.delayedCall(50, () => this.leave()); }
+    else if (!(window as any).__DEV) this.time.delayedCall(50, () => this.leave());
   }
   open(i: number) { const k = GAMES[i].k, bt = BT(); this.texts.forEach(t => t.setVisible(false)); this.g.clear(); bt.AU && bt.AU.play(GAME_MUS[k] || 'arcade', .8);
     const done = (score: number, msg: string) => { if (this.res) return; this.played = true; this.lastScore = score; this.lastMsg = msg; { const P: string[] = bt.G.arcadeP || (bt.G.arcadeP = []); if (!P.includes(k) && !MAINLINE.includes(k)) P.push(k); bt.save && bt.save();  }
@@ -95,6 +97,7 @@ export class Arcade extends Phaser.Scene {
     if (bt.paused && bt.paused()) return;
     if (this.res) { if (JD(k.SPACE)) this.closeResult(true); else if (JD(k.ESC)) this.closeResult(false); return; }
     if (this.mini) { if (JD(k.ESC)) { this.quitGame(); return; } this.mini.update(dt); return; }
+    if (this.only || !(window as any).__DEV) { this.g.clear(); this.texts.forEach(t => t.visible && t.setVisible(false)); return; }
     if (JD(k.LEFT) || JD(k.A)) this.sel = (this.sel + HUB.length - 1) % HUB.length; if (JD(k.RIGHT) || JD(k.D)) this.sel = (this.sel + 1) % HUB.length;
     if (JD(k.UP) || JD(k.W)) this.sel = Math.max(0, this.sel - 4); if (JD(k.DOWN) || JD(k.S)) this.sel = Math.min(HUB.length - 1, this.sel + 4);
     if (JD(k.SPACE)) { this.open(this.sel); return; } if (JD(k.ESC)) { this.leave(); return; }

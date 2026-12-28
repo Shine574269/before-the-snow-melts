@@ -5593,5 +5593,14 @@
 "选一首歌（↑↓ 选择，空格 开始 · 触屏：摇杆上下选，跳开始）\\n共 3 次机会，算最高的一次 · 等级看准确率 × 难度：简单最高 A，困难才拿得到 S": "Pick a song (↑↓ choose, Space start · Touch: stick up/down to choose, jump to start)\\n3 tries, the best one counts · grade = accuracy × difficulty: Easy tops out at A, only Hard can reach S",
 " 分\\n\\n空格：再挑战一次（可以换一首更难的，困难分数 ×1.5）\\nEsc：就用最高的这次，下台": " pts\\n\\nSpace: try again (you can pick a harder song; Hard scores ×1.5)\\nEsc: keep the best one and leave the stage",
 "跳 / 确认 / 继续对话 ·": "jump / confirm / continue dialogue ·",
-"通用：方向键 / WASD 移动 · 空格 跳 / 确认 / 继续对话 · J 主要动作 · K 冲刺 · E 互动 · Esc 离开 / 返回 · P 暂停 · Tab 跳过对话 —— 每一章的具体按键写在屏幕最上方": "General: arrow keys / WASD move · Space jump / confirm / continue dialogue · J main action · K dash · E interact · Esc leave / back · P pause · Tab skip dialogue — each chapter's keys are shown at the top of the screen"
+"通用：方向键 / WASD 移动 · 空格 跳 / 确认 / 继续对话 · J 主要动作 · K 冲刺 · E 互动 · Esc 离开 / 返回 · P 暂停 · Tab 跳过对话 —— 每一章的具体按键写在屏幕最上方": "General: arrow keys / WASD move · Space jump / confirm / continue dialogue · J main action · K dash · E interact · Esc leave / back · P pause · Tab skip dialogue — each chapter's keys are shown at the top of the screen",
+"修好电路板，赶在锁门前离开实验室": "Fix the circuit board and get out before the lab locks up",
+"雪橇冲下坡时抬头看看极光，点一下最亮的那几颗星": "On the sled run, look up at the aurora and click the brightest few stars",
+"天亮前 Dream 会考你今晚有没有认真听她说话": "Before dawn, Dream will test whether you really listened to her tonight",
+"最懂她的人": "The one who knows her best",
+"Dream 的小测验全部答对": "Got every question right in Dream's quiz",
+"me|……不行，电路板还没修好。": "me|…Not yet. The circuit board isn't fixed.",
+"|你回头看了一眼桌上那块一盏灯都没亮的板子。": "|You glance back at the board on the desk. Not a single light is on.",
+"……极光里，有几颗星特别亮。": "…A few stars in the aurora are really bright.",
+"你也看到了？四颗星连成一个钩子。白羊座，我的星座。": "You see it too? Four stars making a hook. Aries — my sign."
 }
