@@ -19,7 +19,7 @@ const LINES = [
   ['yao|这一层可以分开行动了——按空格切换你控制谁。', 'yao|你那边的机关开我这边的门，我这边的机关开你那边的门。分布式协作。'],
   ['yao|地板没有摩擦了……一动就停不下来。', 'yao|紫色的门是空间折叠，进去会从另一扇出来。', 'yao|想清楚再动——一旦启动，系统就停不下来。'],
   ['yao|这一层……镜子两边的地面不一样。你那边有冰墙，我这边是水。', 'yao|你的冰能把我这边的水冻成路，我的火能把你那边的冰墙烧开。', 'yao|可是火也会把冰路烧回水——顺序很重要。按空格切换控制。'],
-  ['yao|这一层，你那边两块、我这边一块，三块橙色机关要同时踩住，中间的门才会开。', 'yao|可你一个人只能踩一块……', 'yao|……有办法。按 E 开始录你的动作，走到一块机关上，再按 E——时间倒回，「过去的你」会把那段路再走一遍，然后一直站在那块机关上。', 'yao|然后你去踩另一块，我站我那块。屏幕下面会一步一步告诉你。'],,
+  ['yao|这一层，你那边两块、我这边一块，三块橙色机关要同时踩住，中间的门才会开。', 'yao|可你一个人只能踩一块……', 'yao|……有办法。按 E 开始录你的动作，走到一块机关上，再按 E——时间倒回，「过去的你」会把那段路再走一遍，然后一直站在那块机关上。', 'yao|然后你去踩另一块，我站我那块。屏幕下面会一步一步告诉你。'],
   ['yao|又是一起走。但这次的路长多了。', 'yao|别急着冲——让一个人先撞墙停住，另一个才能错开。'],
   ['yao|镜子又反过来了，而且比刚才那层绕得多。', 'yao|x 变成 -x……我在心里画坐标系呢，你也画一个。'],
   ['yao|又没摩擦了，还多了一对传送门。', 'yao|每一步都会滑到底。先在脑子里推三步，再动手。'],
@@ -54,7 +54,7 @@ export class Mirror extends Phaser.Scene {
     this.loadLayer(0);
   }
   async loadLayer(i: number) {
-    const bt = BT(), tok = this.tok; { const T: any = this; T.layT = 0; T.told1 = T.told2 = false; } this.hintOn = false; this.hintSeq = []; if (this.hintT) this.hintT.setText(''); this.lv = i; if (bt.sub) bt.sub.set('mirror', i); this.L = (LEVELS as any)[i]; this.gl = this.L.L.slice(); this.gr = this.L.R.slice();
+    const bt = BT(), tok = this.tok; { const T: any = this; T.layT = 0; T.told1 = T.told2 = false; } this.hintOn = false; this.hintSeq = []; this.hintBudget = 0; if (this.hintT) this.hintT.setText(''); this.lv = i; if (bt.sub) bt.sub.set('mirror', i); this.L = (LEVELS as any)[i]; this.gl = this.L.L.slice(); this.gr = this.L.R.slice();
     { const r = this.L.rule, sw = r === 'switch' || r === 'elem', ec = r === 'echo';
       bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 移动' + (sw ? ' · <b>空格</b> 切换角色' : '') + (ec ? ' · <b>E</b> 录制 / 时间倒回' : '') + ' · <b>Z</b> 撤销 · <b>R</b> 重来');
       bt.touchLabels && bt.touchLabels({ jump: sw ? '切换' : null, shoot: null, dash: '撤销', act: ec ? '录制' : null, throw: '重来', finisher: null, tactic: null, swap: null, swappos: null }); }
@@ -136,21 +136,21 @@ export class Mirror extends Phaser.Scene {
     this.restore(start); return found;
   }
   // live hint: once H is pressed, the remaining moves stay on screen and are recomputed after every move you make
-  hintOn = false; hintSeq: string[] = []; hintT!: Phaser.GameObjects.Text; guideT!: Phaser.GameObjects.Text;
+  hintOn = false; hintSeq: string[] = []; hintBudget = 0; hintT!: Phaser.GameObjects.Text; guideT!: Phaser.GameObjects.Text;
   guide() { if (!this.guideT) return; if (this.busy || this.hintOn) { this.guideT.setText(''); return; }
     const RULE: Record<string, string> = { sync: '你和 Dream 一起动：你往哪走，她也往哪走。两个人都站到圆圈上就过关。', switch: '按空格切换你在操作谁，另一个人站着不动。两个人都站到圆圈上就过关。', elem: '按空格切换操作谁。你踩到冰机关，Dream 那边的水会冻成路；Dream 的火会烧掉你这边的冰墙。' };
     if (this.L.rule !== 'echo') { this.guideT.setText(RULE[this.L.rule] || ''); return; }
     const both = '（这一层你和 Dream 一起动：你往哪走，她也往哪走）\n';
     const t = both + (this.latched ? '第 4 步：门开了！两个人都走到圆圈终点。' : this.echo ? '第 3 步：「过去的你」会重走刚才的路，停在那块机关上。现在你去另一块橙色机关，同时让 Dream 也站上她那边的机关——三块一起踩住，门就开了。' : this.rec.on ? '第 2 步：正在录制……走到左边任意一块橙色机关上，站上去以后再按 E，时间会倒回。' : '第 1 步：左边有两块橙色机关，你一个人踩不全。按 E 开始录制你的动作。');
     this.guideT.setText(t); }
-  hintNow() { if (this.busy) return null; this.hintOn = true; this.recalcHint(); return this.hintSeq.length ? '提示已打开：照着屏幕下方的按键走，每走一步都会按你现在的位置重新算。' : '从这里没有算出走法，按 R 重来这一层再试。'; }
+  hintNow() { if (this.busy) return null; this.hintOn = true; this.hintBudget += 3; this.recalcHint(); return this.hintSeq.length ? '接下来的 3 步显示在屏幕下方（按你现在的位置算的）。走完还想看，再按 H。' : '从这里没有算出走法，按 R 重来这一层再试。'; }
   recalcHint() { this.hintSeq = (this.L.rule === 'echo' ? this.solveEchoFrom() : this.solve()) || []; this.showHint(); }
-  stepHint(a: string) { if (!this.hintOn) return; if (this.hintSeq[0] === a) { this.hintSeq.shift(); this.showHint(); } else this.recalcHint(); }
+  stepHint(a: string) { if (!this.hintOn) return; if (this.hintSeq[0] === a) { this.hintSeq.shift(); this.hintBudget--; if (this.hintBudget <= 0) { this.hintOn = false; this.hintBudget = 0; if (this.hintT) this.hintT.setText('提示的几步走完了。还想看接下来几步就再按 H。'); return; } this.showHint(); } else this.recalcHint(); }
   showHint() { if (!this.hintT) return; if (!this.hintOn) { this.hintT.setText(''); return; }
     const NAME: Record<string, string> = { up: '上', down: '下', left: '左', right: '右', swap: '空格', rec: 'E', reset: 'R' }; const seq = this.hintSeq;
     if (!seq.length) { const won = this.at(this.p, this.find(this.L.L, 'G')) && this.at(this.d, this.find(this.L.R, 'G')); if (won) { this.hintOn = false; this.hintT.setText(''); } else this.hintT.setText('提示：从这里走不通——按 R 重来这一层'); return; }
-    const out: string[] = []; for (let i = 0; i < seq.length && out.length < 9;) { let j = i; while (j < seq.length && seq[j] === seq[i]) j++; out.push(NAME[seq[i]] + (j - i > 1 ? '×' + (j - i) : '')); i = j; }
-    this.hintT.setText('提示 · 下一步：【' + out[0] + '】  然后 ' + out.slice(1).join(' ') + (out.length >= 9 ? ' …' : '') + '（还剩 ' + seq.length + ' 步）'); }
+    const shown = seq.slice(0, Math.max(1, this.hintBudget)); const out: string[] = []; for (let i = 0; i < shown.length && out.length < 9;) { let j = i; while (j < shown.length && shown[j] === shown[i]) j++; out.push(NAME[shown[i]] + (j - i > 1 ? '×' + (j - i) : '')); i = j; }
+    this.hintT.setText('提示 · 下一步：【' + out[0] + '】' + (out.length > 1 ? '  然后 ' + out.slice(1).join(' ') : '') + '（离终点还有 ' + seq.length + ' 步）'); }
   // echo layer: record a walk to one plate, rewind, then walk to the other plate while the echo stands on the first
   solveEchoFrom(): string[] | null {
     const start = this.snap(); const X = this.all(this.L.L, 'x'), gL = this.find(this.L.L, 'G'), gR = this.find(this.L.R, 'G');
@@ -192,7 +192,7 @@ export class Mirror extends Phaser.Scene {
   update(_t: number, dms: number) {
     const bt = BT(); if (!bt || !bt.alive(this.tok)) return; this.draw();
     if (bt.paused() || this.busy || bt.UI.active()) return; const k = this.keys, JD = Phaser.Input.Keyboard.JustDown;
-    { const T: any = this; T.layT = (T.layT || 0) + dms / 1000; if (T.layT > 100 && !T.told1) { T.told1 = true; bt.bark('卡住了？按 H，我一步一步告诉你怎么走。'); } if (T.layT > 240 && !T.told2) { T.told2 = true; bt.bark('这层实在太绕的话，按 K 可以先跳过（评价会低一点）。'); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 移动 · <b>Z</b> 撤销 · <b>R</b> 重来 · <b>H</b> 提示 · <b>K</b> 跳过这一层'); }
+    { const T: any = this; T.layT = (T.layT || 0) + dms / 1000; if (T.layT > 100 && !T.told1) { T.told1 = true; bt.bark('卡住了？按 H，我告诉你接下来几步怎么走。'); } if (T.layT > 240 && !T.told2) { T.told2 = true; bt.bark('这层实在太绕的话，按 K 可以先跳过（评价会低一点）。'); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 移动 · <b>Z</b> 撤销 · <b>R</b> 重来 · <b>H</b> 提示 · <b>K</b> 跳过这一层'); }
       if (T.told2 && JD(k.K)) { T.layT = 0; T.told1 = T.told2 = false; bt.fail && bt.fail(); bt.AU.sfx('page', .6); bt.bark('先跳过这一层——下一层！'); if (this.lv < (LEVELS as any).length - 1) this.loadLayer(this.lv + 1); else this.finish(); return; } }
     const map: [string, any[]][] = [['up', [k.UP, k.W]], ['down', [k.DOWN, k.S]], ['left', [k.LEFT, k.A]], ['right', [k.RIGHT, k.D]]];
     for (const [dir, ks] of map) { const down = ks.some((q: any) => q.isDown) || bt.held(dir); const just = ks.some((q: any) => JD(q)) || this.edge(dir);

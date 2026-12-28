@@ -161,7 +161,7 @@ export class Sewer extends Phaser.Scene {
     if (this.lv < LEVELS.length - 1) { await bt.fade(1, .3); if (!bt.alive(tok)) return; this.cameras.main.scrollX = 0; this.loadLv(this.lv + 1); await bt.fade(0, .3); return; }
     this.finish(); }
   async finish() {
-    const bt = BT(), tok = this.tok; this.ended = true; bt.bond(3); bt.coins(20 + this.flakes); if (this.deaths === 0) bt.addAch('ss');
+    const bt = BT(), tok = this.tok; this.ended = true; bt.bond(3); bt.coins(20 + this.flakes); if (this.deaths === 0) bt.addAch('sewer0');
     await bt.say(['|管道的尽头是一扇铸铁小门。门后，是市政厅地下的旧锅炉房。', '|墙角的木箱里有一卷用油布包着的图纸，边角已经脆了。', '|「曼彻斯特市政厅 · 钟楼机械结构 · 1877」', '|钟芯旁边画着两个并排的摆锤。页边有一行褪色的铅笔字：Two beats keep time.', 'yao|……两个心跳，才能让时间走下去。', 'yao|原来不是传说。是设计图。', 'yao|一路捡了 ' + this.flakes + ' 片雪花。上面就是钟楼了——先穿过那条镜子长廊。']); if (!bt.alive(tok)) return;
     bt.addClue('blueprint'); await bt.fade(1, .6); bt.nextCh(8);
   }

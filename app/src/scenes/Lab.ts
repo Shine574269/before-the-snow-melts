@@ -43,7 +43,7 @@ export class Lab extends Phaser.Scene {
     this.obj = this.add.text(40, 40, '', st).setDepth(9000).setVisible(false);
     this.clock = this.add.text(36, 150, '', { ...st, color: '#ffffff', backgroundColor: '#22314ed8' }).setOrigin(0, 0).setDepth(9000);
     this.prompt = this.add.text(960, 1000, '', { ...st, color: '#ffffff', backgroundColor: '#2a2a5ad8' }).setOrigin(.5).setDepth(9000).setVisible(false);
-    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,J,K,SPACE,ENTER,ESC,BACKSPACE,X,SHIFT,F,C,TAB,R', false);
+    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,J,K,Q,SPACE,ENTER,ESC,BACKSPACE,X,SHIFT,F,C,TAB,R', false);
     bt.AU.play('lab', 1.2); bt.AU.wind(.02); this.tick(); this.intro();
   }
   tick() { const m = this.minute; this.clock.setText(`23:${String(m).padStart(2, '0')}`); }
@@ -185,24 +185,24 @@ const inp = (sc: Lab) => { const k = sc.keys, h = BT().held; const j = sc.jd('J'
 // ===== Fix the circuit board: rotate the wire tiles until power from the battery reaches every bulb =====
 // Each board is a random spanning tree (so exactly one way to connect everything, up to symmetric tiles), then every tile is turned a random amount.
 // J / Space or a click turns the tile under the cursor clockwise, K turns it back. Three boards: 5×5, 6×6, 7×7.
-const CIRC_R = [{ n: 5, t: '第 1 块 · 热身', ask: '把每一块电线转到对的方向，让电池（左边亮黄色那格）的电流流到所有灯泡。点一下或按 J 顺时针转，K 逆时针转。' },
+const CIRC_R = [{ n: 5, t: '第 1 块 · 热身', ask: '把每一块电线转到对的方向，让电池（左边亮黄色那格）的电流流到所有灯泡。左键点一下顺时针转，右键逆时针转。' },
   { n: 6, t: '第 2 块 · 绕一点', ask: '先找「只有一种转法」的格子：角落、边上的格子能转的方向最少，从它们开始推。' },
   { n: 7, t: '第 3 块 · 灯串', ask: '最后一块：所有灯泡都亮，实验室的圣诞灯串就修好了。卡住了按 H 看提示。' }];
 const CD = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // up, right, down, left (bit 1, 2, 4, 8)
 const rot = (m: number, k: number) => { k = ((k % 4) + 4) % 4; for (let i = 0; i < k; i++) m = ((m << 1) | (m >> 3)) & 15; return m; };
 class PidGame implements Mini {
   sc: Lab; P: Panel; step = 0; onDone?: () => void; moves = 0; movesAll = 0; won = false; n = 5; cell = 100; ox = 0; oy = 0; src = [0, 0];
-  sol: number[][] = []; cur: number[][] = []; cx = 0; cy = 0; lit: boolean[][] = []; flash = 0; par = 0; stars: number[] = [];
+  sol: number[][] = []; cur: number[][] = []; noMenu: any = null; hints = 0; hintT: { x: number; y: number; lv: number } | null = null; cx = 0; cy = 0; lit: boolean[][] = []; flash = 0; par = 0; stars: number[] = [];
   title!: Phaser.GameObjects.Text; ask!: Phaser.GameObjects.Text; info!: Phaser.GameObjects.Text; tip!: Phaser.GameObjects.Text; pd: (p: any) => void;
   constructor(sc: Lab) {
-    this.sc = sc; this.P = new Panel(sc, '周三实验课 · 修电路板', '方向键移动 · J / 空格 / 点击 顺时针转 · K 逆时针转 · R 重置这块 · E 离开'); const P = this.P;
+    this.sc = sc; this.P = new Panel(sc, '周三实验课 · 修电路板', '鼠标：左键顺时针转 · 右键逆时针转    键盘：方向键 / WASD 选格子 · 空格 / J / E 顺时针 · Q / K 逆时针 · R 重来这块 · Esc 离开'); const P = this.P;
     this.title = P.text(1290, 230, '', 34, '#ffe7b0'); this.ask = P.text(1290, 285, '', 25, '#eef3ff', { wordWrap: { width: 430, useAdvancedWrap: true }, lineSpacing: 8 });
     this.info = P.text(1290, 560, '', 26, '#bfe8ff', { lineSpacing: 10 }); this.tip = P.text(1290, 720, '', 26, '#9affb0', { wordWrap: { width: 430, useAdvancedWrap: true }, lineSpacing: 8 });
-    this.pd = (p: any) => this.click(p); sc.input.on('pointerdown', this.pd);
+    this.pd = (p: any) => this.click(p); sc.input.on('pointerdown', this.pd); this.noMenu = (e: Event) => e.preventDefault(); sc.game.canvas.addEventListener('contextmenu', this.noMenu);
     const c0 = Math.min(2, (BT().sub && BT().sub.get('circStep')) | 0); this.setStep(c0); if (c0 > 0) BT().bark('接着上次的进度：从第 ' + (c0 + 1) + ' 块电路板开始。');
   }
   setStep(s: number) { this.step = s; const bt = BT(); if (bt.sub) bt.sub.set('circStep', s); const R = CIRC_R[s]; this.n = R.n; this.cell = Math.floor(640 / R.n); this.ox = 720 - this.cell * R.n / 2; this.oy = 570 - this.cell * R.n / 2;
-    this.gen(); this.moves = 0; this.won = false; this.cx = this.src[0]; this.cy = this.src[1]; this.title.setText(R.t); this.ask.setText(R.ask); this.tip.setText(''); this.power(); }
+    this.gen(); this.moves = 0; this.hints = 0; this.hintT = null; this.won = false; this.cx = this.src[0]; this.cy = this.src[1]; this.title.setText(R.t); this.ask.setText(R.ask); this.tip.setText(''); this.power(); }
   gen() { const n = this.n; const m: number[][] = Array.from({ length: n }, () => Array(n).fill(0)); this.src = [0, Math.floor(n / 2)];
     // random spanning tree (randomised depth-first search), biased away from long straight runs
     const seen = Array.from({ length: n }, () => Array(n).fill(false)); const st: number[][] = [this.src]; seen[this.src[1]][this.src[0]] = true;
@@ -217,20 +217,28 @@ class PidGame implements Mini {
     while (q.length) { const [x, y] = q.shift()!; for (let d = 0; d < 4; d++) { if (!(this.cur[y][x] & (1 << d))) continue; const nx = x + CD[d][0], ny = y + CD[d][1]; if (nx < 0 || ny < 0 || nx >= n || ny >= n || L[ny][nx]) continue; if (!(this.cur[ny][nx] & (1 << ((d + 2) % 4)))) continue; L[ny][nx] = true; c++; q.push([nx, ny]); } }
     this.lit = L; return c === n * n; }
   turn(x: number, y: number, k: number) { if (this.won) return; this.cur[y][x] = rot(this.cur[y][x], k); this.moves++; this.movesAll++; BT().AU.sfx('blip', 900 + (this.moves % 4) * 120); if (this.power()) this.win(); }
-  click(p: any) { if (this.won) return; const x = Math.floor((p.x - this.ox) / this.cell), y = Math.floor((p.y - this.oy) / this.cell); if (x < 0 || y < 0 || x >= this.n || y >= this.n) return; this.cx = x; this.cy = y; this.turn(x, y, 1); }
-  hint() { if (this.won) return '这一块已经修好了，按 J 去下一块。'; for (let y = 0; y < this.n; y++) for (let x = 0; x < this.n; x++) { if (this.cur[y][x] === this.sol[y][x]) continue; let k = 0; while (rot(this.cur[y][x], k) !== this.sol[y][x] && k < 4) k++; return `第 ${y + 1} 行第 ${x + 1} 列那块，` + (k === 3 ? '逆时针转 1 下' : '顺时针转 ' + k + ' 下') + '。（' + (this.lit[y][x] ? '它现在亮着，但方向还不对' : '它现在没通电') + '）'; } return '每一块都转对了，看看还有没有没亮的灯泡。'; }
-  win() { const bt = BT(); this.won = true; this.flash = 1; const st = this.moves <= this.par + 2 ? 3 : this.moves <= this.par * 1.6 + 2 ? 2 : 1; this.stars[this.step] = st; bt.AU.sfx('win', 1); bt.AU.sfx('sparkle', .8);
-    this.tip.setText('✔ 通电了！' + '★'.repeat(st) + '☆'.repeat(3 - st) + '\n用了 ' + this.moves + ' 下（最少 ' + this.par + ' 下）\n\n' + (this.step < CIRC_R.length - 1 ? '按 J 去下一块' : '按 J 完成'));
+  click(p: any) { if (this.won) return; const x = Math.floor((p.x - this.ox) / this.cell), y = Math.floor((p.y - this.oy) / this.cell); if (x < 0 || y < 0 || x >= this.n || y >= this.n) return; this.cx = x; this.cy = y; this.turn(x, y, p.rightButtonDown && p.rightButtonDown() ? -1 : 1); }
+  hint() { if (this.won) return '这一块已经修好了，按 J 去下一块。'; const n = this.n; const wrong = (x: number, y: number) => this.cur[y][x] !== this.sol[y][x];
+    if (this.hintT && !wrong(this.hintT.x, this.hintT.y)) this.hintT = null;
+    if (this.hintT && this.hintT.lv === 2) return `第 ${this.hintT.y + 1} 行第 ${this.hintT.x + 1} 列：转成虚线画的那个样子。`;
+    if (this.hintT && this.hintT.lv === 1) { this.hintT.lv = 2; this.hints++; this.cx = this.hintT.x; this.cy = this.hintT.y; return `第 ${this.hintT.y + 1} 行第 ${this.hintT.x + 1} 列：转成虚线画的那个样子。`; }
+    // pick a wrong tile that touches the powered part, so the hint moves the current forward
+    let pick: number[] | null = null; for (let y = 0; y < n && !pick; y++) for (let x = 0; x < n && !pick; x++) if (wrong(x, y) && (this.lit[y][x] || CD.some(([dx, dy]) => this.lit[y + dy]?.[x + dx]))) pick = [x, y];
+    if (!pick) for (let y = 0; y < n && !pick; y++) for (let x = 0; x < n && !pick; x++) if (wrong(x, y)) pick = [x, y];
+    if (!pick) return '每一块都转对了，看看还有没有没亮的灯泡。'; this.hintT = { x: pick[0], y: pick[1], lv: 1 }; this.hints++; this.cx = pick[0]; this.cy = pick[1];
+    return `看看第 ${pick[1] + 1} 行第 ${pick[0] + 1} 列（闪烁的那块），它的方向不对。还想不出来就再按一次 H。`; }
+  win() { const bt = BT(); this.won = true; this.flash = 1; const st = Math.max(1, (this.moves <= this.par + 2 ? 3 : this.moves <= this.par * 1.6 + 2 ? 2 : 1) - Math.floor(this.hints / 2)); this.stars[this.step] = st; bt.AU.sfx('win', 1); bt.AU.sfx('sparkle', .8);
+    this.tip.setText('✔ 通电了！' + '★'.repeat(st) + '☆'.repeat(3 - st) + '\n用了 ' + this.moves + ' 下（最少 ' + this.par + ' 下）' + (this.hints ? ' · 提示 ' + this.hints + ' 次' : '') + '\n\n' + (this.step < CIRC_R.length - 1 ? '按 J 去下一块' : '按 J 完成'));
     if (this.step >= CIRC_R.length - 1) { const bt2 = BT(); if (bt2.sub) bt2.sub.set('circStep', 0); } }
-  async finish() { const bt = BT(), sc = this.sc; sc.done.pid = true; sc.advance(14); bt.addAch('pid'); const tot = this.stars.reduce((a, b) => a + (b || 0), 0); bt.coins(5 + tot * 2);
+  async finish() { const bt = BT(), sc = this.sc; sc.done.pid = true; sc.advance(14); const tot = this.stars.reduce((a, b) => a + (b || 0), 0); if (tot >= 9) bt.addAch('pid'); bt.coins(5 + tot * 2);
     bt.UI.toast('电路板修好了', '★ ' + tot + ' / 9 · 一共转了 ' + this.movesAll + ' 下');
     await new Promise(res => sc.time.delayedCall(800, res)); this.onDone?.();
     await bt.say(['|最后一块电路板接通的那一刻，实验室天花板上那串坏了好几天的圣诞灯，一盏接一盏地亮了起来。', '|红的、绿的、金的，一路亮到门口。', 'me|……好了。这下真的可以走了。']); }
   update(dt: number) { const I = inp(this.sc), sc = this.sc; this.flash = Math.max(0, this.flash - dt);
-    if (I.exit) { this.onDone?.(); return; }
-    if (this.won) { if (I.run) { if (this.step < CIRC_R.length - 1) this.setStep(this.step + 1); else this.finish(); } this.draw(); return; }
+    if (sc.jd('ESC')) { this.onDone?.(); return; } const cw = I.run || sc.jd('E'), ccw = sc.jd('K') || (sc.keys.Q && sc.jd('Q'));
+    if (this.won) { if (cw) { if (this.step < CIRC_R.length - 1) this.setStep(this.step + 1); else this.finish(); } this.draw(); return; }
     if (I.left) this.cx = (this.cx + this.n - 1) % this.n; if (I.right) this.cx = (this.cx + 1) % this.n; if (I.up) this.cy = (this.cy + this.n - 1) % this.n; if (I.down) this.cy = (this.cy + 1) % this.n;
-    if (I.run) this.turn(this.cx, this.cy, 1); if (sc.jd('K')) this.turn(this.cx, this.cy, -1); if (sc.jd('R')) { const s = this.step; this.setStep(s); }
+    if (cw) this.turn(this.cx, this.cy, 1); if (ccw) this.turn(this.cx, this.cy, -1); if (sc.jd('R')) { const s = this.step; this.setStep(s); }
     this.draw(); }
   draw() { const g = this.P.g, n = this.n, c = this.cell, t = this.sc.time.now / 1000; g.clear();
     g.fillStyle(0x0f3a2a, 1).fillRoundedRect(this.ox - 24, this.oy - 24, c * n + 48, c * n + 48, 18); g.lineStyle(3, 0x2a6a4a, 1).strokeRoundedRect(this.ox - 24, this.oy - 24, c * n + 48, c * n + 48, 18);
@@ -244,11 +252,14 @@ class PidGame implements Mini {
       if (x === this.src[0] && y === this.src[1]) { g.fillStyle(0xffc83a, 1).fillRoundedRect(mx - c * .28, my - c * .18, c * .56, c * .36, 6); g.fillStyle(0x2a1a0a, 1).fillRect(mx + c * .28, my - c * .07, c * .06, c * .14); g.fillStyle(0x2a1a0a, 1).fillRect(mx - c * .12, my - c * .03, c * .1, c * .06); }
       else if (deg === 1) { const r = c * .2; g.fillStyle(on ? 0xfff3b0 : 0x3a4a44, 1).fillCircle(mx, my, r); if (on) { g.fillStyle(0xffe27a, .25 + .15 * Math.sin(t * 6 + x)).fillCircle(mx, my, r * 1.9); } g.lineStyle(3, 0x2a3a34, 1).strokeCircle(mx, my, r); } }
     if (!this.won) { const X = this.ox + this.cx * c, Y = this.oy + this.cy * c; g.lineStyle(5, 0xffffff, .5 + .4 * Math.sin(t * 6)).strokeRoundedRect(X + 2, Y + 2, c - 4, c - 4, 12); }
+    if (this.hintT && !this.won) { const hx = this.hintT.x, hy = this.hintT.y, X = this.ox + hx * c, Y = this.oy + hy * c, mx = X + c / 2, my = Y + c / 2;
+      if (this.cur[hy][hx] === this.sol[hy][hx]) this.hintT = null; else { g.lineStyle(6, 0x9affb0, .5 + .5 * Math.sin(t * 8)).strokeRoundedRect(X + 1, Y + 1, c - 2, c - 2, 12);
+        if (this.hintT.lv === 2) { const m = this.sol[hy][hx]; for (let d = 0; d < 4; d++) if (m & (1 << d)) { const ex = mx + CD[d][0] * c / 2, ey = my + CD[d][1] * c / 2; for (let q = 0; q < 5; q++) { const a = q / 5, b = (q + .5) / 5; g.lineStyle(Math.max(4, c * .08), 0x9affb0, .95).lineBetween(mx + (ex - mx) * a, my + (ey - my) * a, mx + (ex - mx) * b, my + (ey - my) * b); } } } } }
     if (this.flash > 0) { g.fillStyle(0xffe7b0, this.flash * .25).fillRoundedRect(this.ox - 24, this.oy - 24, c * n + 48, c * n + 48, 18); }
     const lit = this.lit.flat().filter(Boolean).length, bulbs = this.cur.flat().filter((m, i) => [1, 2, 4, 8].filter(b => m & b).length === 1 && !(i % n === this.src[0] && Math.floor(i / n) === this.src[1])).length;
     const litB = this.cur.flat().filter((m, i) => [1, 2, 4, 8].filter(b => m & b).length === 1 && this.lit[Math.floor(i / n)][i % n] && !(i % n === this.src[0] && Math.floor(i / n) === this.src[1])).length;
-    this.info.setText('第 ' + (this.step + 1) + ' / ' + CIRC_R.length + ' 块\n通电 ' + lit + ' / ' + n * n + ' 格\n灯泡亮了 ' + litB + ' / ' + bulbs + '\n转了 ' + this.moves + ' 下（最少 ' + this.par + ' 下）'); }
-  destroy() { this.sc.input.off('pointerdown', this.pd); this.P.destroy(); }
+    this.info.setText('第 ' + (this.step + 1) + ' / ' + CIRC_R.length + ' 块\n通电 ' + lit + ' / ' + n * n + ' 格\n灯泡亮了 ' + litB + ' / ' + bulbs + '\n转了 ' + this.moves + ' 下（最少 ' + this.par + ' 下）' + (this.hints ? '\n用了提示 ' + this.hints + ' 次' : '')); }
+  destroy() { this.sc.input.off('pointerdown', this.pd); if (this.noMenu) this.sc.game.canvas.removeEventListener('contextmenu', this.noMenu); this.P.destroy(); }
 }
 
 // ---------- TurtleBot · Christmas delivery: a little programming puzzle (Lightbot style) ----------
