@@ -172,10 +172,10 @@ export class TrainDef extends Phaser.Scene {
   async nextCar() {
     const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('perfect', .6);
     if (this.car < CARS.length - 1) {
-      if (this.car === 0) { await bt.say(['|车厢连接处的门上趴着一个旧式的列车员机器人，眼睛是两个小灯泡。', '|机器人：「哔——通过本门需回答问题。题型：脑筋急转弯。」', 'yao|……这辆车是谁设计的。', '|（脑筋急转弯：选一个答案，答得越快分越高。别想太正经。）']); if (!bt.alive(tok)) return; await requireMini(this, 'riddle'); if (!bt.alive(tok)) return; await bt.say(['|机器人：「哔。答对的人类可以通过。答错的人类……也可以通过。」', 'yao|那问这个干嘛！']); if (!bt.alive(tok)) return; }
+      if (this.car === 0) { await bt.say(['|车厢连接处的门上趴着一个旧式的列车员机器人，眼睛是两个小灯泡。', '|机器人：「哔——防雪魇门锁。雪魇不会答题，请证明你们是人类。题型：脑筋急转弯。」', 'yao|……这辆车是谁设计的。', '|（脑筋急转弯：选一个答案，答得越快分越高。别想太正经。）']); if (!bt.alive(tok)) return; await requireMini(this, 'riddle'); if (!bt.alive(tok)) return; await bt.say(['|机器人：「哔。答对的人类可以通过。答错的人类……也可以通过。」', 'yao|那问这个干嘛！', '|机器人：「哔。肯坐下来答题的，都是人类。雪魇只会撞门。」']); if (!bt.alive(tok)) return; }
       if (this.car === 1) { await bt.say(['|下一道门上，又是那个机器人。它换了一副眼镜。', '|机器人：「哔——第二道门。题型：小学奥数。」', 'me|它是不是升级了。', 'yao|鸡兔同笼！我小学被这个折磨了三年。', '|（圣诞奥数：四选一，答完会讲解，答得越快分越高。）']); if (!bt.alive(tok)) return; await requireMini(this, 'math'); if (!bt.alive(tok)) return; await bt.say(['|机器人：「哔。您的数学老师会为您骄傲。」', 'yao|……我的数学老师从来没为我骄傲过。']); if (!bt.alive(tok)) return; }
       if (this.car === 2 && !bt.hall) { bt.sub && bt.sub.set('door', 1);
-        await bt.say(['|第三道门上，还是那个机器人。这回它的肚子翻了下来，是一块棋盘，十行十列。', '|机器人：「哔——第三道门。题型：国际跳棋。门锁连着棋盘，两位乘客下完一局，门就开。从哪里开始下，乘客自选。输赢不限。」', 'me|……赶火车的时候，下棋？', 'yao|锁连着棋盘，急也没用。没事，国际跳棋我会下。', 'me|你还会这个？', 'yao|会呀。来，你坐那边。']); if (!bt.alive(tok)) return;
+        await bt.say(['|第三道门上，还是那个机器人。这回它的肚子翻了下来，是一块棋盘，十行十列。', '|机器人：「哔——第三道门。雪魇更不会下棋。题型：国际跳棋。门锁连着棋盘，两位乘客下完一局，门就开。从哪里开始下，乘客自选。输赢不限。」', 'me|……赶火车的时候，下棋？', 'yao|锁连着棋盘，急也没用。没事，国际跳棋我会下。', 'me|你还会这个？', 'yao|会呀。来，你坐那边。']); if (!bt.alive(tok)) return;
         const r = await this.overlay('Draughts'); if (!bt.alive(tok)) return; bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 走 · <b>J</b> 放雪球炸弹 · <b>E</b> Dream 融掉身边的冰块'); bt.bond(2);
         await bt.say(['|棋盘收了回去，门锁咔哒一声松开了。', r.result === 'win' ? 'yao|输给你了。下学期再来一局。' : r.result === 'lose' ? 'yao|我赢了哦。不服气的话，下学期再来一局。' : 'yao|和棋。这局先记着，下学期接着下。', '|机器人：「哔。本机看得很开心。请通行。」', 'me|……它是不是就想看人下棋。']); if (!bt.alive(tok)) return; }
       await bt.fade(1, .3); if (!bt.alive(tok)) return; this.car++; this.loadCar(); await bt.fade(0, .3); return; }

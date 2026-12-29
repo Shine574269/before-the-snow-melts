@@ -61,7 +61,7 @@ export class Festival extends Phaser.Scene {
     { const f = bt.sub && bt.sub.get('fest'); if (f) { this.done = { ...f }; if (f.lock) this.giftLid.setPosition(2104, 1140).setAngle(68); this.setObj(); await bt.fade(0, .8); if (!bt.alive(tok)) return; this.busy = false; bt.bark('接着逛！玩过的都算数。'); return; } }
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('CHAPTER 04', '圣诞庆典', 'Christmas at Albert Square', 2.6); if (!bt.alive(tok)) return;
-    await bt.say(['|Albert Square。市政厅的钟楼下，圣诞市集正热闹。', 'yao|……哇，比刚才那个市集大多了。来曼城三个月了，天天泡在 lab，还是第一次看见 Albert Square 这么亮。', 'yao|夜车 04:36 才开。在那之前——打雪仗、上台演出、开碰碰车，最后一起放烟花！', 'yao|今天谁也别提 deadline。']);
+    await bt.say(['|Albert Square。市政厅的钟楼下，圣诞市集正热闹。', 'yao|……哇，比刚才那个市集大多了。来曼城三个月了，天天泡在 lab，还是第一次看见 Albert Square 这么亮。', 'yao|夜车 04:36 才开。在那之前——打雪仗、上台演出、开碰碰车，最后一起放烟花！', 'yao|今天谁也别提 deadline。', '|放烟花的大叔塞过来一张卡片：「集章卡，拿着！五个摊位都盖满章，今晚压轴的烟花就交给你们设计。」', 'yao|压轴的！走，盖章去。']);
     if (!bt.alive(tok)) return; this.busy = false; this.setObj();
   }
   // a scene that plays on top of the square; resolves when it hands back
@@ -69,7 +69,7 @@ export class Festival extends Phaser.Scene {
   legend() { const b = BT(); b.keyLegend && b.keyLegend('<b>↑↓←→</b> 走 · <b>E</b> 互动 · 小游戏按键看屏幕上方说明'); (window as any).__noClock = false; b.AU && b.AU.play('fest', 1); this.setObj(); }
   // what is already played is kept, so leaving halfway does not mean doing it all again
   keep() { const bt = BT(); if (!bt.hall && bt.sub) bt.sub.set('fest', Object.fromEntries(Object.keys(this.done).filter(k => this.done[k]).map(k => [k, 1]))); }
-  setObj() { const n = ['snow', 'music', 'dance', 'bump', 'snake'].filter(k => this.done[k]).length; this.obj.setVisible(true); this.obj.setText(n < 5 ? `◆ 庆典项目 ${n}/5：雪球对决 · 广场音乐会 · 舞台手势舞 · 碰碰车 · 雪球蛇` : this.done.dump ? '◆ 去广场南边的烟花台' : '◆ 放烟花前，去西南边的饺子摊吃口热的'); const lit = .2 + n * .13; this.bulbs.forEach(l => l.setAlpha(lit)); this.crowd.forEach((c, i) => c.setAlpha(i < n * 5 ? 1 : 0)); }
+  setObj() { const n = ['snow', 'music', 'dance', 'bump', 'snake'].filter(k => this.done[k]).length; this.obj.setVisible(true); this.obj.setText(n < 5 ? `◆ 集章卡 ${n}/5：雪球对决 · 广场音乐会 · 舞台手势舞 · 碰碰车 · 雪球蛇` : this.done.dump ? '◆ 去广场南边的烟花台' : '◆ 放烟花前，去西南边的饺子摊吃口热的'); const lit = .2 + n * .13; this.bulbs.forEach(l => l.setAlpha(lit)); this.crowd.forEach((c, i) => c.setAlpha(i < n * 5 ? 1 : 0)); }
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
   update(_t: number, dms: number) {
     const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .05); if (bt.paused()) return;
@@ -105,7 +105,7 @@ export class Festival extends Phaser.Scene {
     const p = this.p; const s = this.spots.find(q => (Math.hypot(q.x - p.x, q.y - p.y) < 140 || Math.hypot(q.x - p.x, q.y - 240 - p.y) < 150 || (Math.abs(q.x - p.x) < 170 && Math.abs(q.y - 120 - p.y) < 150)) && !(this.done[q.id] && q.id !== 'fire' ));
     const firelock = s?.id === 'fire' && ['snow', 'music', 'dance', 'bump', 'snake'].some(k => !this.done[k]);
     const early = s?.id === 'dump' && ['snow', 'music', 'dance', 'bump', 'snake'].some(k => !this.done[k]), hungry = s?.id === 'fire' && !firelock && !this.done.dump; // dumplings come after the games and before the fireworks
-    this.prompt.setVisible(!!s).setText(s ? (early ? '饺子摊 · 水还没开，玩完五个项目再来' : hungry ? '烟花台 · 先去饺子摊吃口热的' : firelock ? '烟花台 · 先把五个庆典项目都玩一遍' : s.label + '  ·  E') : '');
+    this.prompt.setVisible(!!s).setText(s ? (early ? '饺子摊 · 水还没开，玩完五个项目再来' : hungry ? '烟花台 · 先去饺子摊吃口热的' : firelock ? '烟花台 · 先把集章卡的五个章盖满' : s.label + '  ·  E') : '');
     if (s && !firelock && !early && !hungry && (Phaser.Input.Keyboard.JustDown(this.keys.E) || this.edge('act'))) this.start(s.id);
   }
   async start(id: string) {
@@ -132,7 +132,7 @@ export class Festival extends Phaser.Scene {
     if (id === 'dance') { await bt.say(['|音乐停下的那一刻，台下的小孩们也跟着比了一个耶。', 'yao|……我们刚才是不是一直在比同一个手势？', 'me|你一直在看我。', 'yao|是你一直在看我。', '|主持人没让你们下台：「等等！这位姑娘脚底下一直在打拍子，肯定会跳！」', 'yao|……会跳拉丁。', '|主持人冲音响那边打了个响指。圣诞歌停了，换成了恰恰。']); if (!bt.alive(tok)) return; await this.overlay('Latin'); if (!bt.alive(tok)) return; await bt.say(['|小孩们把雪撒得满天都是，喊着再来一个。', 'yao|冷冷冷冷冷。……不过值了。']); }
     if (id === 'music') { if (r.acc >= .9) bt.addAch('maestro'); if (r.acc >= .7) bt.bond(4); await bt.say(r.acc >= .7 ? ['|最后一个和弦落下，广场安静了半秒，然后掌声炸开。评价：' + r.grade, 'yao|……你听到了吗？我们的节奏完全对上了。', 'yao|记住这个感觉。说不定以后用得上。'] : ['|掌声稀稀拉拉，但有个小孩一直在喊 encore。评价：' + r.grade, 'yao|节奏还差一点点。不过——我们配合得比我想的好。']); }
     if (!bt.alive(tok)) return; this.keep(); this.busy = false; this.setObj();
-    const n = ['snow', 'music', 'dance', 'bump', 'snake'].filter(k => this.done[k]).length; if (n === 5) bt.bark(this.done.dump ? '都玩遍了！去广场南边，烟花要开始了！' : '都玩遍了！……你闻到没有？那边在煮饺子！');
+    const n = ['snow', 'music', 'dance', 'bump', 'snake'].filter(k => this.done[k]).length; if (['snow', 'music', 'dance', 'bump', 'snake'].includes(id)) bt.UI.toast('集章卡 · 盖了一个章', n + ' / 5'); if (n === 5) bt.bark(this.done.dump ? '五个章都盖满了！去广场南边，烟花要开始了！' : '五个章都盖满了！……你闻到没有？那边在煮饺子！');
   }
   backspace() { if (!this.lockOn || !this.code.length) return; this.code = this.code.slice(0, -1); BT().AU.sfx('blip', 500); this.refreshPad(); }
   moreHint() { (this as any).hintLv = Math.min(4, ((this as any).hintLv || 0) + 1); BT().AU.sfx('blip', 1100); this.refreshPad(); }
@@ -162,7 +162,7 @@ export class Festival extends Phaser.Scene {
   }
   async fireworks() {
     const bt = BT(), tok = this.tok;
-    await bt.say(['|你们在烟花台前停下。放烟花的大叔说，今晚压轴这一场交给你们设计。', 'yao|你设计左边三发，我设计右边三发——最后一起放。', 'yao|按着节拍点火，两边同时炸开会特别好看。']); if (!bt.alive(tok)) return;
+    await bt.say(['|你们把盖满章的集章卡递过去。放烟花的大叔数了数，咧嘴一笑：「说话算话，今晚压轴这一场交给你们设计。」', 'yao|你设计左边三发，我设计右边三发——最后一起放。', 'yao|按着节拍点火，两边同时炸开会特别好看。']); if (!bt.alive(tok)) return;
     const TLF = (m: any) => bt.touchLabels && bt.touchLabels({ dash: null, act: null, tactic: null, throw: null, finisher: null, swap: null, swappos: null, ...m }); TLF({ jump: null, shoot: null });
     const plan: any[] = []; for (let i = 0; i < 3; i++) plan.push({ shape: 0, col: i, h: .5, side: 0 });
     const dreamPlan = [{ shape: 1, col: 0, h: .6, side: 1 }, { shape: 2, col: 1, h: .45, side: 1 }, { shape: 5, col: 5, h: .7, side: 1 }];

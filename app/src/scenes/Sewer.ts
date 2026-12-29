@@ -164,7 +164,7 @@ export class Sewer extends Phaser.Scene {
   skipGame() { return this.busy || this.ended ? null : () => { if (this.lv > 0) this.lv = LEVELS.length - 1; this.levelDone(); }; } // level 1 leads to the river crossing
   async levelDone() { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('perfect', .6); this.pop(LEVELS[this.lv].name + ' 过关！', '#9affb0');
     await new Promise(r => this.time.delayedCall(1200, r)); if (!bt.alive(tok)) return;
-    if (this.lv === 0) { await bt.say(['|管道尽头是一条结了半边冰的地下河，水面上漂着一排装礼物的木箱。', 'yao|跳过去。一个一个踩着箱子跳——我在你背上，别晃。', '|（跳礼盒：按住空格（或鼠标）蓄力，松开起跳，落在下一个箱子上；落在正中间加分。跳完 6 关就到对岸。）']); if (!bt.alive(tok)) return; await requireMini(this, 'hop'); if (!bt.alive(tok)) return; await bt.say(['yao|……到岸了。你刚才那一下差点把我甩进河里。', 'me|是你在背上乱动。']); if (!bt.alive(tok)) return; }
+    if (this.lv === 0) { await bt.say(['|管道尽头是一条结了半边冰的地下河，水面上漂着一排装礼物的木箱。', 'yao|这不是列车上那些礼物吗？雪崩把它们冲到这儿来了。', 'yao|跳过去。一个一个踩着箱子跳——我在你背上，别晃。', '|（跳礼盒：按住空格（或鼠标）蓄力，松开起跳，落在下一个箱子上；落在正中间加分。跳完 6 关就到对岸。）']); if (!bt.alive(tok)) return; await requireMini(this, 'hop'); if (!bt.alive(tok)) return; await bt.say(['yao|……到岸了。你刚才那一下差点把我甩进河里。', 'me|是你在背上乱动。']); if (!bt.alive(tok)) return; }
     if (this.lv < LEVELS.length - 1) { await bt.fade(1, .3); if (!bt.alive(tok)) return; this.cameras.main.scrollX = 0; this.loadLv(this.lv + 1); await bt.fade(0, .3); return; }
     this.finish(); }
   async finish() {

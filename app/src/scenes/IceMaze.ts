@@ -75,7 +75,7 @@ export class IceMaze extends Phaser.Scene {
     await bt.fade(0, .6); if (!bt.alive(tok)) return;
     if (s0 > 0) { this.legend(); this.loadLv(Math.min(LV.length - 1, s0)); bt.bark('接着滑第 ' + (this.n + 1) + ' 片冰面！'); return; }
     await bt.card('CHAPTER 03 · 下半段', '冰湖滑行', 'Across the Frozen Lake', 2.2); if (!bt.alive(tok)) return;
-    await bt.say(['yao|冰面太滑了，一推就停不下来——只有撞到石头才会停。', 'me|那就得想好往哪推。']); if (!bt.alive(tok)) return;
+    await bt.say(['yao|冰面太滑了，一推就停不下来——只有撞到石头才会停。', 'me|那就得想好往哪推。', '|对岸码头上有人朝你们挥手：「送礼物的雪橇翻在湖上了！帮忙捡过来吧，明早孩子们等着拆呢！」', 'yao|好！一份都不落下。']); if (!bt.alive(tok)) return;
     await ruleCard('icemaze', ['按 ↑↓←→ 推一下，雪橇会一直滑，直到前面有石头（停在石头前）或者冰面边缘。', '白色的软雪堆会把雪橇接住：滑到上面就停下。', '先把这片冰面上的礼物全部捡齐，再停到右上角的木码头上——礼物没捡齐，码头不让上岸。一共 5 片冰面，越往后越绕，最后几片要想很久。', '推错了按 Z 撤销一步，或者按 R 重来。评分：步数不超过「最少步数」3 星；多 3 步以内 2 星；再多 1 星。']); if (!bt.alive(tok)) return;
     this.legend(); this.loadLv(0);
   }

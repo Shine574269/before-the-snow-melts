@@ -111,7 +111,7 @@ export class Lab extends Phaser.Scene {
     if (t.npc) { await bt.say(t.npc.lines()); }
     else switch (t.k) {
       case 'pid': if (this.done.pid) await bt.say(['|电路板上的小灯一闪一闪，天花板上的圣诞灯串也亮着。', 'me|……真好看。']); else await this.runMini(new PidGame(this)); break;
-      case 'bot': await this.runMini(new BotGame(this)); break;
+      case 'bot': if (!t.said) { t.said = true; await bt.say(['|小车旁边贴着一张便签：「给大家的圣诞礼物还没送完，走之前让小车跑一趟吧。」', 'me|好，最后一趟。']); if (!ok()) return; } await this.runMini(new BotGame(this)); break;
       case 'arm': await this.runMini(new ArmGame(this)); break;
       case 'board': await this.board(); break;
       case 'duck': await this.duck(); break;

@@ -163,8 +163,8 @@ export class Town extends Phaser.Scene {
     else if (t.k === 'secret') { if (!quest('secret')) { quest('secret', 1); bt.addAch('shopper'); await bt.say(['|小巷尽头有一扇挂着红灯笼的小门。', '|老陈：……能找到这儿的，都不是普通客人。', '|老陈：钟停之前，我得把这些东西卖给用得上的人。', 'yao|……我开学就住在唐人街旁边，三个月了都不知道有这家店。']); } if (!bt.alive(tok)) return; this.busy = false; this.openShop('老陈的杂货铺', '「冰、火、灯、时间——这里都有一点。」', [{ k: 'sword2', price: 80 }, { k: 'sword3', price: 160, need: 'sword2' }, { k: 'lantern2', price: 70 }, { k: 'keychain', price: 90 }, { k: 'bell', price: 70 }, { k: 'frostRing', price: 90 }, { k: 'emberCharm', price: 90 }, { k: 'glassHeart', price: 120 }]); return; }
     else if (t.k === 'cat') { t.done = true; t.spr.setVisible(false); quest('gran', 'cat'); await bt.say(['|一只橘猫缩在雪堆里，项圈上写着 Biscuit。', 'yao|找到了！快抱回去给奶奶。']); }
     else if (t.k === 'notebook') { t.done = true; t.spr.setVisible(false); quest('guard', 'found'); await bt.say(['|一本被雪埋了一半的皮面笔记本。封面写着：钟楼值夜记录。']); }
-    else if (t.k === 'shoot') { if (!bt.alive(tok)) return; this.busy = false; this.startMini(new Gallery(this)); return; }
-    else if (t.k === 'cracker') { if (this.state === 'arrive') await bt.say(['|摊位还没开张。']); else { if (!bt.alive(tok)) return; this.busy = false; this.startMini(new Crackers(this)); return; } }
+    else if (t.k === 'shoot') { if (this.state !== 'arrive' && !t.said) { t.said = true; await bt.say(['yao|射击摊！打准一点，别打到我的纸板。', 'me|……为什么会有你的纸板？', 'yao|刚才老板给我画的。像吧？']); } if (!bt.alive(tok)) return; this.busy = false; this.startMini(new Gallery(this)); return; }
+    else if (t.k === 'cracker') { if (this.state === 'arrive') await bt.say(['|摊位还没开张。']); else { if (!t.said) { t.said = true; await bt.say(['yao|英国人过圣诞都要拉这个。来，一人拉一头。', 'me|会炸吗？', 'yao|就「啪」一声。里面还有纸皇冠和冷笑话。']); } if (!bt.alive(tok)) return; this.busy = false; this.startMini(new Crackers(this)); return; } }
     else if (t.k === 'ring') { if (this.state === 'arrive') await bt.say(['|摊位上的老板在打瞌睡。']); else { if (!bt.alive(tok)) return; this.busy = false; this.startMini(new RingToss(this)); return; } }
     if (!bt.alive(tok)) return; this.busy = false;
   }
