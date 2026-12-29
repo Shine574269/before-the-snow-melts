@@ -122,10 +122,11 @@ export function makeTextures(sc: Phaser.Scene) {
 
 // ---------- sled race art ----------
 export function makeSledTextures(sc: Phaser.Scene) {
-  tex(sc, 'sSky', 1920, 1080, (g, w, h) => {
+  // the story race comes before the aurora, so its sky (sSkyDark) has none yet
+  for (const [key, aurora] of [['sSky', true], ['sSkyDark', false]] as const) tex(sc, key, 1920, 1080, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#060b26'); gr.addColorStop(.5, '#1a2a62'); gr.addColorStop(.8, '#4a5a9a'); gr.addColorStop(1, '#8a8ab8'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(255,255,255,${rnd(.2, .9)})`; g.fillRect(rnd(0, w), rnd(0, h * .55), rnd(1, 3), rnd(1, 3)); }
-    g.globalCompositeOperation = 'lighter';
+    if (!aurora) return; g.globalCompositeOperation = 'lighter';
     for (let b = 0; b < 3; b++) { const y0 = 140 + b * 70; for (let x = 0; x < w; x += 6) { const y = y0 + Math.sin(x / 210 + b) * 60 + Math.sin(x / 77) * 14; const a = .05 + .05 * Math.sin(x / 140 + b * 2); const gg = g.createLinearGradient(0, y - 160, 0, y + 20); gg.addColorStop(0, 'rgba(80,255,180,0)'); gg.addColorStop(.7, `rgba(90,255,170,${a})`); gg.addColorStop(1, 'rgba(120,200,255,0)'); g.fillStyle = gg; g.fillRect(x, y - 160, 6, 180); } }
     g.globalCompositeOperation = 'source-over';
   });

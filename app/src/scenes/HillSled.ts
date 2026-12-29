@@ -1,6 +1,6 @@
 // CHAPTER 03, part 1 — 雪坡越野 · a side-view hill-climb sled ride (Hill Climb Racing style) down Deansgate's snowy hills.
 // → push (speed up), ← brake / lean back; in the air ←→ tilt the sled. Land roughly level or you flip.
-// Warmth runs down as you go: grab hot cocoa to top it up. Three stages, then the frozen lake (IceMaze) to finish the chapter.
+// Warmth runs down as you go: grab hot cocoa to top it up. Four stages, then the time trial (Sled) and the frozen lake (IceMaze) to finish the chapter.
 import Phaser from 'phaser';
 import { makeTownTextures } from '../townArt';
 import { ruleCard, EASY, byDiff } from '../core';
@@ -37,6 +37,7 @@ export class HillSled extends Phaser.Scene {
   async intro() {
     const bt = BT(), tok = this.tok; const s0 = bt.sub ? (bt.sub.get('hillSt') | 0) : 0;
     if (bt.sub && bt.sub.get('iceLv') !== undefined) { this.scene.start('IceMaze', { fromHill: true }); return; }
+    if (bt.sub && bt.sub.get('raceStage') !== undefined) { this.scene.start('Sled'); return; }
     await bt.fade(0, .6); if (!bt.alive(tok)) return;
     if (s0 > 0) { this.legend(); this.loadSt(Math.min(STAGES.length - 1, s0)); bt.bark('从' + STAGES[this.st].name + '接着滑！'); return; }
     await bt.card('CHAPTER 03', '雪坡越野', 'Down the Snowy Hills', 2.6); if (!bt.alive(tok)) return;
@@ -109,8 +110,8 @@ export class HillSled extends Phaser.Scene {
     await new Promise(r => this.time.delayedCall(1300, r)); if (!bt.alive(tok)) return;
     if (this.st < STAGES.length - 1) { await bt.fade(1, .3); if (!bt.alive(tok)) return; this.loadSt(this.st + 1); await bt.fade(0, .3); return; }
     bt.coins(15 + this.flakes + Math.round(this.trickPts / 50)); if (this.flips === 0) bt.addAch('nocrash');
-    await bt.say(['|雪橇冲下最后一道冰坡，一路滑到了运河边。', 'yao|呼……我们刚才……飞起来了好几次吧？', 'yao|雪花捡了 ' + this.flakes + ' 片，漂亮落地 ' + this.perfect + ' 次。', '|可前面的路被雪埋了，只能横穿 Castlefield 那片冻住的运河湖。']); if (!bt.alive(tok)) return;
-    await bt.fade(1, .4); if (!bt.alive(tok)) return; if (bt.hall) { bt.hall.end(); return; } if (bt.sub) bt.sub.set('iceLv', 0); this.scene.start('IceMaze', { fromHill: true }); }
+    await bt.say(['|雪橇冲下最后一道冰坡，一路滑到了运河边。', 'yao|呼……我们刚才……飞起来了好几次吧？', 'yao|雪花捡了 ' + this.flakes + ' 片，漂亮落地 ' + this.perfect + ' 次。', '|可前面的路全被雪埋了，只剩一条插着小红旗的滑道。']); if (!bt.alive(tok)) return;
+    await bt.fade(1, .4); if (!bt.alive(tok)) return; if (bt.hall) { bt.hall.end(); return; } if (bt.sub) bt.sub.set('raceStage', 0); this.scene.start('Sled'); }
   draw() {
     const g = this.gr, bg = this.bg, cam = this.cameras.main, t = this.tm, S = STAGES[this.st]; g.clear(); bg.clear(); const A = this.art, art = A.ready; if (art) A.frame(cam, x => this.h(x), this.st, S.ice);
     const halo = (x: number, y: number, r: number, c: number, a: number) => { for (let i = 0; i < 6; i++) g.fillStyle(c, a / 5).fillCircle(x, y, r * (1 - i / 6.5)); }; // soft light: pick-ups stand out from the falling snow

@@ -17,7 +17,7 @@ const HALLG=[
  [2,'box','修八音盒','光圈合上的那一刻按下去。',{sc:'Rooftop',at:'box'}],
  [3,'hill','雪坡越野','四段雪坡，飞起来还能翻跟头。',{sc:'HillSled',t:1}],
  [3,'ice','冰湖滑行','一推就滑到底，想好路线再推。',{sc:'IceMaze',t:1}],
- [3,'sledtt','雪橇计时赛','不停车，一口气冲到底。',{mode:'sledtt'}],
+ [3,'sledtt','雪橇计时赛','撞到东西只扣分，一口气冲到底。',{mode:'sledtt'}],
  [4,'snow','雪球对决','和 Dream 打雪仗，三局两胜。',{sc:'Festival',at:'snow'}],
  [4,'music','广场音乐会','D F J K 四个键，和 Dream 合奏。',{sc:'Festival',at:'music'}],
  [4,'snake','雪球蛇','吃热可可变长，躲开雪人。',{sc:'Arcade',data:{only:'snake'}}],
@@ -76,7 +76,7 @@ function HallRoom(){const S={t:0,start(){AU.useCustom('hall');AU.play('arcade',1
 function hallRoom(list){$('#pauseBtn').hidden=true;$('#menu').hidden=true;hallUI(false);window.__noClock=false;go(HallRoom);$('#hall').hidden=!list}
 function hallLeave(){$('#hall').hidden=true;$('#hallRes').hidden=true;toTitle()}
 function openHall(){hallRoom(true);$('#hallRes').hidden=true;buildHall()}
-const hallRec=it=>{const R=HALLREC(),b=G.best||{};if(it.mode==='boss')return b.boss?'最快 '+fmtT(b.boss):'';if(it.mode==='endless')return b.endless?'最深第 '+b.endless+' 层':'';if(it.mode==='sledtt')return b.sled?'最快 '+fmtT(b.sled):'';
+const hallRec=it=>{const R=HALLREC(),b=G.best||{};if(it.mode==='boss')return b.boss?'最快 '+fmtT(b.boss):'';if(it.mode==='endless')return b.endless?'最深第 '+b.endless+' 层':'';if(it.mode==='sledtt')return(b.sledPts?'最高 '+b.sledPts+' 分 · ':'')+(b.sled?'最快 '+fmtT(b.sled):'');
  if(it.sc==='Arcade'){const s=(G.arcade||{})[it.data.only];return s?'最高 '+s+' 分':''}if(R.t[it.id])return '最快 '+fmtT(R.t[it.id]);return R.s[it.id]?'最高 '+R.s[it.id]+' 分':''};
 function buildHall(){const l=$('#hall .hlist'),y=l.scrollTop,IMG=window.K_IMG||{};l.textContent='';
  if(!window.__GUEST)l.append(hallInv());
