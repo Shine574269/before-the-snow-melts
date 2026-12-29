@@ -81,7 +81,7 @@ function buildHall(){const l=$('#hall .hlist'),y=l.scrollTop,IMG=window.K_IMG||{
  l.scrollTop=y}
 // the way to the invincible edition: same page with ?guest, own save, in the language this player reads
 function hallInv(){const d=updEl('div','hinv'),t=updEl('div');t.append(updEl('b','','想轻松一点？去无敌版'),updEl('span','','不会受伤，也不会输。卡住了有提示，也能跳过。关卡和剧情一样不少，存档是分开的。'));
- d.append(t,updBtn('btn','打开无敌版',()=>{try{localStorage.setItem('snowLang-guest',window.__EN?'en':'zh')}catch(e){}const u=new URL(location.href);u.search='?guest';u.hash='';if(!window.open(u.href,'_blank'))location.href=u.href}));return d}
+ d.append(t,updBtn('btn','打开无敌版',()=>{try{localStorage.setItem('snowLang-guest',window.__EN?'en':'zh')}catch(e){}const u=new URL(location.href);u.search='?guest&lang='+(window.__EN?'en':'zh')/* embedded on another site (itch.io), storage is not shared with the new tab */;u.hash='';if(!window.open(u.href,'_blank'))location.href=u.href}));return d}
 // shown under the score at the very end of the story
 function hallGate(){const d=updEl('div','hgate');d.append(updEl('p','','回忆游戏厅开门了。今晚的每一个游戏，都能单独再玩，想玩几次都行。'),updBtn('btn main','去回忆游戏厅',()=>{$('#lbPanel').hidden=true;if(S)S.ended=false;openHall()}),hallInv());return d}
 
