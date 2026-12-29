@@ -89,7 +89,7 @@ body:has(#card.pic:not([hidden])) #touch{opacity:0;transition:opacity .3s}
 
 #pick .opts button{display:flex;flex-direction:column;align-items:center;gap:.3em;border-radius:14px;padding:.55em 1.4em;min-width:6em}
 #pick .opts button.sel{border-color:var(--gold);background:#1a2650}
-#pick canvas{width:2.2em;height:3.3em;image-rendering:pixelated}
+#pick canvas{width:2.2em;height:3.3em}@media (pointer:fine){#pick canvas{width:2.8em;height:4.2em}}
 #pick .priv{margin:0 0 .7em;max-width:36em;line-height:1.5;color:#ffe7b0;opacity:.9}
 #pickResume{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7em;background:#0a1028f0;border-radius:inherit;z-index:5;text-align:center;padding:1em}
 #pickResume[hidden]{display:none}

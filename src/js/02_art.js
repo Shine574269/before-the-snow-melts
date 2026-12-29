@@ -17,6 +17,7 @@ const PAL={
 function coatOf(){return''}
 function shadeHex(h,k){const n=parseInt(h.slice(1),16),f=c=>Math.max(0,Math.min(255,Math.round(k<0?c*(1+k):c+(255-c)*k)));return'#'+[n>>16,n>>8&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('')}
 function drawChar(kind,x,y,o={}){
+ if(PEOPLE.side&&PEOPLE.ready){drawPerson(kind,x,y,o);return}
  const cc=kind==='me'?coatOf():'',P=kind==='me'?Object.assign({},PAL.me,cc?{coat:cc,coatD:shadeHex(cc,-.35),coatL:shadeHex(cc,.3)}:null,(o.g||G.gender)==='n'?{hat:'#3a9a6a',hatD:'#26704a',pom:'#ffd23a'}:null):PAL[kind],f=o.face||1,st=o.st||'idle',t=o.t||0,gen=o.g||G.gender,girl=kind==='yao'||gen==='f';
  ctx.save();ctx.translate(x,y);if(o.alpha!==undefined)ctx.globalAlpha=o.alpha;
  if(st!=='fly'&&st!=='hang'&&st!=='fall'&&st!=='jump')ell(0,.3,4,1,'rgba(0,0,20,.28)');

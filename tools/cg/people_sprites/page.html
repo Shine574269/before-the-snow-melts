@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><body><script type="importmap">{"imports":{"three":"./t/node_modules/three/build/three.module.js","three/addons/":"./t/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {build,STYLES,POSES,GAME,gait,person} from './people.js';
+const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.NoToneMapping;
+const env=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;
+window.shot=(who,S,pose,yaw,w,h,view)=>{const st=STYLES[S],sc=new THREE.Scene();r.setSize(w,h);r.setClearColor(0,0);r.toneMapping=st.toon?THREE.NoToneMapping:THREE.NeutralToneMapping;
+ const P={...(pose[0]==='@'?gait(+pose.slice(2)/100,pose[1]==='w'?.55:1):GAME[pose]||POSES[pose]||{}),...(view?.p||{})},g=build(who,S,P);g.rotation.y=yaw;sc.add(g);
+ const dl=(c,i,x,y,z,s)=>{const l=new THREE.DirectionalLight(c,i);l.position.set(x,y,z);if(s){l.castShadow=true;l.shadow.mapSize.set(2048,2048);Object.assign(l.shadow.camera,{left:-.8,right:.8,top:1.2,bottom:-.4,near:.1,far:8});l.shadow.radius=5;l.shadow.bias=-.0004;l.shadow.normalBias=.006}l.target.position.set(0,.5,0);sc.add(l,l.target)};
+ if(st.toon){sc.add(new THREE.AmbientLight('#dcd8ff',1.25));dl('#fff3e2',2.2,-1.2,2.2,2.4,1);dl('#bcd4ff',.5,2,1.2,-2)}
+ else{sc.environment=env;sc.environmentIntensity=.36;sc.add(new THREE.HemisphereLight('#dfe6ff','#8a7486',.75));dl('#fff0dc',2.35,-1.3,2.3,2.6,1);dl('#a9c6ff',2.6,1.8,1.6,-2.2);dl('#ffb98a',1.0,-2,.8,-1.6)}
+ if(view?.flat){} const v=view||{},c=v.c||[0,.5],hh=v.h||1.16,cam=new THREE.OrthographicCamera(-hh*w/h/2,hh*w/h/2,hh/2,-hh/2,.1,10);cam.position.set(c[0],c[1]+.18,4);cam.lookAt(c[0],c[1],0);
+ r.render(sc,cam);const u=r.domElement.toDataURL();sc.traverse(m=>{m.geometry?.dispose();m.material?.dispose?.()});return u};
+window.ready=1;
+</script>

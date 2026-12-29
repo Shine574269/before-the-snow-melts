@@ -9,7 +9,7 @@ function exprOf(who,t){
  if(/！|!/.test(t))return'happy';
  return'normal'}
 function paintPortrait(who,ex){
- const cc=who==='me'?coatOf():'',key=who+ex+(G.gender||'m')+cc;if(PORT[key])return PORT[key];
+ const cc=who==='me'?coatOf():'',key=who+ex+(G.gender||'m')+cc+(PEOPLE.ready?'*':'');if(PORT[key])return PORT[key];if(PEOPLE.ready)return PORT[key]=personFace(who,ex);
  const c=document.createElement('canvas');c.width=360;c.height=420;const g=c.getContext('2d');
  const D=who==='yao',girl=D||G.gender==='f';
  const skin='#ffe4d0',hair=D?'#4a2a18':'#2a1a14',coat=D?'#fff4ea':cc||'#2f5fb8',coat2=D?'#e8d8c8':cc?shadeHex(cc,-.35):'#1f3f88',scarf=D?'#e8443a':'#3ac0e0';

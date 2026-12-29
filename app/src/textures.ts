@@ -1,5 +1,6 @@
 // All art for the Phaser chapters is painted here with Canvas2D at full HD — no external images.
 import Phaser from 'phaser';
+import { paintPerson, peopleReady, personTexture } from './people';
 
 type Paint = (g: CanvasRenderingContext2D, w: number, h: number) => void;
 function tex(sc: Phaser.Scene, key: string, w: number, h: number, paint: Paint) {
@@ -26,12 +27,15 @@ function chibi(g: CanvasRenderingContext2D, scarf: string, coat: string, hair: s
 }
 
 // the player's small sprites
-let meCoat = '';
+let meCoat = '', rendered = false;
 export function playerTextures(sc: Phaser.Scene) {
   const c = (window as any).BT?.coat?.() || '', coat = c || '#2a4a7a'; if (c !== meCoat) { meCoat = c; for (const k of ['me', 'meN', 'meF']) if (sc.textures.exists(k)) sc.textures.remove(k); }
-  tex(sc, 'me', 64, 72, (g) => chibi(g, '#3a9fc8', coat, '#2a1a14', false, false));
-  tex(sc, 'meN', 64, 72, (g) => chibi(g, '#3a9fc8', coat, '#2a1a14', false, true, '#3a9a6a', '#ffd23a'));
-  tex(sc, 'meF', 64, 72, (g) => chibi(g, '#3a9fc8', coat, '#2a1a14', true, false));
+  if (peopleReady() !== rendered) { rendered = peopleReady(); for (const k of ['me', 'meN', 'meF', 'dream']) if (sc.textures.exists(k)) sc.textures.remove(k); }
+  const body = (key: string, from: string, old: (g: CanvasRenderingContext2D) => void) => personTexture(sc, key, 64, 72, (g) => { g.fillStyle = 'rgba(0,0,20,.35)'; g.beginPath(); g.ellipse(32, 67, 15, 4.5, 0, 0, 6.283); g.fill(); paintPerson(g, from, 7, -2, 50, 75); }) || tex(sc, key, 64, 72, old); // the rendered figure, or the drawn one until it has loaded
+  body('me', 'tMe', (g) => chibi(g, '#3a9fc8', coat, '#2a1a14', false, false));
+  body('meN', 'tMeN', (g) => chibi(g, '#3a9fc8', coat, '#2a1a14', false, true, '#3a9a6a', '#ffd23a'));
+  body('meF', 'tMeF', (g) => chibi(g, '#3a9fc8', coat, '#2a1a14', true, false));
+  body('dream', 'tDream', (g) => chibi(g, '#e2553a', '#efe6da', '#3a2418', true, true));
 }
 
 export function makeTextures(sc: Phaser.Scene) {
@@ -66,7 +70,6 @@ export function makeTextures(sc: Phaser.Scene) {
   });
   glow('gWarm', '#ffb060'); glow('gIce', '#8fd8ff'); glow('gRed', '#ff6a5a');
   playerTextures(sc);
-  tex(sc, 'dream', 64, 72, (g) => chibi(g, '#e2553a', '#efe6da', '#3a2418', true, true));
   tex(sc, 'lantern', 24, 32, (g) => {
     g.fillStyle = '#3a2a1a'; g.fillRect(10, 0, 4, 6); g.fillStyle = '#ffd47a'; g.fillRect(4, 6, 16, 20); g.fillStyle = '#fff2c0'; g.fillRect(8, 10, 8, 12); g.fillStyle = '#3a2a1a'; g.fillRect(3, 26, 18, 4);
   });
@@ -141,11 +144,13 @@ export function makeSledTextures(sc: Phaser.Scene) {
   tex(sc, 'sIce', 520, 260, (g) => { const gr = g.createLinearGradient(0, 0, 0, 260); gr.addColorStop(0, '#e8f8ff'); gr.addColorStop(1, '#6ab0e8'); g.fillStyle = gr; g.beginPath(); g.moveTo(0, 260); g.lineTo(20, 60); g.lineTo(90, 20); g.lineTo(170, 50); g.lineTo(260, 0); g.lineTo(360, 40); g.lineTo(450, 10); g.lineTo(500, 70); g.lineTo(520, 260); g.closePath(); g.fill(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 4; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(rnd(40, 480), rnd(40, 120)); g.lineTo(rnd(40, 480), rnd(140, 250)); g.stroke(); } });
   tex(sc, 'sRamp', 400, 120, (g) => { g.fillStyle = '#c8d8f0'; g.beginPath(); g.moveTo(0, 120); g.lineTo(400, 120); g.lineTo(340, 0); g.lineTo(60, 0); g.closePath(); g.fill(); g.fillStyle = '#ffd47a'; for (let i = 0; i < 5; i++) g.fillRect(60 + i * 60, 4, 30, 8); g.fillStyle = '#8aa0c8'; g.fillRect(0, 100, 400, 20); });
   tex(sc, 'sSign', 160, 220, (g) => { g.fillStyle = '#5a3a20'; g.fillRect(74, 90, 12, 130); g.fillStyle = '#8a5a30'; g.fillRect(0, 10, 160, 90); g.fillStyle = '#eef6ff'; g.fillRect(0, 4, 160, 10); });
+  if (sc.textures.exists('sSled')) sc.textures.remove('sSled'); // the driver may be someone else now
   tex(sc, 'sSled', 360, 260, (g) => {
     g.fillStyle = 'rgba(0,0,20,.35)'; g.beginPath(); g.ellipse(180, 236, 170, 22, 0, 0, 6.283); g.fill();
+    const sex = (window as any).BT?.G?.gender, real = paintPerson(g, 'tDream_back', 50, -2, 132, 198); if (real) paintPerson(g, (sex === 'f' ? 'tMeF' : sex === 'n' ? 'tMeN' : 'tMe') + '_back', 152, 14, 132, 198);
     g.fillStyle = '#8a4a2a'; g.fillRect(40, 170, 280, 50); g.fillStyle = '#a85a32'; g.fillRect(40, 170, 280, 12); g.fillStyle = '#c8a060'; g.fillRect(30, 218, 300, 10); g.fillRect(30, 228, 12, 14); g.fillRect(318, 228, 12, 14);
     const back = (x: number, y: number, coat: string, scarf: string, hat: boolean, s: number) => { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = coat; g.beginPath(); g.moveTo(-50, 70); g.quadraticCurveTo(-52, -10, 0, -14); g.quadraticCurveTo(52, -10, 50, 70); g.closePath(); g.fill(); g.fillStyle = scarf; g.fillRect(-36, -14, 72, 16); g.fillRect(16, -2, 14, 40); g.fillStyle = '#2a1a14'; g.beginPath(); g.arc(0, -40, 32, 0, 6.283); g.fill(); if (hat) { g.fillStyle = '#f4f0ea'; g.beginPath(); g.arc(0, -46, 33, Math.PI, 0); g.fill(); g.fillStyle = '#ff9fbe'; g.beginPath(); g.arc(0, -80, 11, 0, 6.283); g.fill(); g.fillStyle = scarf; g.fillRect(-34, -48, 68, 8); } g.restore(); };
-    back(112, 118, '#efe6da', '#e2553a', true, .82); back(214, 150, '#2a4a7a', '#3a9fc8', false, 1);
+    if (!real) { back(112, 118, '#efe6da', '#e2553a', true, .82); back(214, 150, '#2a4a7a', '#3a9fc8', false, 1); }
   });
   tex(sc, 'sHole', 300, 90, (g) => { g.fillStyle = '#0a1a3a'; g.beginPath(); g.ellipse(150, 45, 140, 38, 0, 0, 6.283); g.fill(); g.strokeStyle = '#e8f8ff'; g.lineWidth = 6; g.stroke(); });
 }

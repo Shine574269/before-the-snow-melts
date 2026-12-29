@@ -1,5 +1,6 @@
 // Bright, saturated HD art for the Manchester town chapter — painted with Canvas2D.
 import Phaser from 'phaser';
+import { paintPerson, peopleReady, personTexture } from './people';
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 function tex(sc: Phaser.Scene, key: string, w: number, h: number, paint: (g: CanvasRenderingContext2D, w: number, h: number) => void) {
@@ -44,12 +45,15 @@ export const NPCS: Record<string, any> = {
 };
 
 // the player's sprites are painted in the coat colour picked at the start; repaint them when it is a different one
-let coatNow = '';
+let coatNow = '', rendered = false;
 const PLAYER = ['tMe', 'tMeF', 'tMeN'], BLUE = NPCS.tMe.coat;
 export function makeTownTextures(sc: Phaser.Scene) {
   const coat = (window as any).BT?.coat?.() || '';
   if (coat !== coatNow) { coatNow = coat; for (const k of PLAYER) { NPCS[k].coat = coat || BLUE; for (const n of [k, ...[0, 1, 2, 3].map(f => k + '_w' + f)]) if (sc.textures.exists(n)) sc.textures.remove(n); } }
-  for (const k in NPCS) { tex(sc, k, 96, 144, (g) => person(g, NPCS[k])); if (k === 'tMe' || k === 'tMeF' || k === 'tMeN' || k === 'tDream') for (let f = 0; f < 4; f++) tex(sc, k + '_w' + f, 96, 144, (g) => person(g, { ...NPCS[k], f })); }
+  // the rendered figures; the drawn ones above only stand in until the pictures have been decoded, and are repainted afterwards
+  if (peopleReady() !== rendered) { rendered = peopleReady(); for (const k in NPCS) for (const n of [k, ...[0, 1, 2, 3].map(f => k + '_w' + f)]) if (sc.textures.exists(n)) sc.textures.remove(n); }
+  const body = (key: string, o: any) => personTexture(sc, key, 96, 144, (g) => { g.fillStyle = 'rgba(30,40,90,.25)'; g.beginPath(); g.ellipse(48, 135, 26, 7, 0, 0, 6.283); g.fill(); paintPerson(g, key, 0, 0, 96, 144); }) || tex(sc, key, 96, 144, (g) => person(g, o));
+  for (const k in NPCS) { body(k, NPCS[k]); if (k === 'tMe' || k === 'tMeF' || k === 'tMeN' || k === 'tDream') for (let f = 0; f < 4; f++) body(k + '_w' + f, { ...NPCS[k], f }); }
   // fresh snow ground with sparkles
   tex(sc, 'tSnow', 512, 512, (g, w, h) => {
     g.fillStyle = '#f4f8ff'; g.fillRect(0, 0, w, h);
