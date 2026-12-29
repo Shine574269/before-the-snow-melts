@@ -90,7 +90,7 @@ export const SCHOOLS: [string, string, string, number, number][] = [
   ['耶鲁大学', 'Yale University', '耶鲁|yale', 41.316, -72.922], ['哥伦比亚大学', 'Columbia University', '哥大|columbia', 40.808, -73.962],
   ['纽约大学', 'New York University', '纽大|nyu', 40.729, -73.996], ['康奈尔大学', 'Cornell University', '康奈尔|cornell', 42.453, -76.473],
   ['宾夕法尼亚大学', 'University of Pennsylvania', '宾大|upenn', 39.952, -75.193], ['芝加哥大学', 'University of Chicago', '芝大|uchicago', 41.789, -87.6],
-  ['西北大学', 'Northwestern University', 'northwestern', 42.056, -87.675], ['约翰斯·霍普金斯大学', 'Johns Hopkins University', '霍普金斯|jhu', 39.329, -76.62],
+  ['西北大学（美国）', 'Northwestern University', 'northwestern', 42.056, -87.675], ['约翰斯·霍普金斯大学', 'Johns Hopkins University', '霍普金斯|jhu', 39.329, -76.62],
   ['杜克大学', 'Duke University', '杜克|duke', 36.001, -78.938], ['密歇根大学', 'University of Michigan', '密歇根|umich', 42.278, -83.738],
   ['伊利诺伊大学厄巴纳-香槟分校', 'University of Illinois Urbana-Champaign', 'uiuc', 40.102, -88.227], ['华盛顿大学', 'University of Washington', 'uw|uwashington', 47.655, -122.308],
   ['佐治亚理工学院', 'Georgia Institute of Technology', '佐治亚理工|georgia tech', 33.776, -84.398], ['德克萨斯大学奥斯汀分校', 'University of Texas at Austin', 'ut austin', 30.285, -97.734],
@@ -110,17 +110,127 @@ export const SCHOOLS: [string, string, string, number, number][] = [
   ['博科尼大学', 'Bocconi University', 'bocconi', 45.45, 9.189], ['瑞典皇家理工学院', 'KTH Royal Institute of Technology', 'kth', 59.35, 18.07],
   ['丹麦技术大学', 'Technical University of Denmark', 'dtu', 55.786, 12.523], ['哥本哈根大学', 'University of Copenhagen', 'ku copenhagen', 55.68, 12.572],
 ];
+const OLD_N = SCHOOLS.length; // the list as it was when saves were first keyed by school; oldSchoolKey must keep matching only these
+SCHOOLS.push(
+  // more of mainland China, Hong Kong and Macau (2026-12-29: the map is for every Chinese student, at home or abroad)
+  ['北京工业大学', 'Beijing University of Technology', '北工大|bjut', 39.87, 116.48], ['北京科技大学', 'University of Science and Technology Beijing', '北科大|北科|ustb', 39.99, 116.36],
+  ['北京化工大学', 'Beijing University of Chemical Technology', '北化|buct', 39.97, 116.42], ['北京交通大学', 'Beijing Jiaotong University', '北交大|北交|bjtu', 39.95, 116.34],
+  ['北京林业大学', 'Beijing Forestry University', '北林|bjfu', 40.0, 116.34], ['北京中医药大学', 'Beijing University of Chinese Medicine', '北中医|bucm', 39.97, 116.43],
+  ['北京语言大学', 'Beijing Language and Culture University', '北语|blcu', 39.99, 116.35], ['北京体育大学', 'Beijing Sport University', '北体大|北体', 40.02, 116.32],
+  ['北京电影学院', 'Beijing Film Academy', '北电|bfa', 39.97, 116.35], ['北京舞蹈学院', 'Beijing Dance Academy', '北舞', 39.95, 116.32],
+  ['北京协和医学院', 'Peking Union Medical College', '协和|协和医学院|pumc', 39.91, 116.41], ['首都师范大学', 'Capital Normal University', '首师大', 39.93, 116.3],
+  ['首都医科大学', 'Capital Medical University', '首医|首医大', 39.86, 116.35], ['首都经济贸易大学', 'Capital University of Economics and Business', '首经贸|cueb', 39.84, 116.32],
+  ['中央财经大学', 'Central University of Finance and Economics', '央财|中央财大|cufe', 39.96, 116.34], ['中央民族大学', 'Minzu University of China', '民大|央民', 39.95, 116.32],
+  ['中央音乐学院', 'Central Conservatory of Music', '央音', 39.9, 116.36], ['中央美术学院', 'Central Academy of Fine Arts', '央美|cafa', 39.98, 116.46],
+  ['中央戏剧学院', 'Central Academy of Drama', '中戏', 39.94, 116.4], ['中国音乐学院', 'China Conservatory of Music', '国音', 39.99, 116.38],
+  ['中国戏曲学院', 'National Academy of Chinese Theatre Arts', '国戏', 39.87, 116.35], ['中国传媒大学', 'Communication University of China', '中传|cuc', 39.91, 116.55],
+  ['中国政法大学', 'China University of Political Science and Law', '法大|中国法大|cupl', 39.96, 116.35], ['中国科学院大学', 'University of Chinese Academy of Sciences', '国科大|ucas', 40.41, 116.68],
+  ['中国社会科学院大学', 'University of Chinese Academy of Social Sciences', '社科大', 39.73, 116.14], ['中国人民公安大学', "People's Public Security University of China", '公安大', 39.91, 116.27],
+  ['中国石油大学（北京）', 'China University of Petroleum, Beijing', '中国石油大学(北京)|中国石油大学北京|中石大北京', 40.22, 116.25], ['中国石油大学（华东）', 'China University of Petroleum (East China)', '中国石油大学(华东)|中国石油大学华东|中国石油大学|石大|中石大|China University of Petroleum', 35.94, 120.18],
+  ['中国地质大学（北京）', 'China University of Geosciences, Beijing', '中国地质大学(北京)|中国地质大学北京|地大北京|cugb', 39.99, 116.35], ['中国地质大学（武汉）', 'China University of Geosciences, Wuhan', '中国地质大学(武汉)|中国地质大学武汉|中国地质大学|地大|China University of Geosciences', 30.52, 114.4],
+  ['中国矿业大学（北京）', 'China University of Mining and Technology, Beijing', '中国矿业大学(北京)|中国矿业大学北京|矿大北京|cumtb', 39.99, 116.35], ['中国矿业大学', 'China University of Mining and Technology', '矿大|cumt', 34.21, 117.14],
+  ['华北电力大学', 'North China Electric Power University', '华电|ncepu', 40.09, 116.3], ['外交学院', 'China Foreign Affairs University', 'cfau', 39.93, 116.34],
+  ['国际关系学院', 'University of International Relations', '国关', 39.99, 116.28], ['天津医科大学', 'Tianjin Medical University', '天医大', 39.11, 117.19],
+  ['天津师范大学', 'Tianjin Normal University', '天津师大', 39.06, 117.13], ['天津工业大学', 'Tiangong University', '天工大', 39.07, 117.1],
+  ['河北工业大学', 'Hebei University of Technology', '河工大|hebut', 39.24, 117.06], ['河北大学', 'Hebei University', '', 38.87, 115.51],
+  ['河北师范大学', 'Hebei Normal University', '河北师大', 38.0, 114.52], ['燕山大学', 'Yanshan University', '燕大|ysu', 39.91, 119.54],
+  ['山西大学', 'Shanxi University', '', 37.8, 112.58], ['太原理工大学', 'Taiyuan University of Technology', '太原理工|太理|tyut', 37.86, 112.52],
+  ['中北大学', 'North University of China', '中北', 38.01, 112.45], ['内蒙古大学', 'Inner Mongolia University', '内大', 40.81, 111.69],
+  ['辽宁大学', 'Liaoning University', '辽大', 41.83, 123.4], ['中国医科大学', 'China Medical University', '中国医大', 41.73, 123.41],
+  ['大连海事大学', 'Dalian Maritime University', '海事大学|dmu', 38.87, 121.53], ['大连外国语大学', 'Dalian University of Foreign Languages', '大外', 38.81, 121.3],
+  ['东北财经大学', 'Dongbei University of Finance and Economics', '东财|dufe', 38.88, 121.56], ['沈阳工业大学', 'Shenyang University of Technology', '沈工大', 41.73, 123.24],
+  ['东北师范大学', 'Northeast Normal University', '东北师大|东师|nenu', 43.86, 125.33], ['长春理工大学', 'Changchun University of Science and Technology', '长理工', 43.83, 125.31],
+  ['延边大学', 'Yanbian University', '延大', 42.91, 129.49], ['哈尔滨工程大学', 'Harbin Engineering University', '哈工程|heu', 45.77, 126.68],
+  ['哈尔滨医科大学', 'Harbin Medical University', '哈医大', 45.71, 126.64], ['哈尔滨工业大学（深圳）', 'Harbin Institute of Technology, Shenzhen', '哈尔滨工业大学(深圳)|哈尔滨工业大学深圳|哈工大深圳|hitsz', 22.59, 113.97],
+  ['哈尔滨工业大学（威海）', 'Harbin Institute of Technology, Weihai', '哈尔滨工业大学(威海)|哈尔滨工业大学威海|哈工大威海', 37.53, 122.08], ['东北林业大学', 'Northeast Forestry University', '东林|nefu', 45.72, 126.64],
+  ['东北农业大学', 'Northeast Agricultural University', '东农|neau', 45.74, 126.72], ['黑龙江大学', 'Heilongjiang University', '黑大', 45.71, 126.62],
+  ['华东理工大学', 'East China University of Science and Technology', '华理|华东理工|ecust', 31.14, 121.42], ['东华大学', 'Donghua University', '东华|dhu', 31.05, 121.2],
+  ['华东政法大学', 'East China University of Political Science and Law', '华政|ecupl', 31.05, 121.21], ['上海理工大学', 'University of Shanghai for Science and Technology', '上理|上理工|usst', 31.29, 121.55],
+  ['上海科技大学', 'ShanghaiTech University', '上科大|shanghaitech', 31.18, 121.59], ['上海师范大学', 'Shanghai Normal University', '上师大|shnu', 31.16, 121.41],
+  ['上海海事大学', 'Shanghai Maritime University', 'smu shanghai', 30.87, 121.9], ['上海海洋大学', 'Shanghai Ocean University', '上海海大', 30.89, 121.89],
+  ['上海对外经贸大学', 'Shanghai University of International Business and Economics', '上经贸大|suibe', 31.04, 121.2], ['上海音乐学院', 'Shanghai Conservatory of Music', '上音', 31.21, 121.45],
+  ['上海戏剧学院', 'Shanghai Theatre Academy', '上戏', 31.21, 121.44], ['上海中医药大学', 'Shanghai University of Traditional Chinese Medicine', '上中医', 31.2, 121.59],
+  ['上海体育大学', 'Shanghai University of Sport', '上体', 31.31, 121.51], ['南京航空航天大学', 'Nanjing University of Aeronautics and Astronautics', '南航|nuaa', 31.94, 118.79],
+  ['南京理工大学', 'Nanjing University of Science and Technology', '南理工|njust', 32.03, 118.85], ['南京师范大学', 'Nanjing Normal University', '南师大|南师|nnu', 32.1, 118.91],
+  ['南京农业大学', 'Nanjing Agricultural University', '南农|njau', 32.03, 118.84], ['南京林业大学', 'Nanjing Forestry University', '南林|njfu', 32.08, 118.81],
+  ['南京邮电大学', 'Nanjing University of Posts and Telecommunications', '南邮|njupt', 32.11, 118.93], ['南京信息工程大学', 'Nanjing University of Information Science and Technology', '南信大|nuist', 32.2, 118.71],
+  ['南京医科大学', 'Nanjing Medical University', '南医大|njmu', 31.94, 118.89], ['南京工业大学', 'Nanjing Tech University', '南工大|njtech', 32.08, 118.64],
+  ['南京艺术学院', 'Nanjing University of the Arts', '南艺', 32.06, 118.75], ['河海大学', 'Hohai University', '河海|hhu', 32.06, 118.75],
+  ['中国药科大学', 'China Pharmaceutical University', '药大|中国药大', 31.9, 118.91], ['江南大学', 'Jiangnan University', '江南', 31.48, 120.27],
+  ['江苏大学', 'Jiangsu University', '江大|ujs', 32.2, 119.51], ['扬州大学', 'Yangzhou University', '扬大', 32.38, 119.42],
+  ['南通大学', 'Nantong University', '通大', 31.98, 120.91], ['江苏师范大学', 'Jiangsu Normal University', '江苏师大', 34.19, 117.18],
+  ['西湖大学', 'Westlake University', '西湖', 30.13, 120.08], ['中国美术学院', 'China Academy of Art', '国美', 30.24, 120.16],
+  ['浙江工业大学', 'Zhejiang University of Technology', '浙工大|zjut', 30.29, 120.16], ['浙江师范大学', 'Zhejiang Normal University', '浙师大|zjnu', 29.13, 119.63],
+  ['浙江理工大学', 'Zhejiang Sci-Tech University', '浙理工|zstu', 30.31, 120.35], ['浙江工商大学', 'Zhejiang Gongshang University', '浙商大|zjgsu', 30.31, 120.39],
+  ['浙江传媒学院', 'Communication University of Zhejiang', '浙传', 30.32, 120.34], ['杭州电子科技大学', 'Hangzhou Dianzi University', '杭电|hdu', 30.31, 120.34],
+  ['杭州师范大学', 'Hangzhou Normal University', '杭师大', 30.29, 120.01], ['宁波大学', 'Ningbo University', '宁大|nbu', 29.91, 121.63],
+  ['温州大学', 'Wenzhou University', '温大', 27.93, 120.7], ['温州医科大学', 'Wenzhou Medical University', '温医大', 27.93, 120.7],
+  ['合肥工业大学', 'Hefei University of Technology', '合工大|hfut', 31.84, 117.29], ['安徽大学', 'Anhui University', '安大|ahu', 31.77, 117.18],
+  ['安徽医科大学', 'Anhui Medical University', '安医大', 31.84, 117.27], ['安徽师范大学', 'Anhui Normal University', '安师大', 31.29, 118.38],
+  ['福建师范大学', 'Fujian Normal University', '福师大|福建师大|fjnu', 26.03, 119.21], ['福建农林大学', 'Fujian Agriculture and Forestry University', '福农林', 26.08, 119.24],
+  ['华侨大学', 'Huaqiao University', '华大|hqu', 24.61, 118.09], ['集美大学', 'Jimei University', '集大', 24.58, 118.09],
+  ['江西师范大学', 'Jiangxi Normal University', '江西师大', 28.68, 116.03], ['江西财经大学', 'Jiangxi University of Finance and Economics', '江财|江西财大', 28.75, 115.83],
+  ['青岛大学', 'Qingdao University', '青大|qdu', 36.07, 120.42], ['青岛科技大学', 'Qingdao University of Science and Technology', '青科大', 36.12, 120.48],
+  ['山东师范大学', 'Shandong Normal University', '山师|山师大', 36.65, 117.07], ['山东科技大学', 'Shandong University of Science and Technology', '山科大', 36.0, 120.12],
+  ['山东农业大学', 'Shandong Agricultural University', '山农', 36.19, 117.11], ['山东大学（威海）', 'Shandong University, Weihai', '山东大学(威海)|山东大学威海|山大威海', 37.53, 122.06],
+  ['山东财经大学', 'Shandong University of Finance and Economics', '山财', 36.63, 117.07], ['济南大学', 'University of Jinan', '济大', 36.61, 117.02],
+  ['烟台大学', 'Yantai University', '烟大', 37.48, 121.46], ['曲阜师范大学', 'Qufu Normal University', '曲师大', 35.59, 116.97],
+  ['鲁东大学', 'Ludong University', '鲁大', 37.52, 121.36], ['河南大学', 'Henan University', '河大|河南大学开封', 34.82, 114.3],
+  ['河南师范大学', 'Henan Normal University', '河南师大', 35.33, 113.91], ['河南科技大学', 'Henan University of Science and Technology', '河科大', 34.6, 112.42],
+  ['河南理工大学', 'Henan Polytechnic University', '河南理工', 35.19, 113.27], ['武汉理工大学', 'Wuhan University of Technology', '武理|武汉理工|whut', 30.52, 114.35],
+  ['华中师范大学', 'Central China Normal University', '华师|华中师大|ccnu', 30.52, 114.36], ['华中农业大学', 'Huazhong Agricultural University', '华农|华中农大|hzau', 30.48, 114.36],
+  ['中南财经政法大学', 'Zhongnan University of Economics and Law', '中南财大|zuel', 30.47, 114.38], ['中南民族大学', 'South-Central Minzu University', '中南民大', 30.49, 114.39],
+  ['武汉科技大学', 'Wuhan University of Science and Technology', '武科大', 30.44, 114.26], ['湖北大学', 'Hubei University', '', 30.58, 114.33],
+  ['三峡大学', 'China Three Gorges University', '三峡', 30.72, 111.32], ['长江大学', 'Yangtze University', '', 30.35, 112.2],
+  ['湖南师范大学', 'Hunan Normal University', '湖师大|湖南师大|hunnu', 28.19, 112.94], ['国防科技大学', 'National University of Defense Technology', '国防科大|nudt', 28.22, 112.99],
+  ['湘潭大学', 'Xiangtan University', '湘大|xtu', 27.88, 112.86], ['长沙理工大学', 'Changsha University of Science and Technology', '长理|长沙理工', 28.07, 113.0],
+  ['湖南农业大学', 'Hunan Agricultural University', '湖南农大', 28.18, 113.07], ['南华大学', 'University of South China', '南华', 26.9, 112.59],
+  ['吉首大学', 'Jishou University', '', 28.29, 109.72], ['华南师范大学', 'South China Normal University', '华南师大|scnu', 23.14, 113.35],
+  ['华南农业大学', 'South China Agricultural University', '华南农大|scau', 23.16, 113.35], ['南方医科大学', 'Southern Medical University', '南医|南方医', 23.19, 113.33],
+  ['广东工业大学', 'Guangdong University of Technology', '广工|广工大|gdut', 23.04, 113.39], ['广东外语外贸大学', 'Guangdong University of Foreign Studies', '广外|gdufs', 23.2, 113.29],
+  ['广东财经大学', 'Guangdong University of Finance and Economics', '广财', 23.09, 113.34], ['广州大学', 'Guangzhou University', '广大', 23.04, 113.37],
+  ['广州医科大学', 'Guangzhou Medical University', '广医', 23.13, 113.29], ['广州中医药大学', 'Guangzhou University of Chinese Medicine', '广中医', 23.06, 113.4],
+  ['广州美术学院', 'Guangzhou Academy of Fine Arts', '广美', 23.04, 113.38], ['星海音乐学院', 'Xinghai Conservatory of Music', '星海', 23.05, 113.39],
+  ['香港科技大学（广州）', 'The Hong Kong University of Science and Technology (Guangzhou)', '香港科技大学(广州)|香港科技大学广州|港科广|港科大广州|hkust(gz)|hkust gz', 22.89, 113.48], ['汕头大学', 'Shantou University', '汕大|stu', 23.42, 116.63],
+  ['深圳技术大学', 'Shenzhen Technology University', '深技大|sztu', 22.7, 114.4], ['广东以色列理工学院', 'Guangdong Technion-Israel Institute of Technology', '广以|gtiit', 23.51, 116.75],
+  ['五邑大学', 'Wuyi University', '五邑', 22.6, 113.09], ['广西大学', 'Guangxi University', 'gxu', 22.84, 108.29],
+  ['广西师范大学', 'Guangxi Normal University', '广西师大', 25.27, 110.33], ['桂林电子科技大学', 'Guilin University of Electronic Technology', '桂电|guet', 25.31, 110.42],
+  ['海南大学', 'Hainan University', '', 20.06, 110.33], ['重庆邮电大学', 'Chongqing University of Posts and Telecommunications', '重邮|cqupt', 29.53, 106.61],
+  ['重庆医科大学', 'Chongqing Medical University', '重医|重医大', 29.55, 106.51], ['西南大学', 'Southwest University', 'swu', 29.82, 106.42],
+  ['西南政法大学', 'Southwest University of Political Science and Law', '西政|swupl', 29.65, 106.6], ['四川外国语大学', 'Sichuan International Studies University', '川外|sisu', 29.57, 106.43],
+  ['四川美术学院', 'Sichuan Fine Arts Institute', '川美', 29.61, 106.3], ['西南财经大学', 'Southwestern University of Finance and Economics', '西财|西南财大|swufe', 30.68, 103.82],
+  ['西南石油大学', 'Southwest Petroleum University', '西油|swpu', 30.83, 104.18], ['西南民族大学', 'Southwest Minzu University', '西南民大', 30.64, 104.05],
+  ['西南科技大学', 'Southwest University of Science and Technology', '西科大|swust', 31.54, 104.7], ['成都理工大学', 'Chengdu University of Technology', '成理|cdut', 30.68, 104.14],
+  ['四川农业大学', 'Sichuan Agricultural University', '川农|sicau', 30.71, 103.86], ['四川师范大学', 'Sichuan Normal University', '川师', 30.62, 104.11],
+  ['贵州大学', 'Guizhou University', '贵大|gzu', 26.45, 106.67], ['昆明理工大学', 'Kunming University of Science and Technology', '昆工|昆明理工|kust', 24.85, 102.86],
+  ['云南师范大学', 'Yunnan Normal University', '云师大', 24.87, 102.85], ['云南民族大学', 'Yunnan Minzu University', '云民大', 24.86, 102.84],
+  ['西藏大学', 'Tibet University', '藏大', 29.65, 91.17], ['西北大学', 'Northwest University (China)', 'northwest university', 34.25, 108.92],
+  ['西北农林科技大学', 'Northwest A&F University', '西农|西北农林|nwafu', 34.28, 108.07], ['陕西师范大学', 'Shaanxi Normal University', '陕师大|陕西师大|snnu', 34.2, 108.95],
+  ['长安大学', "Chang'an University", '长大|长安大', 34.23, 108.96], ['西安理工大学', "Xi'an University of Technology", '西理工', 34.25, 108.99],
+  ['西安建筑科技大学', "Xi'an University of Architecture and Technology", '西建大|xauat', 34.24, 108.97], ['西安外国语大学', "Xi'an International Studies University", '西外|xisu', 34.21, 108.95],
+  ['西安美术学院', "Xi'an Academy of Fine Arts", '西美', 34.21, 108.94], ['西安石油大学', "Xi'an Shiyou University", '西石大', 34.23, 108.93],
+  ['西北师范大学', 'Northwest Normal University', '西北师大', 36.1, 103.73], ['西北政法大学', 'Northwest University of Political Science and Law', '西法大', 34.2, 108.93],
+  ['兰州交通大学', 'Lanzhou Jiaotong University', '兰交大', 36.11, 103.72], ['兰州理工大学', 'Lanzhou University of Technology', '兰理工', 36.05, 103.86],
+  ['青海大学', 'Qinghai University', '', 36.73, 101.75], ['宁夏大学', 'Ningxia University', '', 38.5, 106.14],
+  ['新疆大学', 'Xinjiang University', '新大|xju', 43.76, 87.62], ['石河子大学', 'Shihezi University', '', 44.31, 86.06],
+  ['香港岭南大学', 'Lingnan University', '岭南大学|岭大', 22.41, 113.98], ['香港教育大学', 'The Education University of Hong Kong', '教大|eduhk', 22.47, 114.19],
+  ['香港都会大学', 'Hong Kong Metropolitan University', '都会大学|hkmu', 22.32, 114.18], ['澳门科技大学', 'Macau University of Science and Technology', '澳科大', 22.15, 113.57],
+);
+// a school that names only its province ("浙江音乐学院") goes to the provincial capital
+const PROV: [string, string, number, number][] = [["河北", "Hebei", 38.04, 114.51], ["山西", "Shanxi", 37.87, 112.55], ["辽宁", "Liaoning", 41.8, 123.43], ["吉林", "Jilin", 43.82, 125.32], ["黑龙江", "Heilongjiang", 45.8, 126.53], ["江苏", "Jiangsu", 32.06, 118.8], ["浙江", "Zhejiang", 30.27, 120.15], ["安徽", "Anhui", 31.82, 117.23], ["福建", "Fujian", 26.07, 119.3], ["江西", "Jiangxi", 28.68, 115.86], ["山东", "Shandong", 36.65, 117.12], ["河南", "Henan", 34.75, 113.62], ["湖北", "Hubei", 30.59, 114.3], ["湖南", "Hunan", 28.23, 112.94], ["广东", "Guangdong", 23.13, 113.26], ["广西", "Guangxi", 22.82, 108.32], ["海南", "Hainan", 20.04, 110.34], ["四川", "Sichuan", 30.66, 104.07], ["贵州", "Guizhou", 26.65, 106.63], ["云南", "Yunnan", 25.04, 102.71], ["西藏", "Tibet", 29.65, 91.13], ["陕西", "Shaanxi", 34.27, 108.94], ["甘肃", "Gansu", 36.06, 103.83], ["青海", "Qinghai", 36.62, 101.78], ["宁夏", "Ningxia", 38.49, 106.23], ["新疆", "Xinjiang", 43.83, 87.62], ["内蒙古", "Inner Mongolia", 40.84, 111.75]];
 
 const norm = (s: string) => s.toLowerCase().replace(/[（）()·,.'’\-–]/g, ' ').replace(/\b(the|of|university|uni|at)\b/g, ' ').replace(/大学|学院/g, '').replace(/\s+/g, ' ').trim();
 
+export const zhPart = (s: string) => /^[^A-Za-z]*[\u4e00-\u9fff]/.test(s) ? s.replace(/\s+[A-Za-z].*$/, '') : s; // "某某大学 Some University" -> "某某大学"; an all-English name stays whole
+
 // where a typed school is: { key, label, lat, lon } (label = its Chinese name if known), or null when nothing in it names a place
-export function placeSchool(raw: string): { key: string; label: string; lat: number; lon: number } | null {
+export function placeSchool(raw: string, list = SCHOOLS): { key: string; label: string; lat: number; lon: number } | null {
   const s = String(raw || '').trim(); if (!s) return null; const low = s.toLowerCase(), n = norm(s);
   let best: { k: number; e: typeof SCHOOLS[0] } | null = null;
-  for (const e of SCHOOLS) {
+  for (const e of list) {
     const names = [e[0], e[1], ...e[2].split('|')].filter(Boolean);
     for (const nm of names) { const nl = nm.toLowerCase(); let k = 0;
-      if (low === nl || n === norm(nm)) k = 100 + nl.length;
+      if (low === nl) k = 200 + nl.length; else if (n === norm(nm)) k = 100 + nl.length;
       else if (nl.length >= 4 && low.includes(nl)) k = 50 + nl.length;           // "曼彻斯特大学 University of Manchester" contains "曼彻斯特大学"
       else if (nl.length <= 5 && /^[a-z]+$/.test(nl) && new RegExp('(^|[^a-z])' + nl + '([^a-z]|$)').test(low)) k = 40 + nl.length; // short acronyms as whole words
       if (k && (!best || k > best.k)) best = { k, e }; }
@@ -129,6 +239,10 @@ export function placeSchool(raw: string): { key: string; label: string; lat: num
   // otherwise any city named in it ("University of Bristol", "布里斯托大学")
   let city: typeof CITIES[0] | null = null;
   for (const c of CITIES) { const zh = c[0], en = c[1].toLowerCase(); if ((zh.length >= 2 && s.includes(zh)) || (en.length >= 4 && new RegExp('(^|[^a-z])' + en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z]|$)').test(low))) { if (!city || (zh + en).length > (city[0] + city[1]).length) city = c; } }
-  if (city) return { key: s.toLowerCase(), label: s.replace(/\s+[A-Za-z].*$/, '') || s, lat: city[2], lon: city[3] };
+  if (!city) city = PROV.find(c => s.includes(c[0]) || new RegExp('(^|[^a-z])' + c[1].toLowerCase() + '([^a-z]|$)').test(low)) || null;
+  if (city) return { key: s.toLowerCase(), label: zhPart(s), lat: city[2], lon: city[3] };
   return null;
 }
+
+// what a school's part of the save key was before the list grew, so saves made then are still found
+export function oldSchoolKey(raw: string) { const t = String(raw || '').trim(); if (t === '西北大学') return 'northwestern university'; const p = placeSchool(t, SCHOOLS.slice(0, OLD_N)); return (p ? p.key : t).toLowerCase().replace(/\s+/g, ' '); }

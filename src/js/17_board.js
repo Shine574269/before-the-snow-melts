@@ -64,13 +64,13 @@ async function homeSave(part){const mine=homeMine()||{};const rec=homeClean(Obje
 const REWARDS=[{top:1,t:'第 1 名 · 末班车冠军',g:'Dream 请你吃一顿牛排'},{top:3,t:'第 2–3 名 · 最佳搭档',g:'Dream 请你喝一杯饮料'},{top:1e9,t:'所有通关的人',g:'一份写给你的圣诞祝福——谢谢你陪这趟夜路走到最后。Merry Christmas!'}];
 const BONUS=[];
 const TEACHER_NOTE=[]; // no dedication page: this is simply a game made by a UoM Robotics student
-const CLAIM='截图这一页，发给 Dream 兑换 · 名次以 12 月 31 日的排行榜为准';
+const CLAIM='排行榜会一直更新，所有玩家都可以参加。得奖了就截图这一页，发邮件给 Dream 领取：',MAIL='shine574269@163.com';
 function tierOf(rank){return REWARDS.find(r=>rank<=r.top)}
 function rankOf(name,score,diff){const all=BOARD.live?BOARD.rows.flatMap(entries):BOARD.local.map(r=>Object.assign({diff:r.diff||'normal'},r));const rows=all.filter(r=>r.diff===diff).sort((a,b)=>b.score-a.score);const i=rows.findIndex(r=>(r.name||'')===name&&(r.score|0)===(score|0));return i>=0?i+1:rows.filter(r=>r.score>score).length+1}
 function rewardsHTML(rank){const box=document.createElement('div');box.className='rw';const h=document.createElement('h4');h.textContent='排行榜礼物';box.appendChild(h);const my=rank?tierOf(rank):null;
  for(const r of REWARDS){const row=document.createElement('div');row.className='rwRow'+(my===r?' me':'');const a=document.createElement('b');a.textContent=r.t;const b=document.createElement('span');b.textContent=r.g;row.append(a,b);box.appendChild(row)}
  for(const x of BONUS){const row=document.createElement('div');row.className='rwRow bonus'+((G.ach||[]).includes(x.ach)?' me':'');const a=document.createElement('b');a.textContent='彩蛋 · '+x.t;const b=document.createElement('span');b.textContent=x.g;row.append(a,b);box.appendChild(row)}
- const c=document.createElement('p');c.className='rwClaim';c.textContent=CLAIM;box.appendChild(c);
+ const c=document.createElement('p');c.className='rwClaim';c.textContent=CLAIM;{const m=document.createElement('a');m.href='mailto:'+MAIL;m.textContent=MAIL;c.appendChild(m)}box.appendChild(c);
  const t=document.createElement('div');t.className='rwTeach';t.hidden=!TEACHER_NOTE.length;TEACHER_NOTE.forEach((x,i)=>{const e=document.createElement(i?'p':'h4');e.textContent=x;t.appendChild(e)});box.appendChild(t);return box}
 function renderRewards(rank){document.querySelectorAll('#lbPanel .rwBox').forEach(b=>{b.innerHTML='';b.appendChild(rewardsHTML(rank))})}
 // ---- "how well do you know Dream?" quiz ----

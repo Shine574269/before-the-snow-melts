@@ -72,8 +72,9 @@ async function pickGender(g){if(PICKING)return;PICKING=true;try{
  let sx;{const sel=(($('#pickSexSel')||{}).value)||'',own=String(($('#pickSex')||{}).value||'').trim().slice(0,24);sx=sel==='其他'?(own||'其他'):sel}
  // the save belongs to name + major + school (gender doesn't matter); saves made before this change (name + gender + major) are still found
  const k=idKey3(n,mj,sch),old=idKey(n,sx,mj),cur=idKey3(G.name,G.major,G.school);let found=null;const newer=c=>{if(c&&(!found||(c.savedAt||0)>(found.savedAt||0)))found=c};
- if(k){{const S2=slotsGet();for(const kk of [k,old]){const l=S2[kk];if(l)try{newer(JSON.parse(l))}catch(e){}}}if(k===cur&&HAD_SAVE)newer(JSON.parse(JSON.stringify(G)));
-  if(sheetOn()){const st=$('#pickFind');if(st){st.hidden=false;st.textContent='正在找你的存档……'}const [c1,c2]=await Promise.all([idCloudGet(k),idCloudGet(old)]);if(st)st.hidden=true;newer(c1);newer(c2)}}
+ const olds=[...new Set([old,...(window.__oldSchoolKeys?window.__oldSchoolKeys(sch):[]).map(x=>idKey(n,'§'+x,mj))])].filter(x=>x&&x!==k); // keys the same person's save may have had before
+ if(k){{const S2=slotsGet();for(const kk of [k,...olds]){const l=S2[kk];if(l)try{newer(JSON.parse(l))}catch(e){}}}if(k===cur&&HAD_SAVE)newer(JSON.parse(JSON.stringify(G)));
+  if(sheetOn()){const st=$('#pickFind');if(st){st.hidden=false;st.textContent='正在找你的存档……'}const cs=await Promise.all([k,...olds].map(idCloudGet));if(st)st.hidden=true;cs.forEach(newer)}}
  if(found&&(found.last>1||found.unlocked>1||found.done||(found.mem&&found.mem.length))){const ch=await askResume(n,found);if(ch==='resume'){const keep=JSON.parse(G0);for(const x of Object.keys(G))delete G[x];Object.assign(G,keep,found,{name:n,sex:sx,major:mj,deg:dg,gender:g,coat:PICK.own?PICK.coat:found.coat||'',school:sch});HAD_SAVE=true;save();showPick(false);startCh(found.done?0:(G.last||0));return}if(ch!=='new')return}
  // a different person on this browser starts from a clean slate (their own unlocks, album and achievements)
  if(k!==cur&&(G.name||HAD_SAVE)){const keep=JSON.parse(G0);for(const x of Object.keys(G))if(x!=='set'&&x!=='lang')delete G[x];Object.assign(G,keep)}

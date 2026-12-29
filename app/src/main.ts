@@ -5,8 +5,9 @@ import { K_SFX, K_IMG, K_CG } from './kassets';
 import { FONT_CSS, FONT_CSS_EN } from './kfonts';
 import { mathReady, typesetEl } from './math';
 import './cjkwrap';
-import { placeSchool } from './schools';
+import { placeSchool, oldSchoolKey, zhPart } from './schools';
 // the save is keyed by name + major + school; different spellings of one school (曼大 / UoM / University of Manchester) give one key
+(window as any).__oldSchoolKeys = (s: string) => { const t = String(s || '').trim(), p = placeSchool(t); return [t, p ? p.label : t, zhPart(t)].filter(Boolean).map(oldSchoolKey); }; // the same school typed before the list grew
 (window as any).__schoolKey = (s: string) => { const t = String(s || '').trim(); if (!t) return 'university of manchester'; const p = placeSchool(t); return (p ? p.key : t).toLowerCase().replace(/\s+/g, ' '); };
 (window as any).__typeset = typesetEl; setTimeout(() => { mathReady(); }, 2500);
 { const st = document.createElement('style'); st.textContent = FONT_CSS + ((window as any).__EN ? FONT_CSS_EN : ''); document.head.appendChild(st); for (const f of ['400 16px Wenkai', '600 16px Wenkai', '16px Kuaile', '400 16px Fredoka', '600 16px Fredoka']) document.fonts?.load(f).catch(() => {}); }
