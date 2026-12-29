@@ -104,6 +104,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
 // ===== test build (test.html): jump to any chapter, skip ahead; uses its own save and never touches the shared leaderboard =====
 if(window.__DEV){(()=>{G.unlocked=9;save();
  const goGraph=st=>{window.__graphAt=st|0;$('#menu').hidden=true;window.__phgo('Graph');$('#fade').style.transition='none';$('#fade').style.opacity=0};
+ addEventListener('hashchange',()=>{if(/^#(graph|peak)$/.test(location.hash))location.reload()}); // same tab, other test link: a new hash alone does not reload the page
  if(/^#(graph|peak)$/.test(location.hash)){let n=0;const iv=setInterval(()=>{if(window.__phgo&&window.PH&&!$('#menu').hidden){clearInterval(iv);goGraph(location.hash==='#peak'?1:0)}else if(++n>100)clearInterval(iv)},150)} // test.html#graph opens straight on the train-window curves, #peak on the two that meet at every summit
 const P=document.createElement('div');P.id='devPanel';
  const L=[[0,'\u5e8f\u7ae0 Lab'],[1,'1 Town'],[2,'2 Rooftop'],[3,'3 Hills'],[4,'4 Festival'],[5,'5 Train'],[6,'6 Blizzard'],[7,'7 Pipes'],[8,'8 Mirror'],['boss','Tunnels'],['final','Final boss'],[9,'9 Dawn'],['graph','\u51fd\u6570\u56fe\u50cf Graph'],['map','Map'],['skip','\u8df3\u8fc7 Skip \u25b6'],['coin','+100 coins']];
