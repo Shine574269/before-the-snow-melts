@@ -1,7 +1,7 @@
 // ===== title, flow, loop =====
 const CHS={1:Ch1,2:Ch2,3:Ch3,4:ChFest,5:ChTrain,6:Ch4,7:ChMirror,8:Ch6};// 7 is replaced by the Phaser chapter in 99z_bridge.js
 const CHN=['','末班车','屋顶狂奔','失控的雪橇','圣诞庆典','列车雪球大作战','失散','共享心跳','在雪融化之前'];
-async function nextCh(n){const prev=G.last;G.sub=null;G.unlocked=Math.max(G.unlocked,n);G.last=n;save();const tok=sceneTok;await fade(1,.8);if(!alive(tok))return;
+async function nextCh(n){if(REP){replayEnd(true);return}const prev=G.last;G.sub=null;G.unlocked=Math.max(G.unlocked,n);G.last=n;save();const tok=sceneTok;await fade(1,.8);if(!alive(tok))return;
  if(jrRoute(prev,n)){if(prev>=1)jrFinish(prev);else if(!G.jr)G.jr=jrNew();G.jrNext=n;save();go(CHS.journey);S.isCh=true;$('#pauseBtn').hidden=true;return}
  startCh(n)}
 // chapter checkpoint: what you had when the chapter began. Restarting or continuing a chapter puts it back,
@@ -23,7 +23,7 @@ function runClockUI(){{const k2=$('#keyhint2');if(k2){k2.hidden=!(S&&S.isCh&&!PA
 setInterval(runClockUI,500);
 function runLimit(){return; /* no time limit any more */ if(!runTimed()||G.run.timeout||G.last>=9)return;const l=runLeft();if(l>600)G.run.warn10=false;if(l<=600&&!G.run.warn10){G.run.warn10=true;UI.toast&&UI.toast('还剩 10 分钟','时间到了会直接进入结局')}
  if(l<=0){G.run.timeout=true;save();(async()=>{const tok=sceneTok;await fade(1,.8);if(!alive(tok))return;G.unlocked=9;G.last=9;save();startCh(9)})()}}
-function startCh(n){chapterCheckpoint(n);cgPreload(n);jrBegin(n);AU.init();AU.useCustom('c'+n);$('#fade').style.transition='none';$('#fade').style.opacity=1;$('#menu').hidden=true;G.last=n;save();go(CHS[n]);S.isCh=true;$('#pauseBtn').hidden=false}
+function startCh(n){UPD.fresh=false;if(updHold(n))return;chapterCheckpoint(n);cgPreload(n);jrBegin(n);AU.init();AU.useCustom('c'+n);$('#fade').style.transition='none';$('#fade').style.opacity=1;$('#menu').hidden=true;G.last=n;save();go(CHS[n]);S.isCh=true;$('#pauseBtn').hidden=false}
 window.__go=startCh;window.__dbg={get S(){return S},HB,AU,G,UI};
 let TITLEIMG=null;{const src=(window.K_CG||{}).title;if(src){const i=new Image();i.onload=()=>TITLEIMG=i;i.src=src}}
 function Title(){const S={t:0};
@@ -35,7 +35,7 @@ function Title(){const S={t:0};
   drawOxRoad(140,gy,200);drawDec({k:'lamp'},214,gy);drawDec({k:'bench'},232,gy);drawDec({k:'clock'},290,gy);
   drawChar('me',262,gy,{face:1,st:'idle',t:S.t,wind:1})};
  return S}
-function toTitle(){$('#pauseBtn').hidden=true;AU.useCustom('title');$('#fade').style.transition='none';$('#fade').style.opacity=1;go(Title)}
+function toTitle(){if(REP)replayEnd(false);UPD.at=true;$('#pauseBtn').hidden=true;AU.useCustom('title');$('#fade').style.transition='none';$('#fade').style.opacity=1;go(Title)}
 $('#bCal').onclick=()=>openCal();
 setTimeout(()=>keycaps(document.querySelector('header')),0);
 function buildMenu(){const cont=$('#bCont');
@@ -98,7 +98,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;realT+=dt;
  }catch(e){console.error(e)}
  IN.hit={};requestAnimationFrame(frame)}
 function setPause(on){PAUSED=on;$('#pause').hidden=!on;if(on){const ht=$('#pHintT');if(ht)ht.hidden=true;const hb=$('#pHint');if(hb)hb.hidden=!hintOK()}if(on)AU.sfx('page',.6);{const t=$('#touch');if(t)t.style.visibility=on?'hidden':''}if(on){const j=$('#pJournal');j.textContent='';j.appendChild(diffHTML());j.appendChild(eqHTML());j.appendChild(choicesHTML());j.appendChild(journalHTML())}try{if(AU.c){on?AU.c.suspend():AU.c.resume()}}catch(e){}if(on)AU.ext.pause()}
-$('#pResume').onclick=()=>setPause(false);$('#pRestart').onclick=()=>{setPause(false);G.sub=null;save();startCh(G.last)};$('#pTitle').onclick=()=>{setPause(false);toTitle()};$('#pauseBtn').onclick=e=>{e.stopPropagation();if(S&&S.isCh)setPause(!PAUSED)};
+$('#pResume').onclick=()=>setPause(false);$('#pRestart').onclick=()=>{setPause(false);G.sub=null;save();startCh(G.last)};$('#pTitle').onclick=()=>{setPause(false);if(REP)replayEnd(true);else toTitle()};$('#pauseBtn').onclick=e=>{e.stopPropagation();if(S&&S.isCh)setPause(!PAUSED)};
 function boot(d){load(d);buildBG();buildManc();toTitle();boardInit();cloudInit();mdbLoad().then(()=>{if(MUSIC.slot==='title'&&MUSIC.urls.title)AU.useCustom('title')});requestAnimationFrame(t=>{last=t;frame(t)})}
 window.claude?.hot?.snapshot?.(()=>({G:JSON.parse(JSON.stringify(G))}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});

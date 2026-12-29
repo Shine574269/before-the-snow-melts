@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><script>// Opened inside WeChat: show at once (before the 9 MB game has loaded) how to switch to a real browser, and let people stay if they prefer.
+<!doctype html><html lang="en"><meta charset="utf-8"><script>window.__VER="3f6d7d93e471";window.__NEWS=[{"date":"2026-12-29","zh":"游戏有新版本时会提示，到存档点再更新，进度不会丢。","en":"The game now tells you when there is a new version and updates at a save point, so you never lose your place."},{"date":"2026-12-29","ch":4,"zh":"手势舞之后，Dream 会跳一段恰恰，再带你一起跳；吃完饺子还能弹一首古筝。","en":"After the gesture dance, Dream dances a cha-cha and then teaches you. After the dumplings you can play a piece on the guzheng."},{"date":"2026-12-29","ch":4,"zh":"圣诞庆典里多了一个冬至饺子摊，放烟花之前可以去包饺子。","en":"The Christmas festival has a new Winter Solstice dumpling stall. Make some dumplings before the fireworks."},{"date":"2026-12-29","ch":9,"zh":"结尾加了古诗和新的对话；拼搏地图现在面向所有中国学生，国内的大学也能找到。","en":"The ending has classical poems and new conversations, and the school map now covers all Chinese students, including universities in China."},{"date":"2026-12-29","zh":"配乐换成了真乐器，章节插画和烟花都重新画过。","en":"The music now uses real instruments, and the chapter pictures and fireworks have been redrawn."}]/*END*/</script><script>// Opened inside WeChat: show at once (before the 9 MB game has loaded) how to switch to a real browser, and let people stay if they prefer.
 // build.sh puts this right after <meta charset>, ahead of everything else. window.__WX tells the game it runs inside WeChat.
 (function(){if(!/MicroMessenger/i.test(navigator.userAgent))return;window.__WX=true;
  var ls=null,seen=false;try{ls=localStorage.getItem('snowLang');seen=sessionStorage.getItem('wxSeen')==='1';
@@ -91,7 +91,9 @@ const G0=JSON.stringify(G); // a fresh player's state, used when a different per
 let HAD_SAVE=false;
 const KS=window.__GUEST?'-guest':window.__DEV?'-dev':'',LOCAL=!!KS; // test build and guest edition: own save, nothing goes to or comes from the shared sheet
 const SAVEK='btsm1'+KS;
-function save(){G.savedAt=Date.now();try{localStorage.setItem(SAVEK,JSON.stringify(G))}catch(e){}cloudSave();slotPut()}
+// REP: a finished chapter is being replayed, the real save stays as it was; UPD: a newer version is out (both in 99y_update.js)
+let REP=null;const UPD={v:null,at:false,on:false,fresh:true};
+function save(){if(REP)return;G.savedAt=Date.now();try{localStorage.setItem(SAVEK,JSON.stringify(G))}catch(e){}cloudSave();slotPut()}
 // ---- saves belong to a person (name + gender + major), not to a browser ----
 // each person gets a slot here, and on the GitHub build a copy in the shared sheet keyed by a hash of name + major + school,
 // so typing the same three on any computer or browser picks the game up again. Name, major, school and gender are taken out of the uploaded save.
@@ -103,7 +105,7 @@ function slotsGet(){try{return JSON.parse(localStorage.getItem(SLOTK)||'{}')||{}
 function slotPut(){const k=idKey3(G.name,G.major,G.school);if(!k)return;try{const s=slotsGet();s[k]=JSON.stringify(G);localStorage.setItem(SLOTK,JSON.stringify(s))}catch(e){}idCloudPush(k)}
 function sheetOn(){try{return !LOCAL&&!(window.claude&&window.claude.use)&&!!SHEET_URL}catch(e){return false}}
 let idCloudT=0,idCloudQ=0;
-function idCloudPush(k){if(!sheetOn())return;const go=()=>{idCloudT=Date.now();idCloudQ=0;const g=Object.assign({},G);delete g.name;delete g.sex;delete g.major;delete g.deg;delete g.school;try{fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'save',key:k,ch:G.last||0,g:JSON.stringify(g)})}).catch(()=>{})}catch(e){}};const wait=15000-(Date.now()-idCloudT);if(wait<=0)go();else if(!idCloudQ)idCloudQ=setTimeout(go,wait)}
+function idCloudPush(k){if(!sheetOn())return;const go=()=>{if(REP){idCloudQ=setTimeout(go,15000);return}idCloudT=Date.now();idCloudQ=0;const g=Object.assign({},G);delete g.name;delete g.sex;delete g.major;delete g.deg;delete g.school;try{fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'save',key:k,ch:G.last||0,g:JSON.stringify(g)})}).catch(()=>{})}catch(e){}};const wait=15000-(Date.now()-idCloudT);if(wait<=0)go();else if(!idCloudQ)idCloudQ=setTimeout(go,wait)}
 async function idCloudGet(k){if(!sheetOn())return null;try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),6000);const r=await fetch(SHEET_URL+'?a=load&key='+encodeURIComponent(k),{redirect:'follow',signal:ctl.signal});clearTimeout(t);const j=await r.json();if(j&&j.ok&&j.g){const g=JSON.parse(j.g);if(!g.savedAt)g.savedAt=+j.at||0;return g}}catch(e){}return null}
 // on the embedded version, also keep a private copy of the save under this viewer's account, so it survives a cleared browser or another device
 let CLOUD=null,cloudT=0;function cloudSave(){if(!CLOUD||Date.now()-cloudT<15000)return;cloudT=Date.now();try{CLOUD.db.doc('data/users/'+CLOUD.uid+'/save').set({g:JSON.stringify(G),at:G.savedAt}).catch(()=>{})}catch(e){}}
@@ -1687,7 +1689,7 @@ function Ch3(){
 // the brightest night of the story: snowball duel, co-op kitchen, concert, fireworks
 // — then the clock tower stops and the second half begins
 const ACH={goldduck:[(__EN?'The Real Treasure':'真·镇摊之宝'),(__EN?'Landed the golden duck yourself, no help from Dream':'不靠 Dream 作弊，自己把金色小鸭拉上了岸')],trainfast:[(__EN?'Speed Sweeper':'清车能手'),(__EN?'Clear the train snowball battle\\'s four cars with a total clearing time of 150 s or less':'列车雪球大作战四节车厢的清怪用时加起来不超过 150 秒')],scavenger:[(__EN?'Scavenger':'拾荒达人'),(__EN?'Searched all 9 abandoned shops in the blizzard':'在暴雪里搜遍全部 9 家废弃小店')],snake3:[(__EN?'Snake king':'雪球蛇王'),(__EN?'Score 1500+ at the festival\\'s snowball-snake stall':'在庆典的雪球蛇摊拿到 1500 分以上')],sewer0:[(__EN?'No Falls':'一路没掉坑'),(__EN?'Clear all four sewer stages without restarting from a checkpoint':'下水道四小关一次都没从检查点重来')],musicbox0:[(__EN?'Not a Wrong Note':'一个音都没错'),(__EN?'Repair the attic music box without a single miss':'在阁楼修八音盒时一次都没按错')],cracker:[(__EN?'British joke expert':'英式冷笑话专家'),(__EN?'Guessed at least four of the five cracker jokes':'五个拉炮猜中了至少四个冷笑话')],aries:[(__EN?'Aries star chart':'白羊座星图'),(__EN?'Found Dream\\'s constellation in the aurora':'在极光里找到了 Dream 的星座')],dreamquiz:[(__EN?'The one who knows her best':'最懂她的人'),(__EN?'Got every question right in Dream\\'s quiz':'Dream 的小测验全部答对')],p0408:[(__EN?'Her birthday':'她的生日'),(__EN?'Guessed the gift box code':'猜中了礼物盒的密码')],snowking:[(__EN?'Snowball king':'雪球之王'),(__EN?'Beat Dream in the snowball duel':'在雪球对决里赢了 Dream')],maestro:[(__EN?'Perfect sync':'完美同步'),(__EN?'Reached 90% sync at the concert':'音乐会同步率达到 90%')],bees:[(__EN?'Bees of the city':'城市的蜜蜂'),(__EN?'Found all eight bees hidden around Manchester':'找齐了藏在曼彻斯特的八只蜜蜂')],detective:[(__EN?'The truth':'真相'),(__EN?'Pieced together that night in September on the evidence board':'在证据板上拼出了九月的那一夜')],shopper:[(__EN?'Old Chen\\'s secret':'老陈的秘密'),(__EN?'Found the general store in the alley behind Chinatown':'找到了唐人街后巷的杂货铺')],kind:[(__EN?'Kindness pays off':'好人有好报'),(__EN?'Finished errands for three strangers':'完成了三位路人的委托')],setmanc:[(__EN?'Manchester Christmas outfit':'曼城圣诞套装'),(__EN?'Collected the hand warmer, little bells and bee bobble hat':'集齐了暖手宝、小铃铛和蜜蜂毛线帽')],ss:['SS',(__EN?'Got an SS grade under the clock tower':'在钟楼地下打出 SS 评价')],nocrash:[(__EN?'Never flipped':'一次没翻'),(__EN?'Didn\\'t flip the sled once on the hills':'雪坡越野一次都没翻车')],bond100:[(__EN?'Shared heartbeat':'共享心跳'),(__EN?'Teamwork reached 100':'默契达到 100')],roofshard:[(__EN?'Star shards':'星星碎片'),(__EN?'Collected all five star shards on the roofs':'在屋顶上拿齐了五块星星碎片')],sledice:[(__EN?'Ice Dancer':'冰上舞者'),(__EN?'Three stars on all five sheets of the ice lake':'冰湖滑行五片冰面全部三星')],steamturret:[(__EN?'Every last one':'一份不落'),(__EN?'Find every frozen gift in all four train cars':'把四节车厢里冻住的礼物全部找回')],dreamside:[(__EN?'Those lamps':'那几盏灯'),(__EN?'Finished Dream\\'s side story':'看完了 Dream 视角的番外')],pid:[(__EN?'All Lights On':'灯串全亮'),(__EN?'Three stars on all three circuit boards':'三块电路板都拿到三星')],turtle:[(__EN?'Back to the charger':'回到充电桩'),(__EN?'Deliver all eight TurtleBot Christmas deliveries':'TurtleBot 圣诞快递八关全部送到')],ik:[(__EN?'Star on top':'树顶的星星'),(__EN?'Put the star on top of the tree with the robot arm':'用机械臂把星星放上圣诞树顶')],robotquiz:[(__EN?'You could be a TA':'可以去当助教了'),(__EN?'Got every question right in the trivia quiz on the lab whiteboard':'实验室白板上的冷知识小测验全部答对')],duck:[(__EN?'Rubber duck debugging':'小黄鸭调试法'),(__EN?'Explained the bug clearly to the rubber duck':'对着小黄鸭把 bug 讲清楚了')],gradeS:[(__EN?'A perfect chapter':'完美的一章'),(__EN?'Got your first S grade':'拿到第一个 S 评价')],ontime:[(__EN?'On time':'准点'),(__EN?'Reached Piccadilly before 04:36':'在 04:36 之前赶到 Piccadilly')],warmrun:[(__EN?'Warm all the way':'一路都暖和'),(__EN?'Warmth never dropped below 30 all night':'整晚体温都没掉到 30 以下')]};
-function addAch(id){G.ach=G.ach||[];if(G.ach.includes(id)||!ACH[id])return;G.ach.push(id);save();UI.toast((__EN?'✦ Hidden achievement unlocked':'✦ 隐藏成就解锁'),ACH[id][0]);{const t=$('#toast');t.classList.remove('ach');void t.offsetWidth;t.classList.add('ach');setTimeout(()=>t.classList.remove('ach'),3600)}AU.sfx('uiGlass');AU.sfx('perfect',.4)}
+function addAch(id){if(REP)return;G.ach=G.ach||[];if(G.ach.includes(id)||!ACH[id])return;G.ach.push(id);save();UI.toast((__EN?'✦ Hidden achievement unlocked':'✦ 隐藏成就解锁'),ACH[id][0]);{const t=$('#toast');t.classList.remove('ach');void t.offsetWidth;t.classList.add('ach');setTimeout(()=>t.classList.remove('ach'),3600)}AU.sfx('uiGlass');AU.sfx('perfect',.4)}
 function ChFest(){
  const GY=150,WW=600,SPOT={snow:{x:96,n:(__EN?'Snowball duel':'雪球对决')},cook:{x:214,n:(__EN?'Timed co-op kitchen':'限时合作厨房')},music:{x:338,n:(__EN?'Square concert':'广场音乐会')},lock:{x:452,n:(__EN?'The coded gift box under the tree':'树下的密码礼物盒')},fire:{x:548,n:(__EN?'Fireworks':'烟花')}};
  const S={t:0,mode:'hub',ctrl:false,p:{x:40,face:1,t:0,mv:0},yx:20,yf:1,done:{},lit:0,stop:0,crowd:[]};
@@ -2616,7 +2618,7 @@ function jrRoute(prev,n){if(!jrOn())return false;if(!(n>=1&&n<=9))return false;i
 // ===== title, flow, loop =====
 const CHS={1:Ch1,2:Ch2,3:Ch3,4:ChFest,5:ChTrain,6:Ch4,7:ChMirror,8:Ch6};// 7 is replaced by the Phaser chapter in 99z_bridge.js
 const CHN=['',(__EN?'Last train':'末班车'),(__EN?'Rooftop run':'屋顶狂奔'),(__EN?'Runaway sled':'失控的雪橇'),(__EN?'Christmas festival':'圣诞庆典'),(__EN?'Train Snowball Battle':'列车雪球大作战'),(__EN?'Separated':'失散'),(__EN?'Shared heartbeat':'共享心跳'),(__EN?'Before the Snow Melts':'在雪融化之前')];
-async function nextCh(n){const prev=G.last;G.sub=null;G.unlocked=Math.max(G.unlocked,n);G.last=n;save();const tok=sceneTok;await fade(1,.8);if(!alive(tok))return;
+async function nextCh(n){if(REP){replayEnd(true);return}const prev=G.last;G.sub=null;G.unlocked=Math.max(G.unlocked,n);G.last=n;save();const tok=sceneTok;await fade(1,.8);if(!alive(tok))return;
  if(jrRoute(prev,n)){if(prev>=1)jrFinish(prev);else if(!G.jr)G.jr=jrNew();G.jrNext=n;save();go(CHS.journey);S.isCh=true;$('#pauseBtn').hidden=true;return}
  startCh(n)}
 // chapter checkpoint: what you had when the chapter began. Restarting or continuing a chapter puts it back,
@@ -2638,7 +2640,7 @@ function runClockUI(){{const k2=$('#keyhint2');if(k2){k2.hidden=!(S&&S.isCh&&!PA
 setInterval(runClockUI,500);
 function runLimit(){return; /* no time limit any more */ if(!runTimed()||G.run.timeout||G.last>=9)return;const l=runLeft();if(l>600)G.run.warn10=false;if(l<=600&&!G.run.warn10){G.run.warn10=true;UI.toast&&UI.toast((__EN?'10 minutes left':'还剩 10 分钟'),(__EN?'When time\\'s up you go straight to the ending':'时间到了会直接进入结局'))}
  if(l<=0){G.run.timeout=true;save();(async()=>{const tok=sceneTok;await fade(1,.8);if(!alive(tok))return;G.unlocked=9;G.last=9;save();startCh(9)})()}}
-function startCh(n){chapterCheckpoint(n);cgPreload(n);jrBegin(n);AU.init();AU.useCustom('c'+n);$('#fade').style.transition='none';$('#fade').style.opacity=1;$('#menu').hidden=true;G.last=n;save();go(CHS[n]);S.isCh=true;$('#pauseBtn').hidden=false}
+function startCh(n){UPD.fresh=false;if(updHold(n))return;chapterCheckpoint(n);cgPreload(n);jrBegin(n);AU.init();AU.useCustom('c'+n);$('#fade').style.transition='none';$('#fade').style.opacity=1;$('#menu').hidden=true;G.last=n;save();go(CHS[n]);S.isCh=true;$('#pauseBtn').hidden=false}
 window.__go=startCh;window.__dbg={get S(){return S},HB,AU,G,UI};
 let TITLEIMG=null;{const src=(window.K_CG||{}).title;if(src){const i=new Image();i.onload=()=>TITLEIMG=i;i.src=src}}
 function Title(){const S={t:0};
@@ -2650,7 +2652,7 @@ function Title(){const S={t:0};
   drawOxRoad(140,gy,200);drawDec({k:'lamp'},214,gy);drawDec({k:'bench'},232,gy);drawDec({k:'clock'},290,gy);
   drawChar('me',262,gy,{face:1,st:'idle',t:S.t,wind:1})};
  return S}
-function toTitle(){$('#pauseBtn').hidden=true;AU.useCustom('title');$('#fade').style.transition='none';$('#fade').style.opacity=1;go(Title)}
+function toTitle(){if(REP)replayEnd(false);UPD.at=true;$('#pauseBtn').hidden=true;AU.useCustom('title');$('#fade').style.transition='none';$('#fade').style.opacity=1;go(Title)}
 $('#bCal').onclick=()=>openCal();
 setTimeout(()=>keycaps(document.querySelector('header')),0);
 function buildMenu(){const cont=$('#bCont');
@@ -2713,7 +2715,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;realT+=dt;
  }catch(e){console.error(e)}
  IN.hit={};requestAnimationFrame(frame)}
 function setPause(on){PAUSED=on;$('#pause').hidden=!on;if(on){const ht=$('#pHintT');if(ht)ht.hidden=true;const hb=$('#pHint');if(hb)hb.hidden=!hintOK()}if(on)AU.sfx('page',.6);{const t=$('#touch');if(t)t.style.visibility=on?'hidden':''}if(on){const j=$('#pJournal');j.textContent='';j.appendChild(diffHTML());j.appendChild(eqHTML());j.appendChild(choicesHTML());j.appendChild(journalHTML())}try{if(AU.c){on?AU.c.suspend():AU.c.resume()}}catch(e){}if(on)AU.ext.pause()}
-$('#pResume').onclick=()=>setPause(false);$('#pRestart').onclick=()=>{setPause(false);G.sub=null;save();startCh(G.last)};$('#pTitle').onclick=()=>{setPause(false);toTitle()};$('#pauseBtn').onclick=e=>{e.stopPropagation();if(S&&S.isCh)setPause(!PAUSED)};
+$('#pResume').onclick=()=>setPause(false);$('#pRestart').onclick=()=>{setPause(false);G.sub=null;save();startCh(G.last)};$('#pTitle').onclick=()=>{setPause(false);if(REP)replayEnd(true);else toTitle()};$('#pauseBtn').onclick=e=>{e.stopPropagation();if(S&&S.isCh)setPause(!PAUSED)};
 function boot(d){load(d);buildBG();buildManc();toTitle();boardInit();cloudInit();mdbLoad().then(()=>{if(MUSIC.slot==='title'&&MUSIC.urls.title)AU.useCustom('title')});requestAnimationFrame(t=>{last=t;frame(t)})}
 window.claude?.hot?.snapshot?.(()=>({G:JSON.parse(JSON.stringify(G))}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
@@ -2750,6 +2752,87 @@ document.addEventListener('click',e=>{if(!e.target||!e.target.closest||!e.target
  b.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen({navigationUI:'hide'});/* Esc belongs to the game (leave a mini-game); hold it, or use this button, to leave full screen */if(navigator.keyboard&&navigator.keyboard.lock)await navigator.keyboard.lock(['Escape'])}}catch(e){}b.blur();lab()});
  document.addEventListener('fullscreenchange',()=>{lab();try{window.dispatchEvent(new Event('resize'))}catch(e){}});if(!document.documentElement.requestFullscreen)b.hidden=true})();
 
+// ===== a new version came out: everyone moves to it, without losing their place =====
+// build.sh puts window.__VER (a fingerprint of the built page) and window.__NEWS (src/whatsnew.json) at the very top of index.html,
+// so an open page only has to read the first few KB of the live index.html to know whether it is out of date.
+//  - while playing: a small notice first; at the next save point (UPD.at, set by BT.sub.set, startCh and toTitle) a window with one button, "update now"
+//  - opening the game again: if the browser handed us an older copy, fetch the new one straight away
+//  - if the live page still turns out to be old (cache, deployment not finished), let them play on and try again later: never a reload loop
+// A copy without the marker at its address (a local file, an embed) stays silent. itch.io serves its own upload, so it only ever compares with itself.
+const UPD_EVERY=120000,UPD_RETRY=600000,UPDK='btsm-upd'+KS,SEENK='btsm-news'+KS;
+const updURL=()=>location.href.split('#')[0];
+const updGuard=()=>{try{return JSON.parse(sessionStorage.getItem(UPDK)||'null')}catch(e){return null}};
+const updSetGuard=v=>{try{sessionStorage.setItem(UPDK,JSON.stringify({v,at:Date.now()}))}catch(e){}};
+const updParse=t=>{const m=/window\\.__VER="([0-9a-f]+)"/.exec(t);if(!m)return null;let news=[];try{news=JSON.parse((/window\\.__NEWS=(.*?)\\/\\*END\\*\\//.exec(t)||[])[1]||'[]')}catch(e){}return{v:m[1],news}};
+// read the top of the live page, then hang up
+async function updPeek(){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);try{
+ const h=await fetch(updURL(),{method:'HEAD',cache:'no-store',signal:ctl.signal});if(!h.ok)return null;const tag=h.headers.get('etag');if(tag&&tag===UPD.tag)return UPD.seen||null;
+ const r=await fetch(updURL(),{cache:'no-store',signal:ctl.signal});if(!r.ok||!r.body)return null;const rd=r.body.getReader(),td=new TextDecoder();let t='';
+ while(t.length<262144){const{done,value}=await rd.read();if(value)t+=td.decode(value,{stream:true});if(done||t.includes('/*END*/'))break}
+ const p=updParse(t);UPD.tag=tag;UPD.seen=p;return p}catch(e){return null}finally{clearTimeout(to);ctl.abort()}}
+async function updCheck(){if(!window.__VER||UPD.busy||UPD.on||document.visibilityState==='hidden')return;UPD.last=Date.now();UPD.busy=true;const p=await updPeek();UPD.busy=false;
+ if(!p){return}if(p.v===window.__VER){UPD.v=null;updPill(false);updPauseBtn();return}
+ const g=updGuard();if(g&&g.v===p.v&&Date.now()-g.at<UPD_RETRY)return; // just tried this one and it was not there yet
+ const first=UPD.v!==p.v;UPD.v=p.v;UPD.news=p.news;updPauseBtn();
+ if(!first)return;UPD.at=!(S&&S.isCh);if(!UPD.at&&!window.__GUEST)updPill(true)} // a save point passed before the news came does not count: wait for the next one
+function updStart(){if(!window.__VER||!/^https?:/.test(location.protocol))return;updCheck();setInterval(()=>{if(Date.now()-(UPD.last||0)>=UPD_EVERY)updCheck()},15000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-(UPD.last||0)>20000)updCheck()});
+ setInterval(updTick,400)}
+// at a save point: wait for the conversation on screen to end, then show the window
+function updTick(){if(!UPD.v||!UPD.at||UPD.on||REP||window.__GUEST&&S&&S.isCh)return;
+ if(S&&S.isCh){if(MODE||UI.active()||PAUSED||!$('#cg').hidden||!$('#card').hidden)return;updWin();return}
+ if($('#menu').hidden&&!window.__GUEST||!$('#pick').hidden)return;if(document.querySelector('#stage .pe:not([hidden]):not(#menu):not(#guest)'))return;
+ if(UPD.fresh)updRun(updWinEl(true));else updWin()} // nothing started yet: no need to ask
+const updEl=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const updBtn=(c,x,f)=>{const b=updEl('button',c,x);b.type='button';b.onclick=e=>{e.stopPropagation();AU.init();f(b)};return b};
+function updPill(on){const o=$('#updPill');if(o)o.remove();clearTimeout(UPD.pt);if(!on)return;const p=updEl('div','',REP?(__EN?'New version available. It will update when this replay ends':'游戏有新版本了，回玩结束后会更新'):(__EN?'New version available. It will update at the next save point':'游戏有新版本了，到下一个存档点会更新'));p.id='updPill';p.setAttribute('role','status');document.body.appendChild(p);UPD.pt=setTimeout(()=>p.remove(),12000)}
+function updPauseBtn(){let b=$('#pUpd');if(!UPD.v||REP||MODE){if(b)b.remove();return}if(!b){b=updBtn('btn',(__EN?'New version · Update now':'有新版本 · 现在更新'),()=>updWin(null,true));b.id='pUpd';$('#pause .pbtns').appendChild(b)}}
+const newsKey=n=>n.date+'|'+n.zh;
+function newsList(L){const u=updEl('ul','news');for(const n of L.slice(0,6)){const li=updEl('li'),s=updEl('span','',window.__EN?n.en:n.zh);if(n.ch!=null)li.append(updEl('b','',n.ch?(__EN?\`Chapter \${n.ch}\`:\`第 \${n.ch} 章\`):(__EN?'Prologue':'序章')));li.append(s);
+  if(n.ch!=null&&L.replay&&canReplay(n.ch))li.append(updBtn('btn',(__EN?'Take a look':'去看看'),()=>{newsClose();replayCh(n.ch)}));u.append(li)}return u}
+function modalOpen(id){const w=updEl('div');w.id=id;w.className='updW';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');const b=updEl('div','box');w.append(b);document.body.appendChild(w);return b}
+// keys must not reach the game behind these windows
+addEventListener('keydown',e=>{if(!document.querySelector('.updW'))return;e.stopImmediatePropagation();if(!['Enter','Space','Tab'].includes(e.code)){e.preventDefault();return}if(e.code!=='Tab'&&!(document.activeElement&&document.activeElement.closest('.updW'))){e.preventDefault();const b=document.querySelector('.updW .main');b&&b.click()}},true);
+function updWinEl(){UPD.on=true;updPill(false);return modalOpen('updWin')}
+// then: what to go on with if the new version cannot be had right now
+function updWin(then,ask){if(UPD.on)return;const mine=(window.__NEWS||[]).map(newsKey),L=(UPD.news||[]).filter(n=>!mine.includes(newsKey(n))),inCh=S&&S.isCh&&!then;const b=updWinEl();UPD.then=then||null;UPD.held=false;
+ if(inCh&&!PAUSED){setPause(true);UPD.held=true}
+ b.append(updEl('h3','',(__EN?'The game has been updated':'游戏更新了')));if(L.length)b.append(newsList(L));
+ b.append(updEl('p','',ask?(__EN?'After the update you continue from the last save point. You will replay the part you are in now; everything else is kept.':'更新后从最近的存档点继续。正在玩的这一小关要重新打，其他进度都在。'):(inCh||then)?(__EN?'You are at a save point. After the update you continue from here, with nothing lost.':'刚好到了存档点，更新后从这里继续，进度不会丢。'):(__EN?'It only takes a moment, and your save is kept.':'更新只要一会儿，存档不会丢。')));
+ const r=updEl('div','row'),go=updBtn('btn main',(__EN?'Update now':'立即更新'),()=>updRun(b));r.append(go);if(ask)r.append(updBtn('btn',(__EN?'Finish this part first':'打完这一关再说'),()=>updClose()));b.append(r);go.focus({preventScroll:true})}
+function updClose(){const w=$('#updWin');if(w)w.remove();UPD.on=false;const f=UPD.then;UPD.then=null;if(UPD.held){UPD.held=false;setPause(false)}if(f)f()}
+// fetch the whole new page first (this also replaces the browser's stored copy), check it really is the new one, and only then reload
+async function updRun(b){const v=UPD.v;b.textContent='';b.append(updEl('h3','',(__EN?'Updating':'正在更新')));const p=updEl('p','',(__EN?'Downloading the new version…':'正在下载新版本……'));b.append(p);let ok=false;
+ const ctl=new AbortController();let to=0;const alive2=()=>{clearTimeout(to);to=setTimeout(()=>ctl.abort(),25000)};
+ try{alive2();const r=await fetch(updURL(),{cache:'reload',signal:ctl.signal});if(r.ok&&r.body){const rd=r.body.getReader(),td=new TextDecoder();let head='',n=0,shown=0;for(;;){const{done,value}=await rd.read();if(done)break;alive2();n+=value.length;if(head.length<262144)head+=td.decode(value,{stream:true});if(n-shown>4e5){shown=n;p.textContent=(__EN?\`Downloading the new version… \${(n/1048576).toFixed(1)} MB\`:\`正在下载新版本…… \${(n/1048576).toFixed(1)} MB\`)}}
+  const q=updParse(head);ok=!!q&&q.v!==window.__VER}}catch(e){}clearTimeout(to);
+ updSetGuard(v);
+ if(ok){if(S&&S.isCh&&!MODE&&!REP)save();location.reload();return}
+ UPD.v=null;UPD.at=false;UPD.tag=null;updPauseBtn();if(UPD.fresh){updClose();return}
+ b.textContent='';b.append(updEl('h3','',(__EN?'The new version is not ready yet':'新版本还没准备好')),updEl('p','',(__EN?'Keep playing for now. The game will try again in a while. Your progress is safe.':'先接着玩吧，过一会儿会再试一次。进度都在。')));const r=updEl('div','row'),g=updBtn('btn main',(__EN?'Keep playing':'继续玩'),()=>updClose());r.append(g);b.append(r);g.focus({preventScroll:true})}
+// called by startCh: true = hold this chapter, the update comes first
+function updHold(n){if(!UPD.v||REP||MODE||window.__GUEST||UPD.on)return false;G.last=n;G.jrNext=null;save();updWin(()=>startCh(n));return true}
+
+// ===== "what's new", once per player and version; a brand-new player never sees it =====
+function newsInit(){if(window.__GUEST)return;const L=window.__NEWS||[];let seen=null;try{seen=JSON.parse(localStorage.getItem(SEENK)||'null')}catch(e){}
+ const mark=()=>{try{localStorage.setItem(SEENK,JSON.stringify(L.map(newsKey)))}catch(e){}};
+ if(!HAD_SAVE){mark();return}const nw=L.filter(n=>!(seen||[]).includes(newsKey(n)));if(!nw.length)return;nw.replay=true;
+ let k=0;const iv=setInterval(()=>{if(++k>600||S&&S.isCh){clearInterval(iv);return}if(UPD.on||UPD.busy||UPD.v||$('#menu').hidden||!$('#pick').hidden||document.querySelector('#stage .pe:not([hidden]):not(#menu)'))return;clearInterval(iv);mark();
+  const b=modalOpen('newsWin');b.append(updEl('h3','',(__EN?'What\\'s new':'这次更新了什么')),newsList(nw));
+  b.append(updEl('p','',nw.some(n=>n.ch!=null&&canReplay(n.ch))?(__EN?'"Take a look" replays that chapter. Your progress, time and score stay as they are, and you can come back whenever you like.':'「去看看」是回玩那一章：原来的进度、用时和成绩都不变，随时可以回来。'):(__EN?'Your progress is all still here.':'你的进度都还在。')));const r=updEl('div','row');
+  if(!G.done&&G.savedAt){const g=updBtn('btn main',(__EN?'Continue':'继续')+' · '+(G.last?(__EN?\`Chapter \${G.last}\`:\`第 \${G.last} 章\`):(__EN?'Prologue':'序章')),()=>{newsClose();startCh(G.last)});r.append(g,updBtn('btn',(__EN?'Got it':'知道了'),()=>newsClose()))}else r.append(updBtn('btn main',(__EN?'Got it':'知道了'),()=>newsClose()));b.append(r);r.firstChild.focus({preventScroll:true})},200)}
+function newsClose(){const w=$('#newsWin');if(w)w.remove()}
+
+// ===== replay a finished chapter without touching the real game =====
+// The real save is put aside as it was and nothing is written while REP is set (see save() in 00_core.js), so closing the page mid-replay is safe too.
+// Only mementos found on the way are kept: a chapter that gained one after you passed it would otherwise leave a hole in the album.
+function canReplay(n){return !REP&&n>=0&&n<=9&&(G.done||n<G.last)}
+function replayCh(n){if(!canReplay(n))return;save();REP={ch:n,keep:JSON.stringify(G)};G.sub=null;G.chSnap=null;G.jrNext=null;UPD.at=false;updPauseBtn();$('#pTitle').textContent=G.done?(__EN?'End replay':'结束回玩'):(__EN?'End replay and return to my game':'结束回玩，回到原来的进度');$('#menu').hidden=true;startCh(n);setTimeout(()=>{if(REP)UI.toast((__EN?'Replay · ':'回玩 · ')+CHN[n],(__EN?'Your game is not affected. End the replay any time from the pause menu':'不影响原来的进度，暂停菜单里可以随时结束'))},1200)}
+// puts the real game back; back=true also goes on from where it was
+function replayEnd(back){if(!REP)return;const mem=G.mem||[],vol=G.vol,keep=JSON.parse(REP.keep);REP=null;for(const k of Object.keys(G))delete G[k];Object.assign(G,keep);if(vol)G.vol=vol;for(const m of mem)if(!G.mem.includes(m))G.mem.push(m);
+ $('#pTitle').textContent=(__EN?'Back to title':'回到标题');save();updPauseBtn();if(!back)return;$('#endtx').hidden=true;if(G.done)toTitle();else startCh(G.last)}
+updStart();newsInit();
+
 // ===== bridge: lets the Phaser chapters share save data, dialogue, audio and progress with the classic engine =====
 function PhaserCh(key){return function(){const S={isPh:1,update(){},draw(){ctx.fillStyle='#02040a';ctx.fillRect(0,0,W,H)},
  start(){const el=$('#ph');if(el)el.hidden=false;window.PH&&window.PH.start(key)},leave(){const el=$('#ph');if(el)el.hidden=true;window.PH&&window.PH.stop()}};return S}}
@@ -2769,10 +2852,10 @@ window.BT.who=()=>{const major=G.major||'Robotics',deg=G.deg||(__EN?'Master\\'s'
 window.BT.toBoss=async()=>{const tok=sceneTok;await fade(1,.6);if(!alive(tok))return;$('#ph').hidden=true;window.PH&&window.PH.stop();FROM_MIRROR=true;go(Ch5);S.isCh=true};
 window.BT.coat=()=>coatOf();
 window.BT.openAlbum=()=>openAlbum();
-window.BT.homes={list:()=>HOMES.list,load:homesLoad,save:homeSave,mine:homeMine,mode:()=>HOMES.mode,uid:()=>HOMES.mode==='db'?HOMES.uid:HOMES.mode==='sheet'?sheetUid():'me',name:()=>{try{return localStorage.getItem('btsm-name'+(window.__GUEST?'-guest':''))||''}catch(e){return''}}};window.__noClock=false;window.BT.CAROLS=CAROLS;window.BT.carolParse=carolParse;window.BT.CH=CH;window.__toTitle=()=>toTitle();window.BT.fail=()=>{G.fails=(G.fails||0)+1;save()};window.BT.sub={get:k=>{const s=G.sub;return s&&s.ch===G.last?s[k]:undefined},set:(k,v)=>{if(!G.sub||G.sub.ch!==G.last)G.sub={ch:G.last};G.sub[k]=v;save()}};window.BT.cg=(k,c,h)=>cg(k,c,h);window.BT.touchLabels=m=>touchLabels(m);window.BT.keyLegend=h=>keyLegend(h);window.BT.jr={mods:()=>jrMods(),state:()=>G.jr||(G.jr=jrNew()),next:()=>G.jrNext,offers:n=>jrOffers(n),apply:k=>jrApply(k),D:DETOUR,NODES:JR_NODES,CH:JR_CH,clock:t=>jrClock(t),get DEADLINE(){return jrDeadline()},GR:GRADES,go:n=>{G.jrNext=null;save();startCh(n)}};window.BT.diff=()=>diff();window.BT.mode=()=>MODE;window.BT.modeData=()=>MODEDATA;window.BT.modeDone=(m,r)=>modeDone(m,r);window.BT.eqv=()=>(G.eqv||0)+'|'+(G.diff||'normal');window.BT.equipped=k=>equipped(k);window.BT.schoolOn=x=>schoolOn(x);window.BT.SCHOOL=SCHOOL;
+window.BT.homes={list:()=>HOMES.list,load:homesLoad,save:homeSave,mine:homeMine,mode:()=>HOMES.mode,uid:()=>HOMES.mode==='db'?HOMES.uid:HOMES.mode==='sheet'?sheetUid():'me',name:()=>{try{return localStorage.getItem('btsm-name'+(window.__GUEST?'-guest':''))||''}catch(e){return''}}};window.__noClock=false;window.BT.CAROLS=CAROLS;window.BT.carolParse=carolParse;window.BT.CH=CH;window.__toTitle=()=>toTitle();window.BT.fail=()=>{G.fails=(G.fails||0)+1;save()};window.BT.sub={get:k=>{const s=G.sub;return s&&s.ch===G.last?s[k]:undefined},set:(k,v)=>{if(!G.sub||G.sub.ch!==G.last)G.sub={ch:G.last};G.sub[k]=v;save();UPD.at=true}};window.BT.cg=(k,c,h)=>cg(k,c,h);window.BT.touchLabels=m=>touchLabels(m);window.BT.keyLegend=h=>keyLegend(h);window.BT.jr={mods:()=>jrMods(),state:()=>G.jr||(G.jr=jrNew()),next:()=>G.jrNext,offers:n=>jrOffers(n),apply:k=>jrApply(k),D:DETOUR,NODES:JR_NODES,CH:JR_CH,clock:t=>jrClock(t),get DEADLINE(){return jrDeadline()},GR:GRADES,go:n=>{G.jrNext=null;save();startCh(n)}};window.BT.diff=()=>diff();window.BT.mode=()=>MODE;window.BT.modeData=()=>MODEDATA;window.BT.modeDone=(m,r)=>modeDone(m,r);window.BT.eqv=()=>(G.eqv||0)+'|'+(G.diff||'normal');window.BT.equipped=k=>equipped(k);window.BT.schoolOn=x=>schoolOn(x);window.BT.SCHOOL=SCHOOL;
 window.BT.showStay=()=>{if($('#stay').hidden){$('#stay').hidden=false;$('#stay').style.opacity=1}};
 window.BT.waitStay=()=>new Promise(r=>{$('#stay').onclick=e=>{e.stopPropagation();$('#stay').hidden=true;$('#hint').hidden=true;r()}});
-window.BT.finishGame=()=>{G.unlocked=9;G.done=true;save();$('#ph').hidden=true;window.PH&&window.PH.stop();showEnd()};
+window.BT.finishGame=()=>{if(REP){replayEnd(true);return}G.unlocked=9;G.done=true;save();$('#ph').hidden=true;window.PH&&window.PH.stop();showEnd()};
 
 // ===== guest edition (index.html?guest, linked as /guest/): for a visitor with little time =====
 // Two ways in: the quick story (the whole night in short scenes, with one-press hints for puzzles and nothing that can hurt you),
@@ -9872,6 +9955,13 @@ header{align-items:center;min-height:30px;flex-wrap:nowrap}
 .langTip{display:block;margin:10px 0 2px;padding:6px 14px;border-radius:20px;border:1px solid #ffd47a88;background:#0b1532b3;color:#ffe7b0;font:500 14px "Fredoka","Kuaile",sans-serif;cursor:pointer;width:max-content;max-width:100%}.langTip:hover{background:#1a2a55}
 kbd.kc{display:inline-flex;gap:.08em;vertical-align:-.28em;padding:0!important;margin:0 .1em}kbd.kc img{height:1.35em;width:auto;filter:drop-shadow(0 1px 1px #0008)}
 header p b.kc{display:inline-flex;gap:.08em;vertical-align:-.3em}header p b.kc img{height:1.5em}
+#updPill{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:94;max-width:min(92vw,34em);padding:6px 16px;border-radius:16px;background:#14224af2;border:1px solid #ffd47a;color:#fff4dc;font:500 14px/1.4 "Fredoka","Kuaile",sans-serif;text-align:center;pointer-events:none}
+.updW{position:fixed;inset:0;z-index:95;display:flex;align-items:safe center;justify-content:center;padding:12px;overflow:auto;background:#050a18d9}
+.updW .box{width:min(34em,100%);padding:20px 24px;border-radius:18px;background:#0e1a3c;border:2px solid #ffd47a88;color:#eef2ff;font:16px/1.55 system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;text-align:center}
+.updW h3{margin:0 0 10px;font:600 24px/1.3 "Fredoka","Kuaile",sans-serif;color:#ffe2a0}.updW p{margin:10px 0;color:#c8d4f0;font-size:15px}
+.updW .news{list-style:none;margin:0;padding:0;text-align:left;max-height:46dvh;overflow-y:auto}.updW .news li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff1c}.updW .news b{flex:none;color:#ffd47a;font-weight:600}.updW .news span{flex:1}.updW .news .btn{flex:none;font-size:14px;padding:.5em 1em}
+.updW .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}.updW .btn.main{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:700}
+@media (max-height:420px){.updW .box{padding:12px 18px;font-size:14px;line-height:1.4}.updW h3{font-size:19px;margin-bottom:4px}.updW .news li{padding:4px 0}.updW p{margin:6px 0;font-size:13px}.updW .row{margin-top:6px}}
 </style>
 
 <header><h1>在雪融化之前<small>Before the Snow Melts</small></h1><p id="keyhint"><b>↑↓←→</b> 移动 · <b>空格</b> 跳 / 确认 / 继续对话 · <b>J</b> 主要动作 · <b>K</b> 冲刺 · <b>E</b> 互动</p><div id="keyhint2" hidden></div><button id="bFull" class="fullBtn" title="全屏 / 退出全屏">⛶ 全屏</button></header>

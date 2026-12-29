@@ -18,12 +18,19 @@ cp app/dist/index.html index.html
 # the bundler puts the big inlined script before <head>, which pushes <meta charset> 8 MB down the file;
 # browsers only look for it in the first 1 KB, so put it right at the top (otherwise a server that sends no charset garbles the Chinese text)
 python3 - <<'PY'
+import hashlib,json
 s=open('index.html',encoding='utf-8').read()
+# the "what's new" list and the version (a fingerprint of the page, so it changes by itself) go at the very top: open pages read just that part
+news=json.load(open('src/whatsnew.json',encoding='utf-8'))
+for n in news: assert n.get('date') and n.get('zh') and n.get('en'), 'src/whatsnew.json: every entry needs date, zh and en'
+nj=json.dumps(news,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('*/','*\\/')
+wx=open('src/wechat.js',encoding='utf-8').read() # the "open in your browser" note for WeChat must show before the big script has loaded
+ver=hashlib.sha256((s+nj+wx).encode()).hexdigest()[:12]
+top='<script>window.__VER="'+ver+'";window.__NEWS='+nj+'/*END*/</script>'
 m='<meta charset="utf-8">'
 s=s.replace(m,'',1)
 i=s.index('>',s.lower().index('<html'))+1
-wx=open('src/wechat.js',encoding='utf-8').read() # the "open in your browser" note for WeChat must show before the big script has loaded
-open('index.html','w',encoding='utf-8').write(s[:i]+m+'<script>'+wx+'</script>'+s[i:])
+open('index.html','w',encoding='utf-8').write(s[:i]+m+top+'<script>'+wx+'</script>'+s[i:])
 PY
 # test build: same game plus a chapter-jump panel (own save, no shared leaderboard)
 python3 - <<'PY'

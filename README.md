@@ -51,6 +51,7 @@
 ## 技术
 
 - [Phaser 3](https://phaser.io/) + TypeScript + Vite，最后打包成一个可以直接打开的 `index.html`
+- 更新说明：`src/whatsnew.json`，新的写在最上面，中英文都要（`ch` 是相关章节，可以不写）；版本号由 `./build.sh` 自动生成，开着的页面会自己发现新版本
 - 构建：`./build.sh`（`src/js/` 的经典引擎部分 + `app/src/` 的 Phaser 场景）
 - 手势识别：[MediaPipe](https://github.com/google-ai-edge/mediapipe)（Apache 2.0），随游戏放在 `assets/mediapipe/`，把游戏放到别处时要连同这个文件夹一起带上
 - 双语：`tools/i18n.py` 把中文字面量改写成中英切换，字典在 `tools/i18n_en.json`

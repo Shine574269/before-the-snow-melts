@@ -68,7 +68,9 @@ const G0=JSON.stringify(G); // a fresh player's state, used when a different per
 let HAD_SAVE=false;
 const KS=window.__GUEST?'-guest':window.__DEV?'-dev':'',LOCAL=!!KS; // test build and guest edition: own save, nothing goes to or comes from the shared sheet
 const SAVEK='btsm1'+KS;
-function save(){G.savedAt=Date.now();try{localStorage.setItem(SAVEK,JSON.stringify(G))}catch(e){}cloudSave();slotPut()}
+// REP: a finished chapter is being replayed, the real save stays as it was; UPD: a newer version is out (both in 99y_update.js)
+let REP=null;const UPD={v:null,at:false,on:false,fresh:true};
+function save(){if(REP)return;G.savedAt=Date.now();try{localStorage.setItem(SAVEK,JSON.stringify(G))}catch(e){}cloudSave();slotPut()}
 // ---- saves belong to a person (name + gender + major), not to a browser ----
 // each person gets a slot here, and on the GitHub build a copy in the shared sheet keyed by a hash of name + major + school,
 // so typing the same three on any computer or browser picks the game up again. Name, major, school and gender are taken out of the uploaded save.
@@ -80,7 +82,7 @@ function slotsGet(){try{return JSON.parse(localStorage.getItem(SLOTK)||'{}')||{}
 function slotPut(){const k=idKey3(G.name,G.major,G.school);if(!k)return;try{const s=slotsGet();s[k]=JSON.stringify(G);localStorage.setItem(SLOTK,JSON.stringify(s))}catch(e){}idCloudPush(k)}
 function sheetOn(){try{return !LOCAL&&!(window.claude&&window.claude.use)&&!!SHEET_URL}catch(e){return false}}
 let idCloudT=0,idCloudQ=0;
-function idCloudPush(k){if(!sheetOn())return;const go=()=>{idCloudT=Date.now();idCloudQ=0;const g=Object.assign({},G);delete g.name;delete g.sex;delete g.major;delete g.deg;delete g.school;try{fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'save',key:k,ch:G.last||0,g:JSON.stringify(g)})}).catch(()=>{})}catch(e){}};const wait=15000-(Date.now()-idCloudT);if(wait<=0)go();else if(!idCloudQ)idCloudQ=setTimeout(go,wait)}
+function idCloudPush(k){if(!sheetOn())return;const go=()=>{if(REP){idCloudQ=setTimeout(go,15000);return}idCloudT=Date.now();idCloudQ=0;const g=Object.assign({},G);delete g.name;delete g.sex;delete g.major;delete g.deg;delete g.school;try{fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'save',key:k,ch:G.last||0,g:JSON.stringify(g)})}).catch(()=>{})}catch(e){}};const wait=15000-(Date.now()-idCloudT);if(wait<=0)go();else if(!idCloudQ)idCloudQ=setTimeout(go,wait)}
 async function idCloudGet(k){if(!sheetOn())return null;try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),6000);const r=await fetch(SHEET_URL+'?a=load&key='+encodeURIComponent(k),{redirect:'follow',signal:ctl.signal});clearTimeout(t);const j=await r.json();if(j&&j.ok&&j.g){const g=JSON.parse(j.g);if(!g.savedAt)g.savedAt=+j.at||0;return g}}catch(e){}return null}
 // on the embedded version, also keep a private copy of the save under this viewer's account, so it survives a cleared browser or another device
 let CLOUD=null,cloudT=0;function cloudSave(){if(!CLOUD||Date.now()-cloudT<15000)return;cloudT=Date.now();try{CLOUD.db.doc('data/users/'+CLOUD.uid+'/save').set({g:JSON.stringify(G),at:G.savedAt}).catch(()=>{})}catch(e){}}
