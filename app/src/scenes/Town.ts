@@ -5,6 +5,7 @@ import Phaser from 'phaser';
 import { requireMini } from './Arcade';
 import { prop, makeTownTextures, building , autoWalk } from '../townArt';
 import { Night } from '../night';
+import { TopArt } from '../art/topArt';
 import { Shop } from '../shop';
 
 const BT = () => (window as any).BT;
@@ -24,18 +25,22 @@ export class Town extends Phaser.Scene {
     const bt = BT(); bt.touchLabels && bt.touchLabels(TOWN_TL); this.legend(); this.tok = bt.tok(); makeTownTextures(this);
     Object.assign(this, { state: 'arrive', busy: true, bees: 0, mini: null, solid: [], npcs: [], props: [] });
     this.lightQ = []; this.cameras.main.setBounds(0, 0, WW, WH).setBackgroundColor('#0b1440');
-    this.add.tileSprite(0, 0, WW, WH, 'tSnow').setOrigin(0).setDepth(-100);
+    const art = new TopArt(this, ['top_things', 'town_things'], ['top_snow', 'top_pave', 'top_road', 'top_bank', 'top_canal']), old: Phaser.GameObjects.GameObject[] = [], keep = <T extends Phaser.GameObjects.GameObject>(o: T) => { old.push(o); return o; };
+    keep(this.add.tileSprite(0, 0, WW, WH, 'tSnow').setOrigin(0).setDepth(-100));
     // streets
-    const road = (x: number, y: number, w: number, h: number) => { this.add.tileSprite(x - 40, y - 40, w + 80, h + 80, 'tPave').setOrigin(0).setDepth(-90); this.add.tileSprite(x, y, w, h, 'tRoad').setOrigin(0).setDepth(-80).setAngle(0); };
+    const road = (x: number, y: number, w: number, h: number) => { keep(this.add.tileSprite(x - 40, y - 40, w + 80, h + 80, 'tPave').setOrigin(0).setDepth(-90)); keep(this.add.tileSprite(x, y, w, h, 'tRoad').setOrigin(0).setDepth(-80)); art.on(() => { art.tile('top_pave', x - 40, y - 40, w + 80, h + 80, -90); art.tile('top_road', x, y, w, h, -80); }); };
     road(1500, 0, 300, WH); road(0, 1300, WW, 260); road(1800, 1100, 1900, 200);
     // the canal with a bridge
-    this.add.tileSprite(0, 1160, 1460, 110, 'tWater').setOrigin(0).setDepth(-85); this.solid.push({ x: 0, y: 1160, w: 1460, h: 110 });
-    this.add.rectangle(0, 1150, 1460, 12, 0xffffff).setOrigin(0).setDepth(-84); this.add.rectangle(0, 1268, 1460, 12, 0xffffff).setOrigin(0).setDepth(-84);
+    keep(this.add.tileSprite(0, 1160, 1460, 110, 'tWater').setOrigin(0).setDepth(-85)); this.solid.push({ x: 0, y: 1160, w: 1460, h: 110 });
+    keep(this.add.rectangle(0, 1150, 1460, 12, 0xffffff).setOrigin(0).setDepth(-84)); keep(this.add.rectangle(0, 1268, 1460, 12, 0xffffff).setOrigin(0).setDepth(-84));
     // tram line
-    this.add.rectangle(0, 1424, WW, 6, 0x5a5a7a).setOrigin(0).setDepth(-79); this.add.rectangle(0, 1446, WW, 6, 0x5a5a7a).setOrigin(0).setDepth(-79);
-    this.tram = { spr: this.add.image(-600, 1440, 'tTram').setOrigin(.5, .85).setDepth(1440), x: -600, v: 520 };
+    for (const y of [1424, 1446]) keep(this.add.rectangle(0, y, WW, 6, 0x5a5a7a).setOrigin(0).setDepth(-79));
+    art.on(() => { old.forEach(o => o.destroy()); art.tile('top_snow', 0, 0, WW, WH, -100); art.tile('top_canal', 0, 1112, 1460, 187, -77);
+      for (const y of [1416, 1452]) { this.add.rectangle(0, y, WW, 9, 0x1c2142).setOrigin(0).setDepth(-79); this.add.rectangle(0, y + 1, WW, 3, 0xaab6e0).setOrigin(0).setDepth(-79); }
+      for (const [s, x, y, n] of [['w', 1460, 0, 1112], ['w', 1460, 1600, WH - 1600], ['e', 1840, 0, 1060], ['e', 1840, 1600, WH - 1600], ['n', 1840, 1060, 1900], ['e', 3740, 1060, 200], ['n', 3740, 1260, WW - 3740], ['s', 0, 1600, 1460], ['s', 1840, 1600, WW - 1840]] as ['n' | 's' | 'w' | 'e', number, number, number][]) art.bank(s, x, y, n); });
+    this.tram = { spr: art.swap(this.add.image(-600, 1440, 'tTram').setOrigin(.5, .85).setDepth(1440), 'tram', -600, 1462), x: -600, v: 520 };
     // buildings
-    const B = (key: string, x: number, y: number, w: number, h: number, style: string, label?: string) => { building(this, key, w, h, style, label); this.add.image(x, y, key).setOrigin(0).setDepth(y + h); { const face = Math.min(h * .55, 260), roofH = h - face, cols = Math.max(2, Math.floor(w / 70)), rows = Math.max(1, Math.floor((face - 60) / 70)); for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if ((r * 7 + c * 3 + x) % 5) this.lightQ.push([x + (c + .5) * w / cols, y + roofH + 48 + r * 70, 70, 0xffc070, .3]); this.lightQ.push([x + w / 2, y + h - 20, 150, 0xffb060, .2]); } this.solid.push({ x: x + 6, y: y + h * .35, w: w - 12, h: h * .65 - 6 }); };
+    const B = (key: string, x: number, y: number, w: number, h: number, style: string, label?: string) => { building(this, key, w, h, style, label); art.swap(this.add.image(x, y, key).setOrigin(0).setDepth(y + h), key, x + w / 2, y + h - 10); art.pool(x + w / 2, y + h + 20, Math.min(420, w * .5), 0xffa850, .28); if (label) art.on(() => this.add.text(x + w / 2, y + h - Math.min(h * .55, 260) * .5 - 10, label, { fontFamily: '"Wenkai",serif', fontSize: '26px', color: '#ffe9b8', backgroundColor: '#2a1a1edd', padding: { x: 14, y: 6 } }).setOrigin(.5).setDepth(y + h)); { const face = Math.min(h * .55, 260), roofH = h - face, cols = Math.max(2, Math.floor(w / 70)), rows = Math.max(1, Math.floor((face - 60) / 70)); for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if ((r * 7 + c * 3 + x) % 5) this.lightQ.push([x + (c + .5) * w / cols, y + roofH + 48 + r * 70, 70, 0xffc070, .3]); this.lightQ.push([x + w / 2, y + h - 20, 150, 0xffb060, .2]); } this.solid.push({ x: x + 6, y: y + h * .35, w: w - 12, h: h * .65 - 6 }); };
     B('bStation', 240, 2160, 1100, 420, 'station', 'Oxford Road 站');
     B('bMain', 1950, 1640, 820, 560, 'stone', '曼大主楼');
     B('bEng', 2900, 1700, 760, 500, 'glass', 'MECD 工程楼 · Robotics');
@@ -44,25 +49,25 @@ export class Town extends Phaser.Scene {
     B('bLib', 3720, 1640, 260, 520, 'stone');
     B('bMill', 40, 120, 560, 360, 'brick', 'Ancoats 纺织厂');
     // a Chinatown arch over the street
-    this.add.rectangle(980, 700, 18, 260, 0xd8202a).setOrigin(.5, 1).setDepth(700); this.add.rectangle(1260, 700, 18, 260, 0xd8202a).setOrigin(.5, 1).setDepth(700);
-    this.add.rectangle(1120, 460, 360, 44, 0xffc828).setDepth(701); this.add.rectangle(1120, 440, 400, 20, 0xd8202a).setDepth(702);
-    for (let i = 0; i < 5; i++) { this.lightQ.push([1000 + i * 60, 520, 120, 0xff5a3a, .6]); const l = this.add.ellipse(1000 + i * 60, 520, 34, 42, 0xff3a2a).setDepth(703); this.tweens.add({ targets: l, angle: 6, duration: 900 + i * 90, yoyo: true, repeat: -1 }); }
-    this.add.text(1120, 460, '唐 人 街', { fontFamily: '"Wenkai",serif', fontSize: '28px', color: '#8a1010' }).setOrigin(.5).setDepth(704);
+    const gate = [this.add.rectangle(980, 700, 18, 260, 0xd8202a).setOrigin(.5, 1).setDepth(700), this.add.rectangle(1260, 700, 18, 260, 0xd8202a).setOrigin(.5, 1).setDepth(700),
+    this.add.rectangle(1120, 460, 360, 44, 0xffc828).setDepth(701), this.add.rectangle(1120, 440, 400, 20, 0xd8202a).setDepth(702)]; art.on(() => { gate.forEach(o => o.destroy()); art.put('arch', 1120, 700, 701); });
+    for (let i = 0; i < 5; i++) { this.lightQ.push([1000 + i * 60, 520, 120, 0xff5a3a, .6]); const l = this.add.ellipse(1000 + i * 60, 520, 34, 42, 0xff3a2a).setDepth(703), sway = (o: any) => this.tweens.add({ targets: o, angle: 6, duration: 900 + i * 90, yoyo: true, repeat: -1 }); sway(l); art.on(() => { l.destroy(); const o = art.put('lant', 1000 + i * 60, 550, 703, .9); o.setOrigin(.5, 0).setY(496); sway(o); }); }
+    { const t = this.add.text(1120, 460, '唐 人 街', { fontFamily: '"Wenkai",serif', fontSize: '28px', color: '#8a1010' }).setOrigin(.5).setDepth(704); art.on(() => t.setY(467).setFontSize(24).setColor('#ffd86a')); }
     // Christmas market
-    this.add.image(2840, 760, 'tXmas').setOrigin(.5, 1).setDepth(760); this.lightQ.push([2840, 560, 520, 0xffc870, .3], [2780, 480, 160, 0xff5a7a, 1], [2900, 600, 160, 0x5ac8ff, 1], [2840, 300, 180, 0xffe08a, .5]); this.solid.push({ x: 2730, y: 660, w: 220, h: 100 });
+    art.swap(this.add.image(2840, 760, 'tXmas').setOrigin(.5, 1).setDepth(760), 'xmas', 2840, 712); art.pool(2840, 740, 480, 0xffb860, .4); this.lightQ.push([2840, 560, 520, 0xffc870, .3], [2780, 480, 160, 0xff5a7a, 1], [2900, 600, 160, 0x5ac8ff, 1], [2840, 300, 180, 0xffe08a, .5]); this.solid.push({ x: 2730, y: 660, w: 220, h: 100 });
     const stalls: [string, number, number, string][] = [['stRing', 2300, 520, 'ring'], ['stFood', 3380, 520, 'food'], ['stGift', 3380, 980, 'gift'], ['stFood', 2300, 980, 'cracker']];
-    for (const [k, x, y, id] of stalls) { this.add.image(x, y, k).setOrigin(.5, 1).setDepth(y); this.lightQ.push([x, y - 140, 360, 0xffb868, .4]); this.solid.push({ x: x - 120, y: y - 110, w: 240, h: 100 }); this.props.push({ x, y: y + 40, r: 120, k: id }); }
+    for (const [k, x, y, id] of stalls) { art.swap(this.add.image(x, y, k).setOrigin(.5, 1).setDepth(y), id === 'cracker' ? 'stCracker' : k, x, y - 12); art.pool(x, y + 40, 330); this.lightQ.push([x, y - 140, 360, 0xffb868, .4]); this.solid.push({ x: x - 120, y: y - 110, w: 240, h: 100 }); this.props.push({ x, y: y + 40, r: 120, k: id }); }
     this.add.text(2300, 700, '拉炮摊 · Christmas Crackers', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffe7b0', stroke: '#3a1a1a', strokeThickness: 7 }).setOrigin(.5).setDepth(2000);
     this.add.text(2840, 220, '圣诞市集 · Christmas Markets', { fontFamily: '"Wenkai",serif', fontSize: '44px', color: '#d8202a', stroke: '#ffffff', strokeThickness: 10 }).setOrigin(.5).setDepth(5);
     // street furniture
     const R = new Phaser.Math.RandomDataGenerator(['manc']);
-    for (let i = 0; i < 46; i++) { const x = R.between(60, WW - 60), y = R.between(60, WH - 60); if (this.blocked(x, y, 120) || (x > 1440 && x < 1860) || (y > 1240 && y < 1620)) continue; this.add.image(x, y, 'tTree').setOrigin(.5, .95).setDepth(y).setScale(R.realInRange(.8, 1.2)); this.solid.push({ x: x - 30, y: y - 40, w: 60, h: 40 }); }
+    for (let i = 0; i < 46; i++) { const x = R.between(60, WW - 60), y = R.between(60, WH - 60); if (this.blocked(x, y, 120) || (x > 1440 && x < 1860) || (y > 1240 && y < 1620)) continue; { const k = R.realInRange(.8, 1.2); art.swap(this.add.image(x, y, 'tTree').setOrigin(.5, .95).setDepth(y).setScale(k), 'fir' + (1 + i % 3), x, y - 14, k); } this.solid.push({ x: x - 30, y: y - 40, w: 60, h: 40 }); }
     // holiday props: presents under the big tree, a reindeer by the market, benches along the road, snowmen in the open snow
     for (const [k, x, y, sc] of [['hGiftA', 2740, 790, .55], ['hGiftB', 2950, 795, .5], ['hGiftC', 2850, 815, .5], ['hReindeer', 3120, 830, .75], ['hNut', 3290, 1120, .7], ['hGinger', 3480, 640, .5], ['hSled', 2560, 1180, .7], ['hWreath', 2480, 620, .45]] as [string, number, number, number][]) prop(this, k, x, y, sc, this.solid);
-    for (let y = 300; y < WH; y += 720) prop(this, 'hBench', 1560, y, .6, this.solid);
+    for (let y = 300; y < WH; y += 720) { const b = prop(this, 'hBench', 1560, y, .6, this.solid); if (b) art.swap(b, 'bench', 1560, y - 6); }
     { let n = 0; for (let i = 0; i < 60 && n < 7; i++) { const x = R.between(200, WW - 200), y = R.between(200, WH - 200); if (this.blocked(x, y, 140) || (x > 1400 && x < 1900)) continue; prop(this, n % 3 ? 'hSnowman2' : 'hSnowman', x, y, .75, this.solid); n++; } }
-    for (let y = 120; y < WH; y += 360) for (const x of [1460, 1840]) { this.add.image(x, y, 'tLamp').setOrigin(.5, 1).setDepth(y); this.lightQ.push([x, y - 170, 330, 0xffc070, .5]); }
-    this.add.image(1360, 2120, 'tBoard').setOrigin(.5, 1).setDepth(2120); this.props.push({ x: 1360, y: 2150, r: 110, k: 'board' });
+    for (let y = 120; y < WH; y += 360) for (const x of [1460, 1840]) { art.swap(this.add.image(x, y, 'tLamp').setOrigin(.5, 1).setDepth(y), 'lamp', x, y - 6); art.pool(x, y, 230); this.lightQ.push([x, y - 170, 330, 0xffc070, .5]); }
+    art.swap(this.add.image(1360, 2120, 'tBoard').setOrigin(.5, 1).setDepth(2120), 'board', 1360, 2112); this.props.push({ x: 1360, y: 2150, r: 110, k: 'board' });
     this.add.text(1650, 40, '↑ Albert Square · 市政厅', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#3a3a6a', backgroundColor: '#ffffffcc', padding: { x: 12, y: 6 } }).setOrigin(.5, 0).setDepth(9);
     // hidden Manchester bees
     const beeSpots = [[160, 1080], [1100, 2050], [3900, 1250], [2050, 1580], [700, 300], [3600, 120], [3150, 2650], [180, 2700]];
@@ -90,7 +95,7 @@ export class Town extends Phaser.Scene {
     const st = { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#2a2a5a', backgroundColor: '#ffffffd8', padding: { x: 16, y: 10 } };
     this.obj = this.add.text(40, 40, '', st).setScrollFactor(0).setDepth(9000).setVisible(false);
     this.prompt = this.add.text(960, 980, '', { ...st, color: '#ffffff', backgroundColor: '#2a2a5ad8' }).setOrigin(.5).setScrollFactor(0).setDepth(9000).setVisible(false);
-    this.night = new Night(this, 'snow'); for (const [x, y, r, c, f] of this.lightQ) this.night.add(x, y, r, c, f); this.tramLight = this.night.add(-600, 1400, 300, 0xfff0c0, 0);
+    this.night = new Night(this, 'snow'); art.night(this.night); for (const [x, y, r, c, f] of this.lightQ) this.night.add(x, y, r, c, f); this.tramLight = this.night.add(-600, 1400, 300, 0xfff0c0, 0);
     bt.AU.play('town', 1.2); bt.AU.wind(.06); this.events.once('shutdown', () => bt.AU.amb && bt.AU.amb(null));
     this.intro();
   }

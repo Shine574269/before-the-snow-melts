@@ -6,11 +6,14 @@ import { playMini } from './Arcade';
 import { prop, makeTownTextures, building , autoWalk } from '../townArt';
 import { Snowball, Concert, Game } from './festGames';
 import { Night } from '../night';
+import { TopArt } from '../art/topArt';
 import { giftSurprise } from '../giftbox';
 
 const BT = () => (window as any).BT;
 const WW = 3200, WH = 1800;
 const SHAPES = ['圆', '心', '星', '环', '柳', '雪花'], COLS = [0xff4a6a, 0xffd23a, 0x4ac8ff, 0x9aff7a, 0xc08aff, 0xffffff], CNAME = ['红', '金', '蓝', '绿', '紫', '白'];
+
+const LOOK: Record<string, string> = { snow: 'stSnow', music: 'stMusic', snake: 'stSnake', dance: 'stDance', bump: 'stBump', dump: 'stDump' };
 
 export class Festival extends Phaser.Scene {
   constructor() { super('Festival'); }
@@ -22,19 +25,21 @@ export class Festival extends Phaser.Scene {
     const bt = BT(); this.tok = bt.tok(); makeTownTextures(this);
     Object.assign(this, { done: {}, busy: true, mg: null, code: '', lockOn: false, stopped: false, solid: [], spots: [], bulbs: [], crowd: [] });
     this.cameras.main.setBounds(0, 0, WW, WH).setBackgroundColor('#f4f8ff');
-    this.add.tileSprite(0, 0, WW, WH, 'tSnow').setOrigin(0).setDepth(-100); this.add.tileSprite(200, 500, WW - 400, 1200, 'tPave').setOrigin(0).setDepth(-90);
-    building(this, 'fTownHall', 1600, 560, 'stone', '曼彻斯特市政厅'); this.add.image(800, 0, 'fTownHall').setOrigin(0).setDepth(560); this.solid.push({ x: 800, y: 0, w: 1600, h: 560 });
+    const art = new TopArt(this, ['top_things', 'fest_things'], ['top_snow', 'top_pave', 'top_bank']);
+    { const old = [this.add.tileSprite(0, 0, WW, WH, 'tSnow').setOrigin(0).setDepth(-100), this.add.tileSprite(200, 500, WW - 400, 1200, 'tPave').setOrigin(0).setDepth(-90)];
+      art.on(() => { old.forEach(o => o.destroy()); art.tile('top_snow', 0, 0, WW, WH, -100); art.tile('top_pave', 200, 500, WW - 400, 1200, -90); art.bank('n', 200, 510, WW - 400); art.bank('s', 200, 1690, WW - 400); art.bank('w', 210, 500, 1200); art.bank('e', WW - 210, 500, 1200); }); }
+    building(this, 'fTownHall', 1600, 560, 'stone', '曼彻斯特市政厅'); art.swap(this.add.image(800, 0, 'fTownHall').setOrigin(0).setDepth(560), 'hall', 1600, 548); this.solid.push({ x: 800, y: 0, w: 1600, h: 560 });
     // clock tower
-    this.add.rectangle(1600, 120, 220, 460, 0xd8b878).setDepth(561).setStrokeStyle(6, 0x8a6a3a); this.add.circle(1600, 40, 80, 0xfff4d8).setDepth(562).setStrokeStyle(8, 0x8a6a3a);
+    { const old = [this.add.rectangle(1600, 120, 220, 460, 0xd8b878).setDepth(561).setStrokeStyle(6, 0x8a6a3a), this.add.circle(1600, 40, 80, 0xfff4d8).setDepth(562).setStrokeStyle(8, 0x8a6a3a)]; art.on(() => old.forEach(o => o.destroy())); this.add.text(1600, 430, '曼彻斯特市政厅', { fontFamily: '"Wenkai",serif', fontSize: '26px', color: '#ffe9b8', backgroundColor: '#2a1a1ecc', padding: { x: 14, y: 6 } }).setOrigin(.5).setDepth(562); }
     this.clockHand = this.add.rectangle(1600, 40, 8, 64, 0x2a1a10).setOrigin(.5, 1).setDepth(563);
     // market & stations
-    const st = (k: string, x: number, y: number, id: string, label: string) => { this.add.image(x, y, k).setOrigin(.5, 1).setDepth(y); this.solid.push({ x: x - 120, y: y - 110, w: 240, h: 100 }); this.spots.push({ id, x, y: y + 50, label }); this.add.text(x, y - 290, label, { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '34px', color: '#ffffff', backgroundColor: '#d8303acc', padding: { x: 14, y: 6 } }).setOrigin(.5).setDepth(y + 1); };
+    const st = (k: string, x: number, y: number, id: string, label: string) => { art.swap(this.add.image(x, y, k).setOrigin(.5, 1).setDepth(y), LOOK[id], x, y - 12); art.pool(x, y + 40, 330); this.solid.push({ x: x - 120, y: y - 110, w: 240, h: 100 }); this.spots.push({ id, x, y: y + 50, label }); this.add.text(x, y - 290, label, { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '34px', color: '#ffffff', backgroundColor: '#d8303acc', padding: { x: 14, y: 6 } }).setOrigin(.5).setDepth(y + 1); };
     st('stGift', 700, 960, 'snow', '雪球对决'); st('stShoot', 2500, 960, 'music', '广场音乐会'); st('stGift', 2950, 1300, 'snake', '雪球蛇'); st('stShoot', 760, 1520, 'dance', '舞台 · 手势舞'); st('stGift', 2350, 1520, 'bump', '碰碰车');
     st('stFood', 1130, 1680, 'dump', '冬至 · 饺子摊');
-    this.add.image(1900, 1100, 'tXmas').setOrigin(.5, 1).setDepth(1100).setScale(1.3); this.solid.push({ x: 1760, y: 980, w: 280, h: 120 }); this.spots.push({ id: 'lock', x: 2020, y: 1150, label: '树下的密码礼物盒' });
-    this.add.rectangle(2060, 1120, 60, 50, 0xd8303a).setDepth(1121); this.add.rectangle(2060, 1120, 12, 50, 0xffd23a).setDepth(1122); this.giftLid = this.add.rectangle(2060, 1096, 68, 12, 0xb02030).setDepth(1123);
-    for (const [k, x, y, sc] of [['hGiftA', 1790, 1120, .6], ['hGiftB', 1950, 1135, .55], ['hReindeer', 2300, 1240, .8], ['hSnowman', 520, 1250, .85], ['hSnowman2', 2840, 1300, .85], ['hNut', 960, 900, .7], ['hNut', 2240, 900, .7], ['hBench', 1150, 1350, .65], ['hBench', 2050, 1380, .65], ['hLamp', 400, 900, .9], ['hLamp', 2800, 900, .9], ['hGinger', 1440, 1030, .45]] as [string, number, number, number][]) prop(this, k, x, y, sc, this.solid);
-    this.spots.push({ id: 'fire', x: 1600, y: 1560, label: '烟花台' }); this.add.rectangle(1600, 1600, 360, 40, 0x6a4a3a).setDepth(1600);
+    art.swap(this.add.image(1900, 1100, 'tXmas').setOrigin(.5, 1).setDepth(1100).setScale(1.3), 'xmas', 1900, 1036, 1.3); art.pool(1900, 1080, 620, 0xffb860, .4); art.pool(1600, 640, 420); for (const x of [1000, 2200]) art.pool(x, 610, 360, 0xffa850, .25); this.solid.push({ x: 1760, y: 980, w: 280, h: 120 }); this.spots.push({ id: 'lock', x: 2020, y: 1150, label: '树下的密码礼物盒' });
+    { const old = [this.add.rectangle(2060, 1120, 60, 50, 0xd8303a).setDepth(1121), this.add.rectangle(2060, 1120, 12, 50, 0xffd23a).setDepth(1122)]; this.giftLid = this.add.rectangle(2060, 1096, 68, 12, 0xb02030).setDepth(1123); art.on(() => { old.forEach(o => o.destroy()); art.put('box', 2060, 1145, 1121); const l = this.giftLid; this.giftLid = art.put('lid', 2060, 1106, 1123) as any; this.giftLid.setPosition(l.x, l.y + 10).setAngle(l.angle); l.destroy(); }); }
+    for (const [k, x, y, sc] of [['hGiftA', 1790, 1120, .6], ['hGiftB', 1950, 1135, .55], ['hReindeer', 2300, 1240, .8], ['hSnowman', 520, 1250, .85], ['hSnowman2', 2840, 1300, .85], ['hNut', 960, 900, .7], ['hNut', 2240, 900, .7], ['hBench', 1150, 1350, .65], ['hBench', 2050, 1380, .65], ['hLamp', 400, 900, .9], ['hLamp', 2800, 900, .9], ['hGinger', 1440, 1030, .45]] as [string, number, number, number][]) { const im = prop(this, k, x, y, sc, this.solid); if (im && k === 'hBench') art.swap(im, 'bench', x, y - 6); }
+    this.spots.push({ id: 'fire', x: 1600, y: 1560, label: '烟花台' }); { const o = this.add.rectangle(1600, 1600, 360, 40, 0x6a4a3a).setDepth(1600); art.on(() => { o.destroy(); art.put('fire', 1600, 1620, 1600); }); }
     for (let i = 0; i < 26; i++) { const x = 300 + Math.random() * 2600, y = 700 + Math.random() * 900; const c = this.add.image(x, y, Phaser.Utils.Array.GetRandom(['nGran', 'nBusk', 'nKid', 'nGuard', 'nChef', 'nProf'])).setOrigin(.5, .92).setDepth(y).setAlpha(0); this.crowd.push(c); }
     for (let i = 0; i < 90; i++) { const x = 220 + i * 31, y = 620 + Math.sin(i * .4) * 30; const l = this.add.circle(x, y, 8, [0xff4a5a, 0xffd23a, 0x3ac8ff, 0x9aff7a][i % 4]).setDepth(5000).setAlpha(.2); this.bulbs.push(l); }
     const g = (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe');
@@ -46,7 +51,7 @@ export class Festival extends Phaser.Scene {
     this.obj = this.add.text(40, 40, '', sty).setScrollFactor(0).setDepth(9000).setVisible(false); this.prompt = this.add.text(960, 980, '', { ...sty, color: '#ffffff', backgroundColor: '#2a2a5ad8' }).setOrigin(.5).setScrollFactor(0).setDepth(9000).setVisible(false);
     this.input.keyboard!.on('keydown', (e: KeyboardEvent) => { if (!this.lockOn) return; if (/^(Digit|Numpad)\d$/.test(e.code)) this.digit(e.code.slice(-1)); else if (e.code === 'Backspace') this.backspace(); });
     this.digit = (dg: string) => { if (!this.lockOn) return; { if (this.code.length >= 4) return; this.code += dg; BT().AU.sfx('blip', 700 + this.code.length * 100); this.refreshPad(); if (this.code.length === 4) this.time.delayedCall(250, () => this.tryCode()); } };
-    { const n = (this as any).night = new Night(this, 'snow'); for (const [x, y] of [[700, 820], [1300, 860], [2500, 820]]) n.add(x, y, 380, 0xffb868, .4); n.add(1900, 800, 560, 0xffc870, .3); n.add(1840, 640, 180, 0xff5a7a, 1); n.add(1960, 760, 180, 0x5ac8ff, 1);
+    { const n = (this as any).night = new Night(this, 'snow'); art.night(n); for (const [x, y] of [[700, 820], [1300, 860], [2500, 820]]) n.add(x, y, 380, 0xffb868, .4); n.add(1900, 800, 560, 0xffc870, .3); n.add(1840, 640, 180, 0xff5a7a, 1); n.add(1960, 760, 180, 0x5ac8ff, 1);
       for (let x = 860; x < 2380; x += 110) for (const y of [330, 450]) if ((x + y) % 3) n.add(x, y, 70, 0xffc070, .3); n.add(1600, 40, 220, 0xfff0c0, 0); n.add(1600, 1580, 300, 0xffb060, .5);
       this.bulbs.forEach((b, i) => { if (i % 6 === 0) n.add(b.x, b.y, 120, [0xff4a5a, 0xffd23a, 0x3ac8ff, 0x9aff7a][i % 4], .8); }); }
     bt.AU.play('fest', 1.2); bt.AU.amb && bt.AU.amb('market', .2); this.events.once('shutdown', () => bt.AU.amb && bt.AU.amb(null)); this.intro();

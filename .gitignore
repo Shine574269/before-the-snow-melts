@@ -3,3 +3,4 @@ app/dist
 app/src/legacy.gen.js
 app/index.html
 app/src_i18n/
+__pycache__/

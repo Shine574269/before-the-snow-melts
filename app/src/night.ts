@@ -18,7 +18,7 @@ export function nightTextures(sc: Phaser.Scene) {
 }
 
 export class Night {
-  sc: Phaser.Scene; rt: Phaser.GameObjects.Rectangle; lights: L[] = []; flakes: Phaser.GameObjects.Particles.ParticleEmitter | null = null; vig: Phaser.GameObjects.Image; weather: Weather = 'night';
+  sc: Phaser.Scene; rt: Phaser.GameObjects.Rectangle; lights: L[] = []; gain = 1; flakes: Phaser.GameObjects.Particles.ParticleEmitter | null = null; vig: Phaser.GameObjects.Image; weather: Weather = 'night';
   constructor(sc: Phaser.Scene, weather: Weather = 'night', depth = 4000) {
     this.sc = sc; nightTextures(sc); const p = PRESET[weather]; this.weather = weather;
     this.rt = sc.add.rectangle(0, 0, 1920, 1080, p.mul).setOrigin(0).setScrollFactor(0).setDepth(depth).setBlendMode(Phaser.BlendModes.MULTIPLY);
@@ -31,12 +31,12 @@ export class Night {
   }
   setWeather(w: Weather) { const p = PRESET[w]; this.rt.fillColor = p.mul; this.weather = w; this.snow(p.snow, p.wind, this.rt.depth + 10); }
   add(x: number, y: number, r = 260, c = 0xffb060, flicker = 0, fixed = false): L {
-    const glow = this.sc.add.image(x, y, 'nGlow').setBlendMode(Phaser.BlendModes.ADD).setTint(c).setDepth(this.rt.depth + 5).setDisplaySize(r * 2.4, r * 2.4).setAlpha(.7);
+    const glow = this.sc.add.image(x, y, 'nGlow').setBlendMode(Phaser.BlendModes.ADD).setTint(c).setDepth(this.rt.depth + 5).setDisplaySize(r * 2.4, r * 2.4).setAlpha(.7 * this.gain);
     if (fixed) glow.setScrollFactor(0); const l = { x, y, r, c, f: flicker, ph: Math.random() * 6, glow, on: true }; this.lights.push(l); return l;
   }
   off(l: L) { l.on = false; l.glow.setVisible(false); }
   update(_extra: { x: number; y: number; r: number }[] = []) {
     const cam = this.sc.cameras.main, t = this.sc.time.now / 1000, vx = cam.scrollX, vy = cam.scrollY, z = cam.zoom;
-    for (const l of this.lights) { if (!l.on) continue; const vis = !(l.x + l.r < vx - 50 || l.x - l.r > vx + 1920 / z + 50 || l.y + l.r < vy - 50 || l.y - l.r > vy + 1080 / z + 50); l.glow.setVisible(vis); if (vis && l.f) l.glow.setAlpha(.7 * (1 + Math.sin(t * 9 + l.ph) * .08 * l.f + Math.sin(t * 23 + l.ph) * .04 * l.f)); }
+    for (const l of this.lights) { if (!l.on) continue; const vis = !(l.x + l.r < vx - 50 || l.x - l.r > vx + 1920 / z + 50 || l.y + l.r < vy - 50 || l.y - l.r > vy + 1080 / z + 50); l.glow.setVisible(vis); if (vis && l.f) l.glow.setAlpha(.7 * this.gain * (1 + Math.sin(t * 9 + l.ph) * .08 * l.f + Math.sin(t * 23 + l.ph) * .04 * l.f)); }
   }
 }

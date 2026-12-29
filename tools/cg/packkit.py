@@ -12,13 +12,13 @@ def glow(a,k,col=None,cut=.78,sig=((4,.5),(11,.8))): # bright parts bleed light;
     p=a.copy();p[...,:3]*=a[...,3:];hi=a[...,:3].max(2);m=np.clip((hi-cut)/.2,0,1)*a[...,3];c=np.array(col) if col else None
     g=sum((gaussian_filter(m,s)[...,None]*c if c is not None else np.stack([gaussian_filter(m*a[...,i],s) for i in range(3)],2))*w for s,w in sig)*k
     p[...,:3]+=g;p[...,3]=np.maximum(p[...,3],np.clip(g.max(2),0,1));al=np.clip(p[...,3:],0,1);return np.concatenate([np.clip(p[...,:3]/np.maximum(al,1e-4),0,1),al],2)
-def atlas(src,repo,name,SC,GL={},W=1536,q=84): # SC: name -> scale of the 256 px/m render; frame: x,y,w,h, foot x and y (0..1), pixels per metre
+def atlas(src,repo,name,SC,GL={},W=1536,q=84,pw=256,pre='t_'): # SC: name -> scale of the 256 px/m render; frame: x,y,w,h, foot x and y (0..1), pixels per metre
     its=[]
     for n,s in SC.items():
-        a=L(src,'t_'+n);pad=26;a=np.pad(a,((pad,pad),(pad,pad),(0,0)));
+        a=L(src,pre+n);pad=26;a=np.pad(a,((pad,pad),(pad,pad),(0,0)));
         if n in GL: a=glow(a,*GL[n])
-        im=Image.fromarray((a*255+.5).astype(np.uint8));im=im.resize((round(im.width*s),round(im.height*s)),Image.LANCZOS);w,h=json.load(open(f'{src}/things/{n}.json'))[:2];fx,fy=(pad+w*128)*s,(pad+h*256)*s
-        b=im.getchannel('A').point(lambda v:255 if v>3 else 0).getbbox();im=im.crop(b);its.append((n,im,(fx-b[0])/im.width,(fy-b[1])/im.height,256*s))
+        im=Image.fromarray((a*255+.5).astype(np.uint8));im=im.resize((round(im.width*s),round(im.height*s)),Image.LANCZOS);w,h=json.load(open(f'{src}/things/{pre if pre!="t_" else ""}{n}.json'))[:2];fx,fy=(pad+w*pw/2)*s,(pad+h*pw)*s
+        b=im.getchannel('A').point(lambda v:255 if v>3 else 0).getbbox();im=im.crop(b);its.append((n,im,(fx-b[0])/im.width,(fy-b[1])/im.height,pw*s))
     its.sort(key=lambda t:-t[1].height);x=y=rh=0;pos=[]
     for t in its:
         if x+t[1].width>W: x=0;y+=rh+2;rh=0
