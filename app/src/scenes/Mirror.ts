@@ -6,7 +6,20 @@ const LSUF: Record<string, string> = { '同步': '同步', '镜像': '镜像', '
 // ten layers, easy to hard: sync, mirror, take turns, sync+, slide, mirror+, ice & fire, echo, slide+, sync master (every layer checked solvable by a search)
 // the last layer is the hardest: frictionless with two pairs of portals
 const KEEP = [0, 1, 2, 3, 6, 7, 4, 5, 8, 9]; const LNUM = ['第一层', '第二层', '第三层', '第四层', '第五层', '第六层', '第七层', '第八层', '第九层', '第十层'];
-const LEVELS = KEEP.map((i, j) => ({ ...(ALL_LEVELS as any)[i], name: LNUM[j] + ' · ' + (LSUF[String((ALL_LEVELS as any)[i].name).split(' · ')[1]] || '') }));
+// the tips live here, not in the json, so that the English build can translate them (same order as mirror_levels.json)
+const TIPS = [
+  '你们会朝同一个方向走。撞墙的人原地不动——利用这一点把两个人错开，同时站上各自的光点。',
+  '镜子那边，左右是反的：你往左，Dream 往右。',
+  '按空格切换你控制谁。站在一边的机关上，会打开另一边的门。',
+  '这一层没有摩擦：按一下方向，两个人都会一直滑到撞墙为止。紫色的门会把你传送到另一扇紫色的门。',
+  '按空格切换你控制谁。你踩上冰晶，会把 Dream 那边的水冻成路；Dream 踩上火盆，会烧开你这边的冰墙——但也会把她那边的冰路烧回水。想清楚顺序。',
+  '按 E 开始录下你的动作，再按 E 时间倒回——过去的你会重复刚才的每一步。三块机关要同时被踩下，门才会开。',
+  '还是一起走，但路长得多：先想好让谁撞墙等一下，把两个人慢慢错开。',
+  '左右又反过来了，路也更绕：你往左，Dream 往右。',
+  '没有摩擦，还有两对传送门。每一下都会滑到底——先在脑子里推几步再动。',
+  '最后一层：一起走，最短也要 35 步。两个人要错开好几次——先让一个人贴墙停住，再把另一个推过去。按 Z 撤销，R 重来。',
+];
+const LEVELS = KEEP.map((i, j) => ({ ...(ALL_LEVELS as any)[i], tip: TIPS[i], name: LNUM[j] + ' · ' + (LSUF[String((ALL_LEVELS as any)[i].name).split(' · ')[1]] || '') }));
 import { makeTownTextures } from '../townArt';
 
 const BT = () => (window as any).BT;

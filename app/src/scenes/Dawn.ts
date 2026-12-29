@@ -55,7 +55,7 @@ export class Dawn extends Phaser.Scene {
     { const r: any = await this.overlay('HomeMap'); if (!ok()) return; const n = ((bt.homes && await bt.homes.load().catch(() => [])) || []).filter((p: any) => p.city || p.msg).length;
       await bt.say([...(r && r.city ? [`yao|${r.city}……原来你家在那里。`, 'yao|下次你回去，帮我看看那里是不是也在下雪。'] : ['yao|不想说也没关系。家在心里就行。']),
         ...(n > 1 ? ['yao|你看，钉了这么多。从这么远的地方来，凑到了同一座城市、同一个平安夜。'] : ['yao|这面墙还空着。等同学们都来钉上，就热闹了。']),
-        'yao|九月那天凌晨，我一个人站在钟楼下面，以为只有我在想家。', 'yao|……原来大家都一样。']); if (!ok()) return; }
+        'yao|九月那天凌晨，我一个人站在钟楼下面，以为只有我在想家。', 'yao|……原来大家都一样。', 'yao|小时候背「独在异乡为异客，每逢佳节倍思亲」，只觉得顺口。', 'yao|今年才算真的读懂。']); if (!ok()) return; }
     bt.AU.play('farewell', 2.5); await this.wait(2); if (!ok()) return;
     await bt.say(['yao|对了——', 'yao|如果没有错过那班车，你会不会觉得今天更好一点？']); if (!ok()) return;
     const c = await bt.choose(['还是今天比较有意思。', '至少认识了一个不错的队友。', '要不，再待一会儿吧。']); if (!ok()) return;
@@ -94,7 +94,8 @@ export class Dawn extends Phaser.Scene {
     // 拼搏地图: everyone's school as a lantern on one world map
     await bt.say(['yao|还有一张地图。这次不是家乡，是我们现在在拼的地方。']); if (!ok()) return;
     await this.overlay('SchoolMap'); if (!ok()) return;
-    await bt.say(['yao|说起来……一年的硕士真的很短。九月才来，转眼一个学期就没了，明年这个时候，大家就散在世界各地了。', 'me|嗯。', 'yao|可是人生很长啊。', 'yao|一年很短，但我希望——我们能做一辈子的朋友。', 'me|……一辈子很长。', 'yao|所以才要从今晚开始算。']); if (!ok()) return;
+    await bt.say(['yao|我有时候会想，大家拼成这样，到底是为了什么。', 'me|为了毕业？', 'yao|……也算。', 'yao|可能就是想多学一点，再带回去一点。让爸妈过得好一点，让我们长大的那个地方，也好一点。', 'yao|小时候觉得「家国」是课本里的词。今晚看着这张地图，忽然觉得它很近——就是这些灯笼，一盏挨着一盏。', 'me|每一盏都亮一点，就很亮了。']); if (!ok()) return;
+    await bt.say(['yao|说起来……一年的硕士真的很短。九月才来，转眼一个学期就没了，明年这个时候，大家就散在世界各地了。', 'me|嗯。', 'yao|可是人生很长啊。', 'yao|一年很短，但我希望——我们能做一辈子的朋友。', 'me|……一辈子很长。', 'yao|所以才要从今晚开始算。', 'me|「海内存知己，天涯若比邻。」', 'yao|……你还会背诗？', 'me|刚好记得这一句。']); if (!ok()) return;
     await bt.say(['yao|那——就到这里吧。', 'yao|梦结束了，也不代表发生过的事情就不存在了。', 'yao|……对了，这个给你。差点忘了。']); if (!ok()) return;
     await this.overlay('Invite'); if (!ok()) return;
     await bt.say(['yao|不是梦里的那种冒险——是真的。', 'yao|地图上那么多图钉，我们一个一个去。', 'yao|一路顺风，队友。', (this.vis ? 'yao|下次来曼城，记得找我。' : 'yao|下学期实验室见。别再让 TurtleBot 撞墙了。'), 'me|……你也是。']); if (!ok()) return;

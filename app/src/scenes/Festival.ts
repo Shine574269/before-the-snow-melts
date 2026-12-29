@@ -28,6 +28,7 @@ export class Festival extends Phaser.Scene {
     // market & stations
     const st = (k: string, x: number, y: number, id: string, label: string) => { this.add.image(x, y, k).setOrigin(.5, 1).setDepth(y); this.solid.push({ x: x - 120, y: y - 110, w: 240, h: 100 }); this.spots.push({ id, x, y: y + 50, label }); this.add.text(x, y - 290, label, { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '34px', color: '#ffffff', backgroundColor: '#d8303acc', padding: { x: 14, y: 6 } }).setOrigin(.5).setDepth(y + 1); };
     st('stGift', 700, 960, 'snow', '雪球对决'); st('stShoot', 2500, 960, 'music', '广场音乐会'); st('stGift', 2950, 1300, 'snake', '雪球蛇'); st('stShoot', 760, 1520, 'dance', '舞台 · 手势舞'); st('stGift', 2350, 1520, 'bump', '碰碰车');
+    st('stFood', 1130, 1680, 'dump', '冬至 · 饺子摊');
     this.add.image(1900, 1100, 'tXmas').setOrigin(.5, 1).setDepth(1100).setScale(1.3); this.solid.push({ x: 1760, y: 980, w: 280, h: 120 }); this.spots.push({ id: 'lock', x: 2020, y: 1150, label: '树下的密码礼物盒' });
     this.add.rectangle(2060, 1120, 60, 50, 0xd8303a).setDepth(1121); this.add.rectangle(2060, 1120, 12, 50, 0xffd23a).setDepth(1122); this.giftLid = this.add.rectangle(2060, 1096, 68, 12, 0xb02030).setDepth(1123);
     for (const [k, x, y, sc] of [['hGiftA', 1790, 1120, .6], ['hGiftB', 1950, 1135, .55], ['hReindeer', 2300, 1240, .8], ['hSnowman', 520, 1250, .85], ['hSnowman2', 2840, 1300, .85], ['hNut', 960, 900, .7], ['hNut', 2240, 900, .7], ['hBench', 1150, 1350, .65], ['hBench', 2050, 1380, .65], ['hLamp', 400, 900, .9], ['hLamp', 2800, 900, .9], ['hGinger', 1440, 1030, .45]] as [string, number, number, number][]) prop(this, k, x, y, sc, this.solid);
@@ -56,7 +57,7 @@ export class Festival extends Phaser.Scene {
     if (!bt.alive(tok)) return; this.busy = false; this.setObj();
   }
   legend() { const b = BT(); b.keyLegend && b.keyLegend('<b>↑↓←→</b> 走 · <b>E</b> 互动 · 小游戏按键看屏幕上方说明'); (window as any).__noClock = false; b.AU && b.AU.play('fest', 1); this.setObj(); }
-  setObj() { const n = ['snow', 'music', 'dance', 'bump', 'snake'].filter(k => this.done[k]).length; this.obj.setVisible(true); this.obj.setText(n < 5 ? `◆ 庆典项目 ${n}/5：雪球对决 · 广场音乐会 · 舞台手势舞 · 碰碰车 · 雪球蛇` : '◆ 去广场南边的烟花台'); const lit = .2 + n * .13; this.bulbs.forEach(l => l.setAlpha(lit)); this.crowd.forEach((c, i) => c.setAlpha(i < n * 5 ? 1 : 0)); }
+  setObj() { const n = ['snow', 'music', 'dance', 'bump', 'snake'].filter(k => this.done[k]).length; this.obj.setVisible(true); this.obj.setText(n < 5 ? `◆ 庆典项目 ${n}/5：雪球对决 · 广场音乐会 · 舞台手势舞 · 碰碰车 · 雪球蛇` : this.done.dump ? '◆ 去广场南边的烟花台' : '◆ 放烟花前，去西南边的饺子摊吃口热的'); const lit = .2 + n * .13; this.bulbs.forEach(l => l.setAlpha(lit)); this.crowd.forEach((c, i) => c.setAlpha(i < n * 5 ? 1 : 0)); }
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
   update(_t: number, dms: number) {
     const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .05); if (bt.paused()) return;
@@ -91,8 +92,9 @@ export class Festival extends Phaser.Scene {
   interact() {
     const p = this.p; const s = this.spots.find(q => (Math.hypot(q.x - p.x, q.y - p.y) < 140 || Math.hypot(q.x - p.x, q.y - 240 - p.y) < 150 || (Math.abs(q.x - p.x) < 170 && Math.abs(q.y - 120 - p.y) < 150)) && !(this.done[q.id] && q.id !== 'fire' ));
     const firelock = s?.id === 'fire' && ['snow', 'music', 'dance', 'bump', 'snake'].some(k => !this.done[k]);
-    this.prompt.setVisible(!!s).setText(s ? (firelock ? '烟花台 · 先把五个庆典项目都玩一遍' : s.label + '  ·  E') : '');
-    if (s && !firelock && (Phaser.Input.Keyboard.JustDown(this.keys.E) || this.edge('act'))) this.start(s.id);
+    const early = s?.id === 'dump' && ['snow', 'music', 'dance', 'bump', 'snake'].some(k => !this.done[k]), hungry = s?.id === 'fire' && !firelock && !this.done.dump; // dumplings come after the games and before the fireworks
+    this.prompt.setVisible(!!s).setText(s ? (early ? '饺子摊 · 水还没开，玩完五个项目再来' : hungry ? '烟花台 · 先去饺子摊吃口热的' : firelock ? '烟花台 · 先把五个庆典项目都玩一遍' : s.label + '  ·  E') : '');
+    if (s && !firelock && !early && !hungry && (Phaser.Input.Keyboard.JustDown(this.keys.E) || this.edge('act'))) this.start(s.id);
   }
   async start(id: string) {
     const bt = BT(), tok = this.tok; this.prompt.setVisible(false); this.busy = true; const g = bt.G.gender;
@@ -103,12 +105,14 @@ export class Festival extends Phaser.Scene {
     if (id === 'snake') { await bt.say(['|广场东边有个铺满雪的小围栏，一个小孩正推着一串雪球满场跑。', '|摊主：「雪球蛇！一串雪球去吃热可可，越吃越长。撞到墙、撞到自己、撞到雪人就输。」', 'yao|路上那些发光的是道具——磁铁、冰冻、无敌星。捡！', '|（贪吃蛇：方向键转向，吃热可可变长，捡道具，躲雪人。过 6 关算赢。）']); if (!bt.alive(tok)) return; this.busy = false; const r = await playMini(this, 'snake'); if (!bt.alive(tok) || !r.played) return; /* left with Esc: back to the square, come again any time */ if (bt.G.run) bt.G.run.pts = (bt.G.run.pts || 0) + (r.score || 0); this.finish('snake', { score: r.score }); return; }
     if (id === 'dance') { await bt.say(['|广场南边的小舞台上，主持人举着话筒：「下一组！会跟着节拍做手势的上来！」', 'yao|……他在看我们。', 'me|我不会跳舞。', 'yao|不用跳，比手势就行。张开手、握拳、比耶——跟着节拍来。', '|（这一段要用摄像头：浏览器会问你要不要允许，点「允许」就行，画面只在你的设备上识别、不会上传。用手机的话，先把手机靠着东西横着立好。' + ((window as any).__GUEST ? '没有摄像头的话，点屏幕上方的跳过按钮就行。）' : '没有摄像头就没法继续。）'), 'yao|上！']); if (!bt.alive(tok)) return; (window as any).__noClock = true; this.busy = false; this.scene.pause(); this.game.events.once('arcade-done', (r: any) => { if (r && r.played) this.finish('dance', { score: r.score }); else if (bt.guest && bt.guest.stop) bt.guest.done(); }); this.scene.launch('Arcade', { from: 'Festival', only: 'dance' }); this.scene.bringToTop('Arcade'); return; }
     if (id === 'bump') { await bt.say(['|广场东南角围起了一圈碰碰车场，音箱里放着很吵的圣诞歌。', '|管理员：「两人一队！你们两个——对面是那两个穿雪人和驯鹿玩偶服的。一轮六十秒，撞到对方算分。」', 'yao|我开橙色的。你别撞我，撞他们。', 'me|我尽量。', 'yao|「尽量」？']); if (!bt.alive(tok)) return; (window as any).__noClock = true; this.busy = false; this.scene.pause(); this.game.events.once('arcade-done', (r: any) => { if (r && r.played) this.finish('bump', { score: r.score }); }); this.scene.launch('Arcade', { from: 'Festival', only: 'bump' }); this.scene.bringToTop('Arcade'); return; }
+    if (id === 'dump') { await bt.say(['|广场西南角支着一个小摊，一口大锅冒着白气。摊主是唐人街那家中餐馆的老板。', '|老板：前几天冬至，店里太忙，没给你们这些学生包上饺子。今晚补上！', 'yao|……冬至那天，我在 lab 吃的三明治。', '|老板：那更得补。面和馅都在这儿，自己包。不赶时间，包成什么样都算。']); if (!bt.alive(tok)) return; this.busy = false; this.scene.pause(); this.game.events.once('overlay-done', () => { if (bt.alive(tok)) this.finish('dump', {}); }); this.scene.launch('Dumpling', { from: 'Festival' }); this.scene.bringToTop('Dumpling'); return; }
     if (id === 'fire') { this.fireworks(); return; }
     this.obj.setVisible(false);
   }
   async finish(id: string, r: any) {
     const bt = BT(), tok = this.tok; this.mg = null; this.done[id] = r; if (bt.guest && bt.guest.stop) { bt.guest.done(); return; }
     { const q = id === 'snow' ? (r.win ? 1 : .55) : id === 'cook' ? Math.min(1, (r.served || 0) / 7) : id === 'music' ? (r.acc || 0) : id === 'snake' ? Math.min(1, (r.score || 0) / 1500) : id === 'bump' ? Math.min(1, Math.max(0, r.score || 0) / 800) : id === 'dance' ? ((window as any).__danceAcc ?? .7) : null; if (q !== null) { const Q = bt.G.festQ = bt.G.festQ || {}; Q[id] = Math.max(Q[id] || 0, q); bt.save(); } } this.obj.setVisible(true); if (bt.G.run) bt.G.run.pts = (bt.G.run.pts || 0) + (r.score || 0); bt.coins(Math.max(5, Math.round((r.score || 0) / 30)));
+    if (id === 'dump') { this.legend(); bt.addMem('dumpling'); bt.bond(3); this.busy = true; await bt.say(['yao|手暖了，耳朵也还在。', 'yao|走吧，去放烟花！']); if (!bt.alive(tok)) return; this.busy = false; this.setObj(); return; }
     if (id === 'snow') { if (r.win) bt.addAch('snowking'); await bt.say(r.win ? ['yao|……我输了？', 'yao|可以啊，有点东西。热可可我请。', 'me|要大杯的。'] : ['yao|赢啦！热可可，大杯，谢谢。', 'me|你是不是一直在偷看我怎么扔？', 'yao|这叫「现学现卖」。']); }
     if (id === 'cook') { await bt.say(r.served >= 6 ? ['yao|老板回来看着收银箱愣了三秒。', 'yao|他说要给我们发工资——我说用两碗汤抵。', 'me|又没放香菜吧。', 'yao|当然。'] : ['yao|老板回来看到厨房的样子，表情很复杂。', 'me|至少没烧起来。', 'yao|烧起来过。']); }
     if (id === 'snake') { bt.addMem && bt.addMem('arcade'); if ((r.score || 0) >= 1500) bt.addAch('snake3'); await bt.say([r.score > 1500 ? 'yao|那个小孩看我们的眼神，像在看神仙。' : 'yao|雪人比我想的多……不过赢了！', '|摊主塞给你们一串奖券，上面印着一只雪球蛇。']); }
@@ -116,7 +120,7 @@ export class Festival extends Phaser.Scene {
     if (id === 'dance') { await bt.say(['|音乐停下的那一刻，台下的小孩们也跟着比了一个耶。', 'yao|……我们刚才是不是一直在比同一个手势？', 'me|你一直在看我。', 'yao|是你一直在看我。']); }
     if (id === 'music') { if (r.acc >= .9) bt.addAch('maestro'); if (r.acc >= .7) bt.bond(4); await bt.say(r.acc >= .7 ? ['|最后一个和弦落下，广场安静了半秒，然后掌声炸开。评价：' + r.grade, 'yao|……你听到了吗？我们的节奏完全对上了。', 'yao|记住这个感觉。说不定以后用得上。'] : ['|掌声稀稀拉拉，但有个小孩一直在喊 encore。评价：' + r.grade, 'yao|节奏还差一点点。不过——我们配合得比我想的好。']); }
     if (!bt.alive(tok)) return; this.busy = false; this.setObj();
-    const n = ['snow', 'music', 'dance', 'bump', 'snake'].filter(k => this.done[k]).length; if (n === 5) bt.bark('都玩遍了！去广场南边，烟花要开始了！');
+    const n = ['snow', 'music', 'dance', 'bump', 'snake'].filter(k => this.done[k]).length; if (n === 5) bt.bark(this.done.dump ? '都玩遍了！去广场南边，烟花要开始了！' : '都玩遍了！……你闻到没有？那边在煮饺子！');
   }
   backspace() { if (!this.lockOn || !this.code.length) return; this.code = this.code.slice(0, -1); BT().AU.sfx('blip', 500); this.refreshPad(); }
   moreHint() { (this as any).hintLv = Math.min(4, ((this as any).hintLv || 0) + 1); BT().AU.sfx('blip', 1100); this.refreshPad(); }

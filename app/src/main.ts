@@ -36,6 +36,7 @@ import { SchoolMap } from './scenes/SchoolMap';
 import { Invite } from './scenes/Invite';
 import { HillSled } from './scenes/HillSled';
 import { Graph } from './scenes/Graph';
+import { Dumpling } from './scenes/Dumpling';
 import { Dawn } from './scenes/Dawn';
 import { Lab } from './scenes/Lab';
 import { Journey } from './scenes/Journey';
@@ -68,7 +69,7 @@ function freshOnStart(C: any) {
     if (orig) orig.call(this, data);
   };
 }
-[Undercroft, Sled, Town, Mirror, TrainDef, Festival, Survival, Rooftop, Archive, Boss, Dawn, Lab, Journey, Sewer, IceMaze, HillSled, Arcade, HomeMap, WishTree, MajorTree, SchoolMap, Invite, Graph].forEach(freshOnStart);
+[Undercroft, Sled, Town, Mirror, TrainDef, Festival, Survival, Rooftop, Archive, Boss, Dawn, Lab, Journey, Sewer, IceMaze, HillSled, Arcade, HomeMap, WishTree, MajorTree, SchoolMap, Invite, Graph, Dumpling].forEach(freshOnStart);
 
 function ensureGame() {
   if (game) return game;
@@ -81,7 +82,7 @@ function ensureGame() {
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     physics: { default: 'arcade', arcade: { debug: false } },
     render: { antialias: true, roundPixels: false },
-    scene: [Boot, Arcade, HomeMap, WishTree, MajorTree, SchoolMap, Invite, Graph, Undercroft, Sled, Town, Mirror, TrainDef, Festival, Survival, Rooftop, Archive, Boss, Dawn, Lab, Journey, Sewer, IceMaze, HillSled],
+    scene: [Boot, Arcade, HomeMap, WishTree, MajorTree, SchoolMap, Invite, Graph, Dumpling, Undercroft, Sled, Town, Mirror, TrainDef, Festival, Survival, Rooftop, Archive, Boss, Dawn, Lab, Journey, Sewer, IceMaze, HillSled],
   });
   (window as any).__ph = game; initSnowFx();
   return game;

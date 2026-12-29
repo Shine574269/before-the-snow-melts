@@ -18,7 +18,7 @@ const IN={held:{},hit:{},any:false};
 const held=a=>!!IN.held[a],hit=a=>!!IN.hit[a];
 function press(a){if(!IN.held[a])IN.hit[a]=true;IN.held[a]=true;IN.any=true;AU.init()}
 function release(a){IN.held[a]=false}
-addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;const a=KEYMAP[e.code];if(!a)return;if(e.target&&e.target.tagName==='BUTTON'&&(a==='jump'||a==='act'))e.preventDefault();if(['jump','left','right','up','down','skip'].includes(a)&&!(S&&S.isPh))e.preventDefault();TOUCH=false;if(e.repeat)return;press(a)});
+addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;const a=KEYMAP[e.code];if(!a)return;if(e.target&&e.target.tagName==='BUTTON'&&(a==='jump'||a==='act')){if(S&&S.isPh)e.target.blur();else e.preventDefault()}/* a page button left with the focus must not eat the key: Phaser ignores keys that were default-prevented */if(a==='skip')e.preventDefault();/* or Tab moves the focus onto a page button */if(['jump','left','right','up','down','skip'].includes(a)&&!(S&&S.isPh))e.preventDefault();TOUCH=false;if(e.repeat)return;press(a)});
 addEventListener('keyup',e=>{const a=KEYMAP[e.code];if(a)release(a)});
 addEventListener('blur',()=>{IN.held={}});
 // Some scenes (the arcade games, the maps, the wishing tree) only listen to the keyboard. For those, touchKeys() makes the
@@ -104,7 +104,7 @@ function keyTokens(t){t=t.replace(/<[^>]+>/g,'').trim();const out=[];for(const p
 const HINT_ON=['Lab','Mirror','Archive','TrainDef','IceMaze'];
 // the chapter scene that is running now: one with its own live hint (hintNow), or one with written hints in HINTS (99_main)
 // hints only where you can actually get stuck (puzzles, finding the way); none in action games or inside a mini-game that has no hint of its own
-const HINT_NONE=['Arcade','Rooftop','HillSled','Sewer','Boss','Dawn','Journey','Sled','Invite','Graph','WishTree','HomeMap','Undercroft0'];
+const HINT_NONE=['Arcade','Rooftop','HillSled','Sewer','Boss','Dawn','Journey','Sled','Invite','Graph','Dumpling','WishTree','HomeMap','Undercroft0'];
 function hintScene0(){try{const on=x=>x.sys.settings.status>=2&&x.sys.settings.status<=6;const S=window.__ph.scene.scenes;if(S.some(x=>x.sys.settings.status===5&&HINT_NONE.includes(x.scene.key)))return null;const sc0=S.find(x=>HINT_ON.includes(x.scene.key)&&on(x)&&typeof x.hintNow==='function')||S.find(x=>on(x)&&typeof HINTS!=='undefined'&&HINTS[x.scene.key])||null;if(sc0&&(sc0.mini||sc0.mg)&&typeof sc0.hintNow!=='function')return null;return sc0}catch(e){return null}}
 function hintOK(){return !!hintScene0()}
 function keySlots(html){const e2=document.getElementById('keyhint2');if(!e2)return;e2.textContent='';
@@ -151,11 +151,12 @@ const MEM={
  glove:{f:'苦',n:'一只手套',d:'失散的那几条街上，沿途的灯都是 Dream 点亮的。手套里塞着一张纸条：「戴上。别冻着。」'},
  arcade:{f:'辣',n:'一串雪球蛇奖券',d:'庆典上雪球蛇摊赢来的奖券，长长一串拖到地上。Dream 一直在旁边喊「左！左！你的左！」——你一个都没听懂，还是赢了。'},
  curve:{f:'甜',n:'车窗上的函数',d:'起雾的车窗，两根手指画的坐标轴。把 k 推到最右边，y = |x|^(2/3) + 0.9 sin(kx) √(3 − x²) 就会变成一颗心。雾会散，方程不会。'},
+ dumpling:{f:'甜',n:'饺子里的硬币',d:'冬至补上的那碗饺子。三个是你包的，三个是 Dream 包的，硬币在你包的那个里。老板说，谁吃到，来年谁有好运。你们说好了一起用。'},
  bday:{f:'甜',n:'手写的生日卡',d:'圣诞树下那个密码礼物盒里的卡片。密码是 0408，Dream 的生日。你们提前几个月吹灭了一根蜡烛，火星飞上去，连成了白羊座。'},
  trip:{f:'甜',n:'一封邀请函',d:'「从今往后，和我一起去环游世界吧。」目的地一栏是空的——世界上的地方太多了，一张纸写不下。上面盖着一个红色的「已接受」。'},
  heart:{f:'甜',n:'重新跳动的钟芯',d:'市政厅的大钟重新对上了节拍。两个人，一条生命值。咚——咚——咚。它现在还是温的。'}
 };
-const MEMORDER=['ticket','ring','bell','musicbox','soup','photo','firework','arcade','bday','glove','heart','booth','curve','promise','trip'];
+const MEMORDER=['ticket','ring','bell','musicbox','soup','photo','firework','arcade','dumpling','bday','glove','heart','booth','curve','promise','trip'];
 function addMem(k){if(G.mem.includes(k))return;G.mem.push(k);save();UI.toast('获得纪念品',MEM[k].n);AU.sfx('pickup')}
 
 // fail lines: from teasing to encouraging

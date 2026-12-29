@@ -71,7 +71,7 @@ export class Sewer extends Phaser.Scene {
   async intro() {
     const bt = BT(), tok = this.tok; const s0 = bt.sub ? (bt.sub.get('sewerLv') | 0) : 0;
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
-    if (s0 > 0) { this.legend(); this.loadLv(Math.min(2, s0)); bt.bark('从 ' + LEVELS[this.lv].name + ' 接着来！'); return; }
+    if (s0 > 0) { this.legend(); this.loadLv(Math.min(LEVELS.length - 1, s0)); bt.bark('从 ' + LEVELS[this.lv].name + ' 接着来！'); return; }
     await bt.card('CHAPTER 07', '地下管道', 'Down the Frozen Pipes', 2.8); if (!bt.alive(tok)) return;
     await bt.say(['|钟楼的正门被冰封死了。Dream 在路边掀开一块铸铁井盖。', 'yao|维多利亚时代的下水道，一直通到市政厅底下。', 'yao|走管道，从地基里钻进去。', 'me|……我们为什么总是在钻洞。', 'yao|因为正门都被冻住了呀。', '|Dream 刚迈下梯子，脚下一滑，「嘶」了一声。', 'yao|……脚踝扭了一下。没事，能走。', 'me|上来。我背你。', 'yao|……就这一段啊。不许说我重。', '|她趴到你背上，两只手搭在你肩膀前面。']); if (!bt.alive(tok)) return;
     await ruleCard('sewer', ['横版闯关，一共 4 小关，走到每一关尽头的红围巾旗杆就过关。', '← → 跑，空格（或 ↑）跳；在空中再按一次可以二段跳（Dream 托你一把）。', '从上面踩雪团怪就能踩扁它；侧面碰到会受伤。掉进坑里会从检查点重来。', '从下面顶「?」方块：会掉雪花、Dream 的手套（变大，多挨一下）或她的火苗（按 J 扔火球）。']); if (!bt.alive(tok)) return;

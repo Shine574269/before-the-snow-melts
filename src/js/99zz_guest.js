@@ -13,7 +13,7 @@ if(window.__GUEST){(()=>{
   {k:'heart',ch:8,sc:'Boss',m:2,n:'让大钟重新走起来',d:'最后一战的结尾。一座钟自己走会越走越偏，两个互相耦合的节拍却能稳下来，所以你们要跟着同一个心跳行动。',how:'待在 Dream 旁边，心跳响的时候按 Q；后面改成按空格。血量会自动补满，不会输。'},
   {k:'graph',ch:9,sc:'Graph',m:2,n:'起雾车窗上的函数',d:'天快亮了。在起雾的车窗上转动参数：相位、极坐标里的雪花，最后是一颗心。',how:'拖动滑块，或者按左右方向键。'}];
  const SEQ={Lab:1,Town:2,Rooftop:3,HillSled:'IceMaze',IceMaze:4,Festival:5,TrainDef:6,Survival:7,Sewer:8,Mirror:'Archive',Archive:'Undercroft',Undercroft:'Boss',Boss:9};
- const OVER=['Arcade','HomeMap','WishTree','MajorTree','SchoolMap','Invite','Graph'];
+ const OVER=['Arcade','HomeMap','WishTree','MajorTree','SchoolMap','Invite','Graph','Dumpling'];
  G.unlocked=9;if(!G.gender||!HAD_SAVE)G.gender='n';G.run=G.run||{};G.run.full=false;G.done=false;G.guest=G.guest||{};save();
  let cur=-1,card=-1; // tour stop being played; tour stop whose card is showing
  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
