@@ -25,7 +25,7 @@ const HALLG=[
  [4,'latin','恰恰','跟着箭头，和 Dream 跳一支恰恰。',{sc:'Latin'}],
  [4,'bump','碰碰车','和 Dream 一队，六十秒撞个痛快。',{sc:'Arcade',data:{only:'bump'}}],
  [4,'dump','包饺子','选馅、捏边、下锅，不赶时间。',{sc:'Dumpling'}],
- [4,'guzheng','古筝《风雪》','弹完整首，最后还能随便弹。',{sc:'Guzheng'}],
+ [4,'guzheng','古筝《风雪》','中国传统弹拨乐器。弹完整首，还能随便弹。',{sc:'Guzheng'}],
  [4,'fire','放烟花','自己设计三发，和 Dream 一起放。',{sc:'Festival',at:'fire'}],
  [5,'train','列车雪球大作战','放雪球炸弹，清空四节车厢。',{sc:'TrainDef',t:1}],
  [5,'riddle','脑筋急转弯','机器人列车员的八道怪题。',{sc:'Arcade',data:{only:'riddle'}}],

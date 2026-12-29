@@ -82,7 +82,7 @@ export class Guzheng extends Phaser.Scene {
   }
   async run() {
     const AUw = (v: number) => BT().AU.wind(v);
-    await this.lines(['老板：古筝，两千多年前就有了。二十一根弦，声音能像流水，也能像刀剑。', '你：你会弹？', 'Dream：会呀。其实我最想弹的是《刀剑如梦》。……那首留着，下次弹给你听。', 'Dream：今晚这么大的雪，就弹一段《风雪》吧。先是静的，然后起风，最后又静下来。']);
+    await this.lines(['老板：这是古筝，中国的传统乐器。两千多年前的战国时候就有了，因为在秦国很盛行，也叫「秦筝」。', '老板：早先弦没这么多，唐朝多是十三根，现在常见的是二十一根。每根弦下面那个小架子叫「筝码」，左右挪一挪，就能调音。', '老板：右手拨弦，左手按弦，声音能像流水，也能像刀剑。', '你：你会弹？', 'Dream：会呀。其实我最想弹的是《刀剑如梦》。……那首留着，下次弹给你听。', 'Dream：今晚这么大的雪，就弹一段《风雪》吧。先是静的，然后起风，最后又静下来。']);
     this.cap.setText('Dream 把手放在弦上，雪好像也静了一点。'); this.moodTo = .8; this.windTo = .12; this.keysFor({}, '听 Dream 弹'); await this.hold(1); await this.sweep(NS - 1, 0, .26); await this.hold(.3); await this.play(TUNE.calm); await this.hold(.6);
     await this.lines(['你：……你平时怎么不说。', 'Dream：你又没问。来，手给我，该你了。亮哪根，拨哪根，多慢都行。']);
     this.title.setText('一 · 雪落'); this.keysFor({ jump: ['拨弦', 'Space'] }, '<b>空格</b> 拨亮着的弦 · 也可以直接点弦'); this.cap.setText('亮哪根，就拨哪根。'); await this.follow(TUNE.calm, () => true); await this.hold(.5);
