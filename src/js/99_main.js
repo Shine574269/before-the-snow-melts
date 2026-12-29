@@ -52,7 +52,10 @@ function buildMenu(){const cont=$('#bCont');
  document.querySelectorAll('#pick .opts button').forEach(b=>{b.onclick=()=>pickGender(b.dataset.g)});
  {const row=$('#pickCoat'),own=$('#pickCoatOwn'),NM=['蓝色','红色','橙色','黄色','绿色','青色','紫色','粉色','白色','黑色'];if(!row.querySelector('button'))COATS.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.dataset.c=c;b.style.setProperty('--c',c||'#2f6fd8');b.title=NM[i];b.setAttribute('aria-label',NM[i]);b.onclick=()=>{setCoat(c);PICK.own=true;b.blur()};row.insertBefore(b,own.parentNode)});own.oninput=()=>{setCoat(own.value);PICK.own=true};own.onchange=()=>own.blur()}
  setCoat(coatOf());
- $('#bMusic').hidden=!G.done}
+ $('#bMusic').hidden=!G.done;layMenu()}
+// title page buttons share a twelve-column grid: every row is filled from edge to edge, whatever is unlocked
+function layMenu(){const l=[...document.querySelectorAll('#menu nav button')].filter(b=>!b.hidden&&!b.classList.contains('main')),SP={3:[12,6,6],4:[6,6,6,6],5:[4,4,4,8,4],9:[4,4,4,4,4,4,6,3,3]}[l.length]||[];
+ document.querySelectorAll('#menu nav .main').forEach(b=>b.style.gridColumn='1/-1');l.forEach((b,i)=>b.style.gridColumn='span '+(SP[i]||4))}
 const CHICON={0:'hGiftB',1:'hTree',2:'hCabin',3:'hSled',4:'hGiftA',5:'hLoco',6:'hLantern',7:'hNut',8:'hFlake',9:'hSnowman'};
 function openChapters(){const grid=$('#chpanel .chgrid');grid.textContent='';const ach=G.ach||[],IMG=window.K_IMG||{};
  for(let i=0;i<=9;i++){const b=document.createElement('button');b.className='chcard'+(i===G.last&&!G.done?' cur':'');const lock=i>(G.unlocked||1);b.disabled=lock;
