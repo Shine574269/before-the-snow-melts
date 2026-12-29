@@ -3,7 +3,8 @@
 import Phaser from 'phaser';
 import { requireMini } from './Arcade';
 import { makeTownTextures } from '../townArt';
-import { ruleCard } from '../core';
+import { ruleCard, EASY } from '../core';
+const HP = EASY ? 5 : 3, FSP = EASY ? .7 : 1;
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080, COLS = 15, ROWS = 9, CS = 92, OX = (W - COLS * CS) / 2, OY = 140;
@@ -31,7 +32,7 @@ export class TrainDef extends Phaser.Scene {
     bt.touchLabels && bt.touchLabels({ jump: '放炸弹', shoot: '放炸弹', dash: null, act: 'Dream 融冰', throw: null, finisher: null, tactic: null, swap: null, swappos: null });
     bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 走 · <b>J</b> 放雪球炸弹 · <b>E</b> Dream 融掉身边的冰块');
     Object.assign(this, { busy: true, done: false, car: 0, foes: [], bombs: [], blasts: [], giftN: 0, doorOpen: false }); this.tips.clear(); this.labels = [];
-    this.p = { x: 0, y: 0, face: 1, hp: 3, inv: 0, maxB: 1, range: 2, sp: 330, spr: null }; this.d = { x: 0, y: 0, spr: null };
+    this.p = { x: 0, y: 0, face: 1, hp: HP, inv: 0, maxB: 1, range: 2, sp: 330, spr: null }; this.d = { x: 0, y: 0, spr: null };
     this.g = this.add.graphics();
     this.p.spr = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .9).setScale(.58).setDepth(50);
     this.d.spr = this.add.image(0, 0, 'tDream').setOrigin(.5, .9).setScale(.62).setDepth(49);
@@ -65,12 +66,12 @@ export class TrainDef extends Phaser.Scene {
     // foes start far from you, on floor cells
     const free: [number, number][] = []; for (let r = 1; r < ROWS - 1; r++) for (let c = 1; c < COLS - 1; c++) if (this.map[r][c] === 0 && c + r > 8) free.push([c, r]);
     rnd.shuffle(free);
-    this.foes = C.foes.map((k, i) => { const [c, r] = free[i]; const kind = k as Foe['kind']; return { x: this.cx(c), y: this.cy(r), dx: 0, dy: 0, sp: kind === 'fast' ? 230 : kind === 'boss' ? 170 : 140, hp: kind === 'armor' ? 2 : kind === 'boss' ? 3 : 1, kind, hurt: 0, t: 0 }; });
+    this.foes = C.foes.map((k, i) => { const [c, r] = free[i]; const kind = k as Foe['kind']; return { x: this.cx(c), y: this.cy(r), dx: 0, dy: 0, sp: (kind === 'fast' ? 230 : kind === 'boss' ? 170 : 140) * FSP, hp: kind === 'armor' ? 2 : kind === 'boss' ? 3 : 1, kind, hurt: 0, t: 0 }; });
     // keep the foes' cells and their neighbours clear so they can move at once
     for (const f of this.foes) { const c = this.col(f.x), r = this.row(f.y); for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) if (this.map[r + b] && this.map[r + b][c + a] === 2) { this.map[r + b][c + a] = 0; this.gifts.delete((c + a) + ',' + (r + b)); this.pups.delete((c + a) + ',' + (r + b)); } }
     // always three gifts per car: refill from other ice blocks if clearing room for the foes took any away
     { const spare: string[] = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const k2 = c + ',' + r; if (this.map[r][c] === 2 && !this.gifts.has(k2) && !this.pups.has(k2)) spare.push(k2); } while (this.gifts.size < 3 && spare.length) this.gifts.add(spare.splice(Math.floor(Math.random() * spare.length), 1)[0]); (this as any).carGot = 0; (this as any).carTot = this.gifts.size; }
-    Object.assign(this.p, { x: this.cx(1), y: this.cy(1), hp: 3, inv: 1.5 }); this.d.x = this.cx(0) + 20; this.d.y = this.cy(1);
+    Object.assign(this.p, { x: this.cx(1), y: this.cy(1), hp: HP, inv: 1.5 }); this.d.x = this.cx(0) + 20; this.d.y = this.cy(1);
     this.bombs = []; this.blasts = []; this.doorOpen = false; this.meltCd = 0; this.busy = false;
     this.pop(C.name); this.time.delayedCall(1400, () => { if (BT().alive(this.tok)) BT().bark(C.tip); });
   }
@@ -118,7 +119,7 @@ export class TrainDef extends Phaser.Scene {
         let pick = opts.find(([a, b]) => a === f.dx && b === f.dy && Math.random() < .65);
         if ((f.kind === 'fast' || f.kind === 'boss') && Math.hypot(p.x - f.x, p.y - f.y) < CS * 4.5) { const best = opts.slice().sort((A, B) => Math.hypot(this.cx(fc + A[0]) - p.x, this.cy(fr + A[1]) - p.y) - Math.hypot(this.cx(fc + B[0]) - p.x, this.cy(fr + B[1]) - p.y))[0]; if (best && Math.random() < .8) pick = best; }
         if (!pick) pick = opts.length ? opts[Math.floor(Math.random() * opts.length)] : [0, 0]; f.dx = pick[0]; f.dy = pick[1]; }
-      if (f.kind === 'boss') { const F: any = f; F.cd = (F.cd ?? 3) - dt; if (F.warn > 0) { F.warn -= dt; f.dx = 0; f.dy = 0; if (F.warn <= 0) { F.dash = 1.1; f.dx = F.cdx; f.dy = F.cdy; F.cd = 4 + Math.random() * 2; } } if (F.dash > 0) { F.dash -= dt; f.sp = 420; if (F.dash <= 0) { f.sp = 170; F.warn = 0; } } }
+      if (f.kind === 'boss') { const F: any = f; F.cd = (F.cd ?? 3) - dt; if (F.warn > 0) { F.warn -= dt; f.dx = 0; f.dy = 0; if (F.warn <= 0) { F.dash = 1.1; f.dx = F.cdx; f.dy = F.cdy; F.cd = 4 + Math.random() * 2; } } if (F.dash > 0) { F.dash -= dt; f.sp = 420 * FSP; if (F.dash <= 0) { f.sp = 170 * FSP; F.warn = 0; } } }
       const nx = f.x + f.dx * f.sp * dt, ny = f.y + f.dy * f.sp * dt; const nc = this.col(nx + f.dx * 49), nr = this.row(ny + f.dy * 49);
       if (f.kind === 'boss' && (nc !== fc || nr !== fr) && this.map[nr] && this.map[nr][nc] === 2 && !(this.dIce && this.dIce.c === nc && this.dIce.r === nr)) { this.breakIce(nc, nr); bt.AU.sfx('crumble', .6); this.cameras.main.shake(90, .004); }
       if ((nc !== fc || nr !== fr) && this.solidAt(nc, nr, true)) { if (f.kind === 'boss') (f as any).dash = 0; f.x = this.cx(fc); f.y = this.cy(fr); f.dx = f.dy = 0; } else { f.x = nx; f.y = ny; }
@@ -128,8 +129,8 @@ export class TrainDef extends Phaser.Scene {
     // pick ups: gifts and power-ups lie where their ice block was
     const key = this.col(p.x) + ',' + this.row(p.y);
     if (this.gifts.has(key) && this.map[this.row(p.y)][this.col(p.x)] === 0) { this.gifts.delete(key); this.giftN++; const T: any = this; T.carGot++; bt.AU.sfx('pickup', .8); /* gifts help (hearts, Dream's melt) but add no score */
-      if (T.carGot >= T.carTot) { p.hp = 3; this.meltCd = 0; bt.AU.sfx('perfect', .7); this.pop('这节的礼物全找回来了！心回满 · Dream 融冰马上能用', '#ffd47a'); bt.bark('三份礼物都在！我手也暖起来了——融冰随时可以用。'); }
-      else { if (p.hp < 3) p.hp++; this.pop('找回一份礼物！+1 心' + (p.hp >= 3 ? '（已满）' : '') + ' · 这节 ' + T.carGot + ' / ' + T.carTot, '#9affb0'); } }
+      if (T.carGot >= T.carTot) { p.hp = HP; this.meltCd = 0; bt.AU.sfx('perfect', .7); this.pop('这节的礼物全找回来了！心回满 · Dream 融冰马上能用', '#ffd47a'); bt.bark('三份礼物都在！我手也暖起来了——融冰随时可以用。'); }
+      else { if (p.hp < HP) p.hp++; this.pop('找回一份礼物！+1 心' + (p.hp >= HP ? '（已满）' : '') + ' · 这节 ' + T.carGot + ' / ' + T.carTot, '#9affb0'); } }
     const pu = this.pups.get(key); if (pu && this.map[this.row(p.y)][this.col(p.x)] === 0) { this.pups.delete(key); bt.AU.sfx('pickup', 1); if (pu === 'bomb') { p.maxB = Math.min(4, p.maxB + 1); this.pop('可以同时放 ' + p.maxB + ' 颗炸弹了'); } else if (pu === 'fire') { p.range = Math.min(6, p.range + 1); this.pop('炸得更远了（' + p.range + ' 格）'); } else { p.sp = Math.min(470, p.sp + 45); this.pop('跑得更快了'); } }
     // door
     if (!this.doorOpen && this.foes.every(f => f.dead)) { this.doorOpen = true; this.killT += this.carT; bt.G.trainKill = Math.round(this.killT); bt.save && bt.save(); bt.AU.sfx('gate'); this.pop('清完了！用时 ' + this.carT.toFixed(1) + ' 秒 · 门开了，走到右边的门', '#9affb0'); bt.bark('清干净了！走右边那扇门，去下一节。'); }
@@ -150,7 +151,7 @@ export class TrainDef extends Phaser.Scene {
     if (!cells.length) return; const [c, r] = cells[Math.floor(Math.random() * cells.length)]; this.dEvt = true; this.dIce = { c, r, t: byBoss ? 22 : 26, max: byBoss ? 22 : 26 };
     bt.AU.sfx('shield', 1); bt.AU.sfx('hurt', .6); this.cameras.main.shake(260, .008); this.cameras.main.flash(200, 160, 210, 255);
     this.pop(byBoss ? '首领一把抓走了 Dream，把她冻进了冰里！' : 'Dream 被雪魇拖进车厢、冻进了冰里！', '#9fd8ff'); bt.bark('救我——！在冰块旁边放炸弹，炸开它！（炸到我没事）'); }
-  freeDream() { const bt = BT(); if (!this.dIce) return; const left = this.dIce.t; this.dIce = null; this.dBack = 1; this.meltCd = 0; if (this.p.hp < 3) this.p.hp++; bt.bond && bt.bond(2); bt.AU.sfx('perfect', .8); bt.AU.sfx('sparkle', 1);
+  freeDream() { const bt = BT(); if (!this.dIce) return; const left = this.dIce.t; this.dIce = null; this.dBack = 1; this.meltCd = 0; if (this.p.hp < HP) this.p.hp++; bt.bond && bt.bond(2); bt.AU.sfx('perfect', .8); bt.AU.sfx('sparkle', 1);
     this.pop('救出了 Dream！+1 心 · 融冰马上能用', '#ffd47a'); bt.bark(left > 12 ? '……你来得好快。谢谢。我的手已经热起来了！' : '冻、冻死了……不过你来了。好，换我帮你！'); }
   breakIce(c: number, r: number) { this.map[r][c] = 0; const k = c + ',' + r; if (this.gifts.has(k) || this.pups.has(k)) BT().AU.sfx('sparkle', 1); }
   hurt(why: string) { const bt = BT(), p = this.p; if (p.inv > 0) return; p.hp--; p.inv = 1.6; bt.AU.sfx('hurt'); this.cameras.main.flash(200, 255, 120, 120); if (p.hp <= 0) { this.lose(why); return; } bt.bark(why + '（还剩 ' + p.hp + ' 颗心）'); }
@@ -158,6 +159,7 @@ export class TrainDef extends Phaser.Scene {
     const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.fail && bt.fail(); await bt.say(['|' + why, 'yao|没事，这节车厢重来一次。这次放完炸弹先想好往哪躲。']); if (!bt.alive(tok)) return;
     const keep = { maxB: this.p.maxB, range: this.p.range, sp: this.p.sp }; this.loadCar(); Object.assign(this.p, keep);
   }
+  skipGame() { return this.busy || this.done ? null : () => this.nextCar(); }
   async nextCar() {
     const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('perfect', .6);
     if (this.car < CARS.length - 1) {
@@ -235,7 +237,7 @@ export class TrainDef extends Phaser.Scene {
     L(p.x, p.y - 74, '你', '#bfe8ff');
     // hud
     const live = this.foes.filter(f => !f.dead).length;
-    this.hud.t.setText(`${CARS[this.car]?.name || ''}    ${'♥'.repeat(Math.max(0, p.hp))}${'♡'.repeat(Math.max(0, 3 - p.hp))}    雪魇剩 ${live}    清怪用时 ${(this.killT + (this.doorOpen ? 0 : this.carT)).toFixed(1)} 秒\n礼物 ${(this as any).carGot || 0} / ${(this as any).carTot || 3}（共 ${this.giftN}）· 炸弹 ${p.maxB} · 威力 ${p.range} · Dream 融冰 ${this.meltCd > 0 ? Math.ceil(this.meltCd) + ' 秒' : '可用（E）'}`);
+    this.hud.t.setText(`${CARS[this.car]?.name || ''}    ${'♥'.repeat(Math.max(0, p.hp))}${'♡'.repeat(Math.max(0, HP - p.hp))}    雪魇剩 ${live}    清怪用时 ${(this.killT + (this.doorOpen ? 0 : this.carT)).toFixed(1)} 秒\n礼物 ${(this as any).carGot || 0} / ${(this as any).carTot || 3}（共 ${this.giftN}）· 炸弹 ${p.maxB} · 威力 ${p.range} · Dream 融冰 ${this.meltCd > 0 ? Math.ceil(this.meltCd) + ' 秒' : '可用（E）'}`);
     this.hud.goal.setText(this.busy ? '' : this.doorOpen ? '目标：走进右边的出口' : '目标：用雪球炸弹冻碎全部 ' + this.foes.length + ' 只雪魇（还剩 ' + live + ' 只）· 发光的冰块里有礼物（捡到回心）');
   }
 }

@@ -1,4 +1,5 @@
 // CHAPTER 04 — 圣诞庆典 · Albert Square at its brightest, right before the clock stops.
+import { EASY } from '../core';
 import Phaser from 'phaser';
 import { playMini } from './Arcade';
 import { prop, makeTownTextures, building , autoWalk } from '../townArt';
@@ -102,7 +103,7 @@ export class Festival extends Phaser.Scene {
     // (the co-op kitchen was removed)
     if (id === 'music') { await bt.say(['yao|乐队键盘手没来……我会弹一点。你呢？', 'me|我会按键盘——D F J K 那种。', 'yao|够了。你弹旋律，我来和声。']); if (!bt.alive(tok)) return; this.mg = new Concert(this, r => this.finish('music', r)); }
     if (id === 'lock') { await bt.say(['|圣诞树下压着一个系红丝带的礼物盒，挂着一把四位数的密码锁。', '|标签上写着：「给猜得出密码的人。提示：不是今天。」字迹……有点眼熟。', 'yao|别看我。我什么都不知道。']); if (!bt.alive(tok)) return; this.lockOn = true; this.code = ''; this.prompt.setVisible(true).setText('🔒  · · · ·   （数字键输入 · Esc 放弃）'); this.busy = false; return; }
-    if (id === 'snake') { await bt.say(['|广场东边有个铺满雪的小围栏，一个小孩正推着一串雪球满场跑。', '|摊主：「雪球蛇！一串雪球去吃热可可，越吃越长。撞到墙、撞到自己、撞到雪人就输。」', 'yao|路上那些发光的是道具——磁铁、冰冻、无敌星。捡！', '|（贪吃蛇：方向键转向，吃热可可变长，捡道具，躲雪人。过 6 关算赢。）']); if (!bt.alive(tok)) return; this.busy = false; const r = await playMini(this, 'snake'); if (!bt.alive(tok) || !r.played) return; /* left with Esc: back to the square, come again any time */ if (bt.G.run) bt.G.run.pts = (bt.G.run.pts || 0) + (r.score || 0); this.finish('snake', { score: r.score }); return; }
+    if (id === 'snake') { await bt.say(['|广场东边有个铺满雪的小围栏，一个小孩正推着一串雪球满场跑。', '|摊主：「雪球蛇！一串雪球去吃热可可，越吃越长。撞到墙、撞到自己、撞到雪人就输。」', 'yao|路上那些发光的是道具——磁铁、冰冻、无敌星。捡！', EASY ? '|（贪吃蛇：方向键转向，吃热可可变长，捡道具，躲雪人。过 3 关算赢。）' : '|（贪吃蛇：方向键转向，吃热可可变长，捡道具，躲雪人。过 6 关算赢。）']); if (!bt.alive(tok)) return; this.busy = false; const r = await playMini(this, 'snake'); if (!bt.alive(tok) || !r.played) return; /* left with Esc: back to the square, come again any time */ if (bt.G.run) bt.G.run.pts = (bt.G.run.pts || 0) + (r.score || 0); this.finish('snake', { score: r.score }); return; }
     if (id === 'dance') { await bt.say(['|广场南边的小舞台上，主持人举着话筒：「下一组！会跟着节拍做手势的上来！」', 'yao|……他在看我们。', 'me|我不会跳舞。', 'yao|不用跳，比手势就行。张开手、握拳、比耶——跟着节拍来。', '|（这一段要用摄像头：浏览器会问你要不要允许，点「允许」就行，画面只在你的设备上识别、不会上传。用手机的话，先把手机靠着东西横着立好。' + ((window as any).__GUEST ? '没有摄像头的话，点屏幕上方的跳过按钮就行。）' : '没有摄像头就没法继续。）'), 'yao|上！']); if (!bt.alive(tok)) return; (window as any).__noClock = true; this.busy = false; this.scene.pause(); this.game.events.once('arcade-done', (r: any) => { if (r && r.played) this.finish('dance', { score: r.score }); else if (bt.guest && bt.guest.stop) bt.guest.done(); }); this.scene.launch('Arcade', { from: 'Festival', only: 'dance' }); this.scene.bringToTop('Arcade'); return; }
     if (id === 'bump') { await bt.say(['|广场东南角围起了一圈碰碰车场，音箱里放着很吵的圣诞歌。', '|管理员：「两人一队！你们两个——对面是那两个穿雪人和驯鹿玩偶服的。一轮六十秒，撞到对方算分。」', 'yao|我开橙色的。你别撞我，撞他们。', 'me|我尽量。', 'yao|「尽量」？']); if (!bt.alive(tok)) return; (window as any).__noClock = true; this.busy = false; this.scene.pause(); this.game.events.once('arcade-done', (r: any) => { if (r && r.played) this.finish('bump', { score: r.score }); }); this.scene.launch('Arcade', { from: 'Festival', only: 'bump' }); this.scene.bringToTop('Arcade'); return; }
     if (id === 'dump') { await bt.say(['|广场西南角支着一个小摊，一口大锅冒着白气。摊主是唐人街那家中餐馆的老板。', '|老板：前几天冬至，店里太忙，没给你们这些学生包上饺子。今晚补上！', 'yao|……冬至那天，我在 lab 吃的三明治。', '|老板：那更得补。面和馅都在这儿，自己包。不赶时间，包成什么样都算。']); if (!bt.alive(tok)) return; this.busy = false; this.scene.pause(); this.game.events.once('overlay-done', () => { if (bt.alive(tok)) this.finish('dump', {}); }); this.scene.launch('Dumpling', { from: 'Festival' }); this.scene.bringToTop('Dumpling'); return; }
@@ -139,6 +140,13 @@ export class Festival extends Phaser.Scene {
       bt.bark(near[c] || (t === 1 ? '不对哦。' : t === 2 ? '提示：我是白羊座。' : t === 3 ? '再提示：白羊座是春天出生的。' : '……四月的某一天。四位数，月份在前。')); this.refreshPad(); }
   }
   // ---------- fireworks: design six shells, then perform them on the beat, Dream on the right ----------
+  fwDesign = false; fwSkip = false;
+  skipGame() {
+    const m: any = this.mg; if (m) return () => { if (m.end) { m.bestRes = m.bestRes || { acc: .75, grade: 'B', score: 0 }; m.end(); } else { this.mg = null; m.c.destroy(); this.finish('snow', { win: true, score: 0 }); } };
+    if (this.fwDesign) return () => { this.fwSkip = true; };
+    if (this.busy || this.stopped || this.lockOn) return null;
+    return { go: () => { this.start(['snow', 'music', 'dance', 'bump', 'snake', 'dump'].find(k => !this.done[k]) || 'fire'); } };
+  }
   async fireworks() {
     const bt = BT(), tok = this.tok;
     await bt.say(['|你们在烟花台前停下。放烟花的大叔说，今晚压轴这一场交给你们设计。', 'yao|你设计左边三发，我设计右边三发——最后一起放。', 'yao|按着节拍点火，两边同时炸开会特别好看。']); if (!bt.alive(tok)) return;
@@ -149,11 +157,11 @@ export class Festival extends Phaser.Scene {
     c.add([this.add.rectangle(0, 0, 1920, 1080, 0x0a0a28).setOrigin(0), gg, tx]);
     let slot = 0, field = 0; const k = this.keys, JD = Phaser.Input.Keyboard.JustDown;
     const drawD = () => { gg.clear(); plan.forEach((p, i) => { const x = 360 + i * 300; gg.fillStyle(i === slot ? 0x3a3a7a : 0x1a1a4a, 1).fillRoundedRect(x - 130, 300, 260, 420, 20); this.preview(gg, x, 480, p, 1); }); dreamPlan.forEach((p, i) => this.preview(gg, 1320 + i * 200, 480, p, .7)); tx.setText(`设计你的三发烟花（←→ 选择烟花 · ↑↓ 选择项目 · J 修改 · 空格 完成 · 触屏：跳 = 修改，互动 = 完成）\n\n第 ${slot + 1} 发：${['形状', '颜色', '高度'][field]} ▶  形状 ${SHAPES[plan[slot].shape]} · 颜色 ${CNAME[plan[slot].col]} · 高度 ${Math.round(plan[slot].h * 100)}%            右边三发是 Dream 设计的`); };
-    drawD();
+    drawD(); this.fwDesign = true; this.fwSkip = false;
     await new Promise<void>(res => { const ev = this.time.addEvent({ delay: 30, loop: true, callback: () => {
       if (JD(k.LEFT) || JD(k.A) || this.edge('left')) slot = (slot + 2) % 3; if (JD(k.RIGHT) || JD(k.D) || this.edge('right')) slot = (slot + 1) % 3; if (JD(k.UP) || JD(k.W) || this.edge('up')) field = (field + 2) % 3; if (JD(k.DOWN) || JD(k.S) || this.edge('down')) field = (field + 1) % 3;
       if (JD(k.J) || this.edge('shoot')) { const p = plan[slot]; if (field === 0) p.shape = (p.shape + 1) % SHAPES.length; if (field === 1) p.col = (p.col + 1) % COLS.length; if (field === 2) p.h = p.h >= .8 ? .3 : p.h + .1; BT().AU.sfx('blip', 900); }
-      drawD(); if (JD(k.SPACE) || this.edge('jump')) { ev.remove(); res(); } } }); });
+      drawD(); if (JD(k.SPACE) || this.edge('jump') || this.fwSkip) { this.fwDesign = false; ev.remove(); res(); } } }); });
     if (!bt.alive(tok)) return;
     bt.G.fireworks = [...plan, ...dreamPlan]; bt.save(); TLF({ jump: null, shoot: '点火' });
     // performance: shells rise on a beat; press J when yours reach their height; Dream's go off by themselves

@@ -3,7 +3,7 @@
 // Warmth runs down as you go: grab hot cocoa to top it up. Three stages, then the frozen lake (IceMaze) to finish the chapter.
 import Phaser from 'phaser';
 import { makeTownTextures } from '../townArt';
-import { ruleCard } from '../core';
+import { ruleCard, EASY } from '../core';
 
 const BT = () => (window as any).BT;
 const G = 1500, GROUND = 760;
@@ -82,12 +82,12 @@ export class HillSled extends Phaser.Scene {
     } else {
       s.vy += G * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.av += ((R ? 1 : 0) - (L ? 1 : 0)) * 18 * dt; if (!R && !L) { const ga = this.slope(s.x + s.vx * .2); s.av += Math.atan2(Math.sin(ga - s.ang), Math.cos(ga - s.ang)) * 7 * dt; } s.av *= (1 - dt * .7); s.ang += s.av * dt; s.spin += s.av * dt; // hold a key to keep spinning: a full turn in the air is a flip // a gentle self-levelling when you don't steer
       const gy = this.h(s.x); if (s.y >= gy) { const a = this.slope(s.x), diff = Math.atan2(Math.sin(s.ang - a), Math.cos(s.ang - a));
-        if (Math.abs(diff) > 1.25) { this.flip(); return; }
+        if (Math.abs(diff) > (EASY ? 2.2 : 1.25)) { this.flip(); return; }
         s.ground = true; s.y = gy; s.speed = Math.max(80, s.vx * Math.cos(a) + s.vy * Math.sin(a));
         { const n = Math.floor((Math.abs(s.spin) + .7) / (Math.PI * 2)); if (n > 0) { this.tricks += n; const pts = n * n * 100; this.trickPts += pts; this.warm = Math.min(100, this.warm + 12 * n); s.speed += 160 * n; bt.AU.sfx('perfect', .7); this.cameras.main.flash(150, 255, 240, 180); this.pop((s.spin < 0 ? '后空翻' : '前空翻') + (n > 1 ? ' ×' + n : '') + '！+' + pts + ' 分 · 体温 +' + 12 * n, '#ffe27a'); } s.spin = 0; }
         if (Math.abs(diff) < .25) { s.speed += 220; this.perfect++; bt.AU.sfx('perfect', .4); this.pop('漂亮落地！加速', '#9affb0'); bt.AU.sfx('combo', 4); } else bt.AU.sfx('thud', .8); s.ang = a; } }
     // warmth, pick-ups, checkpoints, finish
-    this.warm -= dt * (S.ice ? 3.2 : 2.6); if (this.warm <= 0) { this.warm = 0; this.flip('冻僵了——体温见底了。路上的热可可要记得撞！'); return; }
+    this.warm -= dt * (S.ice ? 3.2 : 2.6) * (EASY ? .5 : 1); if (this.warm <= 0) { this.warm = 0; this.flip('冻僵了——体温见底了。路上的热可可要记得撞！'); return; }
     for (const p of this.picks) if (!p.got && Math.abs(p.x - s.x) < 60 && Math.abs((p.air ? p.y : this.h(p.x) - 70) - (s.y - 40)) < (p.air ? 90 : 110)) { p.got = true; const py = p.air ? p.y : this.h(p.x) - 70; if (p.air) { this.flakes += p.k === 'flake' ? 1 : 0; this.trickPts += 20; }
         if (p.k === 'cocoa') { this.warm = 100; bt.AU.sfx('serve', 1); bt.AU.sfx('ding', .7); this.pop('热可可！体温回满', '#ffb070'); this.cameras.main.flash(220, 255, 170, 90, false);
           for (let i = 0; i < 26; i++) { const a = Math.random() * Math.PI * 2, v = 120 + Math.random() * 260; this.fxp.push({ x: p.x, y: py, vx: Math.cos(a) * v + s.vx * .6, vy: Math.sin(a) * v - 120, t: .9 + Math.random() * .4, c: [0xffb070, 0xff7a4a, 0xffe0b0, 0xff9ad0][i % 4], r: 6 + Math.random() * 6, heart: i % 3 === 0 }); }
@@ -102,6 +102,7 @@ export class HillSled extends Phaser.Scene {
   }
   async flip(why = '翻车了！落地的时候雪橇歪得太厉害。') { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; this.flips++; bt.fail && bt.fail(); bt.AU.sfx('crash'); this.cameras.main.shake(300, .01);
     await bt.say(['|' + why, 'yao|没事，从检查点再来！在空中按 ←→ 摆平。']); if (!bt.alive(tok)) return; await bt.fade(1, .2); if (!bt.alive(tok)) return; this.loadSt(this.st, true); await bt.fade(0, .2); }
+  skipGame() { return this.busy ? null : () => { this.st = STAGES.length - 1; this.stageDone(); }; }
   async stageDone() { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('perfect', .6); this.pop(STAGES[this.st].name + ' 完成！', '#9affb0');
     await new Promise(r => this.time.delayedCall(1300, r)); if (!bt.alive(tok)) return;
     if (this.st < STAGES.length - 1) { await bt.fade(1, .3); if (!bt.alive(tok)) return; this.loadSt(this.st + 1); await bt.fade(0, .3); return; }

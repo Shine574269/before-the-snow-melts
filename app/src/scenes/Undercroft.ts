@@ -673,6 +673,7 @@ export class Undercroft extends Phaser.Scene {
     await bt.say(['|箱子里是一捆备用的灯芯，还有半块包着锡纸的巧克力。', 'yao|……谁会把巧克力藏在钟楼底下啊。', 'yao|一人一半。吃完继续。']);
     if (!bt.alive(tok)) return; this.hp = this.maxHp; this.fireG = 1; this.busy = false; this.bond(2);
   }
+  skipGame() { return this.busy || this.picking || !this.cur ? null : () => { this.busy = true; this.time.removeAllEvents(); this.foes.forEach(f => { f.spr.destroy(); f.tag?.destroy(); }); this.foes = []; this.pending = 0; this.cur.cleared = true; this.bossDown(); }; }
   async bossDown() {
     const bt = BT(), tok = this.tok; if (bt.mode() === 'endless') { const md = bt.modeData(); md.floor++; md.kills += this.kills; this.busy = true; bt.coins(30); await bt.fade(1, .6); if (!bt.alive(tok)) return; (bt.G.skills || []); this.scene.restart(); return; } if (this.best >= 5) bt.addAch('ss'); bt.coins(60 + this.kills * 2); this.busy = true; this.shots.forEach(s => s.life = 0); bt.AU.sfx('boom', 1); this.cameras.main.shake(800, .02); this.cameras.main.flash(500, 255, 240, 200); punch(this, .12, 300); slowmo(this, .3, 700);
     this.bond(5); bt.G.bestRank = Math.max(bt.G.bestRank || 0, this.best); bt.save();

@@ -2,7 +2,7 @@
 // with the blizzard right behind you. ←→ change lane, ↑ jump (Dream gives a second jump), ↓ slide, E Dream burns an ice wall.
 import Phaser from 'phaser';
 import { makeTownTextures } from '../townArt';
-import { ruleCard } from '../core';
+import { ruleCard, EASY } from '../core';
 
 const BT = () => (window as any).BT;
 const HOR = 400, GY = 930, LW = 340, CAM = 9;
@@ -64,7 +64,7 @@ export class Rooftop extends Phaser.Scene {
       const script: [Kind, number][] = [['chimney', 0], ['chimney', -1], ['sign', 0], ['sign', 1], ['wall', 0], ['chimney', 1], ['gap', 0], ['sign', -1], ['wall', 1], ['chimney', 0]];
       for (const [k, l] of script) { if (k === 'gap') { add(0, 'gap', 4); flakes(0, 3); } else { add(l, k); flakes(l === 0 ? 1 : 0, 4); } z += 30; }
     } else {
-      const last = s >= SECTIONS - 1, fill = last ? .68 : Math.min(.66, .4 + s * .08); if (last) this.speed = Math.max(this.speed, 31);
+      const last = s >= SECTIONS - 1, fill = last ? .68 : Math.min(.66, .4 + s * .08); if (last && !EASY) this.speed = Math.max(this.speed, 31);
       while (z < SECLEN - 20) {
         if (rnd.frac() < .14) { z += 14; add(0, 'gap', 3.5 + s * .4); flakes(rnd.pick([-1, 0, 1]), 3); z += 30 - s; continue; }
         const free = rnd.pick([-1, 0, 1]); const kinds: Kind[] = ['chimney', 'sign', 'wall'];
@@ -100,7 +100,7 @@ export class Rooftop extends Phaser.Scene {
     this.fireCd -= dt; this.inv -= dt; this.safeLand = Math.max(0, (this.safeLand || 0) - dt); this.stumbleT -= dt; this.chaseT -= dt; if (this.chaseT <= 0) this.chase = 0;
     if (fire) { if (this.fireCd > 0) bt.bark('手还没热起来……（' + Math.ceil(this.fireCd) + ' 秒）'); else { const w = this.obs.find(o => o.k === 'wall' && !o.melted && o.z > 0 && o.z < 40 && o.lane === this.lane); this.fireCd = 6; if (w) { w.melted = true; bt.AU.sfx('boom', .4); this.cameras.main.flash(120, 255, 170, 90); bt.bark('Dream：烧开了！'); } else bt.bark('Dream：……前面这条道上没有冰墙呀？'); } }
     // it never stops speeding up (only a catch slows you back down a little)
-    const v = this.speed * (this.stumbleT > 0 ? .55 : 1) * (this.pw.fly > 0 ? 1.15 : 1); this.dist += v * dt; this.speed = Math.min(this.sec >= SECTIONS - 1 ? 44 : 40, this.speed + dt * (this.sec >= SECTIONS - 1 ? .35 : .28));
+    const v = this.speed * (this.stumbleT > 0 ? .55 : 1) * (this.pw.fly > 0 ? 1.15 : 1); this.dist += v * dt; this.speed = Math.min(EASY ? 26 : this.sec >= SECTIONS - 1 ? 44 : 40, this.speed + dt * (this.sec >= SECTIONS - 1 ? .35 : .28));
     const myLane = Math.round(this.lx);
     for (const o of this.obs) { const pz = o.z; o.z -= v * dt; if (o.done) continue;
       if (o.k !== 'flake' && o.k !== 'shard' && o.k !== 'item' && o.k !== 'aflake' && o.k !== 'astar' && pz > 0 && pz < 30) this.tip(o.k);
@@ -122,10 +122,12 @@ export class Rooftop extends Phaser.Scene {
     if (!this.tips.has('pw' + pw)) { this.tips.add('pw' + pw); const t = this.hud.tip; t.setText(d.n + '：' + d.d).setAlpha(1); this.tweens.killTweensOf(t); this.tweens.add({ targets: t, alpha: 0, duration: 800, delay: 2200 }); } }
   stumble(k: Kind) { const bt = BT(); this.inv = .8; bt.AU.sfx('hurt'); this.cameras.main.shake(180, .008);
     this.chase++; this.chaseT = 7; this.stumbleT = 1;
-    if (this.chase >= 2) { this.caught(k === 'wall' ? '又撞上冰墙了——暴风雪追上来了！' : '连着撞了两次——暴风雪追上来了！'); return; }
+    if (this.chase >= (EASY ? 4 : 2)) { this.caught(k === 'wall' ? '又撞上冰墙了——暴风雪追上来了！' : '连着撞了两次——暴风雪追上来了！'); return; }
     bt.bark(k === 'chimney' ? '撞到烟囱了！暴风雪追近了——下次早点按 ↑。' : k === 'sign' ? '撞到招牌了！暴风雪追近了——下次按 ↓ 钻过去。' : '撞到冰墙了！暴风雪追近了——换道或按 E。'); }
   async caught(why: string) { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; this.fails++; bt.fail && bt.fail(); bt.AU.sfx('crash'); this.cameras.main.flash(400, 255, 255, 255);
     await bt.say(['|' + why, 'yao|没事，这一段再来一次！']); if (!bt.alive(tok)) return; await bt.fade(1, .25); if (!bt.alive(tok)) return; this.speed = Math.max(20, this.speed - 4); this.pw = {}; this.shield = false; this.startSection(this.sec); await bt.fade(0, .25); }
+  skipBox: (() => void) | null = null;
+  skipGame() { if (this.skipBox) return this.skipBox; return this.busy || this.ended || this.attic ? null : () => { this.sec = this.sec <= 1 ? 1 : SECTIONS - 1; this.sectionDone(); }; } // the attic scene is always kept
   async sectionDone() { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('perfect', .5);
     if (this.sec === 1) { await bt.fade(1, .4); if (!bt.alive(tok)) return; await bt.fade(0, .3); await this.atticScene(); if (!bt.alive(tok)) return; }
     if (this.sec + 1 >= SECTIONS) { this.finish(); return; }
@@ -154,7 +156,8 @@ export class Rooftop extends Phaser.Scene {
         const r = 60 + (1 - ph) * 240; g.lineStyle(28, 0xfff3c4, .16).strokeCircle(cx, cy, 70); g.lineStyle(10, 0xffd47a, .3 + .7 * ph).strokeCircle(cx, cy, r); g.lineStyle(6, ph > .8 ? 0x9affb0 : 0xfff3c4, .9).strokeCircle(cx, cy, 60);
         for (let i = 0; i < need; i++) g.fillStyle(i < ok ? 0xffd47a : 0x3a2a30, 1).fillCircle(cx - (need - 1) * 18 + i * 36, 260, 12);
         info.setText((jt > 0 ? judge + '\n' : '\n') + '对上 ' + ok + ' / ' + need + ' 个音 · 光圈收到中间那一圈时按 J（或点一下）'); };
-      const finish = () => { this.input.keyboard!.off('keydown', kd); this.input.off('pointerdown', pd); this.events.off('update', up); bt.AU.sfx('perfect', .6); this.time.delayedCall(700, () => { c.destroy(); bt.AU.cur = ''; if (prevMus) bt.AU.play(prevMus, 1); if (miss === 0) bt.addAch && bt.addAch('musicbox0'); res(); }); };
+      const finish = () => { this.skipBox = null; this.input.keyboard!.off('keydown', kd); this.input.off('pointerdown', pd); this.events.off('update', up); bt.AU.sfx('perfect', .6); this.time.delayedCall(700, () => { c.destroy(); bt.AU.cur = ''; if (prevMus) bt.AU.play(prevMus, 1); if (miss === 0) bt.addAch && bt.addAch('musicbox0'); res(); }); };
+      this.skipBox = () => { miss = 1; ok = need; finish(); };
       this.input.keyboard!.on('keydown', kd); this.input.on('pointerdown', pd); this.events.on('update', up);
     });
   }

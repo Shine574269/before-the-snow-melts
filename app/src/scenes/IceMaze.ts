@@ -94,6 +94,7 @@ export class IceMaze extends Phaser.Scene {
     this.hist.push({ x: this.x, y: this.y, got: [...this.got] }); this.moves++; if (d === 1) this.face = 1; if (d === 3) this.face = -1;
     this.anim = { path: r.path, t: 0, d }; bt.AU.sfx('dash', .3);
   }
+  skipGame() { return this.busy || !this.g.length ? null : () => { this.n = this.n <= 1 ? 1 : LV.length - 1; this.levelDone(); }; }
   async levelDone() { const bt = BT(), tok = this.tok; this.busy = true; const gifts0 = this.g.flat().filter(c => c === 'G').length, allG = this.got.size >= gifts0; const st = !allG ? 1 : this.moves <= this.par ? 3 : this.moves <= this.par + 3 ? 2 : 1; this.stars.push(st);
     const gifts = this.g.flat().filter(c => c === 'G').length; this.giftsTotal += gifts; this.giftsGot += this.got.size; bt.coins(st * 4 + this.got.size * 3); bt.AU.sfx('perfect', .6);
     this.pop(LV[this.n].name + ' ' + '★'.repeat(st) + '☆'.repeat(3 - st) + '\n' + this.moves + ' 步（捡齐礼物最少 ' + this.par + ' 步）' , '#9affb0');

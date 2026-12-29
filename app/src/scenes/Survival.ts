@@ -181,6 +181,7 @@ export class Survival extends Phaser.Scene {
     await bt.say(['|钟楼底下。Dream 回头看了一眼——一路点过来的灯，像一条发光的线。', this.litN >= 10 ? `yao|……都点上了。这下${nm()}想走错都难。` : 'yao|还有几盏没点上……希望够了。', `yao|我就在这里等${nm()}。`, 'yao|要是没人来呢？', `yao|……${nm()}会来的。`, '|远处，有一盏小小的提灯，正跟着灯光一点一点靠近。']); if (!bt.alive(tok)) return;
     await bt.fade(1, 1.2); bt.modeDone('dreamside', {});
   }
+  skipGame() { return this.busy || this.ended || this.side || this.panel ? null : () => { this.p.x = TOWER.x; this.p.y = 900; this.ambush(); }; }
   async ambush() {
     const bt = BT(), tok = this.tok; this.ended = true; this.busy = true; bt.AU.sfx('rumble', .6); this.cameras.main.shake(600, .01);
     for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; const c = this.add.container(this.p.x + Math.cos(a) * 300, this.p.y + Math.sin(a) * 220).setDepth(this.p.y); const g = this.add.graphics(); g.fillStyle(0x2a3050, .9).fillEllipse(0, -60, 70, 130).fillStyle(0x9fd8ff, 1).fillCircle(-12, -80, 6).fillCircle(12, -80, 6); c.add(g); this.tweens.add({ targets: c, x: this.p.x + Math.cos(a) * 140, y: this.p.y + Math.sin(a) * 100, duration: 2400 }); this.time.delayedCall(4200, () => { this.tweens.add({ targets: c, alpha: 0, duration: 400 }); }); }

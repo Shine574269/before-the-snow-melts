@@ -125,6 +125,11 @@ export class Lab extends Phaser.Scene {
   }
   legend() { const bt = BT(); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 走 · <b>E</b> 互动'); }
   runMini(m: Mini & { result?: Promise<any> }) { const bt = BT(); const help = (m as any).P?.texts?.[1]?.text; if (help && bt.keyLegend) bt.keyLegend(help.split(' · ').filter((x: string) => !/鼠标|右键|左键/.test(x)).join(' · ').replace(/(^|[ ·/])([A-Z]|←→|↑↓|空格|Space|Backspace|回车|Enter)(?=[ /·])/g, '$1<b>$2</b>')); return new Promise<void>(res => { this.mini = m; (m as any).onDone = () => { m.destroy(); this.mini = null; this.legend(); res(); }; }); }
+  skipGame() {
+    const m: any = this.mini; if (m) return m.onDone ? () => { if (m.finishing !== undefined) this.done.pid = true; m.onDone(); } : null;
+    if (this.busy || this.leaving) return null;
+    return { go: () => { if (!this.done.pid) this.use({ k: 'pid' }); else { this.busy = true; this.prompt.setVisible(false); this.leave(); } } };
+  }
   advance(min: number) { this.minute = Math.min(29, this.minute + min); this.tick(); }
   async board() {
     const bt = BT(), tok = this.tok, ok = () => bt.alive(tok);

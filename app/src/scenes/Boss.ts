@@ -185,6 +185,10 @@ export class Boss extends Phaser.Scene {
     this.shared--; this.p.inv = .8; bt.AU.sfx('hurt'); this.cameras.main.shake(150, .01); edgeFlash(this, 0xff5a7a, 340);
     if (this.shared <= 0) { if (this.rewindsUsed < this.gear.rewinds) { this.rewindsUsed++; this.shared = Math.ceil(this.sharedMax / 2); this.shots = []; bt.bark('……怀表倒着走了。这次别松手。'); return; } if (this.lv('ember') && !this.embered) { this.embered = true; this.shared = this.sharedMax; bt.bark('灯在，我就在。起来！'); return; } this.shared = this.sharedMax; this.hp = Math.min(MAXHP * .35, this.hp + 80); bt.bark('……再来一次。我们还在。'); }
   }
+  skipGame() { // one phase at a time, so every turn of the last fight is still told
+    if (this.busy || this.done) return null;
+    return () => { this.shots = []; this.adds = []; if (this.phase === 1) this.hp = MAXHP * .74; else if (this.phase === 2) this.hp = MAXHP * .54; else if (this.phase === 3) { this.d.ice = 0; if (this.d.frozen) this.freeDream(); } else if (this.phase === 4) this.hp = MAXHP * .09; else { this.syncHits = this.syncNeed; this.lit = 1; this.finale(); } };
+  }
   async phaseCheck() {
     const bt = BT(), tok = this.tok, f = this.hp / MAXHP;
     if (this.phase === 1 && f < .75) { this.phase = 2; this.busy = true; this.shots = []; await bt.say(['|钟楼开始崩塌，地板一块一块地往下掉。', 'yao|地板要塌了！看到那些铁钩了吗——按 K 用钩索荡过去！', 'yao|小心，空间会翻转，方向会反过来！']); if (!bt.alive(tok)) return; this.banner('第二阶段 · 破碎的钟楼'); this.busy = false; }

@@ -13,6 +13,7 @@ const F = (s: number, c = '#ffffff', x: any = {}) => ({ fontFamily: '"Fredoka","
 export const capOf = (s: any, total: number) => s && s.cap ? Math.min(s.cap, total) : total;
 // open one of these games from a story scene and wait for it (the story pauses, the run clock stops, then both resume)
 export function playMini(scene: Phaser.Scene, only: string, cap = 0): Promise<{ played: boolean; score: number; msg: string }> {
+  if ((window as any).__GUEST && !cap) cap = ({ match: 3, hop: 2, snake: 3, memory: 2 } as Record<string, number>)[only] || 0; // guest edition: shorter
   (window as any).__noClock = true; const from = scene.scene.key, bt = BT(), prevMus = bt.AU.cur;
   return new Promise(res => { scene.game.events.once('arcade-done', (r: any) => { (window as any).__noClock = false; if (prevMus && bt.AU.cur !== prevMus) { bt.AU.cur = ''; bt.AU.play(prevMus, 1); } res(r || { played: false, score: 0, msg: '' }); }); scene.scene.pause(); scene.scene.launch('Arcade', { from, only, cap }); scene.scene.bringToTop('Arcade'); });
 }
