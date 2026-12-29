@@ -1,7 +1,9 @@
 // The festival's three deep mini-games: a tactical snowball match, a spatial co-op kitchen, a full rhythm concert.
+import { FRAMES as STAGE } from '../atlas/concert';
+import { alive } from '../art/alive';
 import { EASY } from '../core';
 import Phaser from 'phaser';
-import { Kit, plate } from '../art/kit';
+import { Kit, plate, calm } from '../art/kit';
 import { MiniArt } from '../art/miniArt';
 
 const BT = () => (window as any).BT;
@@ -29,7 +31,7 @@ export class Snowball implements Game {
       for (let i = 0; i < 17; i++) a.still('mfir', 24 + i * 118, 92 + (i % 3) * 7, 56 + (i * 5 % 4) * 5).setFlipX(i % 2 > 0); for (const p of this.piles) a.still('spilex', p.x, p.y + 22, 84);
       a.back.each((o: any) => { o.under = true; }); a.back.add([this.ps, this.ds]); a.kit.into = a.back; }, this.c);
     this.g = s.add.graphics();
-    this.ps = s.add.image(0, 0, (gender === 'f' ? 'tMeF' : gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .9).setScale(1.4); this.ds = s.add.image(0, 0, 'tDream').setOrigin(.5, .9).setScale(1.4); this.c.add([this.g, this.ps, this.ds]);
+    this.ps = s.add.image(0, 0, (gender === 'f' ? 'tMeF' : gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .9).setScale(1.4); this.ds = s.add.image(0, 0, 'tDream').setOrigin(.5, .9).setScale(1.4); this.c.add([this.g, this.ps, this.ds]); alive(this.ps); alive(this.ds);
     this.t = s.add.text(W / 2, 20, '', font(28, '#ffffff')).setOrigin(.5, 0); plate(this.t); this.c.add(this.t);
     { const tip = s.add.text(W / 2, 1030, 'WASD 移动 · 点按 J 快投 · 按住 J 蓄力（更快更痛，但会发光被看穿）· L 弧线投（越过雪墙）· Q 散射（耗 2 个）· K 翻滚闪避 · 站在雪堆上按住 E 补雪球', font(24, '#ffffff')).setOrigin(.5); plate(tip); if (tip.width > 1860) tip.setFontSize(Math.floor(24 * 1860 / tip.width)); this.c.add(tip); } // the English line is longer than the screen
     this.setup();
@@ -514,12 +516,16 @@ export class Concert implements Game {
     for (const ev of ['touchstart', 'touchend', 'touchcancel']) window.addEventListener(ev, this.onTouch, { passive: true, capture: true });
     s.events.once('shutdown', () => this.offTouch());
     TL(CON_MENU, '四个并排的键：<b>D</b> <b>F</b> <b>J</b> <b>K</b>（左手 D F，右手 J K）· 音符落到圈里时按'); this.s = s; this.done = done; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(30000);
-    this.c.add(s.add.rectangle(0, 0, W, H, 0x1a1040).setOrigin(0)); { const k = BT().G.gender === 'f' ? 'concert_f' : 'concert'; new Kit(s, [k], '', {}, () => { if (!this.c.active) return; this.shade = s.add.rectangle(0, 0, W, H, 0x0a0824).setOrigin(0).setAlpha(.66); this.c.addAt(s.add.image(0, 0, k).setOrigin(0).setDisplaySize(W, H), 1); this.c.addAt(this.shade, 2); }); } this.g = s.add.graphics(); this.c.add(this.g);
+    this.c.add(s.add.rectangle(0, 0, W, H, 0x1a1040).setOrigin(0)); new Kit(s, ['concert', 'concert_things'], 'concert_things', STAGE, () => { if (!this.c.active) return; const me = BT().G.gender === 'f' ? 'me_f' : 'me', put = (n: string) => { const f = STAGE[n]; return s.add.image(f[4] + f[2] / 2, f[5] + f[3], 'concert_things', n).setOrigin(.5, 1); };
+      this.duoP = [[me + '1', me + '2'], ['dr1', 'dr2']].map(q => q.map(put)); this.shade = s.add.rectangle(0, 0, W, H, 0x0a0824).setOrigin(0).setAlpha(.66); const f = STAGE.dr1; this.c.addAt([s.add.image(0, 0, 'concert').setOrigin(0).setDisplaySize(W, H), s.add.ellipse(f[4] + f[2] / 2 + 8, f[5] + f[3] - 8, 170, 26, 0x120818, .5), ...this.duoP.flat(), put('mic'), this.shade], 1); }); this.g = s.add.graphics(); this.c.add(this.g);
     this.t = s.add.text(40, 24, '', font(26, '#ffe7b0')).setOrigin(0, 0); this.j = s.add.text(W / 2, 480, '', font(64, '#fff2c0')).setOrigin(.5); this.c.add([this.t, this.j]);
     this.menu = s.add.text(W / 2, 520, '', font(40, '#ffffff')).setOrigin(.5).setAlign('center'); this.c.add(this.menu); this.drawMenu();
     this.kk = s.input.keyboard!.addKeys('D,F,J,K', false); this.onKey = (e: KeyboardEvent) => { if (e.repeat) return; const l = ({ KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3 } as any)[e.code]; if (l === undefined || this.pick < 0 || this.finished || this.result || this.lastR < 0) return; this.kbDown[l] = true; this.hitLane(l, this.songNow()); }; this.onKeyUp = (e: KeyboardEvent) => { const l = ({ KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3 } as any)[e.code]; if (l !== undefined) this.kbDown[l] = false; }; window.addEventListener('keyup', this.onKeyUp, true); window.addEventListener('keydown', this.onKey, true); this.capT = ['D', 'F', 'J', 'K'].map((L, i) => { const t = s.add.text(660 + i * 200, 905, L, font(44, '#ffffff')).setOrigin(.5).setVisible(false); this.c.add(t); return t; });
   }
-  shade: Phaser.GameObjects.Rectangle | null = null;
+  shade: Phaser.GameObjects.Rectangle | null = null; duoP: Phaser.GameObjects.Image[][] = []; swing = 0;
+  // the two on the stage: the pianist rocks with the bar and changes hands on the beat, the singer sways and sings; between songs they only breathe
+  play() { if (!this.duoP.length) return; const on = this.pick >= 0 && !this.result && !this.finished, b = this.lastBeat, t0 = b >= 0 ? this.beatT[b] : 0, t1 = this.beatT[b + 1] || t0 + .5, u = on && b >= 0 ? Phaser.Math.Clamp((this.tt - t0) / Math.max(.1, t1 - t0), 0, 1) : 0, live = on && b >= 0 && !calm(), t = this.s.time.now / 1000; this.swing += ((live ? 1 : 0) - this.swing) * .08; const sw = Math.sin(live ? (b % 4 + u) / 4 * Math.PI * 2 : t * 1.1), hit = live ? Math.exp(-u * 5) : 0, br = calm() ? 0 : Math.sin(t * 2.2) * .008;
+    this.duoP.forEach((q, i) => { const second = live ? (i ? (b >> 2) % 2 === 1 : b % 2 === 1) : false; q.forEach((im, k) => im.setVisible((k === 1) === second).setAngle(calm() ? 0 : sw * (i ? .6 + 2.2 * this.swing : .3 + 1.7 * this.swing)).setScale(1 + hit * .012, 1 + br - hit * (i ? .028 : .02))); }); }
   drawMenu() { this.menu.setText('选一首歌（↑↓ 选择，空格 开始 · 手机：摇杆上下选；弹的时候屏幕从左到右分成四块，对应四条线）\n共 3 次机会，算最高的一次 · 等级看准确率 × 难度：简单最高 A，困难才拿得到 S' + (this.bestRes ? '（目前最高 ' + this.bestRes.score + ' 分 · ' + this.bestRes.song + '）' : '') + ' · 第 ' + (this.tries + 1) + ' / 3 次\n\n' + SONGS.map((s, i) => (i === this.sel ? '▶ ' : '   ') + s.n + '  ·  ' + s.diff + '（分数 ×' + MULT[s.diff] + '）  ·  BPM ' + s.bpm.join('→')).join('\n\n') + '\n\n左边两条是你的冰声部，右边两条是 Dream 的火声部\n和弦 = 冰火和声（两边同时按）· 单击 · 长按 · 连打'); }
   build(song: typeof SONGS[0]) {
     const R = new Phaser.Math.RandomDataGenerator([String(song.seed)]); this.notes = []; this.beatT = []; let t = 2, b = 0;
@@ -545,7 +551,7 @@ export class Concert implements Game {
     this.notes.sort((a, b) => a.t - b.t);
   }
   update(dt: number) {
-    const k = (this.s as any).keys, bt = BT(), JD = Phaser.Input.Keyboard.JustDown; if (this.shade) this.shade.alpha += ((this.result || this.pick < 0 ? .66 : .16) - this.shade.alpha) * Math.min(1, dt * 5);
+    const k = (this.s as any).keys, bt = BT(), JD = Phaser.Input.Keyboard.JustDown; this.play(); if (this.shade) this.shade.alpha += ((this.result || this.pick < 0 ? .66 : .16) - this.shade.alpha) * Math.min(1, dt * 5);
     if (this.result) { if (JD(k.SPACE) || this.medge('jump')) this.retry(); else if ((k.ESC && JD(k.ESC)) || this.medge('act')) this.end(); return; }
     if (this.pick < 0) { this.press = []; this.lastR = -1; const mu = this.medge('up'), md = this.medge('down'), mg = this.medge('jump') || this.medge('act') || this.medge('shoot'); if (JD(k.UP) || JD(k.W) || mu) { this.sel = (this.sel + SONGS.length - 1) % SONGS.length; this.drawMenu(); } if (JD(k.DOWN) || JD(k.S) || md) { this.sel = (this.sel + 1) % SONGS.length; this.drawMenu(); } if (JD(k.SPACE) || mg || this.menuGo) { this.menuGo = false; this.pick = this.sel; bt.touchLabels && bt.touchLabels(CON_PLAY); this.menu.setVisible(false); this.build(SONGS[this.pick]); { const A = bt.AU; A.play('', .1); A.cur = 'concert'; A.arr = null; if (A.c) { const g = A.mus.gain; g.cancelScheduledValues(A.c.currentTime); g.setTargetAtTime(.6, A.c.currentTime, .05); } } this.capT.forEach(t => t.setVisible(true)); bt.bark(bt.quest('busk') === 'done' ? '看——那个弹吉他的也来了！他说要给我们伴奏。' : '你弹旋律，我来和声。打得越准，我加的声部越多。'); } return; }
     if (this.finished) { this.press = []; return; } const nowR = performance.now() / 1000; if (this.lastR < 0) this.lastR = nowR; { const gap = Math.max(0, nowR - this.lastR); this.tt += gap > 2 ? 1 / 60 : gap; /* a long gap means the game was paused or hidden */ } this.lastR = nowR; this.jt -= dt; const lat = bt.G.lat || 0, now = this.tt - lat - this.outLat();

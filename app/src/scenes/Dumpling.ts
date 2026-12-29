@@ -1,5 +1,6 @@
 // 冬至 · 饺子 · the quiet stop between the festival's games and its fireworks: a short telling of the winter solstice, then the two of you
 // fold a few dumplings, boil them the old way (cold water three times) and eat. Nothing is timed and nothing can go wrong.
+import { alive } from '../art/alive';
 import Phaser from 'phaser';
 import { pics } from '../art/kit';
 import { makeTownTextures } from '../townArt';
@@ -28,7 +29,7 @@ export class Dumpling extends Phaser.Scene {
     bg.fillStyle(0x8a1f24, 1).fillRect(0, 0, W, 54); for (let i = 0; i < 24; i++) bg.fillStyle(i % 2 ? 0xb82a2e : 0xf0c070, 1).fillTriangle(i * 80, 54, i * 80 + 80, 54, i * 80 + 40, 100); // the stall's awning
     for (const x of [230, 1690]) { this.add.image(x, 215, 'kGlow').setTint(0xff8a4a).setBlendMode(Phaser.BlendModes.ADD).setScale(2.6).setAlpha(.5); bg.lineStyle(4, 0xf0c070, 1).lineBetween(x, 54, x, 160); bg.fillStyle(0xd0342a, 1).fillEllipse(x, 215, 128, 110); bg.fillStyle(0xff7a4a, .5).fillEllipse(x, 215, 62, 104); bg.fillStyle(0xf0c070, 1).fillRect(x - 32, 156, 64, 12).fillRect(x - 32, 262, 64, 12); bg.lineStyle(4, 0xd0342a, 1); for (const d of [-12, 0, 12]) bg.lineBetween(x + d, 274, x + d, 320); }
     bg.fillStyle(0x7a4a30, 1).fillRect(0, 700, W, 380); bg.fillStyle(0x9a6442, 1).fillRect(0, 700, W, 16); for (let i = 0; i < 6; i++) bg.fillStyle(0x6a3e28, .6).fillRect(0, 760 + i * 58, W, 3);
-    const me = bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe'; const two = [this.add.image(210, 850, me).setOrigin(.5, 1).setScale(1.9), this.add.image(1710, 850, 'tDream').setOrigin(.5, 1).setScale(1.9).setFlipX(true)];
+    const me = bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe'; const two = [this.add.image(210, 850, me).setOrigin(.5, 1).setScale(1.9), this.add.image(1710, 850, 'tDream').setOrigin(.5, 1).setScale(1.9).setFlipX(true)]; two.forEach(q => alive(q, { hop: true, walk: false }));
     // the rendered stall: the two of them stand behind the counter
     pics(this, ['dump'], full => { full('dump', .1); two.forEach(p => p.setDepth(.2).setScale(2.3).setY(850)); const h = this.textures.get('dump').getSourceImage().height, y = Math.round(h * .636); full('dump', .3).setCrop(0, y, 9999, h - y); });
     this.g = this.add.graphics().setDepth(2);

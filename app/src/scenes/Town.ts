@@ -1,5 +1,6 @@
 // CHAPTER 01 — 错过末班车 · a bright, walkable slice of Manchester on Christmas Eve.
 // Free roaming, NPC testimonies, hidden bees, and two physical mini-games at the market.
+import { alive } from '../art/alive';
 import { EASY } from '../core';
 import Phaser from 'phaser';
 import { MiniArt, booth } from '../art/miniArt';
@@ -227,8 +228,8 @@ class RingToss {
     this.art = new MiniArt(s, ['mini_pond', 'booth'], a => { const b = a.full('booth'); b.setPosition(0, -330); a.shade(0x0c0824, .3, 0, 0, W, 420); a.full('mini_pond'); a.still('ptable', W / 2, this.oy + 168, 104); a.still('pawn', W / 2, 180, 100); const u = s.add.container(0, 0); a.back.add(u); a.kit.into = u; }, this.c);
     this.g = s.add.graphics(); this.c.add(this.g);
     const F = (size: number, color: string) => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: size + 'px', color, stroke: '#1a1030', strokeThickness: 5 });
-    this.c.add(s.add.image(this.ox - 120, this.oy + 6, (BT().G.gender === 'f' ? 'tMeF' : BT().G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, 1).setScale(.8));
-    this.c.add(s.add.image(this.ox + 130, this.oy + 6, 'tDream').setOrigin(.5, 1).setScale(.8));
+    this.c.add(alive(s.add.image(this.ox - 120, this.oy + 6, (BT().G.gender === 'f' ? 'tMeF' : BT().G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, 1).setScale(.8), { hop: true }));
+    this.c.add(alive(s.add.image(this.ox + 130, this.oy + 6, 'tDream').setOrigin(.5, 1).setScale(.8), { hop: true }));
     this.t = s.add.text(W / 2, 925, '捞小鸭 · 鱼钩自己左右摆，摆到想要的鸭子那边按 J（手机：点屏幕）· 越大的奖品拉得越慢', F(26, '#ffe7b0')).setOrigin(.5, 0); this.c.add(this.t);
     this.info = s.add.text(960, 985, '', F(32, '#ffffff')).setOrigin(.5, 0); this.c.add(this.info);
     const D = (name: string, item: string, w: number, gold = false) => this.ducks.push({ x: 0, y: 0, v: 0, name, item, w, gold, bob: Math.random() * 6 });
@@ -348,8 +349,8 @@ class Crackers {
     this.s = s; const W = 1920, H = 1080; BT().touchLabels && BT().touchLabels({ ...TOWN_TL, act: null, shoot: '拉 / 选' }); this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(20000);
     this.c.add(s.add.rectangle(0, 0, W, H, 0x241436).setOrigin(0)); this.art = booth(s, .5, this.c); this.g = s.add.graphics(); this.c.add(this.g);
     const F = (size: number, color: string, extra: any = {}) => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: size + 'px', color, stroke: '#140a20', strokeThickness: 5, ...extra });
-    this.c.add(s.add.image(560, 540, (BT().G.gender === 'f' ? 'tMeF' : BT().G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, 1).setScale(1.3));
-    this.c.add(s.add.image(1360, 540, 'tDream').setOrigin(.5, 1).setScale(1.3).setFlipX(true));
+    this.c.add(alive(s.add.image(560, 540, (BT().G.gender === 'f' ? 'tMeF' : BT().G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, 1).setScale(1.3), { hop: true }));
+    this.c.add(alive(s.add.image(1360, 540, 'tDream').setOrigin(.5, 1).setScale(1.3).setFlipX(true), { hop: true }));
     this.q = s.add.text(W / 2, 590, '', F(40, '#ffffff', { align: 'center', wordWrap: { width: 1500 } })).setOrigin(.5, 0); this.c.add(this.q);
     for (let i = 0; i < 3; i++) { const t = s.add.text(W / 2, 670 + i * 60, '', F(32, '#ffe7b0')).setOrigin(.5, 0); this.opts.push(t); this.c.add(t); }
     this.ex = s.add.text(W / 2, 860, '', F(28, '#bfe8ff', { align: 'center', wordWrap: { width: 1600 } })).setOrigin(.5, 0); this.c.add(this.ex);

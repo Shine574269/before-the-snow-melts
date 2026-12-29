@@ -1,5 +1,6 @@
 // CHAPTER 08 — 钟楼镜廊 · a five-layer mirror puzzle: two agents, one controller.
 // Layers: sync · mirrored · take turns · frictionless gravity with portals · a time echo of yourself.
+import { alive } from '../art/alive';
 import Phaser from 'phaser';
 import { Kit } from '../art/kit';
 import { FRAMES } from '../atlas/tile';
@@ -56,7 +57,7 @@ export class Mirror extends Phaser.Scene {
     this.kit = new Kit(this, ['mhall', 'tile_things'], 'tile_things', FRAMES, () => { this.add.image(0, 0, 'mhall').setOrigin(0).setDisplaySize(1920, 1080).setDepth(-8); });
     this.ps = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .85).setScale(.75).setDepth(10);
     this.ds = this.add.image(0, 0, 'tDream').setOrigin(.5, .85).setScale(.75).setDepth(10).setFlipX(true);
-    this.es = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .85).setScale(.75).setDepth(9).setAlpha(.45).setTint(0x9fd8ff).setVisible(false);
+    this.es = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .85).setScale(.75).setDepth(9).setAlpha(.45).setTint(0x9fd8ff).setVisible(false); for (const q of [this.ps, this.ds, this.es]) alive(q);
     this.hud = this.add.text(60, 30, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#ffe7b0', align: 'left', wordWrap: { width: 1120 } }).setOrigin(0, 0).setDepth(20);
     this.guideT = this.add.text(960, 1072, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '24px', color: '#bfe8ff', stroke: '#140c2a', strokeThickness: 7, align: 'center' }).setOrigin(.5, 1).setDepth(29);
     this.hintT = this.add.text(960, 1068, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffd47a', stroke: '#140c2a', strokeThickness: 7, align: 'center' }).setOrigin(.5, 1).setDepth(30);

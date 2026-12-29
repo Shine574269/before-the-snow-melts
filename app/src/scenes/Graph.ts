@@ -1,5 +1,6 @@
 // 车窗上的函数 · the train window has fogged up. Dream draws axes on it with a fingertip, and the two of you turn one parameter
 // at a time until the curve says something: two waves in step, two roads that share every valley and summit (an animation), a six-petal snowflake, and a heart.
+import { alive } from '../art/alive';
 import Phaser from 'phaser';
 import { pics } from '../art/kit';
 import { texTexture } from '../math';
@@ -38,8 +39,8 @@ export class Graph extends Phaser.Scene {
     for (let i = 0; i < 16; i++) this.drips.push({ x: 90 + Math.random() * (W - 180), y: 60 + Math.random() * 500, l: 20 + Math.random() * 70, v: 3 + Math.random() * 9 });
     this.ax = this.add.graphics().setDepth(1); this.g = this.add.graphics().setDepth(1);
     pics(this, ['gwin', 'gframe'], full => { full('gwin', .1); this.sun.setDepth(.2); this.fog.setDepth(.3); full('gframe', .4); }); this.sl = this.add.graphics().setDepth(6);
-    const me = bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe'; this.big = [this.add.image(190, 1040, me).setOrigin(.5, 1).setScale(1.5).setDepth(5), this.add.image(1730, 1040, 'tDream').setOrigin(.5, 1).setScale(1.5).setDepth(5).setFlipX(true)];
-    this.duo = [me, 'tDream'].map(k => this.add.image(0, 0, k).setOrigin(.5, 1).setScale(.62).setDepth(6).setVisible(false)); this.tags = [];
+    const me = bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe'; this.big = [this.add.image(190, 1040, me).setOrigin(.5, 1).setScale(1.5).setDepth(5), this.add.image(1730, 1040, 'tDream').setOrigin(.5, 1).setScale(1.5).setDepth(5).setFlipX(true)]; this.big.forEach(q => alive(q, { hop: true }));
+    this.duo = [me, 'tDream'].map(k => this.add.image(0, 0, k).setOrigin(.5, 1).setScale(.62).setDepth(6).setVisible(false)); this.duo.forEach(q => alive(q)); this.tags = [];
     this.cap = this.add.text(CX, 768, '', F(34, '#fff4dc', { lineSpacing: 8, backgroundColor: '#16224ab0', padding: { x: 26, y: 10 } })).setOrigin(.5, 0).setDepth(7); this.val = this.add.text(1500, 925, '', F(36, '#ffe7b0')).setOrigin(0, .5).setDepth(7);
     this.hint = this.add.text(CX, 1000, '', F(26, '#e8eeff', { fontFamily: '"Fredoka","Kuaile",sans-serif' })).setOrigin(.5).setDepth(7);
     this.keys = this.input.keyboard!.addKeys('LEFT,RIGHT,A,D,SPACE', false);

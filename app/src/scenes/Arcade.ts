@@ -1,7 +1,7 @@
 // 圣诞游戏厅 · the Christmas arcade: one small game of each kind (tile-link, match-3, snake, hop, bumper cars, cards with
 // Dream as your partner, gesture dance). Opened from a stall at the Christmas market, or from the title screen.
 import Phaser from 'phaser';
-import { plate } from '../art/kit';
+import { plate, calm } from '../art/kit';
 import { MiniArt, booth } from '../art/miniArt';
 import { makeTownTextures } from '../townArt';
 import { celebrate } from '../fx';
@@ -383,7 +383,7 @@ class Snake implements Mini {
   prev: [number, number][] = [];
   s: Arcade; done: any; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; C = 26; R = 13; cs = 62; ox = 0; oy = 186; body: [number, number][] = [[6, 6], [5, 6], [4, 6]]; dir: [number, number] = [1, 0]; turns: [number, number][] = []; grace = 0; food: [number, number] = [14, 6]; step = .15; acc = 0; score = 0; over = false;
   // power-ups lying on the field; snowmen appear as you grow
-  items: { x: number; y: number; k: string; t: number }[] = []; obs: [number, number][] = []; spawnT = 5; fx: Record<string, number> = {}; combo = 0; lastEat = -9; clock = 0; stage = 1; ate = 0;
+  items: { x: number; y: number; k: string; t: number }[] = []; obs: [number, number][] = []; born: Record<string, number> = {}; spawnT = 5; fx: Record<string, number> = {}; combo = 0; lastEat = -9; clock = 0; stage = 1; ate = 0;
   parts: { x: number; y: number; vx: number; vy: number; t: number; c: number; r: number }[] = []; pops: Phaser.GameObjects.Text[] = []; popI = 0; icons: Phaser.GameObjects.Text[] = [];
   constructor(s: Arcade, done: any) { this.s = s; this.done = done; this.ox = (W - this.C * this.cs) / 2;
     this.art = new MiniArt(s, ['top_snow'], a => { const cs = this.cs, w = this.C * cs, h = this.R * cs; a.snow(0, 0, W, H).setTileScale(.8); a.shade(0x1a2050, .5); a.snow(this.ox, this.oy, w, h).setTileScale(.6); a.shade(0xffffff, .16, this.ox, this.oy, w, h);
@@ -447,7 +447,7 @@ class Snake implements Mini {
     { const [fx, fy] = this.food, X = this.ox + fx * cs + cs / 2, Y = this.oy + fy * cs + cs / 2 + Math.sin(tt * 3) * 2; if (on) art.kit.put('cup', 'mcup', X - 3, Y + 24, 58); else { g.fillStyle(0x000000, .12).fillEllipse(X, Y + 20, 40, 10); g.fillStyle(0xe8303a, 1).fillRoundedRect(X - 16, Y - 14, 30, 32, 7); g.fillStyle(0xffffff, 1).fillRect(X - 16, Y - 2, 30, 6); g.lineStyle(5, 0xe8303a, 1).strokeCircle(X + 18, Y + 2, 7); g.fillStyle(0x6a3a1a, 1).fillEllipse(X - 1, Y - 14, 28, 8); g.fillStyle(0xffffff, 1).fillCircle(X - 6, Y - 16, 4).fillCircle(X + 3, Y - 17, 3); }
       for (let i = 0; i < 3; i++) { const ph = (tt * .8 + i / 3) % 1; g.fillStyle(0xffffff, .7 * (1 - ph)).fillCircle(X - 6 + i * 6 + Math.sin(ph * 6 + i) * 5, Y - 22 - ph * 26, 4 + ph * 3); } }
     // snowmen (obstacles)
-    for (const [ox2, oy2] of this.obs) { const X = this.cx(ox2), Y = this.cy(oy2); if (on) { art.kit.put('m' + ox2 + '_' + oy2, 'mman', X, Y + 26, 54, oy2); continue; } g.fillStyle(0x000000, .12).fillEllipse(X + 3, Y + 26, 44, 12); g.fillStyle(0xffffff, 1).fillCircle(X, Y + 10, 20).fillCircle(X, Y - 14, 14); g.lineStyle(2, 0xb8c8e0, 1).strokeCircle(X, Y + 10, 20).strokeCircle(X, Y - 14, 14);
+    for (const [ox2, oy2] of this.obs) { const X = this.cx(ox2), Y = this.cy(oy2); if (on) { const id = 'm' + ox2 + '_' + oy2, a = tt - (this.born[id] ??= tt), pop = a < .5 ? 1 - Math.exp(-a * 9) * Math.cos(a * 16) : 1, w = calm() ? 0 : Math.sin(tt * 2.2 + ox2 * 1.7 + oy2), im = art.kit.put(id, 'mman', X, Y + 26, 54, oy2).setAngle(w * 3.5); im.scaleX *= pop * (1 - w * .015); im.scaleY *= pop * (1 + Math.sin(tt * 4.4 + ox2 * 1.7) * (calm() ? 0 : .025)); continue; } g.fillStyle(0x000000, .12).fillEllipse(X + 3, Y + 26, 44, 12); g.fillStyle(0xffffff, 1).fillCircle(X, Y + 10, 20).fillCircle(X, Y - 14, 14); g.lineStyle(2, 0xb8c8e0, 1).strokeCircle(X, Y + 10, 20).strokeCircle(X, Y - 14, 14);
       g.fillStyle(0x1a1a2a, 1).fillCircle(X - 5, Y - 17, 2.5).fillCircle(X + 5, Y - 17, 2.5).fillCircle(X, Y + 4, 2.5).fillCircle(X, Y + 14, 2.5); g.fillStyle(0xff8a2a, 1).fillTriangle(X, Y - 13, X + 12, Y - 11, X, Y - 9); g.fillStyle(0xd8303a, 1).fillRect(X - 13, Y - 4, 26, 5); g.fillStyle(0x2a2a3a, 1).fillRect(X - 10, Y - 34, 20, 10).fillRect(X - 15, Y - 26, 30, 4); }
     if (on) art.kit.end();
     // power-ups: a glowing disc with an icon, blinking when about to vanish
@@ -481,6 +481,17 @@ class Hop implements Mini {
   // guest edition's hint button: a jump that lands on the middle of the next box, wherever it will be by then
   help() { if (this.flying || this.over) return; const q = this.plats[1]; if (!q) return; const x = q.amp ? q.base! + Math.sin((this.tt + .7) * 1.6 + q.ph!) * q.amp : q.x; this.hold = true; this.charge = (x - this.px) / 520; this.pdown = false; this.hgo = true; this.aim = q; } hgo = false; aim: any = null;
   get lvl() { return Math.min(6, 1 + Math.floor(this.hops / 7)); }
+  // the little snowman, picture only: it breathes and blinks, crouches while you charge, stretches in the air, and springs back when it lands
+  sq = 0; sv = 0; air = false; gladT = 0; snow: { x: number; y: number; vx: number; vy: number; t: number }[] = [];
+  man(dt: number, X: number, Y: number, GY: number) { const K = this.art.kit, t = this.tt, st = calm(), d = Math.min(.033, dt), was = this.air; this.air = this.flying;
+    if (was && !this.flying && !this.falling) { this.sv = -7.5; if (this.combo > 0) this.gladT = .9; else this.gladT = .35; if (!st) for (let i = 0; i < 10; i++) this.snow.push({ x: this.px + (Math.random() - .5) * 40, y: GY - 40, vx: (Math.random() - .5) * 300, vy: -60 - Math.random() * 130, t: 0 }); }
+    if (!was && this.flying) this.sv = 5; this.gladT -= d;
+    const aim = this.flying ? Phaser.Math.Clamp(Math.abs(this.vy) / 900 * .16, 0, .16) : this.hold ? -Math.min(.42, this.charge * .27) : 0; for (let i = 0; i < 2; i++) { this.sv += ((aim - this.sq) * 330 - this.sv * 13) * d / 2; this.sq += this.sv * d / 2; } this.sq = Phaser.Math.Clamp(this.sq, -.45, .32);
+    const blink = t % 3.4 > 3.25 || (t + 1.1) % 7.3 > 7.17, f = this.falling ? 'fall' : this.flying ? 'air' : this.hold && this.charge > .08 ? 'load' : this.gladT > 0 ? 'glad' : blink ? 'blink' : 'idle';
+    const q = this.sq + (st || this.flying || this.hold ? 0 : Math.sin(t * 3) * .018), shake = this.hold && this.charge > 1.1 && !st ? Math.sin(t * 60) * 1.6 : 0, hang = Math.max(0, 1 + this.py / 420);
+    if (!this.falling) this.art.back.bringToTop(K.glow('sh', X, GY - 37, 84 * hang, 20 * hang, 0x0a0820, .62 * hang, 1, false));
+    const im = K.put('man', 'jm_' + f + 'x', X + shake, Y, 80, 2), lean = this.falling ? this.falling * 260 - 260 : this.flying ? Phaser.Math.Clamp(-this.vy / 900 * -7, -7, 9) : st ? 0 : Math.sin(t * 1.5) * 1.6; im.scaleX *= 1 - q * .62; im.scaleY *= 1 + q; im.setAngle(lean); this.art.back.bringToTop(im);
+    this.snow = this.snow.filter(p => (p.t += d) < .5); for (const p of this.snow) { p.x += p.vx * d; p.y += p.vy * d; p.vy += 520 * d; this.g.fillStyle(0xffffff, .8 * (1 - p.t / .5)).fillCircle(p.x - this.camX, p.y, 4 - p.t * 4); } }
   // six levels: boxes get narrower and further apart, and from level 4 some of them slide back and forth
   addPlat() { const L = this.plats[this.plats.length - 1], lv = Math.min(6, 1 + Math.floor((this.hops + this.plats.length) / 7)); const w = Phaser.Math.Between(Math.max(62, 100 - lv * 8), Math.max(100, 200 - lv * 18)), x = (L.base ?? L.x) + Phaser.Math.Between(260 + lv * 25, Math.min(780, 560 + lv * 35));
     const mv = lv >= 4 && Math.random() < (lv >= 6 ? 1 : .3 + (lv - 4) * .3); this.plats.push({ x, w, c: [0xe84a5a, 0x4ac0ff, 0x8affb0, 0xffd23a, 0xc8a0ff][Phaser.Math.Between(0, 4)], base: x, amp: mv ? 40 + lv * 14 : 0, ph: Math.random() * 6 }); }
@@ -495,9 +506,10 @@ class Hop implements Mini {
     this.camX += ((this.plats[0].x - 400) - this.camX) * Math.min(1, dt * 4);
     const g = this.g, cx = this.camX, art = this.art, on = art.ready; g.clear(); if (on) { art.kit.begin(); this.ground.forEach(t => { t.tilePositionX = cx / t.tileScaleX; }); } else g.fillStyle(0x2a2458, 1).fillRect(0, GY + 40, W, 300);
     for (const p of this.plats) { const X = p.x - cx; if (on) { (p as any).id ??= 'g' + (this.ids++ % 8); const im = art.kit.put((p as any).id, 'gb' + [0xe84a5a, 0x4ac0ff, 0x8affb0, 0xffd23a, 0xc8a0ff].indexOf(p.c) + 'x', X, GY + 52, 83); im.scaleX *= p.w / 166; continue; } g.fillStyle(0x000000, .2).fillEllipse(X + 10, GY + 50, p.w, 24); g.fillStyle(p.c, 1).fillRect(X - p.w / 2, GY - 40, p.w, 90); g.fillStyle(0xffffff, .25).fillRect(X - p.w / 2, GY - 40, p.w, 16); g.fillStyle(0xffd23a, 1).fillRect(X - 8, GY - 40, 16, 90); g.fillStyle(0xffffff, .5).fillCircle(X, GY - 40, 6); }
-    const X = this.px - cx, Y = GY - 40 + this.py, sq = 1 - this.charge * .25; if (!this.falling) g.fillStyle(0x000000, .25).fillEllipse(X, GY - 36, 60, 14); g.fillStyle(0xf4f8ff, 1).fillEllipse(X, Y - 40 * sq, 56, 80 * sq); if (on) g.fillStyle(0xaebbe6, 1).fillEllipse(X, Y - 40 * sq, 56, 80 * sq).fillStyle(0xf4f8ff, 1).fillEllipse(X - 3, Y - 43 * sq, 49, 73 * sq); g.fillStyle(0xe8303a, 1).fillRect(X - 26, Y - 50 * sq, 52, 10); g.fillStyle(0x1a1a3a, 1).fillCircle(X - 9, Y - 64 * sq, 4).fillCircle(X + 9, Y - 64 * sq, 4);
+    const X = this.px - cx, Y = GY - 40 + this.py, sq = 1 - this.charge * .25; if (!on) { if (!this.falling) g.fillStyle(0x000000, .25).fillEllipse(X, GY - 36, 60, 14); g.fillStyle(0xf4f8ff, 1).fillEllipse(X, Y - 40 * sq, 56, 80 * sq); g.fillStyle(0xe8303a, 1).fillRect(X - 26, Y - 50 * sq, 52, 10); g.fillStyle(0x1a1a3a, 1).fillCircle(X - 9, Y - 64 * sq, 4).fillCircle(X + 9, Y - 64 * sq, 4); }
+    if (on) this.man(dt, X, GY - 38 + this.py, GY);
     if (on) art.kit.end(); else if (this.falling) g.fillStyle(0x2a2458, 1).fillRect(0, GY + 40, W, 300);
-    if (this.hold) { g.fillStyle(0x101830, .7).fillRect(X - 60, Y - 140, 120, 14); g.fillStyle(0xffd47a, 1).fillRect(X - 60, Y - 140, 120 * this.charge / 1.6, 14); }
+    if (this.hold) { g.fillStyle(0x101830, .7).fillRect(X - 60, Y - 152, 120, 14); g.fillStyle(0xffd47a, 1).fillRect(X - 60, Y - 152, 120 * this.charge / 1.6, 14); }
     this.t.setText(`跳礼盒 · 第 ${this.lvl} / ${capOf(this.s, 6)} 关（${this.hops} / ${capOf(this.s, 6) * 7} 跳）    分数 ${this.score}${this.combo > 1 ? '    连续跳中心 ×' + this.combo : ''}`); }
   destroy() { this.s.input.off('pointerdown', this.pd, this); this.s.input.off('pointerup', this.pu, this); this.art.destroy(); this.front.destroy(); this.g.destroy(); this.t.destroy(); }
 }

@@ -1,5 +1,6 @@
 // CHAPTER 05 — 列车上的雪球大作战 · a top-down snowball-bomb chapter across three freight cars.
 // Drop snowball bombs: they burst in a cross, break ice blocks, freeze snow wraiths. Clear a car and the door opens.
+import { alive } from '../art/alive';
 import Phaser from 'phaser';
 import { Kit, calm, plate } from '../art/kit';
 import { FRAMES } from '../atlas/tile';
@@ -41,7 +42,7 @@ export class TrainDef extends Phaser.Scene {
     // the luggage van with its roof off, rolling past snowy fields; crates, ice and wraiths are rendered pictures at the same places
     this.land = null; this.firs = []; this.kit = new Kit(this, ['tcar', 'top_snow', 'tile_things'], 'tile_things', FRAMES, () => { this.land = this.add.tileSprite(0, 0, W, H, 'top_snow').setOrigin(0).setDepth(-90).setTint(0x8c98d8); for (let i = 0; i < 18; i++) { const top = i % 2 === 0; this.firs.push({ x: i * 127, y: top ? 40 + (i * 37) % 70 : 1000 + (i * 53) % 90, k: 48 + (i * 7) % 22 }); } this.add.image(0, 0, 'tcar').setOrigin(0).setDisplaySize(W, H).setDepth(-70); this.g.setDepth(30); });
     this.p.spr = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .9).setScale(.58).setDepth(50);
-    this.d.spr = this.add.image(0, 0, 'tDream').setOrigin(.5, .9).setScale(.62).setDepth(49);
+    this.d.spr = this.add.image(0, 0, 'tDream').setOrigin(.5, .9).setScale(.62).setDepth(49); alive(this.p.spr); alive(this.d.spr, { still: () => !!this.dIce });
     const kb = this.input.keyboard!; this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,J,K,E,SPACE,Q', false);
     const st = (s: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: '#101830', strokeThickness: 6 });
     this.hud.t = this.add.text(40, 18, '', st(26)).setDepth(100).setLineSpacing(4);

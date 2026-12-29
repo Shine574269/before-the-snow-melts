@@ -1,5 +1,6 @@
 // FINAL — 共享心跳 · The Stilled Bell. Five phases that test everything learned tonight:
 // 1 fight alone · 2 the breaking tower · 3 protect Dream · 4 one shared heartbeat · 5 the last sync that relights the city.
+import { alive } from '../art/alive';
 import Phaser from 'phaser';
 import { ruleCard, EASY } from '../core';
 import { makeTextures } from '../textures';
@@ -30,7 +31,7 @@ export class Boss extends Phaser.Scene {
     this.tiles = []; for (let y = 520; y < 1040; y += 130) for (let x = 200; x < 1720; x += 190) this.tiles.push({ x, y, gone: 0 });
     this.add.rectangle(0, 0, W, H, 0x120a2a).setOrigin(0);
     this.g = this.add.graphics(); this.bell = this.add.image(BX, BY, 'gear').setScale(1.9).setDepth(5);
-    this.ps = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .9).setDepth(20); this.ds = this.add.image(0, 0, 'tDream').setOrigin(.5, .9).setDepth(19);
+    this.ps = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .9).setDepth(20); this.ds = this.add.image(0, 0, 'tDream').setOrigin(.5, .9).setDepth(19); alive(this.ps); alive(this.ds, { still: () => this.d.frozen });
     { const n = this.night = new Night(this, 'night', 30); n.rt.fillColor = 0x9494dc; n.add(BX, BY, 430, 0xffd27a, .3); this.dGlow = n.add(700, 900, 170, 0xff9a4a, .7); this.pGlow = n.add(960, 860, 130, 0x9fd8ff, .2); for (const x of [160, 1760]) n.add(x, 300, 260, 0xffc880, .4);
       this.litPic = this.face = null; this.kit = new Kit(this, ['bbg', 'bbgL', 'bgear', 'bface', 'bos_things'], 'bos_things', FRAMES, () => { // the rendered tower top
         this.add.image(0, 0, 'bbg').setOrigin(0).setDisplaySize(W, H).setDepth(.1).setTint(0x8c88b4); this.litPic = this.add.image(0, 0, 'bbgL').setOrigin(0).setDisplaySize(W, H).setDepth(.2).setVisible(false).setTint(0xa8a4c4); this.add.rectangle(100, 500, 1720, 580, 0x0c0428, .56).setOrigin(0).setDepth(.5); this.g.setDepth(4);
@@ -227,7 +228,7 @@ export class Boss extends Phaser.Scene {
     if (this.phase === 1 && !on) g.fillStyle(0xbfe8ff, .5).fillRect(520, 480, 20, 600);
     const sl = (this as any).slamAt; if (sl) g.lineStyle(6, 0xff5a5a, .6 + .4 * Math.sin(t * 30)).strokeCircle(sl.x, sl.y, 220);
     if (this.core > 0) g.fillStyle(0xffd47a, .35 + .2 * Math.sin(t * 10)).fillCircle(BX, BY + 160, 120);
-    for (const a of this.adds) { if (on) { K.put('ad' + this.adds.indexOf(a), 'gwraith', a.x, a.y, 105, 7 + a.y / 2000); continue; } g.fillStyle(0xdfe8ff, .9).fillEllipse(a.x, a.y - 40, 60, 90).fillStyle(0x3a6cff, 1).fillCircle(a.x - 10, a.y - 55, 5).fillCircle(a.x + 10, a.y - 55, 5); }
+    for (const a of this.adds) { if (on) { K.put('ad' + this.adds.indexOf(a), 'gwraith', a.x, a.y - 6 + Math.sin(t * 5 + this.adds.indexOf(a)) * 6, 105, 7 + a.y / 2000).setAngle(Math.sin(t * 3 + a.x * .01) * 5); continue; } g.fillStyle(0xdfe8ff, .9).fillEllipse(a.x, a.y - 40, 60, 90).fillStyle(0x3a6cff, 1).fillCircle(a.x - 10, a.y - 55, 5).fillCircle(a.x + 10, a.y - 55, 5); }
     if (on) this.shots.forEach((s, i) => { const c = s.mine ? (s.fire ? 0xff8a3a : 0xd8f0ff) : s.ref ? 0xff6a9a : 0x7aa8ff; K.glow('sg' + i, s.x, s.y, s.r * 5.4, s.r * 5.4, c, .75, 8); }); // a halo; the solid middle below still shows where it hits
     for (const s of this.shots) g.fillStyle(s.mine ? (s.fire ? 0xffa04a : 0xffffff) : s.ref ? 0xff8ab0 : 0x9fc4ff, 1).fillCircle(s.x, s.y, s.r);
     if (this.flash > 0) this.bell.setTint(0xffffff); else this.bell.clearTint(); if (this.face) { this.face.setPosition(this.bell.x, this.bell.y).setVisible(this.bell.visible).setAlpha(this.bell.alpha); this.flash > 0 ? this.face.setTintFill(0xffffff) : this.face.clearTint(); }

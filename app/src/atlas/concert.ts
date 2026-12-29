@@ -1,0 +1,2 @@
+// frames in assets/bg/concert_things.webp: x, y, w, h, and where the top left corner belongs on the 1920 x 1080 stage. Written by tools/cg/packconcert.py
+export const FRAMES: Record<string, number[]> = {"me1": [0, 0, 182, 301, 183, 284], "me2": [184, 0, 187, 301, 179, 284], "me_f1": [373, 0, 185, 298, 181, 287], "me_f2": [560, 0, 191, 299, 176, 286], "dr1": [753, 0, 254, 395, 1583, 257], "dr2": [1009, 0, 252, 397, 1585, 255], "mic": [1263, 0, 107, 282, 1575, 386]};

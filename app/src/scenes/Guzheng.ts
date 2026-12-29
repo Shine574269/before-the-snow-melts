@@ -1,6 +1,7 @@
 // 古筝 · after the dumplings: Dream plays a short tune on the owner's guzheng, then hands the strings over to you.
 // The piece goes from quiet to storm and back, with the instrument's own techniques: 刮奏 sweeps, 摇指 tremolo, 扫弦 strums (notes in guzhengTune.ts).
 // Nothing is timed; a tap near the lit string counts, and any other string simply sounds.
+import { alive } from '../art/alive';
 import Phaser from 'phaser';
 import { pics } from '../art/kit';
 import { makeTownTextures } from '../townArt';
@@ -27,7 +28,7 @@ export class Guzheng extends Phaser.Scene {
     const bg = this.add.graphics(); bg.fillGradientStyle(0x0c1230, 0x0c1230, 0x2c3658, 0x2c3658, 1).fillRect(0, 0, W, H);
     this.far = this.add.graphics(); this.paintFar(); this.farPic = null; const wd = this.add.graphics().setDepth(1);
     pics(this, ['guz', 'guzfar', 'gz'], full => { full('guz', .1); this.farPic = full('guzfar', .2).setAlpha(0); this.add.image(190, 190, 'gz').setOrigin(0).setDepth(1); wd.setVisible(false); this.far.setVisible(false); });
-    const me = bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe'; this.add.image(150, 860, me).setOrigin(.5, 1).setScale(1.9).setDepth(3); this.add.image(1770, 860, 'tDream').setOrigin(.5, 1).setScale(1.9).setFlipX(true).setDepth(3);
+    const me = bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe'; alive(this.add.image(150, 860, me).setOrigin(.5, 1).setScale(1.9).setDepth(3), { walk: false }); alive(this.add.image(1770, 860, 'tDream').setOrigin(.5, 1).setScale(1.9).setFlipX(true).setDepth(3), { walk: false });
     this.wood(wd); this.g = this.add.graphics().setDepth(4);
     this.title = this.add.text(CX, 60, '古筝', F(46, '#ffe7b0')).setOrigin(.5, 0).setDepth(5);
     this.cap = this.add.text(CX, 838, '', F(34, '#fff4dc', { lineSpacing: 8, strokeThickness: 0, backgroundColor: '#0c1020d8', padding: { x: 28, y: 14 }, wordWrap: { width: 1240, useAdvancedWrap: true } })).setOrigin(.5, 0).setDepth(7);
