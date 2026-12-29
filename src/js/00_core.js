@@ -104,7 +104,7 @@ function keyTokens(t){t=t.replace(/<[^>]+>/g,'').trim();const out=[];for(const p
 const HINT_ON=['Lab','Mirror','Archive','TrainDef','IceMaze'];
 // the chapter scene that is running now: one with its own live hint (hintNow), or one with written hints in HINTS (99_main)
 // hints only where you can actually get stuck (puzzles, finding the way); none in action games or inside a mini-game that has no hint of its own
-const HINT_NONE=['Arcade','Rooftop','HillSled','Sewer','Boss','Dawn','Journey','Sled','Invite','Graph','Dumpling','WishTree','HomeMap','Undercroft0'];
+const HINT_NONE=['Arcade','Rooftop','HillSled','Sewer','Boss','Dawn','Journey','Sled','Invite','Graph','Dumpling','Guzheng','Latin','WishTree','HomeMap','Undercroft0'];
 function hintScene0(){try{const on=x=>x.sys.settings.status>=2&&x.sys.settings.status<=6;const S=window.__ph.scene.scenes;if(S.some(x=>x.sys.settings.status===5&&HINT_NONE.includes(x.scene.key)))return null;const sc0=S.find(x=>HINT_ON.includes(x.scene.key)&&on(x)&&typeof x.hintNow==='function')||S.find(x=>on(x)&&typeof HINTS!=='undefined'&&HINTS[x.scene.key])||null;if(sc0&&(sc0.mini||sc0.mg)&&typeof sc0.hintNow!=='function')return null;return sc0}catch(e){return null}}
 function hintOK(){return !!hintScene0()}
 function keySlots(html){const e2=document.getElementById('keyhint2');if(!e2)return;e2.textContent='';
