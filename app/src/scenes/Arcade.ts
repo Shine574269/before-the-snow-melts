@@ -20,7 +20,7 @@ export function playMini(scene: Phaser.Scene, only: string, cap = 0): Promise<{ 
   return new Promise(res => { scene.game.events.once('arcade-done', (r: any) => { (window as any).__noClock = false; if (prevMus && bt.AU.cur !== prevMus) { bt.AU.cur = ''; bt.AU.play(prevMus, 1); } res(r || { played: false, score: 0, msg: '' }); }); scene.scene.pause(); scene.scene.launch('Arcade', { from, only, cap }); scene.scene.bringToTop('Arcade'); });
 }
 // a game the story needs: if you leave it with Esc before finishing, you're asked to have another go
-export async function requireMini(scene: Phaser.Scene, only: string, cap = 0, again = 'yao|这个得玩完才能往下走哦——再来一次？') { let r = await playMini(scene, only, cap); while (!r.played) { await BT().say([again]); r = await playMini(scene, only, cap); } if (BT().G.run) BT().G.run.pts = (BT().G.run.pts || 0) + (r.score || 0); return r; }
+export async function requireMini(scene: Phaser.Scene, only: string, cap = 0, again = 'yao|这个得玩完才能往下走哦——再来一次？') { if (BT().hall) return { played: true, score: 0, msg: '' }; /* in the hall every small game has its own card */ let r = await playMini(scene, only, cap); while (!r.played) { await BT().say([again]); r = await playMini(scene, only, cap); } if (BT().G.run) BT().G.run.pts = (BT().G.run.pts || 0) + (r.score || 0); return r; }
 export interface Mini { update(dt: number): void; destroy(): void }
 // eight little Christmas pictures, shared by the tile games
 export function icon(g: Phaser.GameObjects.Graphics, k: number, x: number, y: number, s = 1) {
@@ -92,7 +92,7 @@ export class Arcade extends Phaser.Scene {
     c.add(this.add.rectangle(0, 0, W, H, 0x000000, .55).setOrigin(0)); c.add(this.add.rectangle(W / 2, H / 2, 900, 560, 0x1e1848, .97).setStrokeStyle(6, GAMES[i].col));
     c.add(this.add.text(W / 2, 300, GAMES[i].n + ' · 结束', F2(56, '#ffe7b0')).setOrigin(.5)); c.add(this.add.text(W / 2, 400, msg, F2(34)).setOrigin(.5));
     c.add(this.add.text(W / 2, 500, score + ' 分', F2(84, '#9affb0')).setOrigin(.5)); c.add(this.add.text(W / 2, 590, rec ? (prev ? '新纪录！（之前 ' + prev + '）' : '第一次的成绩') : '最高 ' + this.best[GAMES[i].k], F2(28, rec ? '#ffd47a' : '#c8d4f0')).setOrigin(.5));
-    const back = this.only ? (this.from ? '继续' : '回标题') : '回游戏厅'; if (rec && score > 0) celebrate(this, !!prev, 9900);
+    const back = this.only ? (this.from ? '继续' : bt.hall ? '回游戏厅' : '回标题') : '回游戏厅'; if (rec && score > 0) celebrate(this, !!prev, 9900);
     const once = GAMES[i].k === 'dance'; // the dance uses the camera: once it is over, never ask for the camera again from here
     const b1 = this.add.text(once ? -9999 : W / 2 - 200, 710, '↻ 再玩一次（空格）', F2(32)).setOrigin(.5).setPadding(22, 12, 22, 12).setBackgroundColor('#3a5a9a').setInteractive({ useHandCursor: true }).on('pointerdown', () => this.closeResult(true));
     const b2 = this.add.text(once ? W / 2 : W / 2 + 200, 710, back + (once ? '（空格）' : '（Esc）'), F2(32)).setOrigin(.5).setPadding(22, 12, 22, 12).setBackgroundColor('#5a3a6a').setInteractive({ useHandCursor: true }).on('pointerdown', () => this.closeResult(false)); c.add([b1, b2]);

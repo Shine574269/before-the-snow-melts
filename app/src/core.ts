@@ -50,5 +50,5 @@ export const byDiff = <T>(story: T, normal: T, hard: T): T => { const d = EASY ?
 export function demoNote(s: Phaser.Scene) { if (EASY) s.add.text(1885, 34, '演示数据。你自己写的只存在这台设备上。', { fontFamily: '"Kuaile","Fredoka",sans-serif', fontSize: '21px', color: '#ffe7b0', stroke: '#0a1430', strokeThickness: 4, align: 'right', lineSpacing: 4, wordWrap: { width: 300, useAdvancedWrap: true } }).setOrigin(1, 0).setDepth(30); }
 export async function ruleCard(key: string, lines: string[]) {
   const bt = BT(); bt.G.duoSeen = bt.G.duoSeen || {}; if (bt.G.duoSeen[key]) return; bt.G.duoSeen[key] = 1; bt.save();
-  await bt.say(['|【冰火协作】' + lines[0], ...lines.slice(1).map(l => '|' + l)]);
+  await (bt.sayRule || bt.say)(['|【冰火协作】' + lines[0], ...lines.slice(1).map(l => '|' + l)]);
 }

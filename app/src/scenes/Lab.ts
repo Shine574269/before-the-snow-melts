@@ -50,6 +50,7 @@ export class Lab extends Phaser.Scene {
   tick() { const m = this.minute; this.clock.setText(`23:${String(m).padStart(2, '0')}`); }
   async intro() {
     const bt = BT(), tok = this.tok;
+    if (bt.hall?.at) { this.clock.setVisible(false); await bt.fade(0, .5); if (!bt.alive(tok)) return; await this.use({ k: bt.hall.at }); if (bt.alive(tok)) this.done[bt.hall.at] ? bt.hall.end() : bt.hall.back(); return; }
     { const saved = (bt.sub && bt.sub.get('labDone')) || {}; this.done = new Proxy({ ...saved }, { set: (o: any, k: any, v: any) => { o[k] = v; const b = BT(); if (b.sub) b.sub.set('labDone', { ...o }); return true; } });
       if (Object.keys(saved).length) { await bt.fade(0, .8); if (!bt.alive(tok)) return; await bt.say(['|你回到实验室，上次做到的都还在。']); if (!bt.alive(tok)) return; this.busy = false; this.setObj(this.done.pid ? '23:48 的末班车！去门口（有时间的话可以四处看看）' : '去周三实验课常坐的那张桌子，修好那块电路板'); return; } }
     await bt.fade(0, .8); if (!bt.alive(tok)) return;

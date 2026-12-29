@@ -1,7 +1,7 @@
 // ===== title, flow, loop =====
 const CHS={1:Ch1,2:Ch2,3:Ch3,4:ChFest,5:ChTrain,6:Ch4,7:ChMirror,8:Ch6};// 7 is replaced by the Phaser chapter in 99z_bridge.js
 const CHN=['','末班车','屋顶狂奔','失控的雪橇','圣诞庆典','列车雪球大作战','失散','共享心跳','在雪融化之前'];
-async function nextCh(n){if(REP){replayEnd(true);return}const prev=G.last;G.sub=null;G.unlocked=Math.max(G.unlocked,n);G.last=n;save();const tok=sceneTok;await fade(1,.8);if(!alive(tok))return;
+async function nextCh(n){if(REP){REP.hall?hallEnd():replayEnd(true);return}const prev=G.last;G.sub=null;G.unlocked=Math.max(G.unlocked,n);G.last=n;save();const tok=sceneTok;await fade(1,.8);if(!alive(tok))return;
  if(jrRoute(prev,n)){if(prev>=1)jrFinish(prev);else if(!G.jr)G.jr=jrNew();G.jrNext=n;save();go(CHS.journey);S.isCh=true;$('#pauseBtn').hidden=true;return}
  startCh(n)}
 // chapter checkpoint: what you had when the chapter began. Restarting or continuing a chapter puts it back,
@@ -36,12 +36,12 @@ function Title(){const S={t:0};
   drawOxRoad(140,gy,200);drawDec({k:'lamp'},214,gy);drawDec({k:'bench'},232,gy);drawDec({k:'clock'},290,gy);
   drawChar('me',262,gy,{face:1,st:'idle',t:S.t,wind:1})};
  return S}
-function toTitle(){if(REP)replayEnd(false);UPD.at=true;$('#pauseBtn').hidden=true;AU.useCustom('title');$('#fade').style.transition='none';$('#fade').style.opacity=1;go(Title)}
+function toTitle(){hallDrop();if(REP)replayEnd(false);UPD.at=true;$('#pauseBtn').hidden=true;AU.useCustom('title');$('#fade').style.transition='none';$('#fade').style.opacity=1;go(Title)}
 $('#bCal').onclick=()=>openCal();
 setTimeout(()=>keycaps(document.querySelector('header')),0);
 function buildMenu(){const cont=$('#bCont');
  const hasSave=!!(HAD_SAVE||G.savedAt||G.name);cont.hidden=!(hasSave&&!G.done);cont.textContent='继续'+(G.name?'（'+G.name+'）':'')+' · '+(G.last?`第 ${G.last} 章`:'序章');
- {const w=$('#who');if(w){const has=hasSave;w.hidden=!has;if(has){const d=new Date(G.savedAt||Date.now()),p=n=>String(n).padStart(2,'0');w.textContent='欢迎回来'+(G.name?'，'+G.name:'')+'！上次玩到：'+(G.done?'已经通关':(G.last?`第 ${G.last} 章`:'序章')+(CHN[G.last]?'《'+CHN[G.last]+'》':''))+(G.savedAt?' · '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 '+p(d.getHours())+':'+p(d.getMinutes()):'')+(G.run&&G.run.play?' · 已玩 '+Math.round(G.run.play/60)+' 分钟':'')+'（不是你？点「换个人 / 找回存档」，输入名字、专业、学校就能找回自己的）'}}}cont.onclick=()=>startCh(G.last);cont.classList.toggle('main',!cont.hidden);$('#bStart').classList.toggle('main',cont.hidden);
+ {const w=$('#who');if(w){const has=hasSave;w.hidden=!has;if(has){const d=new Date(G.savedAt||Date.now()),p=n=>String(n).padStart(2,'0');w.textContent='欢迎回来'+(G.name?'，'+G.name:'')+'！上次玩到：'+(G.done?'已经通关':(G.last?`第 ${G.last} 章`:'序章')+(CHN[G.last]?'《'+CHN[G.last]+'》':''))+(G.savedAt?' · '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 '+p(d.getHours())+':'+p(d.getMinutes()):'')+(G.run&&G.run.play?' · 已玩 '+Math.round(G.run.play/60)+' 分钟':'')+'（不是你？点「换个人 / 找回存档」，输入名字、专业、学校就能找回自己的）'}}}cont.onclick=()=>startCh(G.last);cont.classList.toggle('main',!cont.hidden);$('#bStart').classList.toggle('main',cont.hidden&&!G.done);$('#bHall').hidden=!G.done;
  $('#bStart').textContent=(HAD_SAVE||G.name)?'换个人 / 找回存档':'开始旅程';
  $('#bChap').hidden=!(G.unlocked>1);$('#bChap').onclick=()=>{AU.init();openChapters()};$('#chClose').onclick=()=>{$('#chpanel').hidden=true};$('#bStart').onclick=()=>showPick(true);
  $('#pickBack').onclick=()=>showPick(false);
@@ -54,7 +54,7 @@ function buildMenu(){const cont=$('#bCont');
  drawPick();
  $('#bMusic').hidden=!G.done;layMenu()}
 // title page buttons share a twelve-column grid: every row is filled from edge to edge, whatever is unlocked
-function layMenu(){const l=[...document.querySelectorAll('#menu nav button')].filter(b=>!b.hidden&&!b.classList.contains('main')),SP={3:[12,6,6],4:[6,6,6,6],5:[4,4,4,8,4],9:[4,4,4,4,4,4,6,3,3]}[l.length]||[];
+function layMenu(){const l=[...document.querySelectorAll('#menu nav button')].filter(b=>!b.hidden&&!b.classList.contains('main')),SP={3:[12,6,6],4:[6,6,6,6],5:[4,4,4,8,4],9:[4,4,4,4,4,4,6,3,3],10:[4,4,4,4,4,4,6,6,6,6]}[l.length]||[];
  document.querySelectorAll('#menu nav .main').forEach(b=>b.style.gridColumn='1/-1');l.forEach((b,i)=>b.style.gridColumn='span '+(SP[i]||4))}
 const CHICON={0:'hGiftB',1:'hTree',2:'hCabin',3:'hSled',4:'hGiftA',5:'hLoco',6:'hLantern',7:'hNut',8:'hFlake',9:'hSnowman'};
 function openChapters(){const grid=$('#chpanel .chgrid');grid.textContent='';const ach=G.ach||[],IMG=window.K_IMG||{};
@@ -104,8 +104,8 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;realT+=dt;
  if(S)S.draw();drawSnow(false);drawSnow(true);ctx.restore();ctx.setTransform(SC,0,0,SC,0,0);postFX(dt);drawQTE();
  }catch(e){console.error(e)}
  IN.hit={};requestAnimationFrame(frame)}
-function setPause(on){PAUSED=on;$('#pause').hidden=!on;if(on){const ht=$('#pHintT');if(ht)ht.hidden=true;const hb=$('#pHint');if(hb)hb.hidden=!hintOK()}if(on)AU.sfx('page',.6);{const t=$('#touch');if(t)t.style.visibility=on?'hidden':''}if(on){const j=$('#pJournal');j.textContent='';j.appendChild(diffHTML());j.appendChild(eqHTML());j.appendChild(choicesHTML());j.appendChild(journalHTML())}try{if(AU.c){on?AU.c.suspend():AU.c.resume()}}catch(e){}if(on)AU.ext.pause()}
-$('#pResume').onclick=()=>setPause(false);$('#pRestart').onclick=()=>{setPause(false);G.sub=null;save();startCh(G.last)};$('#pTitle').onclick=()=>{setPause(false);if(REP)replayEnd(true);else toTitle()};$('#pauseBtn').onclick=e=>{e.stopPropagation();if(S&&S.isCh)setPause(!PAUSED)};
+function setPause(on){PAUSED=on;if(on&&hallNow()){$('#pTitle').textContent='回游戏厅';$('#pRestart').textContent='从头再来'}$('#pause').hidden=!on;if(on){const ht=$('#pHintT');if(ht)ht.hidden=true;const hb=$('#pHint');if(hb)hb.hidden=!hintOK()}if(on)AU.sfx('page',.6);{const t=$('#touch');if(t)t.style.visibility=on?'hidden':''}if(on){const j=$('#pJournal');j.textContent='';j.appendChild(diffHTML());j.appendChild(eqHTML());j.appendChild(choicesHTML());j.appendChild(journalHTML())}try{if(AU.c){on?AU.c.suspend():AU.c.resume()}}catch(e){}if(on)AU.ext.pause()}
+$('#pResume').onclick=()=>setPause(false);$('#pRestart').onclick=()=>{setPause(false);const h=hallNow();if(h){hallPlay(h);return}if(MODE){startMode(MODE);return}G.sub=null;save();startCh(G.last)};$('#pTitle').onclick=()=>{setPause(false);if(hallNow())hallBack();else if(REP)replayEnd(true);else toTitle()};$('#pauseBtn').onclick=e=>{e.stopPropagation();if(S&&S.isCh)setPause(!PAUSED)};
 function boot(d){load(d);buildBG();buildManc();toTitle();boardInit();cloudInit();mdbLoad().then(()=>{if(MUSIC.slot==='title'&&MUSIC.urls.title)AU.useCustom('title')});requestAnimationFrame(t=>{last=t;frame(t)})}
 window.claude?.hot?.snapshot?.(()=>({G:JSON.parse(JSON.stringify(G))}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
@@ -128,7 +128,7 @@ const HINTS={"Lab": ["先去左边那张有显示器的实验桌（周三实验�
 
 function hintScene(){try{const s=window.__ph.scene.getScenes(true).find(x=>HINTS[x.scene.key]);return s?s.scene.key:null}catch(e){return null}}
 function nextHint(){const sc=hintScene0();if(!sc)return null;
- G.hintN=(G.hintN||0)+1;save();const pen=window.__GUEST?'':(window.__EN?' (hint used: this chapter\'s grade and your score drop a little)':'（用了提示：本章评价和总分会扣一点）');
+ G.hintN=(G.hintN||0)+1;save();const pen=window.__GUEST||hallNow()?'':(window.__EN?' (hint used: this chapter\'s grade and your score drop a little)':'（用了提示：本章评价和总分会扣一点）');
  {const t=typeof sc.hintNow==='function'?sc.hintNow():null;if(t)return (window.__EN?'Hint: ':'\u63d0\u793a\uff1a')+t+pen}
  const k=sc.scene.key;if(!HINTS[k]){G.hintN--;save();return null}G.hintLv=G.hintLv||{};const L=HINTS[k],i=Math.min(G.hintLv[k]||0,L.length-1);G.hintLv[k]=((G.hintLv[k]||0)+1)%L.length;save();return '提示 '+(i+1)+' / '+L.length+(window.__EN?': ':'：')+L[i]+pen}
 addEventListener('keydown',e=>{if(e.code!=='KeyH'||!S||!S.isCh||PAUSED)return;const t=nextHint();if(t){hint(t,14);AU.sfx('page',.5)}});

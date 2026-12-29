@@ -102,7 +102,8 @@ export class Town extends Phaser.Scene {
   }
 
   async intro() {
-    const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;
+    const bt = BT(), tok = this.tok; if (bt.hall?.at) { this.state = 'met'; this.busy = false; this.startMini(bt.hall.at === 'ring' ? new RingToss(this) : new Crackers(this)); await bt.fade(0, .5); return; }
+    await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('CHAPTER 01', '错过末班车', 'The Last Train', 2.8); if (!bt.alive(tok)) return;
     await bt.say(['|平安夜，深夜。Oxford Road 站。', '|最后一班列车的尾灯，消失在了雪里。', '|告示牌上写着：暴风雪预警，本站今夜停运。圣诞节当天，本站不开放。', 'me|……不是吧。']);
     if (!bt.alive(tok)) return; this.busy = false; this.setObj('站台外面好像有个人。过去看看');
@@ -201,7 +202,7 @@ export class Town extends Phaser.Scene {
   legend() { const bt = BT(); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 走 · <b>E</b> 互动'); }
   endMini() { BT().touchLabels && BT().touchLabels(TOWN_TL); this.mini = null; this.obj.setVisible(true); }
   async afterRing(won: string[], mine = false) {
-    const bt = BT(), tok = this.tok; this.busy = true;
+    const bt = BT(), tok = this.tok; this.busy = true; if (bt.hall) { bt.hall.end({ note: mine ? '金色小鸭是你亲手捞上来的！' : '金色小鸭还是 Dream 顺手拿的。' }); return; }
     await bt.say(mine
       ? ['|你把金色小鸭稳稳地拉上了岸，赢得光明正大。老板瞪圆了眼睛：「这只……十几年没人捞上来过！」', '|老板：不行不行，镇摊之宝不能拿走，换个别的——', 'yao|牌子上写着：捞到什么就送什么！', '|老板反悔了，绕过水槽就来抢。Dream 一把抱起小鸭。', 'yao|明明是我们赢的！跑！']
       : ['|老板一回头，正好看见 Dream 伸手把那只金色小鸭直接「请」出了水槽。', '|老板：喂！你们俩——', 'yao|跑！', 'me|是你作弊的！', 'yao|那也是我们一起赢的！快跑——']);
@@ -375,7 +376,7 @@ class Crackers {
     if (ok) { this.right++; bt.AU.sfx('perfect', .5); bt.coins(3); bt.bark(Phaser.Utils.Array.GetRandom(['……哈。哈哈。这个好冷。（但我笑了。）', '答对了。我们都输了。', '你怎么连这个都猜得到？你是英国人吗？', '对……我宣布这是今晚最烂的笑话。'])); }
     else { bt.AU.sfx('miss', .5); bt.bark('答案是「' + J[1] + '」。……不好笑对吧？这就对了。'); }
     this.ex.setText(J[4]); }
-  async end() { const bt = BT(); this.mode = 'end'; bt.addKill && bt.addKill(160, 40, this.right * 80); if (bt.addAch && this.right >= 4) bt.addAch('cracker');
+  async end() { const bt = BT(); this.mode = 'end'; bt.addKill && bt.addKill(160, 40, this.right * 80); if (bt.addAch && this.right >= 4) bt.addAch('cracker'); if (bt.hall) { bt.hall.end({ note: '猜中了 ' + this.right + ' / 5 个冷笑话' }); return; }
     await bt.say(['|五个拉炮拉完。你头上戴着 ' + this.hats + ' 顶纸皇冠，猜中了 ' + this.right + ' 个冷笑话。', 'yao|英国人每年圣诞都要听一遍这些笑话，然后一起翻白眼。这才是传统。', 'yao|……明年圣诞我们都毕业了。那今年多拉几个。']);
     if (!bt.alive(this.s.tok)) return; this.c.destroy(); this.s.endMini(); this.s.legend(); }
   draw(J: any) { const g = this.g; g.clear(); const W = 1920;

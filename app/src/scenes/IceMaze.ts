@@ -111,6 +111,7 @@ export class IceMaze extends Phaser.Scene {
   async finish() {
     const bt = BT(), tok = this.tok;  if (this.stars.length >= 5 && this.stars.every((x: number) => x >= 3)) bt.addAch('sledice'); bt.addMem('photo');
     const total = this.stars.reduce((a, b) => a + b, 0);
+    if (bt.hall) { bt.hall.end({ note: '一共 ' + total + ' 颗星' }); return; }
     await bt.say(['|雪橇最后一下撞上码头的木桩，稳稳停住了。', 'yao|过来了！五片冰面，一共 ' + total + ' 颗星，礼物捡了 ' + this.giftsGot + ' / ' + this.giftsTotal + '。', 'yao|你看天上——']); if (!bt.alive(tok)) return;
     const won = (bt.G.ach || []).includes('aries') ? true : await starPick(this, { sky: true, scale: 1.6, time: 20, depth: 9000 }); if (!bt.alive(tok)) return;
     await bt.cg('aurora', '曼彻斯特很少能看见极光。今晚它在头顶亮了很久。'); if (!bt.alive(tok)) return;

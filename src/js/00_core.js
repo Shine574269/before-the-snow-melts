@@ -69,6 +69,7 @@ let HAD_SAVE=false;
 const KS=window.__GUEST?'-guest':window.__DEV?'-dev':'',LOCAL=!!KS; // test build and guest edition: own save, nothing goes to or comes from the shared sheet
 const SAVEK='btsm1'+KS;
 // REP: a finished chapter is being replayed, the real save stays as it was; UPD: a newer version is out (both in 99y_update.js)
+let HALLM=null; // a game of the hall that runs as one of the modes of 18_modes.js (99zh_hall.js)
 let REP=null;const UPD={v:null,at:false,on:false,fresh:true};
 function save(){if(REP)return;G.savedAt=Date.now();try{localStorage.setItem(SAVEK,JSON.stringify(G))}catch(e){}cloudSave();slotPut()}
 // ---- saves belong to a person (name + gender + major), not to a browser ----

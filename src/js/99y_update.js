@@ -75,6 +75,6 @@ function newsClose(){const w=$('#newsWin');if(w)w.remove()}
 function canReplay(n){return !REP&&n>=0&&n<=9&&(G.done||n<G.last)}
 function replayCh(n){if(!canReplay(n))return;save();REP={ch:n,keep:JSON.stringify(G)};G.sub=null;G.chSnap=null;G.jrNext=null;UPD.at=false;updPauseBtn();$('#pTitle').textContent=G.done?'结束回玩':'结束回玩，回到原来的进度';$('#menu').hidden=true;startCh(n);setTimeout(()=>{if(REP)UI.toast('回玩 · '+CHN[n],'不影响原来的进度，暂停菜单里可以随时结束')},1200)}
 // puts the real game back; back=true also goes on from where it was
-function replayEnd(back){if(!REP)return;const mem=G.mem||[],vol=G.vol,keep=JSON.parse(REP.keep);REP=null;for(const k of Object.keys(G))delete G[k];Object.assign(G,keep);if(vol)G.vol=vol;for(const m of mem)if(!G.mem.includes(m))G.mem.push(m);
+function replayEnd(back){if(!REP)return;const vol=G.vol,keep=JSON.parse(REP.keep);if(REP.hall)hallCarry(keep);const mem2=G.mem||[];REP=null;for(const k of Object.keys(G))delete G[k];Object.assign(G,keep);if(vol)G.vol=vol;for(const m of mem2)if(!G.mem.includes(m))G.mem.push(m);
  $('#pTitle').textContent='回到标题';save();updPauseBtn();if(!back)return;$('#endtx').hidden=true;if(G.done)toTitle();else startCh(G.last)}
 updStart();newsInit();

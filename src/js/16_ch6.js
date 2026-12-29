@@ -93,7 +93,7 @@ function showResult(){const sc=runScore(),res=$('#lbPanel .res');res.innerHTML='
   f.onsubmit=async ev=>{ev.preventDefault();bt.disabled=true;const nm=String(inp.value||'').trim().slice(0,12)||'匿名同学';const r=await submitScore(inp.value);const m=document.createElement('p');m.className='msg';m.textContent=r==='ok'?'已经上榜啦！':r==='kept'?'你之前的成绩更好，已经保留。':r==='denied'?'这个链接没有给你写入排行榜的权限，成绩先存在这台设备上了。':'已保存在这台设备上。';if(r==='denied')submitLocalOnly(inp.value);f.replaceWith(m);
    setTimeout(()=>{const rk=rankOf(nm,sc.total,runDiff());const t=tierOf(rk);const w=document.createElement('p');w.className='msg rwNow';w.textContent='你现在排第 '+rk+' 名 → '+t.t.replace(/^.*· /,'')+'：'+t.g+'。'+CLAIM;m.after(w);renderRewards(rk)},600)};res.appendChild(f)}
  else{const p=document.createElement('p');p.className='msg';p.textContent='选章游玩不计入排行榜。从「开始旅程」完整通关就能上榜。';res.appendChild(p)}
- $('#lbPanel').hidden=false;renderBoard();renderRewards(null)}
+ res.appendChild(hallGate());$('#lbPanel').hidden=false;renderBoard();renderRewards(null)}
 function submitLocalOnly(name){const was=BOARD.live;BOARD.live=false;submitScore(name);BOARD.live=was;renderBoard()}
 
 // polaroid snapshots of each memory, painted with the game's own brushes

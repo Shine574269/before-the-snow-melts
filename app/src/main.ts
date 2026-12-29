@@ -50,7 +50,7 @@ s.textContent = legacySrc;
 document.body.appendChild(s);
 
 let game: Phaser.Game | null = null;
-let pending: string | null = null;
+let pending: string | null = null, pendingData: any = {};
 
 class Boot extends Phaser.Scene {
   constructor() { super('Boot'); }
@@ -58,7 +58,7 @@ class Boot extends Phaser.Scene {
   create() {
     makeTextures(this);
     this.input.keyboard!.addCapture('UP,DOWN,LEFT,RIGHT,SPACE');
-    if (pending) { const k = pending; pending = null; this.scene.start(k); }
+    if (pending) { const k = pending; pending = null; this.scene.start(k, pendingData); }
   }
 }
 
@@ -98,11 +98,12 @@ document.addEventListener('focusin', e => { const t = e.target as HTMLElement; i
 setInterval(() => { const kb: any = game && game.input.keyboard; if (!kb || kb.enabled) return; const t = document.activeElement as HTMLElement | null; if (!t || !(t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') || !t.isConnected) { kb.preventDefault = true; kb.enabled = true; } }, 250);
 document.addEventListener('focusout', e => { const t = e.target as HTMLElement; if (game && t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) { const kb: any = game.input.keyboard; if (kb) { kb.preventDefault = true; kb.enabled = true; } } });
 (window as any).PH = {
-  start(key: string) {
+  start(key: string, data: any = {}) { // always pass data: Phaser would hand the scene what it got last time
+    pendingData = data;
     const g = ensureGame();
     if (!g.isBooted || !g.scene.isActive('Boot') && !g.textures.exists('floor')) { pending = key; return; }
     g.scene.getScenes(true).forEach(sc => { if (sc.scene.key !== 'Boot') g.scene.stop(sc.scene.key); });
-    g.scene.start(key);
+    g.scene.start(key, data);
     g.loop.wake();
   },
   stop() {

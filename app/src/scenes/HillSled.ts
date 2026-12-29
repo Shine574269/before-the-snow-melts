@@ -110,7 +110,7 @@ export class HillSled extends Phaser.Scene {
     if (this.st < STAGES.length - 1) { await bt.fade(1, .3); if (!bt.alive(tok)) return; this.loadSt(this.st + 1); await bt.fade(0, .3); return; }
     bt.coins(15 + this.flakes + Math.round(this.trickPts / 50)); if (this.flips === 0) bt.addAch('nocrash');
     await bt.say(['|雪橇冲下最后一道冰坡，一路滑到了运河边。', 'yao|呼……我们刚才……飞起来了好几次吧？', 'yao|雪花捡了 ' + this.flakes + ' 片，漂亮落地 ' + this.perfect + ' 次。', '|可前面的路被雪埋了，只能横穿 Castlefield 那片冻住的运河湖。']); if (!bt.alive(tok)) return;
-    await bt.fade(1, .4); if (!bt.alive(tok)) return; if (bt.sub) bt.sub.set('iceLv', 0); this.scene.start('IceMaze', { fromHill: true }); }
+    await bt.fade(1, .4); if (!bt.alive(tok)) return; if (bt.hall) { bt.hall.end(); return; } if (bt.sub) bt.sub.set('iceLv', 0); this.scene.start('IceMaze', { fromHill: true }); }
   draw() {
     const g = this.gr, bg = this.bg, cam = this.cameras.main, t = this.tm, S = STAGES[this.st]; g.clear(); bg.clear(); const A = this.art, art = A.ready; if (art) A.frame(cam, x => this.h(x), this.st, S.ice);
     const halo = (x: number, y: number, r: number, c: number, a: number) => { for (let i = 0; i < 6; i++) g.fillStyle(c, a / 5).fillCircle(x, y, r * (1 - i / 6.5)); }; // soft light: pick-ups stand out from the falling snow

@@ -46,14 +46,14 @@ if(window.__GUEST){(()=>{
  {const K=window.K_CG;if(K&&K.labBg)K.lab=K.lab_f=K.labBg} // the opening card without the robot arm
  const show=()=>{ff=0;root.hidden=false;$('#menu').hidden=true;bar.hidden=true;root.textContent=''},hide=()=>{root.hidden=true;$('#menu').hidden=true;bar.hidden=false;label()};
  const out=()=>{ff=0;const f=$('#gask');if(f)f.remove()};
- const title0=toTitle;toTitle=function(){out();title0();menu()};
+ hallUI=on=>{out();root.hidden=true;$('#menu').hidden=true;bar.hidden=!on;if(on)label()};const title0=toTitle;toTitle=function(){out();title0();menu()};
  function home(){if(PAUSED)setPause(false);toTitle()}
  function menu(){show();const at=G.guest.story,on=at!=null&&at>=0;
   root.append(el('h2','',__EN?'Before the Snow Melts':'在雪融化之前'),el('p','sub','一个曼大机器人专业的学生做的小游戏：平安夜错过末班车，两个同学一起穿过暴风雪里的曼彻斯特。这是访客版：剧情和游戏跟正式版一样，一样都没少，只是你不会受伤，也不会输。不会把任何成绩或存档传到网上。'));
   const b=btn('big','',()=>on?goOn():fresh());b.append(el('b','',on?'接着玩':'开始'),el('span','',on?`第 ${at} 章`:'完整的故事，大约几个小时，自动存档，可以分几次玩'));root.append(b);
   root.append(el('p','sub','提示会替你走下一步，按住就一直走到过关。对白可以一键跳到下一个游戏，每个游戏也都能跳过。'));
-  const r=el('div','row');r.append(btn('btn','任选一章',()=>openChapters()));if(on)r.append(btn('btn','从头开始',()=>fresh()));r.append(btn('btn','⚙ 设置',()=>openSettings()));root.append(r)}
- function end(){show();const b=el('div','box'),r=el('div','row');r.append(btn('btn main','回到目录',()=>home()),btn('btn','任选一章',()=>openChapters()));
+  const r=el('div','row');r.append(btn('btn','任选一章',()=>openChapters()),btn('btn','回忆游戏厅',()=>openHall()));if(on)r.append(btn('btn','从头开始',()=>fresh()));r.append(btn('btn','⚙ 设置',()=>openSettings()));root.append(r)}
+ function end(){show();const b=el('div','box'),r=el('div','row');r.append(btn('btn main','回到目录',()=>home()),btn('btn','任选一章',()=>openChapters()),btn('btn','回忆游戏厅',()=>openHall()));
   b.append(el('h2','','谢谢你来玩'),el('p','d','故事到这里就结束了。钟又走起来了，雪也快化了。'),r,el('p','foot','一个曼大 Robotics 学生做的小游戏 —— Dream'));root.append(b)}
  function fresh(){runReset();G.run.full=false;G.mem=[];G.clues=[];G.fails=0;G.sub=null;G.chSnap=null;startCh(0)}
  function goOn(){G.last=G.guest.story;startCh(G.last)}

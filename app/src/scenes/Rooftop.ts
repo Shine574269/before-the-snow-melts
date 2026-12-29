@@ -46,6 +46,7 @@ export class Rooftop extends Phaser.Scene {
   }
   async intro() {
     const bt = BT(), tok = this.tok;
+    if (bt.hall?.at) { await bt.fade(0, .5); if (!bt.alive(tok)) return; await this.musicBox(); if (bt.alive(tok)) bt.hall.end(); return; }
     const c0 = bt.sub ? (bt.sub.get('roofSec') | 0) : 0;
     if (c0 > 0) { this.speed = 24 + c0 * 4; await bt.fade(0, .8); if (!bt.alive(tok)) return; this.legend(); this.startSection(Math.min(SECTIONS - 1, c0)); bt.bark('从第 ' + (this.sec + 1) + ' 段接着跑！'); return; }
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
