@@ -159,6 +159,7 @@ export class Mirror extends Phaser.Scene {
     const both = '（这一层你和 Dream 一起动：你往哪走，她也往哪走）\n';
     const t = both + (this.latched ? '第 4 步：门开了！两个人都走到圆圈终点。' : this.echo ? '第 3 步：「过去的你」会重走刚才的路，停在那块机关上。现在你去另一块橙色机关，同时让 Dream 也站上她那边的机关——三块一起踩住，门就开了。' : this.rec.on ? '第 2 步：正在录制……走到左边任意一块橙色机关上，站上去以后再按 E，时间会倒回。' : '第 1 步：左边有两块橙色机关，你一个人踩不全。按 E 开始录制你的动作。');
     this.guideT.setText(t); }
+  helpStep() { if (this.busy || BT().UI.active()) return; const seq = this.L.rule === 'echo' ? this.solveEchoFrom() : this.solve(), a = seq && seq[0]; if (a === 'swap') { this.ctrl = 1 - this.ctrl; this.place(false); } else if (a === 'rec') this.toggleRecord(); else if (a && a !== 'reset') this.act(a); else this.undo(); }
   hintNow() { if (this.busy) return null; this.hintOn = true; this.hintBudget += 3; this.recalcHint(); return this.hintSeq.length ? '接下来的 3 步显示在屏幕下方（按你现在的位置算的）。走完还想看，再按 H。' : '从这里没有算出走法，按 R 重来这一层再试。'; }
   recalcHint() { this.hintSeq = (this.L.rule === 'echo' ? this.solveEchoFrom() : this.solve()) || []; this.showHint(); }
   stepHint(a: string) { if (!this.hintOn) return; if (this.hintSeq[0] === a) { this.hintSeq.shift(); this.hintBudget--; if (this.hintBudget <= 0) { this.hintOn = false; this.hintBudget = 0; if (this.hintT) this.hintT.setText('提示的几步走完了。还想看接下来几步就再按 H。'); return; } this.showHint(); } else this.recalcHint(); }

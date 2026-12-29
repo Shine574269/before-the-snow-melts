@@ -1,5 +1,5 @@
 // CHAPTER 04 — 圣诞庆典 · Albert Square at its brightest, right before the clock stops.
-import { EASY } from '../core';
+import { EASY, quick } from '../core';
 import Phaser from 'phaser';
 import { shell, fxArt } from '../vfx';
 import { playMini } from './Arcade';
@@ -53,6 +53,7 @@ export class Festival extends Phaser.Scene {
   }
   async intro() {
     const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;
+    if (quick() === 'fire') { this.fireworks(); return; }
     if (bt.guest && bt.guest.stop) { this.start('dance'); return; } // guest tour: only the gesture dance
     await bt.card('CHAPTER 04', '圣诞庆典', 'Christmas at Albert Square', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|Albert Square。市政厅的钟楼下，圣诞市集正热闹。', 'yao|……哇。来曼城三个月了，天天泡在 lab，第一次来这儿逛圣诞市集。', 'yao|下一班车要等午夜之后。在那之前——比赛、做饭、听音乐会，最后一起放烟花！', 'yao|今天谁也别提 deadline。']);
@@ -144,6 +145,7 @@ export class Festival extends Phaser.Scene {
   }
   // ---------- fireworks: design six shells, then perform them on the beat, Dream on the right ----------
   fwDesign = false; fwSkip = false;
+  helpStep() { if (this.fwDesign) this.fwSkip = true; }
   skipGame() {
     const m: any = this.mg; if (m) return () => { if (m.end) { m.bestRes = m.bestRes || { acc: .75, grade: 'B', score: 0 }; m.end(); } else { this.mg = null; m.c.destroy(); this.finish('snow', { win: true, score: 0 }); } };
     if (this.fwDesign) return () => { this.fwSkip = true; };

@@ -65,12 +65,13 @@ export class Lab extends Phaser.Scene {
   leaveTap = false; tapLeave() { const v = this.leaveTap; this.leaveTap = false; return v; }
   jd(k: string) { return Phaser.Input.Keyboard.JustDown(this.keys[k]); }
 
+  helpStep() { const m: any = this.mini; if (m && m.helpStep) m.helpStep(); }
   // H: a hint for exactly where you are now (the mini-game you are in, or what is left to do)
   hintNow(): string | null {
     const m: any = this.mini;
     if (m instanceof PidGame) return m.hint();
     if (m instanceof BotGame) { // three-star answers found by an exhaustive search over programs (main + P) for every level
-      const SOL = [['LLFRFFRFFFFRFF', ''], ['LLFLFFLFFLFFFLLF', ''], ['PPLPPLPP', 'FRF'], ['PPLFPPFP', 'RFF'], ['PPFPFPLPF', 'FLFF'], ['LPFFPFPFFP', 'FFLF'], ['LFPPLPRFFF', 'FLFFF'], ['PPFPFRFPLP', 'FRFF']][m.lv]; if (!SOL) return '把礼物都捡上，最后停在充电桩上。';
+      const SOL = BOT_SOL[m.lv]; if (!SOL) return '把礼物都捡上，最后停在充电桩上。';
       // spelled out in words (前进 = ↑ key, 左转 = ←, 右转 = →, 调用 P = F key): arrow glyphs don't show in every font
       const nm = (q: string) => { const W: any = { F: '前进', L: '左转', R: '右转', P: '调用 P' }, out: string[] = []; for (let i = 0; i < q.length;) { let j = i; while (j < q.length && q[j] === q[i]) j++; out.push('「' + W[q[i]] + (j - i > 1 ? ' ×' + (j - i) : '') + '」'); i = j; } return out.join(' '); };
       return '这一关的一种三星解法：' + (SOL[1] ? '先按 C 切到 P 那一行，输入 ' + nm(SOL[1]) + '；再切回主程序输入 ' + nm(SOL[0]) : '输入 ' + nm(SOL[0])) + '，然后按 J 运行。（按 R 可以清空当前这一行）'; }
@@ -230,6 +231,8 @@ class PidGame implements Mini {
     this.lit = L; return c === n * n; }
   turn(x: number, y: number, k: number) { if (this.won) return; this.cur[y][x] = rot(this.cur[y][x], k); this.moves++; this.movesAll++; BT().AU.sfx('blip', 900 + (this.moves % 4) * 120); if (this.power()) this.win(); }
   click(p: any) { if (this.won) return; const x = Math.floor((p.x - this.ox) / this.cell), y = Math.floor((p.y - this.oy) / this.cell); if (x < 0 || y < 0 || x >= this.n || y >= this.n) return; this.cx = x; this.cy = y; this.turn(x, y, p.rightButtonDown && p.rightButtonDown() ? -1 : 1); }
+  helpStep() { if (this.finishing) return; if (this.won) { if (this.step < this.last) this.setStep(this.step + 1); else this.finish(); return; }
+    for (let i = 0; i < 3 && !this.won; i++) { this.hintT = null; this.hint(); const h: any = this.hintT; if (!h) return; this.cur[h.y][h.x] = this.sol[h.y][h.x]; this.hintT = null; this.moves++; this.movesAll++; BT().AU.sfx('blip', 1100 + i * 120); if (this.power()) this.win(); } this.hints = 0; }
   hint() { if (this.won) return '这一块已经修好了，按空格去下一块。'; const n = this.n; const wrong = (x: number, y: number) => this.cur[y][x] !== this.sol[y][x];
     if (this.hintT && !wrong(this.hintT.x, this.hintT.y)) this.hintT = null;
     if (this.hintT && this.hintT.lv === 2) return `第 ${this.hintT.y + 1} 行第 ${this.hintT.x + 1} 列：转成虚线画的那个样子。`;
@@ -244,7 +247,7 @@ class PidGame implements Mini {
     if (this.step >= this.last) { const bt2 = BT(); if (bt2.sub) bt2.sub.set('circStep', 0); } }
   finishing = false;
   async finish() { if (this.finishing) return; this.finishing = true; const bt = BT(), sc = this.sc; sc.done.pid = true; sc.advance(14); const tot = this.stars.reduce((a, b) => a + (b || 0), 0); if (tot >= 9) bt.addAch('pid'); bt.coins(5 + tot * 2);
-    bt.UI.toast('电路板修好了', '★ ' + tot + ' / 9 · 一共转了 ' + this.movesAll + ' 下');
+    bt.UI.toast('电路板修好了', '★ ' + tot + ' / ' + (this.last + 1) * 3 + ' · 一共转了 ' + this.movesAll + ' 下');
     await new Promise(res => sc.time.delayedCall(800, res)); this.onDone?.();
     await bt.say(['|最后一块电路板接通的那一刻，实验室天花板上那串坏了好几天的圣诞灯，一盏接一盏地亮了起来。', '|红的、绿的、金的，一路亮到门口。', 'me|……好了。这下真的可以走了。']); }
   update(dt: number) { const I = inp(this.sc), sc = this.sc; this.flash = Math.max(0, this.flash - dt);
@@ -293,13 +296,14 @@ const BLVS: BLv[] = [
   { name: '终极快递', m: ['....S..', '..#g#..', '.g...g.', '.g.....', '....D..'], max: 10, pmax: 4, par: 14, tip: '最后一关：四份礼物，主程序 10 格，P 4 格。最短的写法只有一种思路，想通了就很漂亮。' },
 ];
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const BOT_SOL = [['LLFRFFRFFFFRFF', ''], ['LLFLFFLFFLFFFLLF', ''], ['PPLPPLPP', 'FRF'], ['PPLFPPFP', 'RFF'], ['PPFPFPLPF', 'FLFF'], ['LPFFPFPFFP', 'FFLF'], ['LFPPLPRFFF', 'FLFFF'], ['PPFPFRFPLP', 'FRFF']];
 class BotGame implements Mini {
-  sc: Lab; P: Panel; order = guestStop() ? [0, 2] : BLVS.map((_, i) => i); lv = 0; main: string[] = []; sub: string[] = []; row = 0; run: { x: number; y: number; d: number }[] = []; ri = -1; t = 0; onDone?: () => void;
+  sc: Lab; P: Panel; order = guestStop() ? [2] : BLVS.map((_, i) => i); lv = 0; main: string[] = []; sub: string[] = []; row = 0; run: { x: number; y: number; d: number }[] = []; ri = -1; t = 0; onDone?: () => void;
   bot = { x: 0, y: 0, d: 0, ax: 0, ay: 0, ad: 0 }; got = new Set<string>(); info!: Phaser.GameObjects.Text; title!: Phaser.GameObjects.Text; stars: number[] = []; won = false; trail: [number, number][] = []; pops: any[] = []; flatIdx: [number, number][] = [];
   constructor(sc: Lab) { this.sc = sc; this.P = new Panel(sc, 'TurtleBot · 圣诞快递', '↑ 前进 · ← → 转向 · ↓ 删除 · F 调用 P · C 切换行 · J 运行 · Esc 离开');
     this.title = this.P.text(1180, 186, '', 30, '#ffe7b0'); this.info = this.P.text(1180, 236, '', 24, '#dfe8ff', { lineSpacing: 10, wordWrap: { width: 550 } });
     BT().touchLabels && BT().touchLabels({ jump: '运行', act: '离开', dash: '删除', throw: '调用 P', tactic: '切换行', shoot: null, finisher: null, swap: null, swappos: null });
-    { const sv = (this.sc as any).botStars || []; this.stars = BLVS.map((_, i) => sv[i] | 0); } this.lv = Math.min(BLVS.length - 1, (BT().sub && BT().sub.get('botLv')) | 0); this.load(); }
+    { const sv = (this.sc as any).botStars || []; this.stars = BLVS.map((_, i) => sv[i] | 0); } this.lv = Math.min(BLVS.length - 1, (BT().sub && BT().sub.get('botLv')) | 0); if (!this.order.includes(this.lv)) this.lv = this.order[0]; this.load(); }
   get L() { return BLVS[this.lv]; }
   cell(x: number, y: number) { const m = this.L.m; return y < 0 || y >= m.length || x < 0 || x >= m[0].length ? '#' : m[y][x]; }
   // after a crash or a wrong stop: show why, then put the robot back where this level starts (the program stays)
@@ -317,6 +321,10 @@ class BotGame implements Mini {
       x = nx; y = ny; st.push({ x, y, d, c, src: [r, i] }); while (this.cell(x, y) === '~') { nx = x + DIRS[d][0]; ny = y + DIRS[d][1]; if (this.cell(nx, ny) === '#') break; x = nx; y = ny; st.push({ x, y, d, c: '~', src: [r, i] }); } }
     return st; }
   steps: any[] = [];
+  // write the next command of a known answer, dropping anything that does not fit it; run it once it is complete
+  helpStep() { if (this.ri >= 0 || this.failAt > 0) return; if (this.pop) { this.pop.t = 0; return; } if (this.won) return; const S = BOT_SOL[this.lv], bt = BT(); let k = 0;
+    for (const [arr, want, r] of [[this.sub, S[1], 1], [this.main, S[0], 0]] as [string[], string, number][]) { while (arr.length && !want.startsWith(arr.join(''))) arr.pop(); while (k < 2 && arr.length < want.length) { arr.push(want[arr.length]); this.row = r; k++; } if (k) break; }
+    if (k) { bt.AU.sfx('uiHover'); this.say(); return; } this.load(); this.steps = this.simulate(); this.ri = 0; this.t = 0; bt.AU.sfx('uiSelect'); }
   update(dt: number) {
     const I = inp(this.sc), bt = BT(), L = this.L, sc = this.sc;
     if (this.failAt > 0) { this.failAt -= dt; if (this.failAt <= 0) { const m = this.failMsg; this.load(); this.say(m + '（小车回到起点了）'); } }

@@ -3,7 +3,7 @@
 import Phaser from 'phaser';
 import { requireMini } from './Arcade';
 import { makeTownTextures } from '../townArt';
-import { ruleCard, EASY } from '../core';
+import { ruleCard, EASY, quick } from '../core';
 const HP = EASY ? 5 : 3, FSP = EASY ? .7 : 1;
 
 const BT = () => (window as any).BT;
@@ -46,6 +46,7 @@ export class TrainDef extends Phaser.Scene {
   }
   async intro() {
     const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;
+    if (quick()) { this.p.maxB = 2; this.car = 0; this.loadCar(); return; }
     await bt.card('CHAPTER 05', '列车上的雪球大作战', 'Snowball Bombers on the Christmas Train', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|你们穿过停摆的城市，在 Castlefield 的高架桥下跳上了一列货运列车。', '|四节车厢里装着今晚要送去 Piccadilly 的圣诞礼物——可是雪魇已经钻进去了，还把礼物冻进了冰块里。', 'yao|它们怕冷又怕火。你的雪球一炸，它们就冻住碎掉。', 'yao|我在车厢门口帮你。冰块太多堵住路了就按 E，我把你身边的冰块全融了。', 'me|一节一节清过去。']);
     if (!bt.alive(tok)) return;
@@ -154,14 +155,14 @@ export class TrainDef extends Phaser.Scene {
   freeDream() { const bt = BT(); if (!this.dIce) return; const left = this.dIce.t; this.dIce = null; this.dBack = 1; this.meltCd = 0; if (this.p.hp < HP) this.p.hp++; bt.bond && bt.bond(2); bt.AU.sfx('perfect', .8); bt.AU.sfx('sparkle', 1);
     this.pop('救出了 Dream！+1 心 · 融冰马上能用', '#ffd47a'); bt.bark(left > 12 ? '……你来得好快。谢谢。我的手已经热起来了！' : '冻、冻死了……不过你来了。好，换我帮你！'); }
   breakIce(c: number, r: number) { this.map[r][c] = 0; const k = c + ',' + r; if (this.gifts.has(k) || this.pups.has(k)) BT().AU.sfx('sparkle', 1); }
-  hurt(why: string) { const bt = BT(), p = this.p; if (p.inv > 0) return; p.hp--; p.inv = 1.6; bt.AU.sfx('hurt'); this.cameras.main.flash(200, 255, 120, 120); if (p.hp <= 0) { this.lose(why); return; } bt.bark(why + '（还剩 ' + p.hp + ' 颗心）'); }
+  hurt(why: string) { const bt = BT(), p = this.p; if (p.inv > 0) return; if (quick()) { p.inv = 1; bt.AU.sfx('shield'); this.pop('无敌！没受伤', '#9fe0ff'); return; } p.hp--; p.inv = 1.6; bt.AU.sfx('hurt'); this.cameras.main.flash(200, 255, 120, 120); if (p.hp <= 0) { this.lose(why); return; } bt.bark(why + '（还剩 ' + p.hp + ' 颗心）'); }
   async lose(why: string) {
     const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.fail && bt.fail(); await bt.say(['|' + why, 'yao|没事，这节车厢重来一次。这次放完炸弹先想好往哪躲。']); if (!bt.alive(tok)) return;
     const keep = { maxB: this.p.maxB, range: this.p.range, sp: this.p.sp }; this.loadCar(); Object.assign(this.p, keep);
   }
   skipGame() { return this.busy || this.done ? null : () => this.nextCar(); }
   async nextCar() {
-    const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('perfect', .6);
+    const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('perfect', .6); if (quick()) { this.done = true; bt.guest.done(); return; }
     if (this.car < CARS.length - 1) {
       if (this.car === 0) { await bt.say(['|车厢连接处的门上趴着一个旧式的列车员机器人，眼睛是两个小灯泡。', '|机器人：「哔——通过本门需回答问题。题型：脑筋急转弯。」', 'yao|……这辆车是谁设计的。', '|（脑筋急转弯：选一个答案，答得越快分越高。别想太正经。）']); if (!bt.alive(tok)) return; await requireMini(this, 'riddle'); if (!bt.alive(tok)) return; await bt.say(['|机器人：「哔。答对的人类可以通过。答错的人类……也可以通过。」', 'yao|那问这个干嘛！']); if (!bt.alive(tok)) return; }
       if (this.car === 1) { await bt.say(['|下一道门上，又是那个机器人。它换了一副眼镜。', '|机器人：「哔——第二道门。题型：小学奥数。」', 'me|它是不是升级了。', 'yao|鸡兔同笼！我小学被这个折磨了三年。', '|（圣诞奥数：四选一，答完会讲解，答得越快分越高。）']); if (!bt.alive(tok)) return; await requireMini(this, 'math'); if (!bt.alive(tok)) return; await bt.say(['|机器人：「哔。您的数学老师会为您骄傲。」', 'yao|……我的数学老师从来没为我骄傲过。']); if (!bt.alive(tok)) return; }

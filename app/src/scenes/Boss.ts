@@ -1,7 +1,7 @@
 // FINAL — 共享心跳 · The Stilled Bell. Five phases that test everything learned tonight:
 // 1 fight alone · 2 the breaking tower · 3 protect Dream · 4 one shared heartbeat · 5 the last sync that relights the city.
 import Phaser from 'phaser';
-import { ruleCard } from '../core';
+import { ruleCard, quick } from '../core';
 import { makeTextures } from '../textures';
 import { Night } from '../night';
 import { punch, impact, edgeFlash, slowmo } from '../fx';
@@ -174,17 +174,19 @@ export class Boss extends Phaser.Scene {
     this.adds = this.adds.filter(a => !a.dead);
   }
   hurt(n: number, fx: number, fy: number) {
-    const bt = BT(), p = this.p; if (p.inv > 0) return;
+    const bt = BT(), p = this.p; if (p.inv > 0) return; if (quick()) { p.inv = 1; bt.AU.sfx('shield'); return; }
     if (this.phase >= 4) { this.loseShared(); return; }
     if (this.glove >= 1) { this.glove = 0; p.inv = .6; this.pop('余温手套挡下了', '#ffb060'); return; }
     p.hp -= n; p.inv = 1; bt.AU.sfx('hurt'); this.cameras.main.shake(150, .01); edgeFlash(this, 0xff3a3a, 300);
     if (p.hp <= 0) { if (this.rewindsUsed < this.gear.rewinds) { this.rewindsUsed++; p.hp = 4; this.shots = []; this.cameras.main.flash(300, 255, 230, 160); bt.bark('……怀表倒着走了三秒。再来！'); return; } p.hp = this.pMax; this.hp = Math.min(MAXHP, this.hp + 80); this.cameras.main.flash(300, 255, 80, 80); bt.bark(bt.failLine()); }
   }
   loseShared() {
-    const bt = BT(); if (this.p.inv > 0) return; if (this.glove >= 1) { this.glove = 0; this.pop('余温手套挡下了', '#ffb060'); return; }
+    const bt = BT(); if (this.p.inv > 0) return; if (quick()) { this.p.inv = 1; bt.AU.sfx('shield'); return; } if (this.glove >= 1) { this.glove = 0; this.pop('余温手套挡下了', '#ffb060'); return; }
     this.shared--; this.p.inv = .8; bt.AU.sfx('hurt'); this.cameras.main.shake(150, .01); edgeFlash(this, 0xff5a7a, 340);
     if (this.shared <= 0) { if (this.rewindsUsed < this.gear.rewinds) { this.rewindsUsed++; this.shared = Math.ceil(this.sharedMax / 2); this.shots = []; bt.bark('……怀表倒着走了。这次别松手。'); return; } if (this.lv('ember') && !this.embered) { this.embered = true; this.shared = this.sharedMax; bt.bark('灯在，我就在。起来！'); return; } this.shared = this.sharedMax; this.hp = Math.min(MAXHP * .35, this.hp + 80); bt.bark('……再来一次。我们还在。'); }
   }
+  // hint button: lands one beat for you, wherever you stand
+  helpStep() { if (this.busy || this.done || BT().UI.active()) return; this.usedBeat = {}; this.beatT = Math.ceil(this.beatT / this.period) * this.period + this.lag(); this.p.x = this.d.x + 90; if (this.phase === 4) this.joint(); else if (this.phase === 5) this.syncTap(); }
   skipGame() { // one phase at a time, so every turn of the last fight is still told
     if (this.busy || this.done) return null;
     return () => { this.shots = []; this.adds = []; if (this.phase === 1) this.hp = MAXHP * .74; else if (this.phase === 2) this.hp = MAXHP * .54; else if (this.phase === 3) { this.d.ice = 0; if (this.d.frozen) this.freeDream(); } else if (this.phase === 4) this.hp = MAXHP * .09; else { this.syncHits = this.syncNeed; this.lit = 1; this.finale(); } };

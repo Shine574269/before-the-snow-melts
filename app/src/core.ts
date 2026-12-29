@@ -43,6 +43,9 @@ export function reaction(sc: Phaser.Scene, x: number, y: number, name: string, c
 // a short card that states the chapter's version of the ice/fire rule; shown once per chapter
 // guest edition only (index.html?guest): gentler numbers; every scene's skipGame() is called only by its skip button
 export const EASY = !!(window as any).__GUEST;
+// the quick story of the guest edition: which of its games is running ('' everywhere else). Nothing can hurt you or fail there,
+// and each puzzle has helpStep(): one press of the hint button does the next correct step for you
+export const quick = (): string => (EASY && (window as any).BT?.guest?.stop) || '';
 export async function ruleCard(key: string, lines: string[]) {
   const bt = BT(); bt.G.duoSeen = bt.G.duoSeen || {}; if (bt.G.duoSeen[key]) return; bt.G.duoSeen[key] = 1; bt.save();
   await bt.say(['|【冰火协作】' + lines[0], ...lines.slice(1).map(l => '|' + l)]);
