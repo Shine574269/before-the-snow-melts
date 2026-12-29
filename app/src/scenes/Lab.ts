@@ -300,8 +300,8 @@ class BotGame implements Mini {
   sc: Lab; P: Panel; order = BLVS.map((_, i) => i); lv = 0; main: string[] = []; sub: string[] = []; row = 0; run: { x: number; y: number; d: number }[] = []; ri = -1; t = 0; onDone?: () => void;
   bot = { x: 0, y: 0, d: 0, ax: 0, ay: 0, ad: 0 }; got = new Set<string>(); info!: Phaser.GameObjects.Text; title!: Phaser.GameObjects.Text; stars: number[] = []; won = false; trail: [number, number][] = []; pops: any[] = []; flatIdx: [number, number][] = [];
   constructor(sc: Lab) { this.sc = sc; this.P = new Panel(sc, 'TurtleBot · 圣诞快递', '↑ 前进 · ← → 转向 · ↓ 删除 · F 调用 P · C 切换行 · J 运行 · Esc 离开');
-    this.title = this.P.text(1180, 186, '', 30, '#ffe7b0'); this.info = this.P.text(1180, 236, '', 24, '#dfe8ff', { lineSpacing: 10, wordWrap: { width: 550 } });
-    BT().touchLabels && BT().touchLabels({ jump: '运行', act: '离开', dash: '删除', throw: '调用 P', tactic: '切换行', shoot: null, finisher: null, swap: null, swappos: null });
+    this.title = this.P.text(1180, 186, '', 30, '#ffe7b0'); this.info = this.P.text(1180, 236, '', 24, '#dfe8ff', { lineSpacing: 10, wordWrap: { width: BT().coarse ? 460 : 550 } }); // phone: clear of the buttons on the right
+    BT().touchLabels && BT().touchLabels({ jump: '运行', act: null, dash: '删除', throw: '调用 P', tactic: '切换行', shoot: null, finisher: null, swap: null, swappos: null });
     { const sv = (this.sc as any).botStars || []; this.stars = BLVS.map((_, i) => sv[i] | 0); } this.lv = Math.min(BLVS.length - 1, (BT().sub && BT().sub.get('botLv')) | 0); if (!this.order.includes(this.lv)) this.lv = this.order[0]; this.load(); }
   get L() { return BLVS[this.lv]; }
   cell(x: number, y: number) { const m = this.L.m; return y < 0 || y >= m.length || x < 0 || x >= m[0].length ? '#' : m[y][x]; }

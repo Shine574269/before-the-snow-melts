@@ -14,7 +14,7 @@ export class Shop {
     if (sk) this.c.add(s.add.image(960, 196, 'uBanner').setDisplaySize(620, 120));
     const f = (sz: number, c = sk ? '#4a2a10' : '#ffe7b0') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: sz + 'px', color: c });
     this.c.add(s.add.text(960, 188, title, { ...f(44, '#fff8ea'), fontFamily: '"Wenkai",serif', stroke: '#8a2a22', strokeThickness: 6 }).setOrigin(.5));
-    this.c.add(s.add.text(960, 270, greet, f(26, sk ? '#8a5a2a' : '#c8b8a8')).setOrigin(.5));
+    { const gt = s.add.text(960, 270, greet, { ...f(26, sk ? '#8a5a2a' : '#c8b8a8'), align: 'center', wordWrap: { width: 780, useAdvancedWrap: true } }).setOrigin(.5); if (gt.height > 40) gt.setFontSize(22).setY(285); this.c.add(gt); } // a long line wraps clear of the leave button
     const gap = goods.length > 6 ? 58 : 70; goods.forEach((g, i) => { const t = s.add.text(480, 320 + i * gap, '', f(goods.length > 6 ? 29 : 32)); t.setInteractive({ useHandCursor: true }).on('pointerdown', () => { if (this.sel === i) this.tapBuy = true; this.sel = i; this.paint(); }); this.rows.push(t); this.c.add(t); });
     this.info = s.add.text(960, 840, '', { ...f(26, sk ? '#5a3a1a' : '#e8d8c8'), align: 'center', wordWrap: { width: 980 } }).setOrigin(.5); this.c.add(this.info);
     this.c.add(s.add.text(960, 892, '↑↓ 选择 · J 购买 · Esc 离开 · 手机：点一下选中，再点一下购买', f(22, sk ? '#9a7a5a' : '#a89888')).setOrigin(.5));

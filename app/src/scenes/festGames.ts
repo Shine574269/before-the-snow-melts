@@ -502,7 +502,7 @@ const SONGS: { n: string; bpm: number[]; diff: string; seed: number; len: number
   { n: '《Carol of the Bells》', bpm: [138], diff: '困难', seed: 9, len: 60, carol: 'bells' },
   { n: '《两颗心跳》（原创）', bpm: [110, 140, 96], diff: '困难', seed: 13, len: 96 },
 ];
-const MULT: Record<string, number> = { 简单: 1, 普通: 1.25, 困难: 1.5 };
+const MULT: Record<string, number> = Object.fromEntries([['简单', 1], ['普通', 1.25], ['困难', 1.5]]); // pairs, not an object: Chinese object keys are not translated, SONGS' diff is
 const CON_MENU = { ...FEST_TL, act: null, jump: '开始' }, CON_PLAY = { ...FEST_TL, act: null, joy: false };
 export class Concert implements Game {
   fing: Record<number, number> = {}; onTouch: any = null; offTouch() { for (const ev of ['touchstart', 'touchend', 'touchcancel']) window.removeEventListener(ev, this.onTouch, true); }
@@ -519,7 +519,7 @@ export class Concert implements Game {
     this.c.add(s.add.rectangle(0, 0, W, H, 0x1a1040).setOrigin(0)); new Kit(s, ['concert', 'concert_things'], 'concert_things', STAGE, () => { if (!this.c.active) return; const me = BT().G.gender === 'f' ? 'me_f' : 'me', put = (n: string) => { const f = STAGE[n]; return s.add.image(f[4] + f[2] / 2, f[5] + f[3], 'concert_things', n).setOrigin(.5, 1); };
       this.duoP = [[me + '1', me + '2'], ['dr1', 'dr2']].map(q => q.map(put)); this.shade = s.add.rectangle(0, 0, W, H, 0x0a0824).setOrigin(0).setAlpha(.66); const f = STAGE.dr1; this.c.addAt([s.add.image(0, 0, 'concert').setOrigin(0).setDisplaySize(W, H), s.add.ellipse(f[4] + f[2] / 2 + 8, f[5] + f[3] - 8, 170, 26, 0x120818, .5), ...this.duoP.flat(), put('mic'), this.shade], 1); }); this.g = s.add.graphics(); this.c.add(this.g);
     this.t = s.add.text(40, 24, '', font(26, '#ffe7b0')).setOrigin(0, 0); this.j = s.add.text(W / 2, 480, '', font(64, '#fff2c0')).setOrigin(.5); this.c.add([this.t, this.j]);
-    this.menu = s.add.text(W / 2, 520, '', font(40, '#ffffff')).setOrigin(.5).setAlign('center'); this.c.add(this.menu); this.drawMenu();
+    this.menu = s.add.text(W / 2, 520, '', { ...font(40, '#ffffff'), wordWrap: { width: 1700, useAdvancedWrap: true } }).setOrigin(.5).setAlign('center'); this.c.add(this.menu); this.drawMenu();
     this.kk = s.input.keyboard!.addKeys('D,F,J,K', false); this.onKey = (e: KeyboardEvent) => { if (e.repeat) return; const l = ({ KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3 } as any)[e.code]; if (l === undefined || this.pick < 0 || this.finished || this.result || this.lastR < 0) return; this.kbDown[l] = true; this.hitLane(l, this.songNow()); }; this.onKeyUp = (e: KeyboardEvent) => { const l = ({ KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3 } as any)[e.code]; if (l !== undefined) this.kbDown[l] = false; }; window.addEventListener('keyup', this.onKeyUp, true); window.addEventListener('keydown', this.onKey, true); this.capT = ['D', 'F', 'J', 'K'].map((L, i) => { const t = s.add.text(660 + i * 200, 905, L, font(44, '#ffffff')).setOrigin(.5).setVisible(false); this.c.add(t); return t; });
   }
   shade: Phaser.GameObjects.Rectangle | null = null; duoP: Phaser.GameObjects.Image[][] = []; swing = 0;

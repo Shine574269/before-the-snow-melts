@@ -58,6 +58,7 @@ export class Festival extends Phaser.Scene {
   }
   async intro() {
     const bt = BT(), tok = this.tok; if (bt.hall?.at) { this.start(bt.hall.at); await bt.fade(0, .5); return; }
+    { const f = bt.sub && bt.sub.get('fest'); if (f) { this.done = { ...f }; if (f.lock) this.giftLid.setPosition(2104, 1140).setAngle(68); this.setObj(); await bt.fade(0, .8); if (!bt.alive(tok)) return; this.busy = false; bt.bark('接着逛！玩过的都算数。'); return; } }
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('CHAPTER 04', '圣诞庆典', 'Christmas at Albert Square', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|Albert Square。市政厅的钟楼下，圣诞市集正热闹。', 'yao|……哇，比刚才那个市集大多了。来曼城三个月了，天天泡在 lab，还是第一次看见 Albert Square 这么亮。', 'yao|夜车 04:36 才开。在那之前——打雪仗、上台演出、开碰碰车，最后一起放烟花！', 'yao|今天谁也别提 deadline。']);
@@ -66,6 +67,8 @@ export class Festival extends Phaser.Scene {
   // a scene that plays on top of the square; resolves when it hands back
   overlay(key: string) { return new Promise<void>(r => { this.scene.pause(); this.game.events.once('overlay-done', () => r()); this.scene.launch(key, { from: 'Festival' }); this.scene.bringToTop(key); }); }
   legend() { const b = BT(); b.keyLegend && b.keyLegend('<b>↑↓←→</b> 走 · <b>E</b> 互动 · 小游戏按键看屏幕上方说明'); (window as any).__noClock = false; b.AU && b.AU.play('fest', 1); this.setObj(); }
+  // what is already played is kept, so leaving halfway does not mean doing it all again
+  keep() { const bt = BT(); if (!bt.hall && bt.sub) bt.sub.set('fest', Object.fromEntries(Object.keys(this.done).filter(k => this.done[k]).map(k => [k, 1]))); }
   setObj() { const n = ['snow', 'music', 'dance', 'bump', 'snake'].filter(k => this.done[k]).length; this.obj.setVisible(true); this.obj.setText(n < 5 ? `◆ 庆典项目 ${n}/5：雪球对决 · 广场音乐会 · 舞台手势舞 · 碰碰车 · 雪球蛇` : this.done.dump ? '◆ 去广场南边的烟花台' : '◆ 放烟花前，去西南边的饺子摊吃口热的'); const lit = .2 + n * .13; this.bulbs.forEach(l => l.setAlpha(lit)); this.crowd.forEach((c, i) => c.setAlpha(i < n * 5 ? 1 : 0)); }
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
   update(_t: number, dms: number) {
@@ -121,14 +124,14 @@ export class Festival extends Phaser.Scene {
   async finish(id: string, r: any) {
     const bt = BT(), tok = this.tok; this.mg = null; this.done[id] = r; if (bt.hall) { bt.hall.end({ score: r.score || 0, note: id === 'snow' ? (r.win ? '你赢了！' : '这次是 Dream 赢了。') : r.grade ? '评价 ' + r.grade : '' }); return; }
     { const q = id === 'snow' ? (r.win ? 1 : .55) : id === 'cook' ? Math.min(1, (r.served || 0) / 7) : id === 'music' ? (r.acc || 0) : id === 'snake' ? Math.min(1, (r.score || 0) / 1500) : id === 'bump' ? Math.min(1, Math.max(0, r.score || 0) / 800) : id === 'dance' ? ((window as any).__danceAcc ?? .7) : null; if (q !== null) { const Q = bt.G.festQ = bt.G.festQ || {}; Q[id] = Math.max(Q[id] || 0, q); bt.save(); } } this.obj.setVisible(true); if (bt.G.run) bt.G.run.pts = (bt.G.run.pts || 0) + (r.score || 0); bt.coins(Math.max(5, Math.round((r.score || 0) / 30)));
-    if (id === 'dump') { this.legend(); bt.addMem('dumpling'); bt.bond(3); this.busy = true; await bt.say(['yao|手暖了，耳朵也还在。', '|棚子里头还摆着一台古筝，琴尾搭着一块红布。', '|老板：客人多的时候才搬出来。可惜今晚没人会弹。', 'yao|老板，能借我弹一下吗？']); if (!bt.alive(tok)) return; await this.overlay('Guzheng'); if (!bt.alive(tok)) return; await bt.say(['me|《刀剑如梦》，说好了。', 'yao|说好了。走吧，去放烟花！']); if (!bt.alive(tok)) return; this.busy = false; this.setObj(); return; }
+    if (id === 'dump') { this.legend(); bt.addMem('dumpling'); bt.bond(3); this.busy = true; await bt.say(['yao|手暖了，耳朵也还在。', '|棚子里头还摆着一台古筝，琴尾搭着一块红布。', '|老板：客人多的时候才搬出来。可惜今晚没人会弹。', 'yao|老板，能借我弹一下吗？']); if (!bt.alive(tok)) return; await this.overlay('Guzheng'); if (!bt.alive(tok)) return; await bt.say(['me|《刀剑如梦》，说好了。', 'yao|说好了。走吧，去放烟花！']); if (!bt.alive(tok)) return; this.keep(); this.busy = false; this.setObj(); return; }
     if (id === 'snow') { if (r.win) bt.addAch('snowking'); await bt.say(r.win ? ['yao|……我输了？', 'yao|可以啊，有点东西。热可可我请。', 'me|要大杯的。'] : ['yao|赢啦！热可可，大杯，谢谢。', 'me|你是不是一直在偷看我怎么扔？', 'yao|这叫「现学现卖」。']); }
     if (id === 'cook') { await bt.say(r.served >= 6 ? ['yao|老板回来看着收银箱愣了三秒。', 'yao|他说要给我们发工资——我说用两碗汤抵。', 'me|又没放香菜吧。', 'yao|当然。'] : ['yao|老板回来看到厨房的样子，表情很复杂。', 'me|至少没烧起来。', 'yao|烧起来过。']); }
     if (id === 'snake') { bt.addMem && bt.addMem('arcade'); if ((r.score || 0) >= 1500) bt.addAch('snake3'); await bt.say([r.score > 1500 ? 'yao|那个小孩看我们的眼神，像在看神仙。' : 'yao|雪人比我想的多……不过赢了！', '|摊主塞给你们一串奖券，上面印着一只雪球蛇。']); }
     if (id === 'bump') { await bt.say(['|铃声一响，车全停了。你们俩的车头还顶在一起。', 'yao|……最后那一下是你撞的我吧。', 'me|是你先倒车的。', 'yao|队友之间的事，不算。']); }
     if (id === 'dance') { await bt.say(['|音乐停下的那一刻，台下的小孩们也跟着比了一个耶。', 'yao|……我们刚才是不是一直在比同一个手势？', 'me|你一直在看我。', 'yao|是你一直在看我。', '|主持人没让你们下台：「等等！这位姑娘脚底下一直在打拍子，肯定会跳！」', 'yao|……会跳拉丁。', '|主持人冲音响那边打了个响指。圣诞歌停了，换成了恰恰。']); if (!bt.alive(tok)) return; await this.overlay('Latin'); if (!bt.alive(tok)) return; await bt.say(['|小孩们把雪撒得满天都是，喊着再来一个。', 'yao|冷冷冷冷冷。……不过值了。']); }
     if (id === 'music') { if (r.acc >= .9) bt.addAch('maestro'); if (r.acc >= .7) bt.bond(4); await bt.say(r.acc >= .7 ? ['|最后一个和弦落下，广场安静了半秒，然后掌声炸开。评价：' + r.grade, 'yao|……你听到了吗？我们的节奏完全对上了。', 'yao|记住这个感觉。说不定以后用得上。'] : ['|掌声稀稀拉拉，但有个小孩一直在喊 encore。评价：' + r.grade, 'yao|节奏还差一点点。不过——我们配合得比我想的好。']); }
-    if (!bt.alive(tok)) return; this.busy = false; this.setObj();
+    if (!bt.alive(tok)) return; this.keep(); this.busy = false; this.setObj();
     const n = ['snow', 'music', 'dance', 'bump', 'snake'].filter(k => this.done[k]).length; if (n === 5) bt.bark(this.done.dump ? '都玩遍了！去广场南边，烟花要开始了！' : '都玩遍了！……你闻到没有？那边在煮饺子！');
   }
   backspace() { if (!this.lockOn || !this.code.length) return; this.code = this.code.slice(0, -1); BT().AU.sfx('blip', 500); this.refreshPad(); }
@@ -143,7 +146,7 @@ export class Festival extends Phaser.Scene {
       const first = !bt.quest('box0408'); await giftSurprise(this, first ? 40 : 0); if (!bt.alive(tok)) return;
       this.giftLid.setPosition(2104, 1140).setAngle(68); const w = this.add.image(2060, 1092, 'kGlow').setTint(0xffc060).setBlendMode(Phaser.BlendModes.ADD).setDepth(1120).setScale(.8); this.tweens.add({ targets: w, alpha: .45, duration: 900, yoyo: true, repeat: -1 }); // the box stays open, still glowing
       bt.addMem('bday'); bt.giveItem('candle'); if (first) { bt.quest('box0408', 1); bt.coins(40); bt.bond(3); }
-      await bt.say(['yao|……那张卡我是随手放的，真的。不许笑。', 'me|四月八号，我记住了。先提前祝你生日快乐。', 'yao|离四月还早呢。……不过，谢谢。', 'yao|你刚才许了什么愿？——算了，别说，说出来就不灵了。', 'yao|蜡烛你带着。等到最难的时候，再点一次。']); if (bt.alive(tok)) this.busy = false; }
+      await bt.say(['yao|……那张卡我是随手放的，真的。不许笑。', 'me|四月八号，我记住了。先提前祝你生日快乐。', 'yao|离四月还早呢。……不过，谢谢。', 'yao|你刚才许了什么愿？——算了，别说，说出来就不灵了。', 'yao|蜡烛你带着。等到最难的时候，再点一次。']); if (bt.alive(tok)) { this.keep(); this.busy = false; } }
     else { bt.AU.sfx('miss'); (this as any).tries = ((this as any).tries || 0) + 1; const t = (this as any).tries; const near: Record<string, string> = { '1225': '圣诞节？标签上都写了「不是今天」。', '2348': '那是我们错过末班车的时间……这个我也记得。不过不是。', '0920': '……九月二十号？你怎么会知道这个日子。不是它。', '0101': '新年？太普通了吧。', '0321': '白羊座没错……但不是第一天。', '0419': '白羊座没错……但不是最后一天。' };
       bt.bark(near[c] || (t === 1 ? '不对哦。' : t === 2 ? '提示：我是白羊座。' : t === 3 ? '再提示：白羊座是春天出生的。' : '……四月的某一天。四位数，月份在前。')); this.refreshPad(); }
   }

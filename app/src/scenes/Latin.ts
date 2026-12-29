@@ -27,7 +27,7 @@ export class Latin extends Phaser.Scene {
     this.beams = this.add.graphics().setBlendMode(Phaser.BlendModes.ADD); this.g = this.add.graphics().setDepth(3);
     this.her = solo(); this.me = pair(bt.G.gender === 'f')[0]; void this.load2();
     this.call = this.add.text(CX, 170, '', F(76, '#ffe07a')).setOrigin(.5).setDepth(8);
-    this.cap = this.add.text(CX, 908, '', F(34, '#fff4dc', { fontFamily: '"Wenkai","Kuaile",serif', strokeThickness: 0, backgroundColor: '#1a0c28d8', padding: { x: 28, y: 14 }, wordWrap: { width: 1240, useAdvancedWrap: true } })).setOrigin(.5, 0).setDepth(9);
+    this.cap = this.add.text(CX, 908, '', F(34, '#fff4dc', { fontFamily: '"Wenkai","Kuaile",serif', strokeThickness: 0, backgroundColor: '#1a0c28d8', padding: { x: 28, y: 14 }, wordWrap: { width: 1240, useAdvancedWrap: true } })).setOrigin(.5, 0).setDepth(9).setVisible(false); // an empty line would still show its dark strip
     this.hint = this.add.text(CX, 1034, '', F(26, '#ffe7b0')).setOrigin(.5).setDepth(9);
     this.keys = this.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,SPACE,ENTER', false);
     this.input.on('pointerdown', (p: any) => { if (this.onTap) { this.tapOnce(); return; } if (!this.onDir || this.off) return; const want = YOURS[this.i]; if (want === 'T') { this.onDir('T'); return; } const dx = p.x - (ME_X + HER_X) / 2, dy = (p.y - 620) * 1.3; if (Math.hypot(dx, dy) < 40) return; this.onDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : dy > 0 ? 'D' : 'U'); });

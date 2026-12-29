@@ -28,6 +28,10 @@ export class Dawn extends Phaser.Scene {
   wait(s: number) { return new Promise(r => this.time.delayedCall(s * 1000, r)); }
   async run() {
     const bt = BT(), tok = this.tok, ok = () => bt.alive(tok);
+    // five resting places on the way (keep), so that leaving in the middle of the goodbye does not mean hearing it all again
+    const at = (bt.sub && bt.sub.get('dawn')) | 0, keep = (n: number) => { if (bt.sub) bt.sub.set('dawn', n); };
+    if (at) { this.me.setPosition(980, GY - 18); this.yao.setPosition(1080, GY - 18); this.train.x = this.train.tx = 200; if (at > 1) bt.AU.play('calm', 2); await bt.fade(0, 1.6); if (!ok()) return; }
+    if (at < 1) {
     await bt.fade(0, 1.6); if (!ok()) return; await bt.card('CHAPTER 09', '在雪融化之前', 'Before the Snow Melts', 3); if (!ok()) return;
     { const m = (bt.G.cho || {}).meet ?? 0; await bt.cg('dawn', ['天亮了。两个人的步子，不知道什么时候变成了一样的。', '天亮了。谁也没认输，但两个人都知道，今晚是平手。', '天亮了。一整晚，你们都在确认对方有没有站稳。'][m] || '天亮了。'); } if (!ok()) return;
     this.tweens.add({ targets: this.me, x: 980, duration: 4200 }); this.tweens.add({ targets: this.yao, x: 1080, duration: 4400 }); await this.wait(4.6); if (!ok()) return;
@@ -46,7 +50,7 @@ export class Dawn extends Phaser.Scene {
     // one last game while the train is still twenty minutes away
     await bt.say(['|离发车还有二十分钟。', '|候车厅角落的长椅上，两个穿着雪人和驯鹿玩偶服的人在打牌——圣诞市集刚下班的吉祥物。', 'yao|……是碰碰车场上那两个！', '|驯鹿抬头：「哟，撞我们的那对。三缺一……不对，二缺二。来不来？」', 'yao|来！我们一队。', 'me|你会打？', 'yao|对家打牌，三局两胜，每局 13 墩拿 7 墩就赢。我看你出牌，你看我出牌——今晚我们不是一直这样吗。']); if (!ok()) return;
     { const r: any = await this.arcade('cards'); if (!ok()) return; if (bt.G.run && r && r.score) bt.G.run.pts = (bt.G.run.pts || 0) + r.score;
-      await bt.say(r && String(r.msg || '').includes('赢了') ? ['|雪人把头套摘下来，叹了口气：「你们俩是不是串通好了。」', 'yao|没有。我们就是知道对方要出什么。', 'me|……一晚上练出来的。'] : ['|驯鹿笑得鹿角直晃：「下次再来！」', 'yao|输了。不过最后那一墩，你接得真好。', 'me|是你牌出得好。']); if (!ok()) return; }
+      await bt.say(r && /赢了|and Dream win/.test(String(r.msg || '')) ? ['|雪人把头套摘下来，叹了口气：「你们俩是不是串通好了。」', 'yao|没有。我们就是知道对方要出什么。', 'me|……一晚上练出来的。'] : ['|驯鹿笑得鹿角直晃：「下次再来！」', 'yao|输了。不过最后那一墩，你接得真好。', 'me|是你牌出得好。']); if (!ok()) return; }
     await bt.say(['yao|那边有一台老式拍照机！最后拍一张吧。', 'me|现在？', 'yao|就现在。三、二——']); if (!ok()) return;
     for (let i = 0; i < 4; i++) { bt.AU.sfx('photo'); this.flash = 1; await this.wait(.7); } if (!ok()) return; bt.addMem('booth');
     { const ch = bt.G.cho || {}, m = ch.meet ?? 0;
@@ -55,12 +59,16 @@ export class Dawn extends Phaser.Scene {
         '|远处传来列车的汽笛声。']); } if (!ok()) return; bt.AU.sfx('whistleFar');
     this.train.tx = 200; await this.wait(3.2); if (!ok()) return;
     await bt.say(['yao|你的车到了。', 'me|你呢？', 'yao|我的在对面。去机场，回家过圣诞。']); if (!ok()) return;
+    keep(1); }
     // 想家：the station's homesick wall
+    if (at < 2) {
     await bt.say(['yao|……说起来，你家在哪儿？', '|候车大厅的墙上挂着一张很大的世界地图，上面钉满了小图钉。旁边的牌子写着：「想家墙 · 把你的家钉在这里」。', (window as any).__GUEST ? 'yao|来曼城读书、工作的人，都会在上面钉一下自己的家。' : 'yao|来曼城读书的人，都会在上面钉一下自己的家。', 'yao|你也钉一个吧。再写一句——你最想念家里的什么。']); if (!ok()) return;
     { const r: any = await this.overlay('HomeMap'); if (!ok()) return; const n = ((bt.homes && await bt.homes.load().catch(() => [])) || []).filter((p: any) => p.city || p.msg).length;
       await bt.say([...(r && r.city ? [`yao|${r.city}……原来你家在那里。`, 'yao|下次你回去，帮我看看那里是不是也在下雪。'] : ['yao|不想说也没关系。家在心里就行。']),
         ...(n > 1 ? ['yao|你看，钉了这么多。从这么远的地方来，凑到了同一座城市、同一个平安夜。'] : ['yao|这面墙还空着。等同学们都来钉上，就热闹了。']),
         'yao|九月那天凌晨，我一个人站在钟楼下面，以为只有我在想家。', 'yao|……原来大家都一样。', 'yao|小时候背「独在异乡为异客，每逢佳节倍思亲」，只觉得顺口。', 'yao|今年才算真的读懂。']); if (!ok()) return; }
+    keep(2); }
+    if (at < 3) {
     bt.AU.play('calm', 2.5); await this.wait(2); if (!ok()) return;
     await bt.say(['yao|对了——', 'yao|如果没有错过那班车，你会不会觉得今天更好一点？']); if (!ok()) return;
     const c = await bt.choose(['还是今天比较有意思。', '至少认识了一个不错的队友。', '要不，再待一会儿吧。']); if (!ok()) return;
@@ -84,6 +92,8 @@ export class Dawn extends Phaser.Scene {
     // 车窗上的函数: three curves on the fogged-up train window
     await bt.say(['|列车的窗户上起了一层雾。', '|Dream 伸出手指，在玻璃上画了两条线，一横一竖。', 'me|……坐标轴？', 'yao|嗯。我画，你来转参数。', 'yao|高数课上学的，总算有地方用了。']); if (!ok()) return;
     await this.overlay('Graph'); if (!ok()) return;
+    keep(3); }
+    if (at < 4) {
     await bt.say(['|天边的第一道光，从那颗心里透了进来。', 'yao|等雾散了，它就没了。', 'me|方程还在。', 'yao|……对。方程还在，随时都能再画一遍。']); if (!ok()) return;
     await bt.say(['yao|天快亮了。', 'yao|……不对呀，曼彻斯特的冬天，要八点多才天亮的。', 'me|钟停过的那些时间，大概都还回来了吧。', 'yao|等太阳出来，雪就会化。曼彻斯特又会变回平常那个下雨的曼彻斯特。', 'yao|不过——今晚还挺好玩的，对吧？']); if (!ok()) return;
     if ((bt.G.mem || []).includes('glove')) { const gl = (bt.G.cho || {}).glove;
@@ -93,6 +103,8 @@ export class Dawn extends Phaser.Scene {
     await bt.say(['yao|等等，走之前还有一件事。', '|大厅中央立着一棵光秃秃的圣诞树，旁边一块小白板：「用代码画一棵树，再挂上你的愿望」。', 'yao|……这一看就是哪个写代码的人干的。', 'yao|实验室那棵树顶还空着呢，就在这里补上吧。']); if (!ok()) return;
     await this.overlay('WishTree'); if (!ok()) return; bt.AU.play('calm', 2);
     await bt.say(['yao|我也挂了一张。', 'yao|九月那天凌晨，我对着钟楼许的愿是「让时间停下来」——差点把整座城冻住。', 'yao|这次换一个往前走的。', 'me|写了什么？', (this.vis ? 'yao|不告诉你。……好吧，一半：「希望明年大家都顺顺利利」。另一半是秘密。' : 'yao|不告诉你。……好吧，一半：「希望下学期 lab 大家都顺顺利利」。另一半是秘密。')]); if (!ok()) return;
+    keep(4); }
+    if (at < 5) {
     // 专业之树: everyone's field on one tree
     await bt.say(['yao|对了，白板背面还有一棵树。', '|上面挂满了小灯，每盏灯旁边写着一个专业。']); if (!ok()) return;
     if (bt.guest) { await bt.guest.ask(); if (!ok()) return; }
@@ -100,6 +112,7 @@ export class Dawn extends Phaser.Scene {
     // 拼搏地图: everyone's school as a lantern on one world map
     await bt.say(['yao|还有一张地图。这次不是家乡，是我们现在在拼的地方。']); if (!ok()) return;
     await this.overlay('SchoolMap'); if (!ok()) return;
+    keep(5); }
     await bt.say(['yao|我有时候会想，大家拼成这样，到底是为了什么。', 'me|为了毕业？', 'yao|……也算。', 'yao|可能就是想多学一点，再带回去一点。让在乎的人过得好一点，让我们长大的那个地方，也好一点。', 'yao|小时候觉得「家国」是课本里的词。今晚看着这张地图，忽然觉得它很近——就是这些灯笼，一盏挨着一盏。', 'me|每一盏都亮一点，就很亮了。']); if (!ok()) return;
     await bt.say(['yao|说起来……一年的硕士真的很短。九月才来，转眼一个学期就没了，明年这个时候，大家就散在世界各地了。', 'me|嗯。', 'yao|可是人生很长啊。', 'yao|一年很短，但我希望——我们能做一辈子的朋友。', 'me|……一辈子很长。', 'yao|所以才要从今晚开始算。', 'me|「海内存知己，天涯若比邻。」', 'yao|……你还会背诗？', 'me|刚好记得这一句。']); if (!ok()) return;
     await bt.say(['yao|那——就到这里吧。', 'yao|梦结束了，也不代表发生过的事情就不存在了。', 'yao|……对了，这个给你。差点忘了。']); if (!ok()) return;

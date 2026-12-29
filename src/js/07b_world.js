@@ -25,7 +25,7 @@ const ITEMS={
  juice:{n:'热苹果汁',kind:'任务',d:'街头艺人想要的',from:'热饮摊'},
 };
 const SETS={manc:{n:'曼城圣诞套装',need:['warmer','bell','beehat'],d:'Dream 的火蓄能 +30%，战斗开局多一层护盾'}};
-const FOOD={'饺子':'最大生命 +1','热可可':'开局 Dream 的火满格','酸甜苦辣汤':'Dream 火力 +35%','番茄鸡蛋面':'冲刺冷却 -25%','约克郡布丁':'每个房间第一次受伤减免','变态辣拉面':'所有伤害 +25%'};
+const FOOD=Object.fromEntries([['饺子','最大生命 +1'],['热可可','开局 Dream 的火满格'],['酸甜苦辣汤','Dream 火力 +35%'],['番茄鸡蛋面','冲刺冷却 -25%'],['约克郡布丁','每个房间第一次受伤减免'],['变态辣拉面','所有伤害 +25%']]); // pairs: object keys are not translated, the names in the save are
 function hasItem(k){return (G.items||[]).includes(k)}
 function giveItem(k,quiet){G.items=G.items||[];if(G.items.includes(k))return;G.items.push(k);eqInit();const on=autoEquip(k);save();if(!quiet&&ITEMS[k])UI.toast('获得物品',ITEMS[k].n+' · '+ITEMS[k].d+(ITEMS[k].slot&&!on?'（槽位已满：暂停菜单里可以换上）':''))}
 function takeItem(k){G.items=(G.items||[]).filter(x=>x!==k);if(G.eq)for(const s in G.eq)if(G.eq[s]===k)G.eq[s]=null;save()}
@@ -37,7 +37,7 @@ function addFood(n){G.food=G.food||{};G.food[n]=(G.food[n]||0)+1;save()}
 function bagHTML(){const box=document.createElement('div');box.className='bag';const h=document.createElement('b');h.textContent='背包 · 金币 '+(G.coins||0);box.appendChild(h);
  for(const k of (G.items||[])){const it=ITEMS[k];if(!it)continue;const e=document.createElement('span');e.textContent=it.n;e.title=it.kind+' · '+it.d+'（来自：'+it.from+'）';box.appendChild(e)}
  for(const id in SETS){const s=SETS[id],n=s.need.filter(equipped).length;const e=document.createElement('span');e.className=n===s.need.length?'on':'';e.textContent=s.n+' '+n+'/'+s.need.length;e.title=s.d;box.appendChild(e)}
- const fd=Object.keys(G.food||{});if(fd.length){const e=document.createElement('span');e.textContent='做过的菜：'+fd.join('、');e.title=fd.map(f=>f+'：'+FOOD[f]).join('\n');box.appendChild(e)}
+ const fd=Object.keys(G.food||{});if(fd.length){const e=document.createElement('span');e.textContent='做过的菜：'+fd.join('、');e.title=fd.map(f=>f+(FOOD[f]?'：'+FOOD[f]:'')).join('\n');box.appendChild(e)}
  return box}
 // ===== quest journal: main goal per chapter, side quests with their later payoffs, hidden challenges =====
 const SIDEQ={

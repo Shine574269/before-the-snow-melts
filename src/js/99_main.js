@@ -7,8 +7,11 @@ async function nextCh(n){if(REP){REP.hall?hallEnd():replayEnd(true);return}const
 // chapter checkpoint: what you had when the chapter began. Restarting or continuing a chapter puts it back,
 // so coins, items and choices from an abandoned attempt don't pile up (achievements and best times are kept).
 const SNAPK=['coins','items','eq','food','q','cho','mem','clues','testimony','skills','skillLv','bond','harmony','duets','jr'];
-function chapterCheckpoint(n){const c=G.chSnap;if(c&&c.n===n){for(const k of SNAPK){if(c.d[k]===undefined)delete G[k];else G[k]=JSON.parse(JSON.stringify(c.d[k]))}G.eqv=(G.eqv||0)+1}
- else{const d={};for(const k of SNAPK)if(G[k]!==undefined)d[k]=JSON.parse(JSON.stringify(G[k]));G.chSnap={n,d}}save()}
+function snapNow(){const d={};for(const k of SNAPK)if(G[k]!==undefined)d[k]=JSON.parse(JSON.stringify(G[k]));return d}
+// going on from a save point inside the chapter puts back what you had there (sub.snap): the mementos, clues and choices of the part you won't play again stay yours
+const STORYK=['mem','clues','testimony','cho'];
+function chapterCheckpoint(n){const c=G.chSnap,s=G.sub&&G.sub.ch===n?G.sub:null;if(c&&c.n===n){const d=s&&s.snap||c.d;for(const k of SNAPK){if(s&&!s.snap&&STORYK.includes(k))continue;/* a save point from before snaps existed */if(d[k]===undefined)delete G[k];else G[k]=JSON.parse(JSON.stringify(d[k]))}G.eqv=(G.eqv||0)+1}
+ else G.chSnap={n,d:snapNow()};save()}
 // volume sliders (title + pause): one setting, saved with the game
 function syncVol(){const v=G.vol||{m:1,s:1};document.querySelectorAll('.volM').forEach(i=>i.value=Math.round(v.m*100));document.querySelectorAll('.volS').forEach(i=>i.value=Math.round(v.s*100));document.querySelectorAll('.volMv').forEach(e=>e.textContent=Math.round(v.m*100));document.querySelectorAll('.volSv').forEach(e=>e.textContent=Math.round(v.s*100));document.querySelectorAll('#setPanel .lang').forEach(b=>b.classList.toggle('on',(b.dataset.l==='en')===!!window.__EN))}
 function openSettings(){syncVol();$('#setPanel').hidden=false;AU.sfx('page',.6)}

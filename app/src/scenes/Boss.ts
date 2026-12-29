@@ -24,7 +24,7 @@ export class Boss extends Phaser.Scene {
   lv(k: string) { const G = BT().G; return (G.skillLv || {})[k] || ((G.skills || []).includes(k) ? 1 : 0); }
 
   create() {
-    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '弹反', shoot: '攻击', dash: '冲刺', act: '凤凰', throw: '雪球', finisher: '合击', tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 走 · <b>J</b> 冰霜剑 · <b>K</b> 冲刺 · <b>空格</b> 弹反 · <b>L</b> 雪球 · <b>E</b> 凤凰 · <b>Q</b> 合击'); this.tok = bt.tok(); makeTextures(this); makeTownTextures(this);
+    const bt = BT(); if (!bt.hall && !bt.mode() && bt.sub) bt.sub.set('at', 'Boss'); bt.touchLabels && bt.touchLabels({ jump: '弹反', shoot: '攻击', dash: '冲刺', act: '凤凰', throw: '雪球', finisher: '合击', tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 走 · <b>J</b> 冰霜剑 · <b>K</b> 冲刺 · <b>空格</b> 弹反 · <b>L</b> 雪球 · <b>E</b> 凤凰 · <b>Q</b> 合击'); this.tok = bt.tok(); makeTextures(this); makeTownTextures(this);
     Object.assign(this, { rewindsUsed: 0, phase: 0, hp: MAXHP, shots: [], adds: [], cd: 2, busy: true, syncHits: 0, lit: 0, rewound: false, embered: false, done: false, perfect: 0, usedBeat: {}, shared: 0, glove: 0, core: 0, flash: 0, fireG: 0, jointG: 0, beatT: 0, ang: 0, prev: {}, slamAt: null, drain: 0, pMax: 6, eqv: '' }); this.tips.clear();
     this.p = { x: 960, y: 860, fx: 0, fy: -1, hp: 6, inv: 0, dash: 0, dcd: 0, parry: 0, pcd: 0, hold: 0, acd: 0 }; this.d = { x: 700, y: 900, frozen: false, ice: 0, hp: 6, cd: 0 };
     this.computeGear(true);
@@ -68,7 +68,7 @@ export class Boss extends Phaser.Scene {
   // each phase uses different keys: the legend and a goal line change with it
   phaseUI() { const ph = this.phase; const L: any = {1:['<b>↑↓←→</b> 走 · <b>J</b> 冰霜剑（按住蓄力）· <b>L</b> 雪球 · <b>K</b> 冲刺 · <b>空格</b> 弹反','目标：把它打到 75%。靠近按 J 砍，远一点按住 L 扔雪球；红光攻击要来时按空格弹反，或按 K 冲刺躲开。'],2:['<b>↑↓←→</b> 走（空间翻转时会反）· <b>K</b> 靠近铁钩 = 钩索荡过去 · <b>J</b> 冰霜剑 · <b>L</b> 雪球 · <b>空格</b> 弹反','目标：别站在裂开的地砖上。靠近发光的铁钩按 K 荡过去；继续打它到 55%。'],3:['<b>↑↓←→</b> 走 · <b>J</b> 冰霜剑 · <b>L</b> 雪球 · <b>K</b> 冲刺 · <b>空格</b> 弹反','目标：走到被冻住的 Dream 旁边，按 J 把冰敲碎（还要 {ice} 下）；先打掉冲向她的小怪。'],4:['<b>↑↓←→</b> 走 · <b>J</b> 冰霜剑 · <b>L</b> 雪球 · <b>Q</b> 合击（心跳时）· <b>E</b> 凤凰（火满了）· <b>K</b> 冲刺','目标：两人共用一条命，别离 Dream 太远。心跳亮起时按 Q 一起打；火条满了按 E。打到 10%。'],5:['<b>↑↓←→</b> 走（躲弹幕）· <b>空格</b> 跟着心跳按','目标：躲开弹幕，心跳响的时候按空格（还要 {sync} 下）。']};
     if (ph !== this.legPh) { this.legPh = ph; const bt = BT(); if (L[ph] && bt.keyLegend) bt.keyLegend(L[ph][0]); }
-    this.goalT.setText(this.busy || !L[ph] ? '' : L[ph][1].replace('{ice}', String(Math.max(0, this.d.ice))).replace('{sync}', String(Math.max(0, this.syncNeed - this.syncHits)))); }
+    this.goalT.setText(this.busy || this.big.alpha > .15 || !L[ph] ? '' : L[ph][1].replace('{ice}', String(Math.max(0, this.d.ice))).replace('{sync}', String(Math.max(0, this.syncNeed - this.syncHits)))); }
   update(_t: number, dms: number) {
     this.phaseUI && this.goalT && this.phaseUI();
     const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .04);

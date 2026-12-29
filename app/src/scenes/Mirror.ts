@@ -65,7 +65,8 @@ export class Mirror extends Phaser.Scene {
     bt.AU.play('mirror', 1); this.start();
   }
   async start() {
-    const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;
+    const bt = BT(), tok = this.tok; { const at = !bt.hall && bt.sub && bt.sub.get('at'); if (at) { this.scene.start(at); return; } } // past the mirrors already: go on in the part you left
+    await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('CHAPTER 08', '钟楼镜廊', 'The Mirror Hall', 2.6); if (!bt.alive(tok)) return;
     { const s0 = bt.sub ? (bt.sub.get('mirror') | 0) : 0; if (s0 > 0) { await bt.say(['yao|上次走到第 ' + (s0 + 1) + ' 层了，接着来。']); if (!bt.alive(tok)) return; this.loadLayer(s0); return; } }
     await bt.say(['|通往钟楼顶端的长廊两侧全是镜子。', 'yao|1948 年，曼大造出了世界上第一台能存储程序的电子计算机。Turing 后来也在这里写过程序。', 'yao|我们今晚只需要让一口钟重新走起来——应该不难吧？']); if (!bt.alive(tok)) return;

@@ -199,20 +199,22 @@ const M3_LV: M3Lv[] = [
 ];
 const KCOL = [0x2f9a44, 0xf2b81c, 0xe0403a, 0xe0a020, 0xe8507a, 0x3a9ae8, 0x8a5ad8, 0xf07a2a]; // vivid colour per tile kind, for bursts
 export const TILE_BG = [0xbfe8c4, 0xfff09a, 0xff9fa6, 0xffbf73, 0xcfe6ff, 0x5a8ad8, 0xdcc8ff, 0xbff0e2]; // backing per tile kind: green tree, lemon star, coral gift, orange bell, sky-blue candy cane, deep-blue snowflake, lilac sock, mint mitten (no two alike)
-const M3_LEG_Y = [415, 525, 635, 745];
 class Match3 implements Mini {
   legRows: Phaser.GameObjects.Text[] = [];
   s: Arcade; done: any; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; big: Phaser.GameObjects.Text; N = 8; cs = 104; ox = 0; oy = 190;
   b: { k: number; sp: number }[][] = []; ice: number[][] = []; off: number[][][] = []; cx = 3; cy = 3; sel: [number, number] | null = null; lv = 0; moves = 0; score = 0; total = 0; got: number[] = []; busy = 0; over = false; idle = 0; hintM: number[] | null = null; fx: { x: number; y: number; t: number; c: number; kind: number; k?: number }[] = []; between = false; dn: [number, number] | null = null;
   parts: { x: number; y: number; vx: number; vy: number; t: number; c: number; r: number }[] = []; pops: Phaser.GameObjects.Text[] = []; popI = 0; leg!: Phaser.GameObjects.Text; rul!: Phaser.GameObjects.Text;
-  constructor(s: Arcade, done: any) { this.s = s; this.done = done; this.g = s.add.graphics(); this.t = s.add.text(40, 30, '', F(28, '#ffffff', { lineSpacing: 6 })); this.big = s.add.text(W / 2, H / 2, '', F(54, '#ffe7b0', { align: 'center', lineSpacing: 14 })).setOrigin(.5).setBackgroundColor('#140f30f2').setPadding(48, 28, 48, 28).setDepth(5); this.ox = (W - this.N * this.cs) / 2;
+  constructor(s: Arcade, done: any) { this.s = s; this.done = done; this.g = s.add.graphics(); this.t = s.add.text(40, 24, '', F(26, '#ffffff', { lineSpacing: 4, wordWrap: { width: 490, useAdvancedWrap: true } })); this.big = s.add.text(W / 2, H / 2, '', F(54, '#ffe7b0', { align: 'center', lineSpacing: 14 })).setOrigin(.5).setBackgroundColor('#140f30f2').setPadding(48, 28, 48, 28).setDepth(5); this.ox = (W - this.N * this.cs) / 2;
     BT().keyLegend && BT().keyLegend('拖动 / 点两个相邻的 = 交换 · 方向键 + 按住 <b>J</b> 再按方向 也行 · <b>Esc</b> 退出');
     for (let i = 0; i < 14; i++) this.pops.push(s.add.text(0, 0, '', F(40, '#ffffff')).setOrigin(.5).setStroke('#2a1a4a', 8).setDepth(6).setVisible(false));
     this.rul = s.add.text(60, 130, '玩法：交换相邻的两块，横着或竖着连成 3 个一样的就消掉，上面的会掉下来补上。上方写着这关的目标和剩余步数，步数用完前完成目标就过关，剩下的步数换奖励分；一次消完又连着消，分数翻倍。', F(21, '#ffe7b0', { wordWrap: { width: 450, useAdvancedWrap: true }, lineSpacing: 6 })).setDepth(2);
     // legend: one text per icon row, centred on the icon, then the notes underneath
-    this.legRows = [s.add.text(70, 345, '特殊块', F(24, '#ffe7b0')).setOrigin(0, .5).setDepth(2)].concat(['横条纹：消一整行', '竖条纹：消一整列', '金色发光：炸开周围 3×3', '彩虹球：和谁换，\n就消掉全场那一种'].map((t, i) => s.add.text(150, M3_LEG_Y[i], t, F(22, '#e8e0ff', { lineSpacing: 4 })).setOrigin(0, .5).setDepth(2)));
-    this.leg = s.add.text(70, 795, '四连出条纹 · L/T 形出炸弹 · 五连出彩虹\n一跳一跳的两块是提示：换它俩就能消\n冰块：冻住的不能换、也不会掉；让它跟着连成一排，或被特殊块炸到，敲碎一层', F(21, '#e8e0ff', { lineSpacing: 6, wordWrap: { width: 470, useAdvancedWrap: true } })).setDepth(2);
+    this.legRows = [s.add.text(70, 345, '特殊块', F(24, '#ffe7b0')).setOrigin(0, .5).setDepth(2)].concat(['横条纹：消一整行', '竖条纹：消一整列', '金色发光：炸开周围 3×3', '彩虹球：和谁换，\n就消掉全场那一种'].map((t, i) => s.add.text(125, 0, t, F(22, '#e8e0ff', { lineSpacing: 4, wordWrap: { width: 405, useAdvancedWrap: true } })).setOrigin(0, .5).setDepth(2)));
+    this.leg = s.add.text(1410, 330, '四连出条纹 · L/T 形出炸弹 · 五连出彩虹\n一跳一跳的两块是提示：换它俩就能消\n冰块：冻住的不能换、也不会掉；让它跟着连成一排，或被特殊块炸到，敲碎一层', F(21, '#e8e0ff', { lineSpacing: 4, wordWrap: { width: 460, useAdvancedWrap: true } })).setDepth(2);
     s.input.on('pointerdown', this.pd, this); s.input.on('pointerup', this.pu, this); this.start(0); }
+  // the left column flows from top to bottom, whatever the language: score, how to play, the four special tiles (the notes stand right of the board)
+  ry = [415, 525, 635, 745];
+  column() { const y0 = this.t.y + this.t.height + 14; this.rul.setY(y0); const y1 = y0 + this.rul.height + 26; this.legRows[0].setY(y1); const gap = Phaser.Math.Clamp((1030 - y1 - 62) / 3.5, 60, 108); this.ry = [0, 1, 2, 3].map(i => y1 + 62 + i * gap); this.ry.forEach((y, i) => this.legRows[i + 1].setY(y)); }
   get L() { return M3_LV[this.lv]; }
   pop(x: number, y: number, txt: string, col = '#ffffff', size = 40, life = .9) { const t = this.pops[this.popI++ % this.pops.length]; this.s.tweens.killTweensOf(t); t.setPosition(x, y).setText(txt).setColor(col).setFontSize(size).setAlpha(1).setScale(.4).setVisible(true);
     this.s.tweens.add({ targets: t, scale: 1, duration: 160, ease: 'Back.Out' }); this.s.tweens.add({ targets: t, y: y - 70, alpha: 0, delay: life * 500, duration: life * 600, onComplete: () => t.setVisible(false) }); }
@@ -221,7 +223,7 @@ class Match3 implements Mini {
   start(lv: number) { this.lv = lv; this.moves = this.L.moves; this.score = 0; this.got = []; this.b = []; this.ice = []; this.off = []; this.over = false; this.between = false; this.sel = null;
     for (let y = 0; y < this.N; y++) { this.b.push([]); this.ice.push([]); this.off.push([]); for (let x = 0; x < this.N; x++) { let k; do { k = this.rnd(); } while ((x > 1 && this.b[y][x - 1].k === k && this.b[y][x - 2].k === k) || (y > 1 && this.b[y - 1][x].k === k && this.b[y - 2][x].k === k)); this.b[y].push({ k, sp: 0 }); this.ice[y].push(this.L.ice ? +(this.L.ice[y][x] === '.' ? 0 : this.L.ice[y][x]) : 0); this.off[y].push([0, -700 - (this.N - y) * 40]); } }
     this.big.setText('第 ' + (lv + 1) + ' 关\n' + this.goalText()); this.busy = 1.4; this.s.time.delayedCall(1300, () => this.big.setText('')); }
-  goalText() { const L = this.L, a: string[] = []; if (L.score) a.push(L.score + ' 分'); (L.collect || []).forEach(c => a.push('收集 ' + c.n + ' 个' + ICON_N[c.k])); if (L.ice) a.push('打碎所有冰块'); return '目标：' + a.join(' · ') + '\n' + L.moves + ' 步'; }
+  goalText() { const L = this.L, a: string[] = []; if (L.score) a.push(L.score + ' 分'); (L.collect || []).forEach(c => a.push('收集 ' + c.n + ' 个' + ICON_N[c.k])); if (L.ice) a.push('打碎所有冰块'); return '目标：' + a.join(' · ') + '\n' + `${L.moves} 步`; }
   iceLeft() { let n = 0; this.ice.forEach(r => r.forEach(v => n += v)); return n; }
   won() { const L = this.L; return (!L.score || this.score >= L.score) && (L.collect || []).every(c => (this.got[c.k] || 0) >= c.n) && (!L.ice || this.iceLeft() === 0); }
   cell(p: any): [number, number] | null { const x = Math.floor((p.x * W / this.s.scale.width - this.ox) / this.cs), y = Math.floor((p.y * H / this.s.scale.height - this.oy) / this.cs); return x >= 0 && y >= 0 && x < this.N && y < this.N ? [x, y] : null; }
@@ -359,12 +361,12 @@ class Match3 implements Mini {
       else if (f.kind === 12) { const u = 1 - f.t / .4; g.lineStyle(4, 0xffffff, 1 - u); for (let i = 0; i < 6; i++) { const a = i * 1.05 + .3; g.lineBetween(X + Math.cos(a) * 10, Y + Math.sin(a) * 10, X + Math.cos(a) * (30 + u * 40), Y + Math.sin(a) * (30 + u * 40)); } }
       else if (f.kind === 11) { const u = 1 - f.t / .6; g.lineStyle(6 * (1 - u) + 1, 0xffd47a, 1 - u).strokeCircle(X, Y, 40 + u * 60); } }
     this.parts = this.parts.filter(p => (p.t -= dt) > 0); for (const p of this.parts) { p.vy += 1100 * dt; p.x += p.vx * dt; p.y += p.vy * dt; g.fillStyle(p.c, Math.min(1, p.t * 2.5)).fillCircle(p.x, p.y, p.r * Math.min(1, p.t * 2 + .3)); }
-    { const lx = 110; [1, 2, 3, 4].forEach((sp, i) => { const ly = M3_LEG_Y[i]; const r = 40; g.fillStyle(TILE_BG[0], 1).fillRoundedRect(lx - 40 - r, ly - r, r * 2, r * 2, 14); icon(g, 0, lx - 40, ly, .62); this.special(g, sp, lx - 40, ly, tt, .78); }); }
+    { const lx = 110; [1, 2, 3, 4].forEach((sp, i) => { const ly = this.ry[i]; const r = Math.min(40, (this.ry[1] - this.ry[0]) / 2 - 3); g.fillStyle(TILE_BG[0], 1).fillRoundedRect(lx - 40 - r, ly - r, r * 2, r * 2, 14); icon(g, 0, lx - 40, ly, .62); this.special(g, sp, lx - 40, ly, tt, .78); }); }
     this.big.setVisible(this.big.text !== '');
     // goals panel
     const L = this.L;
     const lines = [`第 ${this.lv + 1} / ${capOf(this.s, M3_LV.length)} 关`, '剩 ' + this.moves + ' 步', ...(L.score ? [`分数 ${this.score} / ${L.score}`] : ['分数 ' + this.score])];
-    this.t.setText('消消乐    ' + lines.join('    ') + '    总分 ' + (this.total + (this.between ? 0 : this.score)) + '\n' + ((L.collect || []).map(c => ICON_N[c.k] + ' ' + Math.min(c.n, this.got[c.k] || 0) + '/' + c.n).concat(L.ice ? ['冰块还剩 ' + this.iceLeft()] : []).join('    ') || '到目标分就过关'));
+    this.t.setText('消消乐    ' + lines.join('    ') + '    总分 ' + (this.total + (this.between ? 0 : this.score)) + '\n' + ((L.collect || []).map(c => ICON_N[c.k] + ' ' + Math.min(c.n, this.got[c.k] || 0) + '/' + c.n).concat(L.ice ? ['冰块还剩 ' + this.iceLeft()] : []).join('    ') || '到目标分就过关')); this.column();
   }
   // what each special tile looks like: candy stripes with arrows, a glowing gold wrapper, a rainbow ball
   special(g: Phaser.GameObjects.Graphics, sp: number, X: number, Y: number, tt: number, s = 1) {

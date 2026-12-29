@@ -143,6 +143,7 @@ export class Rooftop extends Phaser.Scene {
     const c = this.add.container(0, 0).setScrollFactor(0).setDepth(30000), g = this.add.graphics(); c.add(this.add.rectangle(0, 0, W2, H2, 0x1a1016, .92).setOrigin(0)); c.add(g);
     const title = this.add.text(cx, 150, '阁楼 · 修八音盒', { fontFamily: '"Wenkai","Kuaile",serif', fontSize: '52px', color: '#ffe7b0' }).setOrigin(.5); c.add(title);
     const info = this.add.text(cx, 900, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffffff', align: 'center' }).setOrigin(.5); c.add(info);
+    bt.touchKeys && bt.touchKeys({ joy: false, esc: null, jump: ['拧一下', 'KeyJ'] }); // phone: one button for this, not the chase's
     let ok = 0, miss = 0, t = 0, period = 1.2, flash = 0, judge = '', jt = 0, cd = 0; const prevMus = bt.AU.cur; bt.AU.play('', .2); /* stops a recorded tune too */ if (bt.AU.c) { const g = bt.AU.mus.gain, t = bt.AU.c.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(.6, t, .05); } bt.AU.cur = 'musicbox'; bt.AU.arr = null; // quiet the room so you hear the box
     return new Promise(res => {
       const tap = () => { if (cd > 0) return; const ph = (t % period) / period, d = Math.min(ph, 1 - ph);
@@ -160,7 +161,7 @@ export class Rooftop extends Phaser.Scene {
         const r = 60 + (1 - ph) * 240; g.lineStyle(28, 0xfff3c4, .16).strokeCircle(cx, cy, 70); g.lineStyle(10, 0xffd47a, .3 + .7 * ph).strokeCircle(cx, cy, r); g.lineStyle(6, ph > .8 ? 0x9affb0 : 0xfff3c4, .9).strokeCircle(cx, cy, 60);
         for (let i = 0; i < need; i++) g.fillStyle(i < ok ? 0xffd47a : 0x3a2a30, 1).fillCircle(cx - (need - 1) * 18 + i * 36, 260, 12);
         info.setText((jt > 0 ? judge + '\n' : '\n') + '对上 ' + ok + ' / ' + need + ' 个音 · 光圈收到中间那一圈时按 J（或点一下）'); };
-      const finish = () => { this.skipBox = null; this.boxStep = null; this.input.keyboard!.off('keydown', kd); this.input.off('pointerdown', pd); this.events.off('update', up); bt.AU.sfx('perfect', .6); this.time.delayedCall(700, () => { c.destroy(); bt.AU.cur = ''; if (prevMus) bt.AU.play(prevMus, 1); if (miss === 0) bt.addAch && bt.addAch('musicbox0'); res(); }); };
+      const finish = () => { bt.touchKeys && bt.touchKeys(null); this.skipBox = null; this.boxStep = null; this.input.keyboard!.off('keydown', kd); this.input.off('pointerdown', pd); this.events.off('update', up); bt.AU.sfx('perfect', .6); this.time.delayedCall(700, () => { c.destroy(); bt.AU.cur = ''; if (prevMus) bt.AU.play(prevMus, 1); if (miss === 0) bt.addAch && bt.addAch('musicbox0'); res(); }); };
       this.boxStep = () => { cd = 0; t = 0; tap(); };
       this.skipBox = () => { miss = 1; ok = need; finish(); };
       this.input.keyboard!.on('keydown', kd); this.input.on('pointerdown', pd); this.events.on('update', up);

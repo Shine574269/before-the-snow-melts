@@ -10,6 +10,7 @@ import { Night } from '../night';
 import { TopArt } from '../art/topArt';
 import { Shop } from '../shop';
 
+const TODUCK = '去东北边的圣诞市集，找捞小鸭的摊位（路上可以和路人聊聊、找找蜜蜂）';
 const BT = () => (window as any).BT;
 const WW = 4000, WH = 2800;
 type Box = { x: number; y: number; w: number; h: number };
@@ -104,6 +105,9 @@ export class Town extends Phaser.Scene {
 
   async intro() {
     const bt = BT(), tok = this.tok; if (bt.hall?.at) { this.state = 'met'; this.busy = false; this.startMini(bt.hall.at === 'ring' ? new RingToss(this) : new Crackers(this)); await bt.fade(0, .5); return; }
+    { const at = bt.sub && bt.sub.get('town'); if (at) { // left after meeting Dream, or after the duck: go on from there
+      this.state = 'met'; this.d.follow = true; this.setObj(TODUCK); if (at === 'met') { this.p.x = this.d.x + 120; this.p.y = this.d.y; }
+      if (at !== 'met') { this.candy(at === 'mine'); return; } await bt.fade(0, .8); if (!bt.alive(tok)) return; this.busy = false; return; } }
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('CHAPTER 01', '错过末班车', 'The Last Train', 2.8); if (!bt.alive(tok)) return;
     await bt.say(['|平安夜，深夜。Oxford Road 站。', '|最后一班列车的尾灯，消失在了雪里。', '|告示牌上写着：暴风雪预警，本站今夜停运。圣诞节当天，本站不开放。', 'me|……不是吧。']);
@@ -190,7 +194,7 @@ export class Town extends Phaser.Scene {
     await bt.say(['yao|你也是来赶末班车的？', 'me|……我看起来像赶上了吗？', 'yao|不像。像刚跑完马拉松，发现终点线被人搬走了。', ...((bt.who ? bt.who() : { robo: true }).robo ? ['yao|等等——你是 Robotics 的吧？控制课坐第三排那个。', 'me|……你怎么知道？', 'yao|每周三的 lab，你都坐同一张桌子。想不注意都难。'] : (bt.who && bt.who().uom === false ? ['yao|等等——你不是曼大的吧？刚才在实验室帮人修电路板的那个？', 'me|……你怎么知道？', 'yao|我在隔壁桌收东西。看你对着电路板叹了一晚上气，想不注意都难。', 'yao|' + bt.who().school + ' 的？大老远来曼城，还帮朋友修电路板，挺仗义的。'] : ['yao|等等——你不是我们 Robotics 的吧？刚才在实验室帮人修电路板的那个？', 'me|……你怎么知道？', 'yao|我在隔壁桌收东西。看你对着电路板叹了一晚上气，想不注意都难。', 'yao|' + (bt.who ? bt.who().major : '') + ' 的？跨专业来修电路板，挺勇的。'])), 'yao|九月刚到曼城。在曼大的第一个学期、在曼城的第一个圣诞、第一次错过末班车——今晚全是第一次。', 'yao|叫我 Dream 就行，是我的昵称。', 'yao|我明早六点的飞机回家。打车软件说前面还排着一百四十个人……', 'yao|现在只剩一个办法：Piccadilly 凌晨 04:36 还有一班去机场的夜车。', 'yao|大路全被雪堵死了，得自己穿过整座城走过去。……你要不要一起？两个人走，总比一个人强。', '|她从口袋里摸出一块怀表看了一眼。表针停在 03:17。', 'yao|……别看，坏了，懒得修。', 'yao|不过离 04:36 还早，先陪我逛逛圣诞市集？就在东北边。我请你捞小鸭。']);
     if (!bt.alive(tok)) return;
     { const c = await bt.choose(['好啊，反正也走不了。', '……你请客的话。', '先说好，我捞小鸭很菜。']); if (!bt.alive(tok)) return; bt.G.cho = bt.G.cho || {}; bt.G.cho.meet = c; bt.save();
-      await bt.say([['yao|爽快。走！', 'yao|……你这人，第一句话就谈钱。行，我请。', 'yao|没事，我也很菜。菜鸡互啄，公平。'][c]]); if (!bt.alive(tok)) return; } bt.addClue('watch'); bt.addMem('ticket'); this.d.follow = true; this.busy = false; this.setObj('去东北边的圣诞市集，找捞小鸭的摊位（路上可以和路人聊聊、找找蜜蜂）');
+      await bt.say([['yao|爽快。走！', 'yao|……你这人，第一句话就谈钱。行，我请。', 'yao|没事，我也很菜。菜鸡互啄，公平。'][c]]); if (!bt.alive(tok)) return; } bt.addClue('watch'); bt.addMem('ticket'); this.d.follow = true; this.busy = false; this.setObj(TODUCK); if (bt.sub) bt.sub.set('town', 'met');
   }
   helpOk() { return !!this.mini?.help && this.mini.done !== true && this.mini.mode !== 'end'; }
   helpStep() { this.mini?.help?.(); }
@@ -208,6 +212,11 @@ export class Town extends Phaser.Scene {
       ? ['|你把金色小鸭稳稳地拉上了岸，赢得光明正大。老板瞪圆了眼睛：「这只……十几年没人捞上来过！」', '|老板：不行不行，镇摊之宝不能拿走，换个别的——', 'yao|牌子上写着：捞到什么就送什么！', '|老板反悔了，绕过水槽就来抢。Dream 一把抱起小鸭。', 'yao|明明是我们赢的！跑！']
       : ['|老板一回头，正好看见 Dream 伸手把那只金色小鸭直接「请」出了水槽。', '|老板：喂！你们俩——', 'yao|跑！', 'me|是你作弊的！', 'yao|那也是我们一起赢的！快跑——']);
     if (!bt.alive(tok)) return; bt.addMem('ring'); bt.bond && bt.bond(mine ? 6 : 3); if (mine) { bt.addAch && bt.addAch('goldduck'); bt.coins && bt.coins(60); bt.bark('真·镇摊之宝！默契 +6 · 金币 +60'); }
+    if (bt.sub) bt.sub.set('town', mine ? 'mine' : 'dream'); await this.candy(mine);
+  }
+  // hiding behind the sweet stall
+  async candy(mine: boolean) {
+    const bt = BT(), tok = this.tok; this.busy = true; await bt.fade(0, .5); if (!bt.alive(tok)) return;
     await bt.say([...(mine ? ['|你们一头钻进隔壁糖果摊的帆布后面。摊主是个戴圣诞帽的老奶奶，刚才的事她全看见了。', '|奶奶：赢了就是赢了，他还想赖账。躲这儿，我帮你们。'] : ['|你们一头钻到隔壁糖果摊的帆布后面。摊主是个戴圣诞帽的老奶奶，看了你们一眼，什么都没问。']), '|她把一大盘被撞乱的糖果推过来：「老板要是找来，你们就装作一直在帮我理糖果。」', 'yao|……成交。', '|（消消乐：交换相邻的两块，横竖连成 3 个一样的就消掉。每关上方有目标和步数，8 关全部完成就能走。）']); if (!bt.alive(tok)) return;
     { const r = await requireMini(this, 'match'); if (!bt.alive(tok)) return; await bt.say([/奶奶放过|let you off/i.test(String(r.msg || '')) ? 'yao|奶奶摆摆手说剩下的她自己来，还往我们口袋里塞了两颗拐杖糖。' : r.score > 6000 ? 'yao|奶奶说她摆了四十年糖果摊，没见过这么快的。' : 'yao|理完了。奶奶塞给我们两颗拐杖糖。', '|帆布一掀，老板探进头来：「看见两个抱着鸭子的没有？」', '|奶奶头也不抬：「没有。这两个孩子一直在帮我理糖果。」', '|老板挠挠头，往运河那边追去了。', mine ? 'yao|小鸭是我们的了。……走，趁现在！' : 'yao|……走，趁现在！']); if (!bt.alive(tok)) return; }
     await bt.fade(1, .5); if (!bt.alive(tok)) return; bt.nextCh(2);
@@ -368,7 +377,7 @@ class Crackers {
     else if (this.mode === 'ask') { if (up) this.sel = (this.sel + 2) % 3; if (down) this.sel = (this.sel + 1) % 3;
       const kb = this.s.input.keyboard as any; for (let i = 0; i < 3; i++) { const key = kb.addKey(49 + i, false); if (JD(key)) { this.sel = i; this.pick(); } }
       if (go) this.pick(); }
-    else if (this.mode === 'reveal') { if (go && this.wait <= 0) { this.round++; if (this.round >= this.list.length) this.end(); else { this.mode = 'pull'; this.tm = 0; this.ex.setText(''); } } }
+    else if (this.mode === 'reveal') { if (go && this.wait <= 0) { this.round++; if (this.round >= this.list.length) { const hall = !!bt.hall; this.end(); if (hall) return; /* the arcade has already closed this scene */ } else { this.mode = 'pull'; this.tm = 0; this.ex.setText(''); } } }
     this.draw(J);
   }
   hgo = false;
