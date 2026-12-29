@@ -128,7 +128,7 @@ export class SchoolMap extends Phaser.Scene {
     this.input.once('pointerdown', () => this.finish());
   }
   // Dream speaks in the small bubble at the bottom, one line at a time, so nothing on the map is covered
-  async lines(L: string[]) { const bt = BT(); for (const l of L) { if (!this.sys || !this.sys.isActive()) return; const t = l.replace(/^yao\|/, ''); bt.bark(t, 'yao', Math.max(2.6, t.length * .16)); await new Promise(r => this.time.delayedCall(Math.max(2600, t.length * 160), r)); } }
+  async lines(L: string[]) { const bt = BT(); for (const l of L) { if (!this.sys || !this.sys.isActive()) return; const t = l.replace(/^yao\|/, ''); const ms = Math.max(2600, t.length * (EASY && (window as any).__EN ? 65 : 160)); bt.bark(t, 'yao', ms / 1000); await new Promise<void>(r => { const go = () => r(); this.time.delayedCall(ms, go); if (EASY) { this.input.once('pointerdown', go); this.keys.SPACE.once('down', go); } /* guest edition: a click or space goes on to the next line */ }); } }
   update() {
     if (!this.t0) return; const T = this.T = (performance.now() - this.t0) / 1000, g = this.g; g.clear();
     const rate = Math.max(14, this.spots.length / 3), on = Math.min(this.spots.length, Math.floor(Math.max(0, T - .3) * rate));

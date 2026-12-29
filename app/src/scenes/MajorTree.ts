@@ -2,7 +2,7 @@
 // People from very different fields, each one shining on their own, hoping to meet and learn from each other one day.
 import Phaser from 'phaser';
 import { TREE } from '../treeShape';
-import { quick, demoNote } from '../core';
+import { EASY, quick, demoNote } from '../core';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080;
@@ -104,7 +104,7 @@ export class MajorTree extends Phaser.Scene {
     this.input.once('pointerdown', () => this.finish());
   }
   // Dream speaks in the small bubble at the bottom, one line at a time, so nothing on the map is covered
-  async lines(L: string[]) { const bt = BT(); for (const l of L) { if (!this.sys || !this.sys.isActive()) return; const t = l.replace(/^yao\|/, ''); bt.bark(t, 'yao', Math.max(2.6, t.length * .16)); await new Promise(r => this.time.delayedCall(Math.max(2600, t.length * 160), r)); } }
+  async lines(L: string[]) { const bt = BT(); for (const l of L) { if (!this.sys || !this.sys.isActive()) return; const t = l.replace(/^yao\|/, ''); const ms = Math.max(2600, t.length * (EASY && (window as any).__EN ? 65 : 160)); bt.bark(t, 'yao', ms / 1000); await new Promise<void>(r => { const go = () => r(); this.time.delayedCall(ms, go); if (EASY) { this.input.once('pointerdown', go); this.keys.SPACE.once('down', go); } /* guest edition: a click or space goes on to the next line */ }); } }
   update(_t: number, dms: number) {
     if (!this.t0) this.t0 = performance.now(); this.t = (performance.now() - this.t0) / 1000; const g = this.g, T = this.t, dt = Math.min(.05, dms / 1000); g.clear();
     // light climbs the trunk, then runs out along each limb that has someone on it
