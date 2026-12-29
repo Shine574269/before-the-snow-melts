@@ -2,6 +2,8 @@
 // with the blizzard right behind you. ←→ change lane, ↑ jump (Dream gives a second jump), ↓ slide, E Dream burns an ice wall.
 import Phaser from 'phaser';
 import { makeTownTextures } from '../townArt';
+import { RoofArt } from '../art/roofArt';
+import { calm } from '../art/kit';
 import { ruleCard, EASY, quick } from '../core';
 
 const BT = () => (window as any).BT;
@@ -18,7 +20,7 @@ const TIPS: Record<string, string> = { chimney: '烟囱！按空格跳过去，�
 
 export class Rooftop extends Phaser.Scene {
   constructor() { super('Rooftop'); }
-  tok = 0; g!: Phaser.GameObjects.Graphics; keys: any; busy = true; ended = false; attic = false;
+  art!: RoofArt; tok = 0; g!: Phaser.GameObjects.Graphics; keys: any; busy = true; ended = false; attic = false;
   obs: Ob[] = []; dist = 0; sec = 0; speed = 14; lane = 0; lx = 0; h = 0; vy = 0; air = 0; jumps = 0; jumpBuf = 0; safeLand = 0; hudT = 0; slide = 0; stumbleT = 0; chase = 0; chaseT = 0; inv = 0; fireCd = 0;
   flakes = 0; shardN = 0; ffx: { x: number; y: number; t: number; n: number }[] = []; pw: Record<string, number> = {}; shield = false; items: Phaser.GameObjects.Text[] = []; tips = new Set<string>(); prevHeld: Record<string, boolean> = {}; hud: any = {}; me: any; dr: any; fails = 0; tm = 0;
   create() {
@@ -29,7 +31,7 @@ export class Rooftop extends Phaser.Scene {
     { const sky = this.add.graphics().setDepth(-49); for (let i = 0; i < 90; i++) sky.fillStyle(0xffffff, Math.random() * .8).fillCircle(Math.random() * 1920, Math.random() * (HOR - 60), Math.random() * 2 + .4);
       for (let x = -40; x < 1960; x += 70 + (x * 13 % 50)) { const hh = 60 + (x * 31 % 150); sky.fillStyle(0x2e2668, 1).fillRect(x, HOR - hh, 64, hh + 40); for (let wy = HOR - hh + 12; wy < HOR; wy += 22) for (let wx = x + 8; wx < x + 58; wx += 16) if ((wx * wy) % 5 < 2) sky.fillStyle([0xffd87a, 0xff9ab8, 0x8ad8ff][(wx + wy) % 3], .8).fillRect(wx, wy, 6, 8); } }
     { const sk = this.children.list.find((o: any) => o.depth === -49 && o.type === 'Graphics') as Phaser.GameObjects.Graphics | undefined; if (sk) { if (this.textures.exists('roofSky')) this.textures.remove('roofSky'); sk.generateTexture('roofSky', 1920, HOR + 40); sk.destroy(); this.add.image(0, 0, 'roofSky').setOrigin(0).setDepth(-49); } }
-    this.g = this.add.graphics().setDepth(0);
+    this.art = new RoofArt(this); this.g = this.add.graphics().setDepth(0);
     this.dr = this.add.image(0, 0, 'tDream').setOrigin(.5, 1).setDepth(40);
     this.me = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, 1).setDepth(41);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,K,E,Q,J', false);
@@ -190,7 +192,7 @@ export class Rooftop extends Phaser.Scene {
     else { g.fillStyle(c, 1).fillRoundedRect(x - r * .6, y - r * .8, r * 1.2, r * 1.6, r * .3); g.fillStyle(0xffffff, .8).fillRect(x - r * .35, y - r * .3, r * .7, r * .15).fillRect(x - r * .35, y, r * .7, r * .15); }
   }
   draw() {
-    const g = this.g; g.clear(); const t = this.tm;
+    const g = this.g; g.clear(); const t = this.tm; if (this.art.ready) { g.setDepth(30); this.drawArt(g, t); return; }
     // roof surface: three lanes, tiles scrolling towards you
     const far = this.P(0, 0, 70); g.fillStyle(0x3a3060, 1).fillRect(0, HOR, 1920, 1080 - HOR);
     const quad = (z0: number, z1: number, col: number, a = 1, w = 1.6) => { const a0 = this.P(-w, 0, z0), b0 = this.P(w, 0, z0), a1 = this.P(-w, 0, z1), b1 = this.P(w, 0, z1); g.fillStyle(col, a).fillPoints([{ x: a0.x, y: a0.y }, { x: b0.x, y: b0.y }, { x: b1.x, y: b1.y }, { x: a1.x, y: a1.y }], true); };
@@ -224,17 +226,46 @@ export class Rooftop extends Phaser.Scene {
     this.me.setPosition(me.x, me.y).setScale(sx, sy).setAlpha(this.inv > 0 && Math.floor(t * 12) % 2 === 0 ? .5 : 1).setAngle(this.stumbleT > 0 ? Math.sin(t * 30) * 8 : 0);
     this.dr.setPosition(dp.x, dp.y).setScale(dp.s * sx, dp.s * sy).setAlpha(this.me.alpha).setAngle(this.me.angle).setDepth(40);
     if (this.pw.magnet > 0) { const me = this.P(this.lx, this.h + .7, 0); for (let i = 0; i < 3; i++) { const r = ((t * 140 + i * 60) % 180); g.lineStyle(4, 0xff5a6a, .5 * (1 - r / 180)).strokeCircle(me.x, me.y, 60 + r); } this.icon(g, 'magnet', me.x, me.y - 150, 26, 0xff5a6a); }
+    this.drawSparks(g);
+    if (this.shield) { g.lineStyle(5, 0x9fe0ff, .5 + .3 * Math.sin(t * 6)).strokeEllipse(this.P(this.lx, this.h + .36, 0).x, this.P(this.lx, this.h + .36, 0).y, 250, 210); }
+    if (this.pw.fly > 0) for (let i = 0; i < 6; i++) { const p = this.P(this.lx, this.h - .2, 0); g.fillStyle([0xff9a3a, 0xffd23a][i % 2], .6).fillCircle(p.x - 50 + i * 20, p.y + 20 + ((t * 300 + i * 40) % 80), 10 - (t * 10 + i) % 8); }
+    // the blizzard right behind you: closer after each stumble
+    const close = this.chase > 0 ? 1 : 0, edge = 1080 - (close ? 130 : 50) - Math.sin(t * 2) * 10;
+    g.fillStyle(0xf4f8ff, close ? .55 : .35).fillRect(0, edge, 1920, 1080 - edge); for (let i = 0; i < 24; i++) g.fillStyle(0xffffff, .5).fillCircle((i * 97 + t * 300) % 1960 - 20, edge + Math.sin(t * 3 + i) * 20, 30 + (i % 4) * 10);
+    this.drawHud(g);
+  }
+  drawSparks(g: Phaser.GameObjects.Graphics) {
     { const hx = 520, hy = 44; this.ffx = this.ffx.filter(f => (f.t += 1 / 60) < .75); for (const f of this.ffx) { const k = f.t / .75;
         if (k < .3) { const r = 20 + k * 200; g.lineStyle(4, 0xffd23a, 1 - k / .3).strokeCircle(f.x, f.y, r); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + k * 4; g.lineStyle(3, 0xdff4ff, 1 - k / .3).lineBetween(f.x + Math.cos(a) * r * .4, f.y + Math.sin(a) * r * .4, f.x + Math.cos(a) * r * .8, f.y + Math.sin(a) * r * .8); } }
         const u = Math.min(1, k * 1.4), e = u * u * (3 - 2 * u), x = f.x + (hx - f.x) * e, y = f.y + (hy - f.y) * e - Math.sin(u * Math.PI) * 120; g.fillStyle(0xffd23a, .35).fillCircle(x, y, 22 - u * 10); g.lineStyle(4, 0xffc83a, 1); for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3 + k * 6; g.lineBetween(x - Math.cos(a) * 14, y - Math.sin(a) * 14, x + Math.cos(a) * 14, y + Math.sin(a) * 14); }
         if (f.n > 1 && k < .5) g.fillStyle(0xffd23a, 1 - k * 2).fillCircle(f.x + 40, f.y - 60 - k * 80, 10); } }
-    if (this.shield) { g.lineStyle(5, 0x9fe0ff, .5 + .3 * Math.sin(t * 6)).strokeEllipse(this.P(this.lx, this.h + .36, 0).x, this.P(this.lx, this.h + .36, 0).y, 250, 210); }
-    if (this.pw.fly > 0) for (let i = 0; i < 6; i++) { const p = this.P(this.lx, this.h - .2, 0); g.fillStyle([0xff9a3a, 0xffd23a][i % 2], .6).fillCircle(p.x - 50 + i * 20, p.y + 20 + ((t * 300 + i * 40) % 80), 10 - (t * 10 + i) % 8); }
+  }
+  // the same scene with rendered things (art/roofArt.ts)
+  drawArt(g: Phaser.GameObjects.Graphics, t: number) {
+    const K = this.art.kit, U = 130, far = (z: number) => Phaser.Math.Clamp((72 - z) / 14, 0, 1); K.begin(); this.art.street(this.dist, this.obs.filter(o => o.k === 'gap' && o.z + o.len > -6 && o.z < 72)); let n = 0;
+    for (const o of this.obs) { if (o.z <= -2.5 || o.z >= 72 || o.k === 'gap') continue; const L = o.lane, d = 20 - o.z * .2, id = (k: string) => k + (o as any).id, a = far(o.z); (o as any).id ??= ++this.obId; n++;
+      if (o.k === 'chimney' || o.k === 'sign' || (o.k === 'wall' && !o.melted)) { const p = this.P(L, 0, o.z); K.put(id('o'), o.k === 'wall' ? 'icewall' : o.k, p.x, p.y, U * p.s, d).setAlpha(o.z < -.5 ? Math.max(0, 1 + (o.z + .5) / 2) : a); if (o.k === 'chimney' && !calm()) for (let i = 0; i < 2; i++) { const u = (t * .5 + i * .5 + o.z % 1 * 0) % 1, q = this.P(L + (i - .5) * .3, .7 + u * .9, o.z + .4); K.glow(id('m' + i), q.x + u * 26 * p.s, q.y, (60 + u * 120) * p.s, (50 + u * 90) * p.s, 0xd8dcf4, .32 * (1 - u) * a, d + .05, false); } }
+      else if (o.k === 'wall') { const p = this.P(L, 0, o.z); for (let i = 0; i < 4; i++) { const u = (t * .9 + i * .25) % 1; K.glow(id('v' + i), p.x + (i - 1.5) * 60 * p.s, p.y - u * 260 * p.s, 150 * p.s, 120 * p.s, 0xe8f2ff, .4 * (1 - u), d, false); } K.glow(id('w'), p.x, p.y, 330 * p.s, 60 * p.s, 0x9fdcff, .4, d, false); }
+      else if (o.k === 'flake') { const mg = this.pw.magnet > 0 ? Math.pow(Phaser.Math.Clamp(1 - o.z / 28, 0, 1), 1.6) : 0, p = this.P(L + (this.lx - L) * mg, .5 + (this.h + .7 - .5) * mg + Math.sin(t * 4 + o.z) * .05, o.z * (1 - mg * .35)); K.glow(id('g'), p.x, p.y, 120 * p.s, 120 * p.s, 0xffb030, .5 * a, d - .01); const im = K.put(id('o'), 'gold', p.x, p.y, 62 * p.s, d).setAlpha(a).setOrigin(.5); im.setRotation(t * 1.4 + o.z); }
+      else if (o.k === 'aflake' || o.k === 'astar') { const p = this.P(L, 2.6 + Math.sin(t * 3 + o.z) * .1, o.z), st = o.k === 'astar'; K.glow(id('g'), p.x, p.y, (st ? 170 : 120) * p.s, (st ? 170 : 120) * p.s, st ? 0xffc050 : 0x6ab8ff, .5 * a, d - .01); K.put(id('o'), st ? 'star' : 'flake', p.x, p.y, (st ? 84 : 62) * p.s, d).setAlpha(a).setOrigin(.5).setRotation(st ? Math.sin(t * 3 + o.z) * .3 : t * 1.4 + o.z); }
+      else if (o.k === 'item') { const p = this.P(L, .9 + Math.sin(t * 3 + o.z) * .12, o.z); K.glow(id('g'), p.x, p.y, 210 * p.s, 210 * p.s, PW[o.pw!].c, .5 * a, d - .01); K.put(id('o'), 'pw' + o.pw, p.x, p.y, 96 * p.s, d).setAlpha(a).setOrigin(.5).setRotation(Math.sin(t * 2.2 + o.z) * .1); }
+      else if (o.k === 'shard') { const p = this.P(L, 1.25, o.z); K.glow(id('g'), p.x, p.y, 170 * p.s, 170 * p.s, 0xffd070, .6 * a, d - .01); K.put(id('o'), 'star', p.x, p.y, 74 * p.s, d).setAlpha(a).setOrigin(.5).setScale(74 * p.s / 102 * Math.cos(t * 2.4) || .01, 74 * p.s / 102); } }
+    // the two of you, hand in hand
+    const f = this.h > .05 ? 'j' : this.slide > 0 ? 's' : Math.floor(this.dist * .55) % 2 ? 'a' : 'b', f2 = f === 'a' ? 'b' : f === 'b' ? 'a' : f, bob = f === 'a' || f === 'b' ? Math.abs(Math.sin(this.dist * .55 * Math.PI)) * 9 : 0, me = this.P(this.lx - .2, this.h, 0), dp = this.P(this.lx + .2, this.h, .15), al = this.inv > 0 && Math.floor(t * 12) % 2 === 0 ? .55 : 1, an = this.stumbleT > 0 ? Math.sin(t * 30) * .14 : (this.lane - this.lx) * .16, gd = this.P(this.lx, 0, 0), S = 108;
+    K.glow('sh', gd.x, gd.y, 330 - Math.min(150, this.h * 60), 60, 0x120c30, .7, 19.9, false);
+    K.put('me', 'run_me' + (BT().G.gender === 'f' ? '_f' : '') + '_' + f, me.x, me.y - bob + 4, S, 21.2).setAlpha(al).setRotation(an); K.put('dr', 'run_dr_' + f2, dp.x, dp.y - bob + 4, S, 21.1).setAlpha(al).setRotation(an); this.me.setVisible(false); this.dr.setVisible(false);
+    if (this.pw.magnet > 0) { const c = this.P(this.lx, this.h + .7, 0); for (let i = 0; i < 3; i++) { const r = ((t * 140 + i * 60) % 180); g.lineStyle(4, 0xff5a6a, .5 * (1 - r / 180)).strokeCircle(c.x, c.y, 60 + r); } K.put('mg', 'pwmagnet', c.x, c.y - 210, 60, 24).setOrigin(.5); }
+    if (this.shield) { const c = this.P(this.lx, this.h + .42, 0); K.glow('sd', c.x, c.y, 420, 340, 0x5ac0ff, .28 + .1 * Math.sin(t * 6), 22); g.lineStyle(4, 0x9fe0ff, .5 + .3 * Math.sin(t * 6)).strokeEllipse(c.x, c.y, 300, 250); }
+    if (this.pw.fly > 0) for (let i = 0; i < 9; i++) { const c = this.P(this.lx, this.h, 0), u = (t * 1.6 + i / 9) % 1; K.glow('fl' + i, c.x - 70 + (i * 53 % 140), c.y + u * 130, 90 * (1 - u) + 20, 110 * (1 - u) + 20, i % 2 ? 0xff7a2a : 0xffc04a, .8 * (1 - u), 19.95); }
+    // snow rushing past, and the blizzard right behind you: closer after each stumble
+    if (!calm()) for (let i = 0; i < 34; i++) { const z = 60 - ((this.dist * 1.1 + t * 6 + i * 17.3) % 64), q = this.P(((i * 73) % 100 / 50 - 1) * 4.2, ((i * 37) % 100) / 32 - .1, z); K.glow('sn' + i, q.x, q.y, 16 * q.s + 3, 16 * q.s + 3, 0xffffff, .75 * Math.min(1, (60 - z) / 12), 23, false); }
+    const close = this.chase > 0 ? 1 : 0, edge = 1080 - close * 120 + 30; for (let i = 0; i < 16; i++) K.glow('bz' + i, ((i * 131 + t * 190) % 2300) - 190, edge + (i % 3) * 26 + Math.sin(t * 2 + i) * 16, 520, 260 + (i % 4) * 40, 0xeaf0ff, close ? .85 : .6, 25, false);
+    K.end(); this.drawSparks(g); this.drawHud(g);
+  }
+  obId = 0;
+  drawHud(g: Phaser.GameObjects.Graphics) {
     this.hudT -= 1 / 60; const hudNow = this.hudT <= 0; if (hudNow) this.hudT = .2;
     if (hudNow) { const L2: string[] = []; for (const k2 in this.pw) if (this.pw[k2] > 0) L2.push(PW[k2 as Pw].n + ' ' + Math.ceil(this.pw[k2]) + ' 秒'); if (this.shield) L2.push('暖宝宝护盾 ✓'); this.hud.pw.setText(L2.join('    ')); }
-    // the blizzard right behind you: closer after each stumble
-    const close = this.chase > 0 ? 1 : 0, edge = 1080 - (close ? 130 : 50) - Math.sin(t * 2) * 10;
-    g.fillStyle(0xf4f8ff, close ? .55 : .35).fillRect(0, edge, 1920, 1080 - edge); for (let i = 0; i < 24; i++) g.fillStyle(0xffffff, .5).fillCircle((i * 97 + t * 300) % 1960 - 20, edge + Math.sin(t * 3 + i) * 20, 30 + (i % 4) * 10);
     // hud (top left, clear of the key legend)
     const goal = (this as any).goal || SECLEN, pct = Math.min(1, this.dist / goal);
     if (hudNow) this.hud.t.setText(`第 ${this.sec + 1} / ${quick() ? 1 : SECTIONS} 段  ${Math.round(pct * 100)}%    速度 ×${(this.speed / 22).toFixed(1)}    雪花 ${this.flakes}    星星碎片 ${this.shardN} / 5\nDream 烧冰：${this.fireCd > 0 ? Math.ceil(this.fireCd) + ' 秒' : '可用（E）'}${this.chase ? '    暴风雪追近了！别再撞了' : ''}`);
