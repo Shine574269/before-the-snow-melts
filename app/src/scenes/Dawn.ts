@@ -94,7 +94,7 @@ export class Dawn extends Phaser.Scene {
     // 拼搏地图: everyone's school as a lantern on one world map
     await bt.say(['yao|还有一张地图。这次不是家乡，是我们现在在拼的地方。']); if (!ok()) return;
     await this.overlay('SchoolMap'); if (!ok()) return;
-    await bt.say(['yao|我有时候会想，大家拼成这样，到底是为了什么。', 'me|为了毕业？', 'yao|……也算。', 'yao|可能就是想多学一点，再带回去一点。让爸妈过得好一点，让我们长大的那个地方，也好一点。', 'yao|小时候觉得「家国」是课本里的词。今晚看着这张地图，忽然觉得它很近——就是这些灯笼，一盏挨着一盏。', 'me|每一盏都亮一点，就很亮了。']); if (!ok()) return;
+    await bt.say(['yao|我有时候会想，大家拼成这样，到底是为了什么。', 'me|为了毕业？', 'yao|……也算。', 'yao|可能就是想多学一点，再带回去一点。让在乎的人过得好一点，让我们长大的那个地方，也好一点。', 'yao|小时候觉得「家国」是课本里的词。今晚看着这张地图，忽然觉得它很近——就是这些灯笼，一盏挨着一盏。', 'me|每一盏都亮一点，就很亮了。']); if (!ok()) return;
     await bt.say(['yao|说起来……一年的硕士真的很短。九月才来，转眼一个学期就没了，明年这个时候，大家就散在世界各地了。', 'me|嗯。', 'yao|可是人生很长啊。', 'yao|一年很短，但我希望——我们能做一辈子的朋友。', 'me|……一辈子很长。', 'yao|所以才要从今晚开始算。', 'me|「海内存知己，天涯若比邻。」', 'yao|……你还会背诗？', 'me|刚好记得这一句。']); if (!ok()) return;
     await bt.say(['yao|那——就到这里吧。', 'yao|梦结束了，也不代表发生过的事情就不存在了。', 'yao|……对了，这个给你。差点忘了。']); if (!ok()) return;
     await this.overlay('Invite'); if (!ok()) return;

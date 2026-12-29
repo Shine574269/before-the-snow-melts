@@ -6,11 +6,14 @@ import { makeTownTextures } from '../townArt';
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080, CX = 960, TY = 470; // TY: the middle of the work surface
 const F = (s: number, c = '#ffffff', x: any = {}) => ({ fontFamily: '"Wenkai","Kuaile",serif', fontSize: s + 'px', color: c, stroke: '#2a120c', strokeThickness: 5, align: 'center', ...x });
-const FILL = [
-  { n: '白菜猪肉', c: [0xf0d8b8, 0xb8d890, 0xe8b0a0], say: '白菜猪肉。最像家里的那一种。' },
-  { n: '韭菜鸡蛋', c: [0xffd860, 0x4a9a3a, 0xffe890], say: '韭菜鸡蛋！我的最爱。你怎么知道的？' },
+const FILL: { n: string; c: number[]; say: string; bits?: 'leaf' | 'ring' }[] = [
+  { n: '荠菜猪肉', c: [0x4f8a42, 0xe8b0a0, 0x7fb05a], bits: 'leaf', say: '荠菜猪肉！我最喜欢的。大冬天的，咬一口就是春天。' },
+  { n: '猪肉大葱', c: [0xe8a898, 0xf0c0b0, 0xd8907e], bits: 'ring', say: '猪肉大葱！和荠菜的并列第一。一咬一口汤汁，小心烫。' },
+  { n: '白菜猪肉', c: [0xf0d8b8, 0xb8d890, 0xe8b0a0], say: '白菜猪肉。清清甜甜的，冬天的白菜最好吃。' },
+  { n: '韭菜鸡蛋', c: [0xffd860, 0x4a9a3a, 0xffe890], say: '韭菜鸡蛋，好香！说好了，吃完谁也别嫌弃谁。' },
   { n: '番茄鸡蛋', c: [0xf0604a, 0xffd860, 0xff8a6a], say: '番茄鸡蛋也能包饺子？……能。我投一票。' },
 ];
+const NF = FILL.length, GAP = 272, X0 = CX - GAP * (NF - 1) / 2; // the row of plates
 type Dump = { p: number[]; mine: boolean; coin?: boolean }; // p: where along the edge each pleat was pinched, 0–1
 export class Dumpling extends Phaser.Scene {
   constructor() { super('Dumpling'); }
@@ -29,7 +32,7 @@ export class Dumpling extends Phaser.Scene {
     this.title = this.add.text(CX, 118, '', F(44, '#ffe7b0')).setOrigin(.5, 0).setDepth(5);
     this.cap = this.add.text(CX, 838, '', F(34, '#fff4dc', { lineSpacing: 8, strokeThickness: 0, backgroundColor: '#2a120cd8', padding: { x: 28, y: 14 }, wordWrap: { width: 1240, useAdvancedWrap: true } })).setOrigin(.5, 0).setDepth(7);
     this.hint = this.add.text(CX, 1030, '', F(26, '#ffe7b0', { fontFamily: '"Fredoka","Kuaile",sans-serif' })).setOrigin(.5).setDepth(7);
-    this.tags = [0, 1, 2].map(i => this.add.text(CX - 330 + i * 330, TY + 130, '', F(32, '#fff4dc')).setOrigin(.5).setDepth(5));
+    this.tags = FILL.map((_, i) => this.add.text(X0 + i * GAP, TY + 112, '', F((window as any).__EN ? 25 : 30, '#fff4dc', { wordWrap: { width: GAP - 40 } })).setOrigin(.5).setDepth(5));
     this.keys = this.input.keyboard!.addKeys('LEFT,RIGHT,A,D,SPACE,ENTER', false);
     this.input.on('pointerdown', (p: any) => this.press(p.x, p.y));
     bt.AU.play('ending', 2); this.run();
@@ -45,8 +48,8 @@ export class Dumpling extends Phaser.Scene {
     this.title.setText('冬至');
     await this.lines(['老板：先擦手。包饺子之前，我给你们讲讲冬至。']);
     this.page = 1; await this.lines(['老板：冬至是一年里夜最长的一天。古人盯着影子看，大约三千年前就把这一天量出来了。', '老板：从第二天起，白天就一点一点变长。所以老话说「冬至一阳生」——最黑的时候，光已经在往回走了。']);
-    this.page = 2; await this.lines(['老板：传说东汉有位医生叫张仲景。那年冬天，他看见穷人的耳朵都冻坏了。', '老板：他把羊肉和驱寒的药材包进面皮，捏成耳朵的样子，煮给大家吃。这就是饺子。', 'Dream：所以才说「冬至不端饺子碗，冻掉耳朵没人管」！']);
-    this.page = 3; await this.lines(['老板：北方人这天吃饺子，南方好多地方吃汤圆。吃什么不要紧，要紧的是一家人坐在一张桌子上。', '老板：你们今晚没有家里人在旁边，就跟我坐这张桌子。来，面皮拿着。']);
+    this.page = 2; await this.lines(['老板：传说东汉有位医生叫张仲景。那年冬天，他看见穷人的耳朵都冻坏了。', '老板：他把羊肉和驱寒的药材包进面皮，捏成耳朵的样子，煮给大家吃。这就是饺子。', 'Dream：难怪饺子长得像耳朵！']);
+    this.page = 3; await this.lines(['老板：很多北方人家冬至会吃饺子，南方不少地方吃汤圆，也有好多人家这天就照常吃饭。怎么过都行，有人陪着就好。', '老板：今晚你们就跟我坐这张桌子。来，面皮拿着。']);
     this.page = 0;
     // --- three of yours, three of hers ---
     this.title.setText('包饺子');
@@ -57,9 +60,9 @@ export class Dumpling extends Phaser.Scene {
     this.finish();
   }
   async pick(i: number) {
-    this.mode = 'fill'; this.pleats = []; this.fold = 1; this.sel = Math.min(this.sel, 2); this.cap.setText(i ? ['', '再来一个。这次包什么馅？', '最后一个了。包什么馅？'][i] : '先选馅。放心，没有香菜。'); this.hint.setText('← → 选 · 空格 / 点一下 决定');
+    this.mode = 'fill'; this.pleats = []; this.fold = 1; this.cap.setText(i ? ['', '再来一个。这次包什么馅？', '最后一个了。包什么馅？'][i] : '先选馅。放心，没有香菜。'); this.hint.setText('← → 选 · 空格 / 点一下 决定');
     this.keysFor('就这个', '<b>←→</b> 选馅 · <b>空格</b> / 点击 决定'); this.tags.forEach((t, j) => t.setText(FILL[j].n));
-    await new Promise<void>(r => { this.go = (x, y) => { if (x >= 0) { const j = Math.floor((x - (CX - 495)) / 330); if (j < 0 || j > 2 || y < TY - 170 || y > TY + 190) { if (!BT().coarse || y < 700) return; } else this.sel = j; } this.go = null; r(); }; });
+    await new Promise<void>(r => { this.go = (x, y) => { if (x >= 0) { const j = Math.floor((x - X0) / GAP + .5); if (j < 0 || j >= NF || y < TY - 170 || y > TY + 190) { if (!BT().coarse || y < 700) return; } else this.sel = j; } this.go = null; r(); }; });
     this.fill = this.sel; this.tags.forEach(t => t.setText('')); BT().AU.sfx('pickup', .5); this.mode = 'fold'; this.cap.setText('Dream：' + FILL[this.fill].say); this.hint.setText('');
     await this.hold(1.5);
     if (i === 1) { this.coin = 1; BT().AU.sfx('ding', .6); await this.lines(['老板递过来一枚洗干净的硬币：「包一个进去。谁吃到，来年谁有好运。」', 'Dream：包好以后不许做记号哦。']); this.coin = 0; }
@@ -86,18 +89,18 @@ export class Dumpling extends Phaser.Scene {
     const bt = BT(); this.mode = 'eat'; this.title.setText('趁热吃'); this.left = 6; bt.AU.sfx('serve', 1);
     const bite = async (L: string[]) => { this.left--; bt.AU.sfx('pop', .5); await this.lines(L); };
     await this.lines(['Dream：……好烫。等一下，先让我闻一会儿。']);
-    await bite(['Dream：是这个味道。']);
-    await bite(['Dream：冬至那天，我妈在视频里把碗举到镜头前面，说「你看，给你也盛了一碗」。', 'Dream：我说我吃过了。其实那天我在 lab 啃三明治。']);
+    await bite(['Dream：好吃！自己包的就是不一样。']);
+    await bite(['Dream：冬至那天我在 lab 啃三明治，啃完才想起来那天是冬至。', 'Dream：今天这一碗，比三明治强一百倍。']);
     this.left--; this.coin = 1; bt.AU.sfx('ding', 1); this.warm = 1; await this.lines(['咯。你咬到了一个硬硬的东西。', 'Dream：硬币！是你吃到的！来年的好运都归你了。', '你：分你一半。', 'Dream：……硬币怎么分啊。那就一起用。']); this.coin = 0;
-    await bite(['Dream：以前觉得，饺子就是一种吃的。', 'Dream：后来才知道，它还是一个方向。一闻到，就知道家在哪边。']);
-    await bite(['Dream：家里那边已经是早上了。同一个太阳，先照过他们，再照到我们这儿。', '她给碗拍了张照片，发了出去：「妈，今天吃上饺子了。」']);
-    await bite(['老板：明年冬至，不管你们在哪儿，记得吃饺子。', '老板：忘了也没事，来我这儿，锅一直热着。']);
+    await bite(['Dream：以前觉得，饺子就是一种吃的。', 'Dream：出来以后才知道，有人给你留一口热的，是多大的事。']);
+    await bite(['Dream：国内已经是早上了。同一个太阳，先照过那边，再照到我们这儿。', '她给碗拍了张照片，发了条朋友圈：「在曼城，自己包的。」']);
+    await bite(['老板：明年冬天，不管你们在哪儿，记得吃口热的。', '老板：忘了也没事，来我这儿，锅一直热着。']);
   }
   finish() { if (this.finished) return; this.finished = true; const bt = BT(); bt.touchKeys && bt.touchKeys(null); (window as any).__noClock = false; bt.addFood && bt.addFood('饺子'); if (this.from) { this.game.events.emit('overlay-done', { played: true }); this.scene.stop(); this.scene.resume(this.from); } else (window as any).__toTitle && (window as any).__toTitle(); }
   update(_t: number, dms: number) {
     const bt = BT(); if (this.finished || (bt.paused && bt.paused())) return; const dt = Math.min(dms / 1000, .05), K = this.keys, JD = Phaser.Input.Keyboard.JustDown; this.t += dt; this.k += dt; this.splash = Math.max(0, this.splash - dt * 1.6);
     if (JD(K.SPACE) || JD(K.ENTER)) this.press();
-    if (this.mode === 'fill') { const d = (JD(K.RIGHT) || JD(K.D) ? 1 : 0) - (JD(K.LEFT) || JD(K.A) ? 1 : 0); if (d) { this.sel = (this.sel + d + 3) % 3; bt.AU.sfx('blip', 700 + this.sel * 80); } }
+    if (this.mode === 'fill') { const d = (JD(K.RIGHT) || JD(K.D) ? 1 : 0) - (JD(K.LEFT) || JD(K.A) ? 1 : 0); if (d) { this.sel = (this.sel + d + NF) % NF; bt.AU.sfx('blip', 700 + this.sel * 80); } }
     if (this.boiling) this.pot = Math.min(1, this.pot + dt / 2.2);
     if (this.mode === 'fold' && this.go && this.fold <= -1) this.hint.setText('空格 / 点一下 · 捏一个褶（' + this.pleats.length + ' / 5）');
     this.paint();
@@ -115,7 +118,7 @@ export class Dumpling extends Phaser.Scene {
     const g = this.g; g.clear();
     if (this.page) { this.story(g); return; }
     const m = this.mode;
-    if (m === 'fill') for (let j = 0; j < 3; j++) { const x = CX - 330 + j * 330, on = j === this.sel, y = TY - (on ? 10 + Math.sin(this.t * 4) * 3 : 0); g.fillStyle(0x2a120c, .72).fillRoundedRect(x - 145, y - 160, 290, 330, 26); g.lineStyle(on ? 7 : 3, on ? 0xffd47a : 0x9a6a4a, 1).strokeRoundedRect(x - 145, y - 160, 290, 330, 26); g.fillStyle(0xe8eef8, 1).fillEllipse(x, y + 12, 220, 120); g.fillStyle(0xb8c8e0, 1).fillEllipse(x, y + 4, 190, 92); this.heap(x, y - 6, 74, j); }
+    if (m === 'fill') for (let j = 0; j < NF; j++) { const x = X0 + j * GAP, on = j === this.sel, y = TY - (on ? 10 + Math.sin(this.t * 4) * 3 : 0); g.fillStyle(0x2a120c, .72).fillRoundedRect(x - 125, y - 150, 250, 320, 24); g.lineStyle(on ? 7 : 3, on ? 0xffd47a : 0x9a6a4a, 1).strokeRoundedRect(x - 125, y - 150, 250, 320, 24); g.fillStyle(0xe8eef8, 1).fillEllipse(x, y + 12, 206, 114); g.fillStyle(0xb8c8e0, 1).fillEllipse(x, y + 4, 178, 88); this.heap(x, y - 6, 74, j); }
     if (m === 'fold') { const r = 215, y = TY + 80; g.fillStyle(0x000000, .2).fillEllipse(CX, y + 16, r * 2.3, 120);
       if (this.fold > -1) { const half = (up: number) => { const P: any[] = []; for (let i = 0; i <= 40; i++) { const a = Math.PI * i / 40; P.push({ x: CX + Math.cos(a) * r, y: y - Math.sin(a) * r * .74 * up }); } return P; };
         g.fillStyle(0xfff3dc, 1).fillPoints(half(1), true, true); if (this.fold > 0) { g.fillStyle(0xfff8ea, 1).fillPoints(half(-this.fold), true, true); g.lineStyle(4, 0xd9bd90, 1).strokePoints(half(1), false, false).strokePoints(half(-this.fold), false, false); this.heap(CX, y - 8, 88, this.fill); if (this.coin) this.coinAt(CX, y - 50, 26); } else { this.heap(CX, y - 8, 88, this.fill); g.fillStyle(0xfff8ea, 1).fillPoints(half(-this.fold), true, true); g.lineStyle(4, 0xd9bd90, 1).strokePoints(half(1), false, false).strokePoints(half(-this.fold), false, false); } }
@@ -131,7 +134,10 @@ export class Dumpling extends Phaser.Scene {
       g.fillStyle(0x5a2a1a, 1).fillEllipse(CX + 410, y + 60, 150, 70); g.fillStyle(0x2a120c, 1).fillEllipse(CX + 410, y + 54, 118, 48); g.lineStyle(10, 0xd8a868, 1).lineBetween(CX - 470, y + 96, CX - 330, y - 40).lineBetween(CX - 440, y + 104, CX - 296, y - 26);
       if (this.coin) this.coinAt(CX, y - 160 + Math.sin(this.t * 3) * 6, 46); }
   }
-  heap(x: number, y: number, r: number, j: number) { const g = this.g, c = FILL[j].c; for (let i = 0; i < 26; i++) { const a = i * 2.39996, q = Math.sqrt(i / 26); g.fillStyle(c[i % 3], 1).fillCircle(x + Math.cos(a) * r * q, y + Math.sin(a) * r * .42 * q - (1 - q) * r * .3, r * .2); } }
+  heap(x: number, y: number, r: number, j: number) { const g = this.g, c = FILL[j].c; for (let i = 0; i < 26; i++) { const a = i * 2.39996, q = Math.sqrt(i / 26); g.fillStyle(c[i % 3], 1).fillCircle(x + Math.cos(a) * r * q, y + Math.sin(a) * r * .42 * q - (1 - q) * r * .3, r * .2); }
+    const b = FILL[j].bits; if (b) for (let i = 0; i < 9; i++) { const a = i * 2.39996 + .8, q = Math.sqrt((i + .5) / 9) * .88, px = x + Math.cos(a) * r * q, py = y + Math.sin(a) * r * .42 * q - (1 - q) * r * .3;
+      if (b === 'ring') { g.fillStyle(0xf6fbe6, 1).fillEllipse(px, py, r * .3, r * .22); g.lineStyle(Math.max(2, r * .045), i % 2 ? 0x8fc060 : 0xc4dc94, 1).strokeEllipse(px, py, r * .3, r * .22).strokeEllipse(px, py, r * .14, r * .1); } // sliced spring onion
+      else { const c = Math.cos(a * 1.7), n = Math.sin(a * 1.7) * .6, L = r * .2; g.lineStyle(Math.max(2, r * .05), i % 2 ? 0x2f6a30 : 0xa4d078, 1).lineBetween(px - c * L, py - n * L, px + c * L, py + n * L); for (const k of [-.4, .2]) g.lineBetween(px + c * L * k, py + n * L * k, px + c * L * (k + .4) - n * L * .6, py + n * L * (k + .4) + c * L * .5); } } } // chopped shepherd's purse
   story(g: Phaser.GameObjects.Graphics) {
     const x = CX - 520, y = 200, w = 1040, h = 500; g.fillStyle(0xf6ead0, 1).fillRoundedRect(x, y, w, h, 18); g.lineStyle(5, 0xb8402e, 1).strokeRoundedRect(x + 12, y + 12, w - 24, h - 24, 12);
     if (this.page === 1) { const gy = y + 370; g.fillStyle(0xe8d4a8, 1).fillRect(x + 24, gy, w - 48, 100); g.lineStyle(4, 0x8a5a34, 1).lineBetween(x + 24, gy, x + w - 24, gy);
