@@ -111,7 +111,7 @@ export function shell(sc: Phaser.Scene, box: Phaser.GameObjects.Container, x: nu
   const R = 330 * k, layers = LITE ? [1] : [1, .62];
   for (const m of layers) for (const [dx, dy] of pts) { const L = Math.hypot(dx, dy), tx = x + dx * R * m * (.97 + Math.random() * .06), ty = y + dy * R * m * (.97 + Math.random() * .06), a = Math.atan2(dy, dx);
     const st = add(sc.add.image(x, y, 'fxEmber').setTint(m < 1 ? 0xffffff : c2).setBlendMode(ADD).setScale(.95 * m)), tr = add(sc.add.image(x, y, 'fxRay').setTint(col).setBlendMode(ADD).setOrigin(1, .5).setRotation(a).setScale(.05, .8).setAlpha(.9));
-    sc.tweens.add({ targets: [st, tr], x: tx, y: ty, duration: 760, ease: 'Cubic.out' }); sc.tweens.add({ targets: tr, scaleX: { from: L * R * m / 380, to: .02 }, duration: 900, ease: 'Quad.out' });
+    sc.tweens.add({ targets: [st, tr], x: tx, y: ty, duration: 760, ease: 'Cubic.out' }); sc.tweens.add({ targets: tr, scaleX: { from: L * R * m / 380, to: .2 }, duration: 1500, ease: 'Quad.out' });
     sc.tweens.add({ targets: [st, tr], y: ty + 70 + Math.random() * 60, alpha: 0, delay: 780 + Math.random() * 220, duration: 900 + Math.random() * 500, ease: 'Quad.in', onComplete: () => { st.destroy(); tr.destroy(); } }); }
   const e = sc.add.particles(x, y, 'fxTwink', { emitting: false, speed: { min: 60 * k, max: 420 * k }, gravityY: 130, lifespan: { min: 900, max: 2100 }, scale: { start: .3, end: 0 }, alpha: { values: [0, 1, .2, 1, 0] } as any, tint: [0xffffff, c2, 0xffe9b0], blendMode: ADD }); box.add(e); e.explode(n_(44)); sc.time.delayedCall(2300, () => e.destroy());
 }

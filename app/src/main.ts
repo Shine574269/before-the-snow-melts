@@ -13,7 +13,9 @@ import { placeSchool, oldSchoolKey, zhPart } from './schools';
 { const st = document.createElement('style'); st.textContent = FONT_CSS + ((window as any).__EN ? FONT_CSS_EN : ''); document.head.appendChild(st); for (const f of ['400 16px Wenkai', '600 16px Wenkai', '16px Kuaile', '400 16px Fredoka', '600 16px Fredoka']) document.fonts?.load(f).catch(() => {}); }
 (window as any).K_SFX = K_SFX; (window as any).K_IMG = K_IMG; (window as any).K_CG = K_CG;
 for (const k of Object.keys(K_IMG)) if (/^(h[A-Z]|u[A-Z]|ic_|icK_)/.test(k)) document.documentElement.style.setProperty('--' + k, `url(${K_IMG[k]})`);
-import { loadKenney } from './vfx';
+import { loadKenney, vfx, shell } from './vfx';
+import { impact } from './fx';
+if ((window as any).__DEV) (window as any).__fx = { vfx, shell, impact, scene: () => game && game.scene.getScenes(true).pop() }; // for tools and test.html
 import { makeTextures } from './textures';
 import { Undercroft } from './scenes/Undercroft';
 import { Sled } from './scenes/Sled';

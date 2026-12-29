@@ -157,6 +157,7 @@ export class Festival extends Phaser.Scene {
     const c = this.add.container(0, 0).setScrollFactor(0).setDepth(30000); const gg = this.add.graphics(); const tx = this.add.text(960, 60, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '32px', color: '#ffe7b0', align: 'center' }).setOrigin(.5, 0);
     const sky = this.add.graphics(); sky.fillGradientStyle(0x050822, 0x050822, 0x2a2464, 0x2a2464, 1).fillRect(0, 0, 1920, 1080); for (let i = 0; i < 150; i++) sky.fillStyle(0xffffff, .12 + Math.random() * .4).fillCircle(Math.random() * 1920, Math.random() * 760, Math.random() * 1.4 + .4);
     const show = this.add.container(0, 0), town = this.add.graphics(); this.skyline(town); c.add([sky, show, town, gg, tx]); fxArt(this);
+    const under = this.children.list.filter((o: any) => o !== c && o.visible) as any[]; under.forEach(o => o.setVisible(false)); // the square is fully covered: don't draw it, so the show runs smoothly on phones
     let slot = 0, field = 0; const k = this.keys, JD = Phaser.Input.Keyboard.JustDown;
     const drawD = () => { gg.clear(); plan.forEach((p, i) => { const x = 360 + i * 300; gg.fillStyle(i === slot ? 0x3a3a7a : 0x1a1a4a, 1).fillRoundedRect(x - 130, 300, 260, 420, 20); this.preview(gg, x, 480, p, 1); }); dreamPlan.forEach((p, i) => this.preview(gg, 1320 + i * 200, 480, p, .7)); tx.setText(`设计你的三发烟花（←→ 选择烟花 · ↑↓ 选择项目 · J 修改 · 空格 完成 · 触屏：跳 = 修改，互动 = 完成）\n\n第 ${slot + 1} 发：${['形状', '颜色', '高度'][field]} ▶  形状 ${SHAPES[plan[slot].shape]} · 颜色 ${CNAME[plan[slot].col]} · 高度 ${Math.round(plan[slot].h * 100)}%            右边三发是 Dream 设计的`); };
     drawD(); this.fwDesign = true; this.fwSkip = false;
@@ -170,12 +171,12 @@ export class Festival extends Phaser.Scene {
     const shells = [...plan.map((p, i) => ({ ...p, beat: 2 + i * 4 })), ...dreamPlan.map((p, i) => ({ ...p, beat: 2 + i * 4 }))];
     const spb = .6; let t = -1, good = 0, sync = 0; tx.setText('烟花秀 · 左边是你设计的，右边是 Dream 的');
     await new Promise<void>(res => { const ev = this.time.addEvent({ delay: 16, loop: true, callback: () => {
-      t += .016; gg.clear(); 
+      t += Math.min(.05, this.game.loop.delta / 1000); gg.clear(); 
       for (const s of shells) { const st = s.beat * spb; if (t < st || (s as any).boom) continue; const u = (t - st) / (spb * 2); const x = s.side ? 1400 + (s.beat % 3) * 80 : 520 - (s.beat % 3) * 80; const y = 980 - u * 900; const ty = 980 - s.h * 900; (s as any).y = y; gg.lineStyle(2, 0xffffff, .4).lineBetween(x - 60, ty, x + 60, ty); gg.fillStyle(0xffe0a0, .25).fillCircle(x, y, 18).fillStyle(0xfff6dc, 1).fillCircle(x, y, 6); if (Math.random() < .8) { const q = this.add.image(x + (Math.random() - .5) * 8, y + 10, 'fxEmber').setTint(0xffc070).setBlendMode('ADD').setScale(.5); show.add(q); this.tweens.add({ targets: q, y: y + 60 + Math.random() * 40, alpha: 0, scale: .1, duration: 600, onComplete: () => q.destroy() }); }
         const fire = () => { (s as any).boom = t; const ok = Math.abs(y - ty) < 70; if (s.side === 0 && ok) good++; shell(this, show, x, y, this.shapePts(s.shape, 40), COLS[s.col], ok ? 1 : .6); BT().AU.sfx('fw', ok ? 1 : .6); const pair = shells.find(o => o !== s && o.beat === s.beat && (o as any).boom && Math.abs((o as any).boom - t) < .25); if (pair) { sync++; tx.setText('同步引爆！×' + sync); BT().AU.sfx('perfect', .6); } };
         if (s.side === 1 && y <= ty) fire(); else if (s.side === 0 && y <= ty) fire(); else if (y < 60) fire(); }
       if (t > (2 + 12) * spb + 3) { ev.remove(); res(); } } }); });
-    TLF({ jump: null, shoot: null, act: '互动' }); c.destroy(); if (!bt.alive(tok)) return; bt.addMem('firework'); bt.bond(good + sync >= 4 ? 4 : 2);
+    TLF({ jump: null, shoot: null, act: '互动' }); c.destroy(); under.forEach(o => o.active && o.setVisible(true)); if (!bt.alive(tok)) return; bt.addMem('firework'); bt.bond(good + sync >= 4 ? 4 : 2);
     bt.AU.sfx('fw', 1); bt.AU.sfx('cheer', 1); await bt.cg('fireworks', '最后一发，是一颗金色的心。'); if (!bt.alive(tok)) return;
     await bt.say(['|最后一发是大叔自己放的。一颗巨大的金色心形，在钟楼上方慢慢散开。', 'yao|……今天是我来曼城以后，最开心的一天。', 'me|才过了半个晚上。', 'yao|那也算。', 'yao|要是时间能停在这一刻就好了。']); if (!bt.alive(tok)) return;
     { const c = await bt.choose(['别乱许愿。圣诞节许的愿会成真的。', '……我也是。', '时间停了，你的飞机怎么办？']); if (!bt.alive(tok)) return; bt.G.cho = bt.G.cho || {}; bt.G.cho.wish = c; bt.save();

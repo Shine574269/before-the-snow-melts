@@ -54,10 +54,17 @@
 - 构建：`./build.sh`（`src/js/` 的经典引擎部分 + `app/src/` 的 Phaser 场景）
 - 手势识别：[MediaPipe](https://github.com/google-ai-edge/mediapipe)（Apache 2.0），随游戏放在 `assets/mediapipe/`，把游戏放到别处时要连同这个文件夹一起带上
 - 双语：`tools/i18n.py` 把中文字面量改写成中英切换，字典在 `tools/i18n_en.json`
-- 音乐和音效全部由浏览器实时合成（原创旋律，没有使用现成歌曲）
+- 配乐是原创旋律，由浏览器实时演奏真乐器的录音采样（`src/js/01b_orch.js`，读取 `assets/audio/orchestra.bin`）；采样没到之前先用合成音
+- 标题画面和结局播放情歌录音，市集、暴风雪、汽笛、烟花、踩雪也是录音（`src/js/01c_rec.js`）
+- 剧情插图在 `assets/cg/`，用到时才下载。**部署时要把 `index.html` 和整个 `assets/audio/`、`assets/cg/`、`assets/mediapipe/` 放在一起**
 
 ## 素材来源
 
+- 情歌：Romantics Love Valentines Day（prettyjohn1），[Pixabay](https://pixabay.com/)，Pixabay Content License
+- 现场录音：火车汽笛（Pixabay 535290）、圣诞市集（Pixabay 57425）、暴风雪 Snowstorm Wind（Dragon-Studio，Pixabay 584727）、踩雪 Walking in Snow（two_hats，Pixabay 295683），Pixabay Content License，都经过剪辑
+- 烟花与欢呼：Wikimedia Commons 的 Fireworks_piece.ogg、Fireworks_end_of_act_applause.ogg（stephan）和 Fireworks_in_distance_5.ogg（ezwa），公有领域
+- 乐器采样：[VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/)，CC0
+- 插图的环境光和材质贴图：[Poly Haven](https://polyhaven.com/) 等，经 `@pmndrs/assets`，CC0；渲染脚本在 `tools/cg/`，音频处理脚本在 `tools/audio/`
 - 剧情插图与远景：用 three.js 搭的 3D 场景渲染（`tools/cg.html`），模型来自 [Kenney Holiday Kit](https://kenney.nl/assets/holiday-kit)
 - 字体：[霞鹜文楷 LXGW WenKai](https://github.com/lxgw/LxgwWenKai)、[站酷快乐体 ZCOOL KuaiLe](https://fonts.google.com/specimen/ZCOOL+KuaiLe)、[Fredoka](https://fonts.google.com/specimen/Fredoka)（均为 SIL OFL，按用到的字裁剪后内嵌）
 - 粒子、音效、冰雪素材：[Kenney](https://kenney.nl/)（Particle Pack、Smoke Particles、RPG Audio、Platformer Art Winter），CC0

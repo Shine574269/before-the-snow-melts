@@ -44,6 +44,7 @@ body:has(#dlg:not([hidden])) #ph canvas,body:has(#dlg:not([hidden])) #cv{filter:
 #card>*{position:relative}#card .art{display:none}#card.pic{place-content:end start;text-align:left;padding:0 0 8% 6%;background:#050a20;overflow:hidden}
 #card.pic .art{display:block;position:absolute;inset:0;background-size:cover;background-position:50% 40%;animation:cardz 7s ease-out forwards}#card.pic .art:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#040818f2 0,#0408189c 22%,transparent 52%),linear-gradient(to right,#04081880,transparent 55%)}
 #card.pic .no,#card.pic .zh,#card.pic .en{text-shadow:0 2px 14px #030614,0 0 3px #030614}#card.pic .en{color:#e4ebff}@keyframes cardz{from{transform:scale(1.02)}to{transform:scale(1.1)}}@media (prefers-reduced-motion:reduce){#card.pic .art{animation:none}}
+body:has(#card.pic:not([hidden])) #touch{opacity:0;transition:opacity .3s}
 #card .no{color:var(--gold);font:600 .8em/1 "Fredoka","Kuaile",sans-serif;letter-spacing:.3em;margin-bottom:1.2em}
 #card .zh{font:900 2.4em/1.15 "Wenkai",serif;letter-spacing:.08em}
 #card .en{margin-top:.6em;color:var(--dim);font:italic 1em/1.3 Georgia,serif}
