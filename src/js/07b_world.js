@@ -70,10 +70,10 @@ function journalHTML(){const box=document.createElement('div');box.className='jr
  sec('隐藏成就 '+ach.length+' / '+Object.keys(ACH).length);const e=document.createElement('div');e.className='jach';for(const id in ACH){const s=document.createElement('span');const got=ach.includes(id);s.textContent=got?ACH[id][0]:'？';s.title=got?ACH[id][1]:(ACHHINT[id]||'');if(got)s.className='ok';e.appendChild(s)}box.appendChild(e);
  return box}
 // ===== one difficulty setting for every chapter =====
-const DIFF={story:{n:'故事',d:'生命 +2 · 敌人更脆 · 暴雪不那么冷',hp:2,foe:.7,temp:.6},normal:{n:'标准',d:'推荐',hp:0,foe:1,temp:1},hard:{n:'挑战',d:'生命 -1 · 敌人更硬 · 暴雪更冷',hp:-1,foe:1.35,temp:1.3}};
+const DIFF={story:{n:'故事',d:'动作关更宽容 · 敌人更慢更脆 · 生命更多 · 暴雪不那么冷',hp:2,foe:.7,temp:.6},normal:{n:'标准',d:'推荐',hp:0,foe:1,temp:1},hard:{n:'挑战',d:'跑得更快、落地更严 · 敌人更快更硬 · 生命更少 · 暴雪更冷',hp:-1,foe:1.35,temp:1.3}};
 function diff(){const d=DIFF[G.diff]||DIFF.normal,n=G.ngp||0,e=(typeof MODE!=='undefined'&&MODE==='endless')?(MODEDATA.floor||1)-1:0;const j=(typeof jrMods==='function')?jrMods():{hp:0,temp:1};return Object.assign({},d,{foe:d.foe*(1+.3*n)*(1+.25*e),hp:d.hp+j.hp,temp:d.temp*j.temp})}
 function diffHTML(){const box=document.createElement('div');box.className='dif';const l=document.createElement('span');l.textContent='难度';box.appendChild(l);
- for(const k in DIFF){const b=document.createElement('button');b.className='btn'+((G.diff||'normal')===k?' main':'');b.textContent=DIFF[k].n;b.title=DIFF[k].d;b.onclick=e=>{e.stopPropagation();G.diff=k;save();noteDiff();box.replaceWith(diffHTML());UI.toast('难度：'+DIFF[k].n,DIFF[k].d+'（继续游戏后立即生效，敌人血量从下一波起 · 本局按玩过的最低难度计入排行榜）')};box.appendChild(b)}return box}
+ for(const k in DIFF){const b=document.createElement('button');b.className='btn'+((G.diff||'normal')===k?' main':'');b.textContent=DIFF[k].n;b.title=DIFF[k].d;b.onclick=e=>{e.stopPropagation();G.diff=k;save();noteDiff();box.replaceWith(diffHTML());UI.toast('难度：'+DIFF[k].n,DIFF[k].d+'（继续游戏后生效；列车和下水道从下一小关起，敌人血量从下一波起 · 本局按玩过的最低难度计入排行榜）')};box.appendChild(b)}return box}
 // ===== equipment: six slots, trade-offs, and three schools (冰 / 火 / 双生) — the build is the player's choice =====
 const SLOTS=[['weapon','武器'],['head','头部'],['neck','颈部'],['lamp','提灯'],['acc1','饰品 1'],['acc2','饰品 2']];
 const SCHOOL={ice:{n:'凛冬 · 冰流',c:'#9fd8ff',d:'冰冻持续 +50%，打冻住的敌人伤害 +20%'},fire:{n:'余烬 · 火流',c:'#ffa060',d:'Dream 的火伤害 +25%，火焰蓄能 +25%'},twin:{n:'双生 · 合击流',c:'#ffd47a',d:'合击 / 联合终结伤害 +40%，联合槽蓄能 +25%'}};

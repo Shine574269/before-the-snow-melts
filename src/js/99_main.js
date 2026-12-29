@@ -69,9 +69,9 @@ function showPick(on){{const tp=document.querySelector('#menu .tip');if(tp)tp.hi
 function drawPick(){document.querySelectorAll('#pick .opts button').forEach(b=>{const cv=b.querySelector('canvas'),cg=cv.getContext('2d');cv.width=128;cv.height=192;if(window.PEOPLE_TOWN(cg,{f:'tMeF',n:'tMeN'}[b.dataset.g]||'tMe',0,0,128,192))return;cg.setTransform(8,0,0,8,0,0);const old=ctx;ctx=cg;drawChar('me',8,23,{face:1,st:'idle',g:b.dataset.g});ctx=old})}
 const PICK={sel:0,diff:'normal'};
 // difficulty, offered before the first chapter; the pause menu can change it later (diffHTML)
-const DIFTXT={story:'故事：生命 +2，敌人更脆，暴雪没那么冷。排行榜分数 ×0.8。',normal:'标准：推荐第一次玩选这个。排行榜分数 ×1。',hard:'挑战：生命 -1，敌人更硬，暴雪更冷。排行榜分数 ×1.25。'};
+const DIFTXT={story:'故事：动作关更宽容，敌人更慢更脆，生命更多，暴雪没那么冷。排行榜分数 ×0.8。',normal:'标准：推荐第一次玩选这个。排行榜分数 ×1。',hard:'挑战：跑得更快、落地更严，敌人更快更硬，生命更少，暴雪更冷。排行榜分数 ×1.25。'};
 function pickDiff(k){PICK.diff=k;const box=$('#pickDiff');if(!box.querySelector('button'))for(const d in DIFF){const b=document.createElement('button');b.type='button';b.dataset.d=d;b.textContent=DIFF[d].n;b.onclick=()=>{pickDiff(d);b.blur()};box.appendChild(b)}
- box.querySelectorAll('button').forEach(b=>{const on=b.dataset.d===k;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on)});$('#pickDiffTxt').textContent=DIFTXT[k]+'\n'+'之后在暂停菜单里也能改，排行榜按整局玩过的最低难度算。'}
+ box.querySelectorAll('button').forEach(b=>{const on=b.dataset.d===k;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on)});$('#pickDiffTxt').textContent=DIFTXT[k]+'\n'+'解谜和跳舞三档都一样。之后在暂停菜单里也能改，排行榜按整局最低的难度算。'}
 function markPick(){document.querySelectorAll('#pick .opts button').forEach((b,i)=>b.classList.toggle('sel',i===PICK.sel))}
 let PICKING=false;
 // the person typed name + gender + major: if that person already has a save (on this browser or, on the GitHub build, in the cloud), offer to carry on

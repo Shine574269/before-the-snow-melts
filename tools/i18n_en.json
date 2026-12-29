@@ -6381,5 +6381,15 @@
 "标准：推荐第一次玩选这个。排行榜分数 ×1。": "Standard: recommended for a first playthrough. Leaderboard score ×1.",
 "挑战：生命 -1，敌人更硬，暴雪更冷。排行榜分数 ×1.25。": "Challenge: 1 less health, tougher enemies, a colder blizzard. Leaderboard score ×1.25.",
 "之后在暂停菜单里也能改，排行榜按整局玩过的最低难度算。": "You can change this later in the pause menu; the leaderboard uses the lowest difficulty you played in the run.",
-"选好难度，点一个样子就出发。样子只是外形，和性别无关。": "Choose a difficulty, then click a look to set off. The look is only appearance; it has nothing to do with gender."
+"选好难度，点一个样子就出发。样子只是外形，和性别无关。": "Choose a difficulty, then click a look to set off. The look is only appearance; it has nothing to do with gender.",
+"动作关更宽容 · 敌人更慢更脆 · 生命更多 · 暴雪不那么冷": "More forgiving action · slower, weaker enemies · more health · milder blizzard",
+"跑得更快、落地更严 · 敌人更快更硬 · 生命更少 · 暴雪更冷": "Faster chase, stricter landings · quicker, tougher enemies · less health · colder blizzard",
+"（继续游戏后生效；列车和下水道从下一小关起，敌人血量从下一波起 · 本局按玩过的最低难度计入排行榜）": " (takes effect when you resume; from the next car or level on the train and in the sewers, enemy health from the next wave · the run is ranked at the lowest difficulty you played)",
+"故事：动作关更宽容，敌人更慢更脆，生命更多，暴雪没那么冷。排行榜分数 ×0.8。": "Story: more forgiving action, slower and weaker enemies, more health, a milder blizzard. Leaderboard score ×0.8.",
+"挑战：跑得更快、落地更严，敌人更快更硬，生命更少，暴雪更冷。排行榜分数 ×1.25。": "Challenge: a faster chase, stricter landings, quicker and tougher enemies, less health, a colder blizzard. Leaderboard score ×1.25.",
+"解谜和跳舞三档都一样。之后在暂停菜单里也能改，排行榜按整局最低的难度算。": "Puzzles and dances are the same on all three. You can change this in the pause menu; the leaderboard uses the lowest one you played.",
+"连着撞了三次——暴风雪追上来了！": "Three hits in a row — the blizzard caught up!",
+"一节车厢的雪魇全部清掉，右边的门就会打开，走过去进下一节。心用完就重来这一节。": "Clear every wraith in a car and the door on the right opens; walk through to the next car. Run out of hearts and the car restarts.",
+"撞到东西会踉跄一下，暴风雪就追近一步；短时间里撞三次就会被追上，从这一段开头重来。一共 5 段，越跑越快。": "Hitting something makes you stumble and the blizzard gets closer; three hits in a short time and it catches you — back to the start of the section. 5 sections, getting faster and faster.",
+"撞到东西会踉跄一下，暴风雪就追近一步；短时间里撞两次就会被追上，从这一段开头重来。一共 5 段，越跑越快。": "Hitting something makes you stumble and the blizzard gets closer; two hits in a short time and it catches you — back to the start of the section. 5 sections, getting faster and faster."
 }

@@ -4,10 +4,11 @@
 import Phaser from 'phaser';
 import { requireMini } from './Arcade';
 import { makeTownTextures } from '../townArt';
-import { ruleCard, EASY } from '../core';
+import { ruleCard, EASY, byDiff } from '../core';
 
 const BT = () => (window as any).BT;
 const T = 72, ROWS = 15, GRAV = 2600;
+let BLOB = 90, STEAM = 1.2; // how fast the snow blobs walk, and how many of every 3 seconds the vents blow; set when a level is loaded, so a change of difficulty counts from the next level
 type Tile = '' | '#' | 'B' | '?' | 'M' | 'F' | 'U' | 'P' | 'p' | 'H';
 interface Ent { x: number; y: number; vx: number; vy: number; w: number; h: number; k: 'blob' | 'mitten' | 'fire' | 'ball' | 'coin'; dead?: number; g?: boolean; life?: number }
 const LEVELS = [
@@ -78,11 +79,11 @@ export class Sewer extends Phaser.Scene {
     this.legend(); this.loadLv(0);
   }
   loadLv(n: number, fromCp = false) {
-    const bt = BT(); this.lv = n; if (bt.sub) bt.sub.set('sewerLv', n); const L = buildLevel(n); this.map = L.map; this.len = L.len; this.vents = L.vents; this.checks = L.checks;
+    BLOB = byDiff(60, 90, 135); STEAM = byDiff(.9, 1.2, 1.5); const bt = BT(); this.lv = n; if (bt.sub) bt.sub.set('sewerLv', n); const L = buildLevel(n); this.map = L.map; this.len = L.len; this.vents = L.vents; this.checks = L.checks;
     if (!fromCp) this.cp = 0;
-    this.ents = L.blobs.map(([c, r]) => ({ x: c * T + T / 2, y: (r + 1) * T, vx: -90, vy: 0, w: 56, h: 52, k: 'blob' as const, g: false }));
+    this.ents = L.blobs.map(([c, r]) => ({ x: c * T + T / 2, y: (r + 1) * T, vx: -BLOB, vy: 0, w: 56, h: 52, k: 'blob' as const, g: false }));
     const sx = this.cp ? this.checks[this.cp - 1] * T : 2 * T; this.ents = this.ents.filter(e => e.x > sx + 400);
-    Object.assign(this.p, { x: sx, y: 13 * T, vx: 0, vy: 0, g: false, inv: 1.2 }); if (EASY) this.p.big = true; this.trail = []; this.busy = false;
+    Object.assign(this.p, { x: sx, y: 13 * T, vx: 0, vy: 0, g: false, inv: 1.2 }); if (EASY || byDiff(true, false, false)) this.p.big = true; /* story starts with Dream's gloves: one hit more */ this.trail = []; this.busy = false;
     this.pop(LEVELS[n].name); this.showTip(LEVELS[n].tip);
   }
   pop(t: string, c = '#ffe7b0') { const p = this.hud.pop; p.setText(t).setColor(c).setAlpha(1).setScale(1.1); this.tweens.killTweensOf(p); this.tweens.add({ targets: p, alpha: 0, scale: 1, duration: 1300, delay: 700 }); }
@@ -121,7 +122,7 @@ export class Sewer extends Phaser.Scene {
     if (p.fire && (JD(k.J) || this.edge('shoot')) && this.ballCd <= 0 && this.ents.filter(e => e.k === 'ball' && !e.dead).length < 2) { this.ballCd = .25; this.ents.push({ x: p.x + p.face * 30, y: p.y - p.h / 2, vx: p.face * 760, vy: 200, w: 24, h: 24, k: 'ball', life: 2 }); bt.AU.sfx('fire', .5); }
     // things in the level
     for (const e of this.ents) { if (e.dead) { e.dead -= dt; continue; }
-      if (e.k === 'blob') { if (Math.abs(e.x - p.x) > 1400) continue; e.vy = Math.min(e.vy + GRAV * dt, 1500); const h = this.move(e as any, dt); if (h.hitX) e.vx = -h.hitX * 90; else if (!e.vx) e.vx = -90; if (e.y > ROWS * T + 200) e.dead = .01; }
+      if (e.k === 'blob') { if (Math.abs(e.x - p.x) > 1400) continue; e.vy = Math.min(e.vy + GRAV * dt, 1500); const h = this.move(e as any, dt); if (h.hitX) e.vx = -h.hitX * BLOB; else if (!e.vx) e.vx = -BLOB; if (e.y > ROWS * T + 200) e.dead = .01; }
       else if (e.k === 'mitten') { e.vy = Math.min(e.vy + GRAV * dt, 1500); const h = this.move(e as any, dt); if (h.hitX) e.vx = -h.hitX * 160; }
       else if (e.k === 'ball') { e.vy = Math.min(e.vy + GRAV * dt, 1500); const h = this.move(e as any, dt); if (h.hitY === 1) e.vy = -520; if (h.hitX) e.life = 0; e.life! -= dt; if (e.life! <= 0) e.dead = .2;
         for (const b of this.ents) if (b.k === 'blob' && !b.dead && Math.abs(b.x - e.x) < 44 && Math.abs(b.y - b.h / 2 - e.y) < 44) { b.dead = .4; e.dead = .1; this.flakes += 2; bt.AU.sfx('impact', .5); } }
@@ -133,8 +134,8 @@ export class Sewer extends Phaser.Scene {
       if ((e.k === 'mitten' || e.k === 'fire') && !e.dead && Math.abs(e.x - p.x) < 50 && Math.abs(e.y - e.h / 2 - (p.y - p.h / 2)) < 70) { e.dead = .01; bt.AU.sfx('pickup', 1); if (e.k === 'mitten') { p.big = true; this.pop('Dream 的手套：多挨一下！'); } else { p.big = true; p.fire = true; this.pop('Dream 的火苗：按 J 扔火球！', '#ffb070'); } }
     }
     this.ents = this.ents.filter(e => !(e.dead !== undefined && e.dead <= 0 && e.dead !== 0) || (e.dead === undefined));
-    // steam vents on pipe tops (7-3): on for 1.2 s, off for 1.8 s
-    for (const c of this.vents) { const on = ((this.tm + c * .37) % 3) < 1.2; if (!on) continue; let top = 12; while (top > 0 && this.tileAt(c, top) !== 'P') top--; const yTop = top * T; if (p.x > c * T && p.x < (c + 2) * T && p.y <= yTop + 4 && p.y > yTop - 4 * T) this.hurt('被蒸汽烫到了！等白色的蒸汽停下再跳上去。'); }
+    // steam vents on pipe tops (7-3): on for STEAM seconds in every 3
+    for (const c of this.vents) { const on = ((this.tm + c * .37) % 3) < STEAM; if (!on) continue; let top = 12; while (top > 0 && this.tileAt(c, top) !== 'P') top--; const yTop = top * T; if (p.x > c * T && p.x < (c + 2) * T && p.y <= yTop + 4 && p.y > yTop - 4 * T) this.hurt('被蒸汽烫到了！等白色的蒸汽停下再跳上去。'); }
     // checkpoints, pits, the flag
     for (let i = this.cp; i < this.checks.length; i++) if (p.x > this.checks[i] * T) { this.cp = i + 1; bt.AU.sfx('ding', .7); this.pop('检查点 ✓', '#9affb0'); }
     if (p.y > ROWS * T + 120) this.die('掉进坑里了！');
@@ -180,7 +181,7 @@ export class Sewer extends Phaser.Scene {
       else if (v === 'H') { g.fillStyle(0x5a6a9a, 1).fillRect(x, y, T, T); g.lineStyle(2, 0x3a4a7a, 1).strokeRect(x + 2, y + 2, T - 4, T - 4); g.fillStyle(0xeef4ff, .9).fillRect(x, y, T, 6); }
     }
     // steam
-    for (const c of this.vents) { const ph = (this.tm + c * .37) % 3; let top = 12; while (top > 0 && this.tileAt(c, top) !== 'P') top--; const x = c * T, y = top * T; if (ph < 1.2) { const a = Math.min(1, ph * 4, (1.2 - ph) * 4); for (let i = 0; i < 6; i++) g.fillStyle(0xffffff, .55 * a).fillCircle(x + T + Math.sin(t * 8 + i) * 18, y - i * 50 - 20, 34 + i * 4); } else if (ph > 2.6) { g.fillStyle(0xffffff, .3).fillCircle(x + T, y - 10, 14); } }
+    for (const c of this.vents) { const ph = (this.tm + c * .37) % 3; let top = 12; while (top > 0 && this.tileAt(c, top) !== 'P') top--; const x = c * T, y = top * T; if (ph < STEAM) { const a = Math.min(1, ph * 4, (STEAM - ph) * 4); for (let i = 0; i < 6; i++) g.fillStyle(0xffffff, .55 * a).fillCircle(x + T + Math.sin(t * 8 + i) * 18, y - i * 50 - 20, 34 + i * 4); } else if (ph > 2.6) { g.fillStyle(0xffffff, .3).fillCircle(x + T, y - 10, 14); } }
     // the scarf flag at the end
     { const fx = (this.len - 12) * T; g.fillStyle(0xdfe8ff, 1).fillRect(fx, 3 * T, 10, 10 * T); g.fillStyle(0xffd23a, 1).fillCircle(fx + 5, 3 * T, 14); const w = Math.sin(t * 4) * 10; g.fillStyle(0xe8303a, 1).fillTriangle(fx + 10, 3 * T + 20, fx + 130, 3 * T + 50 + w, fx + 10, 3 * T + 90); g.fillStyle(0xffffff, 1).fillRect(fx + 30, 3 * T + 40, 50, 6); }
     for (const c of this.checks) { const x = c * T; g.fillStyle(0x9affb0, .5).fillRect(x, 11 * T, 6, 2 * T); }

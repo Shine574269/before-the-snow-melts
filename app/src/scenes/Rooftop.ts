@@ -4,7 +4,7 @@ import Phaser from 'phaser';
 import { makeTownTextures } from '../townArt';
 import { RoofArt } from '../art/roofArt';
 import { calm } from '../art/kit';
-import { ruleCard, EASY, quick } from '../core';
+import { ruleCard, EASY, quick, byDiff } from '../core';
 
 const BT = () => (window as any).BT;
 const HOR = 400, GY = 930, LW = 340, CAM = 9;
@@ -53,7 +53,7 @@ export class Rooftop extends Phaser.Scene {
     if (bt.guest && bt.guest.stop) { await this.atticScene(); if (bt.alive(tok)) bt.guest.done(); return; } // guest tour: only the attic
     await bt.card('CHAPTER 02', '屋顶狂奔', 'Run Through the Night', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|你们翻上了市集背后的屋顶。身后，一堵白色的暴风雪墙正吞掉一条又一条街。', 'yao|老板没追上来……但那个追上来了！', '|你伸手扶住屋檐，指尖碰到的雪一下子凝成了冰。', '|Dream 拉住你的手——她的手心烫得吓人。', 'yao|……你的手好冰。我的怎么这么烫？', 'me|先别管了。跑！']); if (!bt.alive(tok)) return;
-    await ruleCard('roof3', ['自动往前跑，屋顶上有三条道。按 ← → 换道。', '烟囱：按 ↑（或空格）跳过去。空中再按一次，Dream 会托你一下（二段跳）。', '低垂的招牌：跳不过去，按 ↓（或 K）滑铲钻过去。', '冰墙挡住整条道：换道，或者按 E 让 Dream 一把火烧开（要等一会儿才能再用）。屋顶断开的地方只能跳。', '路上的金色雪花可以收集。还会有道具：雪花磁铁、弹簧靴、双倍雪花、Dream 的暖风（飞一小段）、暖宝宝护盾。碰到就能用。', '撞到东西会踉跄一下，暴风雪就追近一步；短时间里撞两次就会被追上，从这一段开头重来。一共 4 段，越跑越快。']); if (!bt.alive(tok)) return;
+    await ruleCard('roof3', ['自动往前跑，屋顶上有三条道。按 ← → 换道。', '烟囱：按 ↑（或空格）跳过去。空中再按一次，Dream 会托你一下（二段跳）。', '低垂的招牌：跳不过去，按 ↓（或 K）滑铲钻过去。', '冰墙挡住整条道：换道，或者按 E 让 Dream 一把火烧开（要等一会儿才能再用）。屋顶断开的地方只能跳。', '路上的金色雪花可以收集。还会有道具：雪花磁铁、弹簧靴、双倍雪花、Dream 的暖风（飞一小段）、暖宝宝护盾。碰到就能用。', byDiff('撞到东西会踉跄一下，暴风雪就追近一步；短时间里撞三次就会被追上，从这一段开头重来。一共 5 段，越跑越快。', '撞到东西会踉跄一下，暴风雪就追近一步；短时间里撞两次就会被追上，从这一段开头重来。一共 5 段，越跑越快。', '撞到东西会踉跄一下，暴风雪就追近一步；短时间里撞两次就会被追上，从这一段开头重来。一共 5 段，越跑越快。')]); if (!bt.alive(tok)) return;
     this.legend(); this.startSection(0);
   }
   legend() { const bt = BT(); bt.keyLegend && bt.keyLegend('<b>←→</b> 换道 · <b>空格</b> / <b>↑</b> 跳（空中再按 = 二段跳）· <b>↓</b> 滑铲 · <b>E</b> Dream 烧冰墙'); }
@@ -67,7 +67,7 @@ export class Rooftop extends Phaser.Scene {
       const script: [Kind, number][] = [['chimney', 0], ['chimney', -1], ['sign', 0], ['sign', 1], ['wall', 0], ['chimney', 1], ['gap', 0], ['sign', -1], ['wall', 1], ['chimney', 0]];
       for (const [k, l] of script) { if (k === 'gap') { add(0, 'gap', 4); flakes(0, 3); } else { add(l, k); flakes(l === 0 ? 1 : 0, 4); } z += 30; }
     } else {
-      const last = s >= SECTIONS - 1, fill = last ? .68 : Math.min(.66, .4 + s * .08); if (last && !EASY) this.speed = Math.max(this.speed, 31);
+      const last = s >= SECTIONS - 1, fill = (last ? .68 : Math.min(.66, .4 + s * .08)) + byDiff(-.12, 0, .05); if (last && !EASY) this.speed = Math.max(this.speed, byDiff(26, 31, 37));
       while (z < SECLEN - 20) {
         if (rnd.frac() < .14) { z += 14; add(0, 'gap', 3.5 + s * .4); flakes(rnd.pick([-1, 0, 1]), 3); z += 30 - s; continue; }
         const free = rnd.pick([-1, 0, 1]); const kinds: Kind[] = ['chimney', 'sign', 'wall'];
@@ -103,7 +103,7 @@ export class Rooftop extends Phaser.Scene {
     this.fireCd -= dt; this.inv -= dt; this.safeLand = Math.max(0, (this.safeLand || 0) - dt); this.stumbleT -= dt; this.chaseT -= dt; if (this.chaseT <= 0) this.chase = 0;
     if (fire) { if (this.fireCd > 0) bt.bark('手还没热起来……（' + Math.ceil(this.fireCd) + ' 秒）'); else { const w = this.obs.find(o => o.k === 'wall' && !o.melted && o.z > 0 && o.z < 40 && o.lane === this.lane); this.fireCd = 6; if (w) { w.melted = true; bt.AU.sfx('boom', .4); this.cameras.main.flash(120, 255, 170, 90); bt.bark('Dream：烧开了！'); } else bt.bark('Dream：……前面这条道上没有冰墙呀？'); } }
     // it never stops speeding up (only a catch slows you back down a little)
-    const v = this.speed * (this.stumbleT > 0 ? .55 : 1) * (this.pw.fly > 0 ? 1.15 : 1); this.dist += v * dt; this.speed = Math.min(EASY ? 26 : this.sec >= SECTIONS - 1 ? 44 : 40, this.speed + dt * (this.sec >= SECTIONS - 1 ? .35 : .28));
+    const v = this.speed * (this.stumbleT > 0 ? .55 : 1) * (this.pw.fly > 0 ? 1.15 : 1); this.dist += v * dt; this.speed = Math.min(EASY ? 26 : this.sec >= SECTIONS - 1 ? byDiff(34, 44, 48) : byDiff(31, 40, 45), this.speed + dt * (this.sec >= SECTIONS - 1 ? .35 : .28) * byDiff(.7, 1, 2));
     const myLane = Math.round(this.lx);
     for (const o of this.obs) { const pz = o.z; o.z -= v * dt; if (o.done) continue;
       if (o.k !== 'flake' && o.k !== 'shard' && o.k !== 'item' && o.k !== 'aflake' && o.k !== 'astar' && pz > 0 && pz < 30) this.tip(o.k);
@@ -124,8 +124,8 @@ export class Rooftop extends Phaser.Scene {
   grab(pw: Pw) { const bt = BT(), d = PW[pw]; bt.AU.sfx('pickup', 1); if (pw === 'shield') this.shield = true; else this.pw[pw] = d.t; if (pw === 'fly') { this.inv = d.t + 1; const span = this.speed * 1.15 * d.t; let lane = this.lane; for (let z = 8; z < span - 4; z += 3) { if (Math.random() < .12) lane = Phaser.Math.Clamp(lane + (Math.random() < .5 ? -1 : 1), -1, 1); this.obs.push({ z, lane, k: (Math.round(z) % 21 === 0 || Math.random() < .05) ? 'astar' : 'aflake', len: .5 }); } this.obs.sort((a, b) => a.z - b.z); } this.pop(d.n + '！', '#' + d.c.toString(16).padStart(6, '0'));
     if (!this.tips.has('pw' + pw)) { this.tips.add('pw' + pw); const t = this.hud.tip; t.setText(d.n + '：' + d.d).setAlpha(1); this.tweens.killTweensOf(t); this.tweens.add({ targets: t, alpha: 0, duration: 800, delay: 2200 }); } }
   stumble(k: Kind) { const bt = BT(); if (quick()) { this.inv = .8; bt.AU.sfx('shield'); this.cameras.main.flash(120, 160, 220, 255); this.pop('无敌！撞穿了', '#9fe0ff'); return; } this.inv = .8; bt.AU.sfx('hurt'); this.cameras.main.shake(180, .008);
-    this.chase++; this.chaseT = 7; this.stumbleT = 1;
-    if (this.chase >= (EASY ? 4 : 2)) { this.caught(k === 'wall' ? '又撞上冰墙了——暴风雪追上来了！' : '连着撞了两次——暴风雪追上来了！'); return; }
+    this.chase++; this.chaseT = byDiff(6, 7, 10); this.stumbleT = 1;
+    if (this.chase >= (EASY ? 4 : byDiff(3, 2, 2))) { this.caught(k === 'wall' ? '又撞上冰墙了——暴风雪追上来了！' : byDiff('连着撞了三次——暴风雪追上来了！', '连着撞了两次——暴风雪追上来了！', '连着撞了两次——暴风雪追上来了！')); return; }
     bt.bark(k === 'chimney' ? '撞到烟囱了！暴风雪追近了——下次早点按 ↑。' : k === 'sign' ? '撞到招牌了！暴风雪追近了——下次按 ↓ 钻过去。' : '撞到冰墙了！暴风雪追近了——换道或按 E。'); }
   async caught(why: string) { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; this.fails++; bt.fail && bt.fail(); bt.AU.sfx('crash'); this.cameras.main.flash(400, 255, 255, 255);
     await bt.say(['|' + why, 'yao|没事，这一段再来一次！']); if (!bt.alive(tok)) return; await bt.fade(1, .25); if (!bt.alive(tok)) return; this.speed = Math.max(20, this.speed - 4); this.pw = {}; this.shield = false; this.startSection(this.sec); await bt.fade(0, .25); }
