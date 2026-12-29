@@ -38,8 +38,8 @@ function toTitle(){$('#pauseBtn').hidden=true;AU.useCustom('title');$('#fade').s
 $('#bCal').onclick=()=>openCal();
 setTimeout(()=>keycaps(document.querySelector('header')),0);
 function buildMenu(){const cont=$('#bCont');
- const hasSave=!!(HAD_SAVE||G.savedAt||G.name);cont.hidden=!(hasSave&&!G.done);cont.textContent='继续'+(G.name?'（'+G.name+'）':'')+' · '+(G.last?'第 '+G.last+' 章':'序章');
- {const w=$('#who');if(w){const has=hasSave;w.hidden=!has;if(has){const d=new Date(G.savedAt||Date.now()),p=n=>String(n).padStart(2,'0');w.textContent='欢迎回来'+(G.name?'，'+G.name:'')+'！上次玩到：'+(G.done?'已经通关':(G.last?'第 '+G.last+' 章':'序章')+(CHN[G.last]?'《'+CHN[G.last]+'》':''))+(G.savedAt?' · '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 '+p(d.getHours())+':'+p(d.getMinutes()):'')+(G.run&&G.run.play?' · 已玩 '+Math.round(G.run.play/60)+' 分钟':'')+'（不是你？点「换个人 / 找回存档」，输入名字、专业、学校就能找回自己的）'}}}cont.onclick=()=>startCh(G.last);cont.classList.toggle('main',!cont.hidden);$('#bStart').classList.toggle('main',cont.hidden);
+ const hasSave=!!(HAD_SAVE||G.savedAt||G.name);cont.hidden=!(hasSave&&!G.done);cont.textContent='继续'+(G.name?'（'+G.name+'）':'')+' · '+(G.last?`第 ${G.last} 章`:'序章');
+ {const w=$('#who');if(w){const has=hasSave;w.hidden=!has;if(has){const d=new Date(G.savedAt||Date.now()),p=n=>String(n).padStart(2,'0');w.textContent='欢迎回来'+(G.name?'，'+G.name:'')+'！上次玩到：'+(G.done?'已经通关':(G.last?`第 ${G.last} 章`:'序章')+(CHN[G.last]?'《'+CHN[G.last]+'》':''))+(G.savedAt?' · '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 '+p(d.getHours())+':'+p(d.getMinutes()):'')+(G.run&&G.run.play?' · 已玩 '+Math.round(G.run.play/60)+' 分钟':'')+'（不是你？点「换个人 / 找回存档」，输入名字、专业、学校就能找回自己的）'}}}cont.onclick=()=>startCh(G.last);cont.classList.toggle('main',!cont.hidden);$('#bStart').classList.toggle('main',cont.hidden);
  $('#bStart').textContent=(HAD_SAVE||G.name)?'换个人 / 找回存档':'开始旅程';
  $('#bChap').hidden=!(G.unlocked>1);$('#bChap').onclick=()=>{AU.init();openChapters()};$('#chClose').onclick=()=>{$('#chpanel').hidden=true};$('#bStart').onclick=()=>showPick(true);
  $('#pickBack').onclick=()=>showPick(false);
@@ -55,7 +55,7 @@ function buildMenu(){const cont=$('#bCont');
 const CHICON={0:'hGiftB',1:'hTree',2:'hCabin',3:'hSled',4:'hGiftA',5:'hLoco',6:'hLantern',7:'hNut',8:'hFlake',9:'hSnowman'};
 function openChapters(){const grid=$('#chpanel .chgrid');grid.textContent='';const ach=G.ach||[],IMG=window.K_IMG||{};
  for(let i=0;i<=9;i++){const b=document.createElement('button');b.className='chcard'+(i===G.last&&!G.done?' cur':'');const lock=i>(G.unlocked||1);b.disabled=lock;
-  const im=document.createElement('img');im.alt='';if(IMG[CHICON[i]])im.src=IMG[CHICON[i]];const sm=document.createElement('small');sm.textContent=i?'第 '+i+' 章':'序章';const t=document.createElement('b');t.textContent=lock?'？？？':CHN[i];
+  const im=document.createElement('img');im.alt='';if(IMG[CHICON[i]])im.src=IMG[CHICON[i]];const sm=document.createElement('small');sm.textContent=i?`第 ${i} 章`:'序章';const t=document.createElement('b');t.textContent=lock?'？？？':CHN[i];
   const d=document.createElement('span');const g=CHGOAL[i];d.textContent=lock?'还没走到这里':(g?g[0]:'');b.append(im,sm,t,d);{const bg=(G.bestGrade||{})[i];if(!lock&&bg!=null&&bg>=0){const gr=document.createElement('em');gr.className='grade g'+GRADES[bg];gr.textContent=GRADES[bg];gr.title='最好评价';b.append(gr)}}
   if(!lock&&g&&g[1].length){const n=g[1].filter(x=>ach.includes(x)).length;const pr=document.createElement('i');pr.className='pr';pr.textContent='挑战 '+n+'/'+g[1].length;b.appendChild(pr)}
   b.onclick=()=>{$('#chpanel').hidden=true;if(G.run)G.run.full=false;startCh(i)};grid.appendChild(b)}
@@ -79,7 +79,7 @@ async function pickGender(g){if(PICKING)return;PICKING=true;try{
  if(k!==cur&&(G.name||HAD_SAVE)){const keep=JSON.parse(G0);for(const x of Object.keys(G))if(x!=='set'&&x!=='lang')delete G[x];Object.assign(G,keep)}
  if(n)G.name=n;G.major=mj;G.deg=dg;G.sex=sx;G.school=sch;
  G.gender=g;G.coat=PICK.coat;runReset();G.mem=[];G.clues=[];G.snowman=false;G.fails=0;G.done=false;HAD_SAVE=true;save();showPick(false);startCh(0)}finally{PICKING=false}}
-function askResume(n,f){return new Promise(res=>{const b=$('#pickResume');if(!b){res('new');return}b.hidden=false;$('#prTxt').textContent='找到「'+(n||'你')+'」的存档：'+(f.done?'已经通关':(f.last?'第 '+f.last+' 章':'序章')+(CHN[f.last]?'《'+CHN[f.last]+'》':''))+'。要接着玩吗？';const done=v=>{b.hidden=true;res(v)};$('#prGo').onclick=()=>done('resume');$('#prNew').onclick=()=>done('new');$('#prBack').onclick=()=>done('back')})}
+function askResume(n,f){return new Promise(res=>{const b=$('#pickResume');if(!b){res('new');return}b.hidden=false;$('#prTxt').textContent='找到「'+(n||'你')+'」的存档：'+(f.done?'已经通关':(f.last?`第 ${f.last} 章`:'序章')+(CHN[f.last]?'《'+CHN[f.last]+'》':''))+'。要接着玩吗？';const done=v=>{b.hidden=true;res(v)};$('#prGo').onclick=()=>done('resume');$('#prNew').onclick=()=>done('new');$('#prBack').onclick=()=>done('back')})}
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;realT+=dt;
  try{
