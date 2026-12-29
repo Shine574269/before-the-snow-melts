@@ -88,7 +88,7 @@ function hairdo({w,H,hd,add,M,skull,wind,gold,P}){const hang=max(0,-(P?.pitch||0
   const q=add(hd,sweep(pts,t=>wd*wf(t),t=>th*wf(t),out,o.nt||(o.tail?40:24),10,u=>1+.05*cos(u*2*PI*4)),(n++%3)?mA:mB);q.userData.sway=o.tail?.45:0;return q};
  const floorg=i=>[0,.25,.5,1.5,1.8,2.05][i%6]*.8;const seg=(k,f)=>{for(let i=0;i<k;i++)f(k>1?i/(k-1):.5,i)};
  // the cap: fits the skull; hairline higher in front
- const lineT=a=>{if(hs===4){const f=abs(((a+PI*3)%(2*PI))-PI);return mix(1.30,1.68,ss(.75,1.35,f))+(hat?.38:.30)*ss(1.6,2.7,f)}if(hs===3&&girl){const f=abs(((a+PI*3)%(2*PI))-PI);return hat?mix(2.38,1.0,ss(2.6,.85,f)):f<1.05?mix(1.49,1.0,ss(1.05,.85,f)):mix(1.49,2.40,ss(1.05,2.3,f))}const f=abs(((a+PI*3)%(2*PI))-PI);return mix(girl?1.95:1.86,1.0,ss(1.5,.85,f))+(girl?0:.14*ss(2.2,2.8,f))};
+ const lineT=a=>{if(hs===4){const f=abs(((a+PI*3)%(2*PI))-PI);return mix(1.26,1.58,ss(.75,1.35,f))+(hat?.36:.26)*ss(1.6,2.7,f)}if(hs===3&&girl){const f=abs(((a+PI*3)%(2*PI))-PI);return hat?mix(2.38,1.0,ss(2.6,.85,f)):f<1.05?mix(1.49,1.0,ss(1.05,.85,f)):mix(1.49,2.40,ss(1.05,2.3,f))}const f=abs(((a+PI*3)%(2*PI))-PI);return mix(girl?1.95:1.86,1.0,ss(1.5,.85,f))+(girl?0:.14*ss(2.2,2.8,f))};
  if(!hat)add(hd,grid(64,30,(u,v)=>{const a=-u*2*PI,t=v*lineT(a);return P3(D(a,t),1.045+.03*Math.exp(-t*t*2)-.05*ss(.86,1,v))}),mD,1);
  else add(hd,grid(64,20,(u,v)=>{const a=-u*2*PI,t=mix(1.0,max(1.02,lineT(a)),v);return P3(D(a,t),1.035-.04*ss(.8,1,v))}),mD,1);
  const W0=D(PI*.94,.42); // the whorl
@@ -100,8 +100,8 @@ function hairdo({w,H,hd,add,M,skull,wind,gold,P}){const hang=max(0,-(P?.pitch||0
  if(!girl){
   if(hs===4){ // the bowl cut: everything falls from the crown to one soft even line, ends turned in
    const Cw=D(PI,.10),line=a=>{const f=abs(((a+PI*3)%(2*PI))-PI);return mix(1.465,1.74,ss(.75,1.35,f))+(hat?.34:.20)*ss(1.6,2.7,f)};
-   const ring=(N,dt,rr,off,wd)=>{for(let i=0;i<N;i++){const a=(i+off)/N*2*PI,t=line(a)+dt+[0,.022,-.018,.012,-.026][i%5];if(hat){L([D(a,1.03),D(a,1.25),D(a,t)],{w:wd,d:.05,r:q=>rr-.02+.02*sin(q*PI)-.02*q*q,sharp:9,root:1,end:.8});continue}
-     L([sl(Cw,D(a,1),.04),sl(Cw,D(a,1.2),.55),D(a,1.15),D(a,t)],{w:wd,d:.05,r:q=>rr+.055+.03*Math.exp(-q*q*6)-.045*pow(q,5),sharp:9,root:.22,end:.8,nt:30})}};
+   const ring=(N,dt,rr,off,wd)=>{for(let i=0;i<N;i++){const a=(i+off)/N*2*PI,m=(i*7+(off?3:0))%11,un=[0,.10,-.05,.05,-.10,.13,-.02,.07,-.08,.03,-.12][m]*(hat?.75:1),sw=[.02,-.05,.04,0,.06,-.03,-.06,.05,.01,-.04,.03][m],t=line(a)+dt+un*(abs(((a+PI*3)%(2*PI))-PI)<.8?.72:.8);if(hat){L([D(a,1.03),D(a,1.25),D(a+sw,t)],{w:wd,d:.05,r:q=>rr-.02+.02*sin(q*PI)-.02*q*q,sharp:4.2,root:1,end:.75});continue}
+     L([sl(Cw,D(a,1),.04),sl(Cw,D(a,1.2),.55),D(a,1.15),D(a+sw,t)],{w:wd*1.12*(1+.12*sin(m*2)),d:.05,r:q=>rr+.055+.03*Math.exp(-q*q*6)-.045*pow(q,5),sharp:5,root:.22,end:.8,nt:30})}};
    ring(40,-.01,1.06,0,.115);ring(34,-.05,hat?1.07:1.085,.5,.12);
    return}
   const curl=hs===2?.055:0,part=hs===3?.30:0;
