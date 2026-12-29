@@ -58,7 +58,7 @@ export class WishTree extends Phaser.Scene {
     el('p', card, '', '同学们都能看到你的署名和这个愿望。');
     const row = el('div', card, 'row'); const skip = el('button', row, '', '不写了'); const ok = el('button', row, 'main', '挂上去');
     skip.onclick = () => { card.remove(); this.setPhase('show'); };
-    ok.onclick = async () => { const wish = ta.value.trim().slice(0, 120); if (!wish) { ta.focus(); return; } const name = nm.value.trim().slice(0, 12) || '匿名同学'; try { localStorage.setItem('btsm-name', name); } catch (e) { }
+    ok.onclick = async () => { const wish = ta.value.trim().slice(0, 120); if (!wish) { ta.focus(); return; } const name = nm.value.trim().slice(0, 12) || '匿名同学'; try { localStorage.setItem('btsm-name' + ((window as any).__GUEST ? '-guest' : ''), name); } catch (e) { }
       ok.disabled = true; ok.textContent = '挂上去……'; const r = await bt.homes.save({ wish, name, tree: this.pick }); if (!this.scene.isActive()) return;
       this.mine = { id: this.uid, name, wish, tree: this.pick }; this.wishes = this.wishes.filter(w => w.id !== this.uid && w.id !== 'me'); card.remove(); bt.AU.sfx('pickup', .7); bt.UI.toast(r === 'ok' ? '愿望挂好了' : '愿望挂在这台设备上了', '圣诞快乐'); this.setPhase('show'); };
     if (!BT().coarse) setTimeout(() => ta.focus(), 30); ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ok.click(); } });

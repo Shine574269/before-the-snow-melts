@@ -50,6 +50,7 @@ export class Festival extends Phaser.Scene {
   }
   async intro() {
     const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;
+    if (bt.guest && bt.guest.stop) { this.start('dance'); return; } // guest tour: only the gesture dance
     await bt.card('CHAPTER 04', '圣诞庆典', 'Christmas at Albert Square', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|Albert Square。市政厅的钟楼下，圣诞市集正热闹。', 'yao|……哇。来曼城三个月了，天天泡在 lab，第一次来这儿逛圣诞市集。', 'yao|下一班车要等午夜之后。在那之前——比赛、做饭、听音乐会，最后一起放烟花！', 'yao|今天谁也别提 deadline。']);
     if (!bt.alive(tok)) return; this.busy = false; this.setObj();
@@ -100,13 +101,13 @@ export class Festival extends Phaser.Scene {
     if (id === 'music') { await bt.say(['yao|乐队键盘手没来……我会弹一点。你呢？', 'me|我会按键盘——D F J K 那种。', 'yao|够了。你弹旋律，我来和声。']); if (!bt.alive(tok)) return; this.mg = new Concert(this, r => this.finish('music', r)); }
     if (id === 'lock') { await bt.say(['|圣诞树下压着一个系红丝带的礼物盒，挂着一把四位数的密码锁。', '|标签上写着：「给猜得出密码的人。提示：不是今天。」字迹……有点眼熟。', 'yao|别看我。我什么都不知道。']); if (!bt.alive(tok)) return; this.lockOn = true; this.code = ''; this.prompt.setVisible(true).setText('🔒  · · · ·   （数字键输入 · Esc 放弃）'); this.busy = false; return; }
     if (id === 'snake') { await bt.say(['|广场东边有个铺满雪的小围栏，一个小孩正推着一串雪球满场跑。', '|摊主：「雪球蛇！一串雪球去吃热可可，越吃越长。撞到墙、撞到自己、撞到雪人就输。」', 'yao|路上那些发光的是道具——磁铁、冰冻、无敌星。捡！', '|（贪吃蛇：方向键转向，吃热可可变长，捡道具，躲雪人。过 6 关算赢。）']); if (!bt.alive(tok)) return; this.busy = false; const r = await playMini(this, 'snake'); if (!bt.alive(tok) || !r.played) return; /* left with Esc: back to the square, come again any time */ if (bt.G.run) bt.G.run.pts = (bt.G.run.pts || 0) + (r.score || 0); this.finish('snake', { score: r.score }); return; }
-    if (id === 'dance') { await bt.say(['|广场南边的小舞台上，主持人举着话筒：「下一组！会跟着节拍做手势的上来！」', 'yao|……他在看我们。', 'me|我不会跳舞。', 'yao|不用跳，比手势就行。张开手、握拳、比耶——跟着节拍来。', '|（这一段要用摄像头：浏览器会问你要不要允许，点「允许」就行，画面只在你的设备上识别、不会上传。用手机的话，先把手机靠着东西横着立好。没有摄像头就没法继续。）', 'yao|上！']); if (!bt.alive(tok)) return; (window as any).__noClock = true; this.busy = false; this.scene.pause(); this.game.events.once('arcade-done', (r: any) => { if (r && r.played) this.finish('dance', { score: r.score }); }); this.scene.launch('Arcade', { from: 'Festival', only: 'dance' }); this.scene.bringToTop('Arcade'); return; }
+    if (id === 'dance') { await bt.say(['|广场南边的小舞台上，主持人举着话筒：「下一组！会跟着节拍做手势的上来！」', 'yao|……他在看我们。', 'me|我不会跳舞。', 'yao|不用跳，比手势就行。张开手、握拳、比耶——跟着节拍来。', '|（这一段要用摄像头：浏览器会问你要不要允许，点「允许」就行，画面只在你的设备上识别、不会上传。用手机的话，先把手机靠着东西横着立好。' + ((window as any).__GUEST ? '没有摄像头的话，点屏幕上方的跳过按钮就行。）' : '没有摄像头就没法继续。）'), 'yao|上！']); if (!bt.alive(tok)) return; (window as any).__noClock = true; this.busy = false; this.scene.pause(); this.game.events.once('arcade-done', (r: any) => { if (r && r.played) this.finish('dance', { score: r.score }); else if (bt.guest && bt.guest.stop) bt.guest.done(); }); this.scene.launch('Arcade', { from: 'Festival', only: 'dance' }); this.scene.bringToTop('Arcade'); return; }
     if (id === 'bump') { await bt.say(['|广场东南角围起了一圈碰碰车场，音箱里放着很吵的圣诞歌。', '|管理员：「两人一队！你们两个——对面是那两个穿雪人和驯鹿玩偶服的。一轮六十秒，撞到对方算分。」', 'yao|我开橙色的。你别撞我，撞他们。', 'me|我尽量。', 'yao|「尽量」？']); if (!bt.alive(tok)) return; (window as any).__noClock = true; this.busy = false; this.scene.pause(); this.game.events.once('arcade-done', (r: any) => { if (r && r.played) this.finish('bump', { score: r.score }); }); this.scene.launch('Arcade', { from: 'Festival', only: 'bump' }); this.scene.bringToTop('Arcade'); return; }
     if (id === 'fire') { this.fireworks(); return; }
     this.obj.setVisible(false);
   }
   async finish(id: string, r: any) {
-    const bt = BT(), tok = this.tok; this.mg = null; this.done[id] = r;
+    const bt = BT(), tok = this.tok; this.mg = null; this.done[id] = r; if (bt.guest && bt.guest.stop) { bt.guest.done(); return; }
     { const q = id === 'snow' ? (r.win ? 1 : .55) : id === 'cook' ? Math.min(1, (r.served || 0) / 7) : id === 'music' ? (r.acc || 0) : id === 'snake' ? Math.min(1, (r.score || 0) / 1500) : id === 'bump' ? Math.min(1, Math.max(0, r.score || 0) / 800) : id === 'dance' ? ((window as any).__danceAcc ?? .7) : null; if (q !== null) { const Q = bt.G.festQ = bt.G.festQ || {}; Q[id] = Math.max(Q[id] || 0, q); bt.save(); } } this.obj.setVisible(true); if (bt.G.run) bt.G.run.pts = (bt.G.run.pts || 0) + (r.score || 0); bt.coins(Math.max(5, Math.round((r.score || 0) / 30)));
     if (id === 'snow') { if (r.win) bt.addAch('snowking'); await bt.say(r.win ? ['yao|……我输了？', 'yao|可以啊，有点东西。热可可我请。', 'me|要大杯的。'] : ['yao|赢啦！热可可，大杯，谢谢。', 'me|你是不是一直在偷看我怎么扔？', 'yao|这叫「现学现卖」。']); }
     if (id === 'cook') { await bt.say(r.served >= 6 ? ['yao|老板回来看着收银箱愣了三秒。', 'yao|他说要给我们发工资——我说用两碗汤抵。', 'me|又没放香菜吧。', 'yao|当然。'] : ['yao|老板回来看到厨房的样子，表情很复杂。', 'me|至少没烧起来。', 'yao|烧起来过。']); }

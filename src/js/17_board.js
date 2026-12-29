@@ -13,15 +13,15 @@ function runScore(){const r=G.run||{play:0,perf:0,joints:0},mem=G.mem.length,fai
  const parts=[['难度 · '+(DIFF[runDiff()]||DIFF.normal).n+'（按整局最低难度算系数：故事 ×0.8 · 标准 ×1 · 挑战 ×1.25）',0],['基础分',5000],...((G.run&&G.run.full&&(G.hintN||0)-(G.run.hint0||0)>0)?[['用了提示 ×'+((G.hintN||0)-(G.run.hint0||0)),-150*((G.hintN||0)-(G.run.hint0||0))]]:[]),...(G.run&&G.run.full?[['用时 '+Math.round((r.play||0)/60)+' 分钟（越快加分越多）',Math.floor(Math.max(0,10800-(r.play||0))/60)*30]]:[]),['纪念品 ×'+mem,mem*500],['完美同步 ×'+r.perf,r.perf*120],['同步合击 ×'+r.joints,r.joints*40],['线索 ×'+(G.clues||[]).length,(G.clues||[]).length*250],['隐藏成就 ×'+(G.ach||[]).length,(G.ach||[]).length*300],['推理正确 ×'+((G.run&&G.run.deduce)||0),((G.run&&G.run.deduce)||0)*300],['记忆锁',((G.run&&G.run.memg)||0)*100],['用时奖励',Math.round(1000*Math.exp(-(r.play||0)/3600))],['击败敌人',Math.round(((G.run&&G.run.pts)||0)/2)],['射击摊',Math.round(((G.run&&G.run.shoot)||0)/5)],['了解 Dream '+((G.run&&G.run.quiz)||0)+'/6',((G.run&&G.run.quiz)||0)*150],['失误 ×'+fails,-Math.min(3000,fails*60)]];
  {const base=Math.max(0,parts.reduce((a,p)=>a+p[1],0)),m=DMULT[runDiff()]||1;if(m!==1)parts.push(['难度系数 ×'+m,Math.round(base*(m-1))])}
  return{parts,total:Math.max(0,parts.reduce((a,p)=>a+p[1],0)),mins:Math.round(r.play/60)}}
-function lbLoadLocal(){try{BOARD.local=JSON.parse(localStorage.getItem('btsm-lb')||'[]')}catch(e){BOARD.local=[]}}
-function lbSaveLocal(){try{localStorage.setItem('btsm-lb',JSON.stringify(BOARD.local.slice(0,20)))}catch(e){}}
+function lbLoadLocal(){try{BOARD.local=JSON.parse(localStorage.getItem('btsm-lb'+(window.__GUEST?'-guest':''))||'[]')}catch(e){BOARD.local=[]}}
+function lbSaveLocal(){try{localStorage.setItem('btsm-lb'+(window.__GUEST?'-guest':''),JSON.stringify(BOARD.local.slice(0,20)))}catch(e){}}
 // GitHub Pages build: a shared board kept in Dream's Google Sheet (Apps Script web app, tools/leaderboard.gs)
 const SHEET_URL='https://script.google.com/macros/s/AKfycbwn3pQwjbcafYPGYYFbiBeoEhEg-nwpEHXnexpQLFh77hbKrf_u0rBvoiw0zh65z9tQ/exec';
 function sheetUid(){let u='';try{u=localStorage.getItem('btsm-uid')||''}catch(e){}if(!u){u='p'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);try{localStorage.setItem('btsm-uid',u)}catch(e){}}return u}
 function sheetRows(list){const by={};for(const r of list||[]){if(!r||!r.id)continue;const o=by[r.id]||(by[r.id]={id:String(r.id),name:String(r.name||''),d:{}});o.name=String(r.name||o.name);o.d[r.diff]={score:+r.score||0,mins:+r.mins||0,mem:+r.mem||0,fails:+r.fails||0,at:+r.at||0}}return Object.values(by)}
 async function sheetLoad(q){const r=await fetch(SHEET_URL+'?'+(q||'a=list'),{redirect:'follow'});const j=await r.json();if(!j||!j.ok)throw new Error('sheet');BOARD.rows=sheetRows(j.rows);BOARD.live=true;renderBoard()}
 async function boardInit(){lbLoadLocal();renderBoard();
- if((!window.claude||!window.claude.use)&&SHEET_URL&&!window.__DEV){BOARD.sheet=true;BOARD.uid=sheetUid();try{await sheetLoad()}catch(e){BOARD.live=false}return}
+ if((!window.claude||!window.claude.use)&&SHEET_URL&&!LOCAL){BOARD.sheet=true;BOARD.uid=sheetUid();try{await sheetLoad()}catch(e){BOARD.live=false}return}
  if(!window.claude||!window.claude.use)return;
  try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
   BOARD.db=db;BOARD.uid=await user.id();BOARD.live=true;renderBoard();
@@ -48,15 +48,15 @@ function showBoard(){$('#lbPanel').hidden=false;renderBoard();renderRewards(null
 
 // ---- 想家地图 & 许愿树: everyone's home pin, a memory of home, a Christmas wish and the tree they drew ----
 const HOMES={list:[],mode:'local'};
-function homesLocal(){try{return JSON.parse(localStorage.getItem('btsm-homes')||'[]')}catch(e){return[]}}
+function homesLocal(){try{return JSON.parse(localStorage.getItem('btsm-homes'+(window.__GUEST?'-guest':''))||'[]')}catch(e){return[]}}
 function homeClean(r){return{id:String(r.id||''),name:String(r.name||'').slice(0,20),city:String(r.city||'').slice(0,30),lat:+r.lat||0,lon:+r.lon||0,msg:String(r.msg||'').slice(0,120),wish:String(r.wish||'').slice(0,120),tree:(+r.tree|0)%3,at:+r.at||0,major:String(r.major||'').slice(0,40),school:String(r.school||'').slice(0,60)}}
 async function homesLoad(){
- if(!window.__DEV&&(!window.claude||!window.claude.use)&&SHEET_URL){try{const r=await fetch(SHEET_URL+'?a=homes',{redirect:'follow'});const j=await r.json();if(j&&j.ok&&Array.isArray(j.homes)){HOMES.mode='sheet';HOMES.list=j.homes.map(homeClean);return HOMES.list}}catch(e){}}
+ if(!LOCAL&&(!window.claude||!window.claude.use)&&SHEET_URL){try{const r=await fetch(SHEET_URL+'?a=homes',{redirect:'follow'});const j=await r.json();if(j&&j.ok&&Array.isArray(j.homes)){HOMES.mode='sheet';HOMES.list=j.homes.map(homeClean);return HOMES.list}}catch(e){}}
  if(window.claude&&window.claude.use){try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(db&&user){HOMES.db=db;HOMES.uid=await user.id();const s=await db.collection('homes').limit(300).get();HOMES.mode='db';HOMES.list=s.docs.map(d=>homeClean(Object.assign({},d.data(),{id:d.id})));return HOMES.list}}catch(e){}}
  HOMES.mode='local';HOMES.list=homesLocal().map(homeClean);return HOMES.list}
 function homeMine(){const id=HOMES.mode==='db'?HOMES.uid:sheetUid();return HOMES.list.find(r=>r.id===id)||homesLocal().map(homeClean).find(r=>r.id==='me')||null}
 async function homeSave(part){const mine=homeMine()||{};const rec=homeClean(Object.assign({},mine,part,{at:Date.now(),major:String(G.major||'Robotics').trim().slice(0,40),school:String(G.school||'').trim().slice(0,60)||'曼彻斯特大学 University of Manchester'}));
- const loc=homesLocal().filter(r=>r.id!=='me');loc.push(Object.assign({},rec,{id:'me'}));try{localStorage.setItem('btsm-homes',JSON.stringify(loc))}catch(e){}
+ const loc=homesLocal().filter(r=>r.id!=='me');loc.push(Object.assign({},rec,{id:'me'}));try{localStorage.setItem('btsm-homes'+(window.__GUEST?'-guest':''),JSON.stringify(loc))}catch(e){}
  if(HOMES.mode==='sheet'){rec.id=sheetUid();try{const q=new URLSearchParams({a:'home',id:rec.id,name:rec.name,city:rec.city,lat:rec.lat.toFixed(2),lon:rec.lon.toFixed(2),msg:rec.msg,wish:rec.wish,tree:String(rec.tree),major:rec.major,school:rec.school});const r=await fetch(SHEET_URL+'?'+q.toString(),{redirect:'follow'});const j=await r.json();if(j&&j.ok&&Array.isArray(j.homes))HOMES.list=j.homes.map(homeClean);return'ok'}catch(e){return'local'}}
  if(HOMES.mode==='db'){rec.id=HOMES.uid;try{const{id,...d}=rec;await HOMES.db.doc('homes/'+HOMES.uid).set(d);HOMES.list=HOMES.list.filter(r=>r.id!==rec.id).concat([rec]);return'ok'}catch(e){return'denied'}}
  rec.id='me';HOMES.list=HOMES.list.filter(r=>r.id!=='me').concat([rec]);return'local'}

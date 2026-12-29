@@ -47,6 +47,7 @@ export class Rooftop extends Phaser.Scene {
     const c0 = bt.sub ? (bt.sub.get('roofSec') | 0) : 0;
     if (c0 > 0) { this.speed = 24 + c0 * 4; await bt.fade(0, .8); if (!bt.alive(tok)) return; this.legend(); this.startSection(Math.min(SECTIONS - 1, c0)); bt.bark('从第 ' + (this.sec + 1) + ' 段接着跑！'); return; }
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
+    if (bt.guest && bt.guest.stop) { await this.atticScene(); if (bt.alive(tok)) bt.guest.done(); return; } // guest tour: only the attic
     await bt.card('CHAPTER 02', '屋顶狂奔', 'Run Through the Night', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|你们翻上了市集背后的屋顶。身后，一堵白色的暴风雪墙正吞掉一条又一条街。', 'yao|老板没追上来……但那个追上来了！', '|你伸手扶住屋檐，指尖碰到的雪一下子凝成了冰。', '|Dream 拉住你的手——她的手心烫得吓人。', 'yao|……你的手好冰。我的怎么这么烫？', 'me|先别管了。跑！']); if (!bt.alive(tok)) return;
     await ruleCard('roof3', ['自动往前跑，屋顶上有三条道。按 ← → 换道。', '烟囱：按 ↑（或空格）跳过去。空中再按一次，Dream 会托你一下（二段跳）。', '低垂的招牌：跳不过去，按 ↓（或 K）滑铲钻过去。', '冰墙挡住整条道：换道，或者按 E 让 Dream 一把火烧开（要等一会儿才能再用）。屋顶断开的地方只能跳。', '路上的金色雪花可以收集。还会有道具：雪花磁铁、弹簧靴、双倍雪花、Dream 的暖风（飞一小段）、暖宝宝护盾。碰到就能用。', '撞到东西会踉跄一下，暴风雪就追近一步；短时间里撞两次就会被追上，从这一段开头重来。一共 4 段，越跑越快。']); if (!bt.alive(tok)) return;

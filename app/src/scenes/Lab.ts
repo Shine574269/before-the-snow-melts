@@ -7,6 +7,8 @@ import { celebrate } from '../fx';
 import { makeTownTextures, autoWalk } from '../townArt';
 
 const BT = () => (window as any).BT;
+// guest edition only: which stop of the short tour is running ('' everywhere else)
+const guestStop = (): string => { const g = BT().guest; return g ? g.stop : ''; };
 const W = 1920, H = 1080;
 // projected from the 3D scene (tools/labrun.py → labmarks.json)
 const MK: Record<string, [number, number]> = { pid: [480, 838], arm: [266, 449], bot: [1241, 770], board: [768, 361], door: [1728, 332], coffee: [1787, 799], tree: [1521, 439], dog: [842, 770], window: [1440, 342], spawn: [620, 692] };
@@ -52,6 +54,7 @@ export class Lab extends Phaser.Scene {
     const bt = BT(), tok = this.tok;
     { const saved = (bt.sub && bt.sub.get('labDone')) || {}; this.done = new Proxy({ ...saved }, { set: (o: any, k: any, v: any) => { o[k] = v; const b = BT(); if (b.sub) b.sub.set('labDone', { ...o }); return true; } });
       if (Object.keys(saved).length) { await bt.fade(0, .8); if (!bt.alive(tok)) return; await bt.say(['|你回到实验室，上次做到的都还在。']); if (!bt.alive(tok)) return; this.busy = false; this.setObj(this.done.pid ? '23:48 的末班车！去门口（有时间的话可以四处看看）' : '去周三实验课常坐的那张桌子，修好那块电路板'); return; } }
+    { const gs = guestStop(); if (gs) { await bt.fade(0, .5); if (!bt.alive(tok)) return; await this.runMini(gs === 'bot' ? new BotGame(this) : gs === 'arm' ? new ArmGame(this) : new PidGame(this)); if (bt.alive(tok)) bt.guest.done(); return; } }
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('PROLOGUE', '实验室的最后一夜', 'Last Night in the Lab', 2.8); if (!bt.alive(tok)) return;
     { const who = bt.who ? bt.who() : { robo: true, label: 'Robotics 硕士' }; await bt.say(who.robo ? ['|平安夜，晚上十一点零五分。曼彻斯特大学，工程楼的机器人实验室。', '|你是曼大 ' + who.label + ' 的学生。', '|窗外的雪越下越大。你借了实验室的机械臂，想在放假前把实验台上那几块坏了的电路板修好。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。'] : ['|平安夜，晚上十一点零五分。曼彻斯特大学，工程楼的机器人实验室。', ...((who as any).uom === false ? ['|你是' + (who as any).school + ' ' + who.label + ' 的学生——不是曼大的，今晚来曼城找朋友。'] : ['|你是曼大 ' + who.label + ' 的学生——不是这个实验室的人。']), '|你的 Robotics 朋友今晚的飞机回家，走之前塞给你一张门禁卡：「帮我把实验台上那几块电路板修好，拜托拜托，回来请你吃饭！」', '|于是，你在一间全是机器人的实验室里，对着几块电路板发呆。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。']); } if (!bt.alive(tok)) return;
@@ -195,7 +198,7 @@ const CIRC_R = [{ n: 5, t: '第 1 块 · 热身', ask: '把每一块电线转到
 const CD = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // up, right, down, left (bit 1, 2, 4, 8)
 const rot = (m: number, k: number) => { k = ((k % 4) + 4) % 4; for (let i = 0; i < k; i++) m = ((m << 1) | (m >> 3)) & 15; return m; };
 class PidGame implements Mini {
-  sc: Lab; P: Panel; step = 0; onDone?: () => void; moves = 0; movesAll = 0; won = false; n = 5; cell = 100; ox = 0; oy = 0; src = [0, 0];
+  sc: Lab; P: Panel; step = 0; last = guestStop() ? 0 : CIRC_R.length - 1; onDone?: () => void; moves = 0; movesAll = 0; won = false; n = 5; cell = 100; ox = 0; oy = 0; src = [0, 0];
   sol: number[][] = []; cur: number[][] = []; noMenu: any = null; hints = 0; hintT: { x: number; y: number; lv: number } | null = null; cx = 0; cy = 0; lit: boolean[][] = []; flash = 0; par = 0; stars: number[] = [];
   title!: Phaser.GameObjects.Text; ask!: Phaser.GameObjects.Text; info!: Phaser.GameObjects.Text; tip!: Phaser.GameObjects.Text; pd: (p: any) => void;
   constructor(sc: Lab) {
@@ -232,8 +235,8 @@ class PidGame implements Mini {
     if (!pick) return '每一块都转对了，看看还有没有没亮的灯泡。'; this.hintT = { x: pick[0], y: pick[1], lv: 1 }; this.hints++; this.cx = pick[0]; this.cy = pick[1];
     return `看看第 ${pick[1] + 1} 行第 ${pick[0] + 1} 列（闪烁的那块），它的方向不对。还想不出来就再按一次 H。`; }
   win() { const bt = BT(); this.won = true; this.flash = 1; celebrate((this as any).sc, false); const st = Math.max(1, (this.moves <= this.par + 2 ? 3 : this.moves <= this.par * 1.6 + 2 ? 2 : 1) - Math.floor(this.hints / 2)); this.stars[this.step] = st; bt.AU.sfx('win', 1); bt.AU.sfx('sparkle', .8);
-    this.tip.setText('✔ 通电了！' + '★'.repeat(st) + '☆'.repeat(3 - st) + '\n用了 ' + this.moves + ' 下（最少 ' + this.par + ' 下）' + (this.hints ? ' · 提示 ' + this.hints + ' 次' : '') + '\n\n' + (this.step < CIRC_R.length - 1 ? '按空格去下一块' : '按空格完成'));
-    if (this.step >= CIRC_R.length - 1) { const bt2 = BT(); if (bt2.sub) bt2.sub.set('circStep', 0); } }
+    this.tip.setText('✔ 通电了！' + '★'.repeat(st) + '☆'.repeat(3 - st) + '\n用了 ' + this.moves + ' 下（最少 ' + this.par + ' 下）' + (this.hints ? ' · 提示 ' + this.hints + ' 次' : '') + '\n\n' + (this.step < this.last ? '按空格去下一块' : '按空格完成'));
+    if (this.step >= this.last) { const bt2 = BT(); if (bt2.sub) bt2.sub.set('circStep', 0); } }
   finishing = false;
   async finish() { if (this.finishing) return; this.finishing = true; const bt = BT(), sc = this.sc; sc.done.pid = true; sc.advance(14); const tot = this.stars.reduce((a, b) => a + (b || 0), 0); if (tot >= 9) bt.addAch('pid'); bt.coins(5 + tot * 2);
     bt.UI.toast('电路板修好了', '★ ' + tot + ' / 9 · 一共转了 ' + this.movesAll + ' 下');
@@ -241,8 +244,8 @@ class PidGame implements Mini {
     await bt.say(['|最后一块电路板接通的那一刻，实验室天花板上那串坏了好几天的圣诞灯，一盏接一盏地亮了起来。', '|红的、绿的、金的，一路亮到门口。', 'me|……好了。这下真的可以走了。']); }
   update(dt: number) { const I = inp(this.sc), sc = this.sc; this.flash = Math.max(0, this.flash - dt);
     // (inp() has already read the Esc key this frame: asking for it a second time always says no, which is why Esc did nothing here)
-    if (I.exit && !this.finishing) { if (!this.won) { this.onDone?.(); return; } if (this.step < CIRC_R.length - 1) { BT().sub && BT().sub.set('circStep', this.step + 1); this.onDone?.(); } else this.finish(); return; } const cw = I.run, ccw = sc.jd('K');
-    if (this.won) { if (I.next) { if (this.step < CIRC_R.length - 1) this.setStep(this.step + 1); else this.finish(); } this.draw(); return; }
+    if (I.exit && !this.finishing) { if (!this.won) { this.onDone?.(); return; } if (this.step < this.last) { BT().sub && BT().sub.set('circStep', this.step + 1); this.onDone?.(); } else this.finish(); return; } const cw = I.run, ccw = sc.jd('K');
+    if (this.won) { if (I.next) { if (this.step < this.last) this.setStep(this.step + 1); else this.finish(); } this.draw(); return; }
     if (I.left) this.cx = (this.cx + this.n - 1) % this.n; if (I.right) this.cx = (this.cx + 1) % this.n; if (I.up) this.cy = (this.cy + this.n - 1) % this.n; if (I.down) this.cy = (this.cy + 1) % this.n;
     if (cw) this.turn(this.cx, this.cy, 1); if (ccw) this.turn(this.cx, this.cy, -1); if (sc.jd('R')) { const s = this.step; this.setStep(s); }
     this.draw(); }
@@ -264,7 +267,7 @@ class PidGame implements Mini {
     if (this.flash > 0) { g.fillStyle(0xffe7b0, this.flash * .25).fillRoundedRect(this.ox - 24, this.oy - 24, c * n + 48, c * n + 48, 18); }
     const lit = this.lit.flat().filter(Boolean).length, bulbs = this.cur.flat().filter((m, i) => [1, 2, 4, 8].filter(b => m & b).length === 1 && !(i % n === this.src[0] && Math.floor(i / n) === this.src[1])).length;
     const litB = this.cur.flat().filter((m, i) => [1, 2, 4, 8].filter(b => m & b).length === 1 && this.lit[Math.floor(i / n)][i % n] && !(i % n === this.src[0] && Math.floor(i / n) === this.src[1])).length;
-    this.info.setText('第 ' + (this.step + 1) + ' / ' + CIRC_R.length + ' 块\n通电 ' + lit + ' / ' + n * n + ' 格\n灯泡亮了 ' + litB + ' / ' + bulbs + '\n转了 ' + this.moves + ' 下（最少 ' + this.par + ' 下）' + (this.hints ? '\n用了提示 ' + this.hints + ' 次' : ''));
+    this.info.setText('第 ' + (this.step + 1) + ' / ' + (this.last + 1) + ' 块\n通电 ' + lit + ' / ' + n * n + ' 格\n灯泡亮了 ' + litB + ' / ' + bulbs + '\n转了 ' + this.moves + ' 下（最少 ' + this.par + ' 下）' + (this.hints ? '\n用了提示 ' + this.hints + ' 次' : ''));
     // stack the side texts so they never overlap, whatever their length (Chinese or English)
     this.info.y = Math.max(470, this.ask.y + this.ask.height + 26); this.tip.y = this.info.y + this.info.height + 22; }
   destroy() { BT().touchLabels && BT().touchLabels(LAB_TL); this.sc.input.off('pointerdown', this.pd); if (this.noMenu) this.sc.game.canvas.removeEventListener('contextmenu', this.noMenu); this.P.destroy(); }
@@ -286,10 +289,10 @@ const BLVS: BLv[] = [
 ];
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 class BotGame implements Mini {
-  sc: Lab; P: Panel; lv = 0; main: string[] = []; sub: string[] = []; row = 0; run: { x: number; y: number; d: number }[] = []; ri = -1; t = 0; onDone?: () => void;
+  sc: Lab; P: Panel; order = guestStop() ? [0, 2] : BLVS.map((_, i) => i); lv = 0; main: string[] = []; sub: string[] = []; row = 0; run: { x: number; y: number; d: number }[] = []; ri = -1; t = 0; onDone?: () => void;
   bot = { x: 0, y: 0, d: 0, ax: 0, ay: 0, ad: 0 }; got = new Set<string>(); info!: Phaser.GameObjects.Text; title!: Phaser.GameObjects.Text; stars: number[] = []; won = false; trail: [number, number][] = []; pops: any[] = []; flatIdx: [number, number][] = [];
   constructor(sc: Lab) { this.sc = sc; this.P = new Panel(sc, 'TurtleBot · 圣诞快递', '↑ 前进 · ← → 转向 · ↓ 删除 · F 调用 P · C 切换行 · J 运行 · Esc 离开');
-    this.title = this.P.text(1180, 186, '', 30, '#ffe7b0'); this.info = this.P.text(1180, 236, '', 24, '#dfe8ff', { lineSpacing: 10 });
+    this.title = this.P.text(1180, 186, '', 30, '#ffe7b0'); this.info = this.P.text(1180, 236, '', 24, '#dfe8ff', { lineSpacing: 10, wordWrap: { width: 550 } });
     BT().touchLabels && BT().touchLabels({ jump: '运行', act: '离开', dash: '删除', throw: '调用 P', tactic: '切换行', shoot: null, finisher: null, swap: null, swappos: null });
     { const sv = (this.sc as any).botStars || []; this.stars = BLVS.map((_, i) => sv[i] | 0); } this.lv = Math.min(BLVS.length - 1, (BT().sub && BT().sub.get('botLv')) | 0); this.load(); }
   get L() { return BLVS[this.lv]; }
@@ -299,8 +302,8 @@ class BotGame implements Mini {
   failBack(msg: string) { this.say(msg); this.failAt = 1.1; this.failMsg = msg; }
   load() { this.failAt = 0; const m = this.L.m; for (let y = 0; y < m.length; y++) for (let x = 0; x < m[y].length; x++) if (m[y][x] === 'S') Object.assign(this.bot, { x, y, d: 0, ax: x, ay: y, ad: 0 }); this.ri = -1; this.got.clear(); this.trail = []; this.say(); }
   gifts() { const r: string[] = []; this.L.m.forEach((row, y) => [...row].forEach((c, x) => { if (c === 'g') r.push(x + ',' + y); })); return r; }
-  say(extra = '') { const L = this.L, s = this.stars[this.lv]; this.title.setText(`第 ${this.lv + 1} / ${BLVS.length} 关 · ${L.name}    ${'★'.repeat(s)}${'☆'.repeat(3 - s)}`);
-    this.info.setText(L.tip.replace(/(.{18})/g, '$1\n') + `\n\n主程序 ${this.main.length} / ${L.max}` + (L.pmax ? `    P ${this.sub.length} / ${L.pmax}` : '') + `\n礼物 ${this.got.size} / ${this.gifts().length}    三星：指令 ≤ ${L.par} 且礼物全收` + (extra ? '\n\n' + extra : '')); }
+  say(extra = '') { const L = this.L, s = this.stars[this.lv]; this.title.setText(`第 ${this.order.indexOf(this.lv) + 1} / ${this.order.length} 关 · ${L.name}    ${'★'.repeat(s)}${'☆'.repeat(3 - s)}`);
+    this.info.setText(((window as any).__EN ? L.tip : L.tip.replace(/(.{18})/g, '$1\n')) + `\n\n主程序 ${this.main.length} / ${L.max}` + (L.pmax ? `    P ${this.sub.length} / ${L.pmax}` : '') + `\n礼物 ${this.got.size} / ${this.gifts().length}    三星：指令 ≤ ${L.par} 且礼物全收` + (extra ? '\n\n' + extra : '')); }
   // expand P calls and simulate, recording every cell (ice slides add several)
   simulate() { const seq: [string, number, number][] = []; this.main.forEach((c, i) => { if (c === 'P') this.sub.forEach((s, j) => seq.push([s, 1, j])); else seq.push([c, 0, i]); });
     const st: { x: number; y: number; d: number; c: string; src: [number, number]; crash?: boolean; gift?: string }[] = []; let { x, y } = this.bot, d = 0; { const m = this.L.m; for (let yy = 0; yy < m.length; yy++) for (let xx = 0; xx < m[yy].length; xx++) if (m[yy][xx] === 'S') { x = xx; y = yy; } }
@@ -339,13 +342,13 @@ class BotGame implements Mini {
     this.stars[this.lv] = Math.max(this.stars[this.lv], st); this.won = true; bt.AU.sfx(st === 3 ? 'perfect' : 'coin'); celebrate(sc, st === 3);
     this.say('');
     // a pop-up in the middle of the board: moves on by itself after a few seconds; ↓ keeps you here to try for three stars
-    const last = this.lv >= BLVS.length - 1;
+    const last = this.lv === this.order[this.order.length - 1];
     this.pop = { t: 3.5, max: 3.5, txt: `✔ 到站！  ${'★'.repeat(st)}${'☆'.repeat(3 - st)}\n` + (st < 3 ? (all ? `三星要 ≤ ${L.par} 条指令，你用了 ${n} 条` : '还有礼物没捡') : '完美！') + (last ? '\n\n空格 继续' : '\n\n空格 进入下一关　·　↓ 留在这关再试') };
     await new Promise<void>(res => { const ev = sc.time.addEvent({ delay: 30, loop: true, callback: () => { const I = inp(sc); if (this.pop) this.pop.t -= .03; if (I.next || !this.pop || this.pop.t <= 0) { ev.remove(); this.pop = null; res(); } else if (!last && (I.down || I.del)) { ev.remove(); this.pop = null; this.won = false; this.load(); res(); } else if (I.exit) { ev.remove(); this.pop = null; res(); } } }); });
     if (!bt.alive(sc.tok) || sc.mini !== this) return; if (!this.won) return; this.won = false;
-    if (this.lv < BLVS.length - 1) { this.lv++; { const b = BT(); if (b.sub) b.sub.set('botLv', this.lv); } this.main = []; this.sub = []; this.row = 0; this.load(); return; }
+    if (!last) { this.lv = this.order[this.order.indexOf(this.lv) + 1]; { const b = BT(); if (b.sub) b.sub.set('botLv', this.lv); } this.main = []; this.sub = []; this.row = 0; this.load(); return; }
     const total = this.stars.reduce((a, b) => a + b, 0); (sc as any).botStars = this.stars;
-    if (!sc.done.bot) { sc.done.bot = true; bt.addAch('turtle'); sc.advance(4); } bt.coins(total * 2); this.onDone?.();
+    if (!sc.done.bot) { sc.done.bot = true; bt.addAch('turtle'); sc.advance(4); } bt.coins(total * 2); const tour = guestStop(); this.onDone?.(); if (tour) return;
     await bt.say(['|四台 TurtleBot 背着礼物排队回到了充电桩，绿灯一盏一盏亮起来。', `|总共 ${total} / ${BLVS.length * 3} 颗星。` + (total >= 11 ? '——干净利落，像真的会写代码的人。' : ' 回头还可以再来刷三星。'), 'me|晚安，小家伙们。']); }
   draw() { const g = this.P.g; g.clear(); const m = this.L.m, cs = 124, ox = 205, oy = 200, t = this.sc.time.now / 1000;
     for (let y = 0; y < m.length; y++) for (let x = 0; x < m[0].length; x++) { const c = m[y][x], X = ox + x * cs, Y = oy + y * cs;
@@ -403,7 +406,7 @@ class ArmGame implements Mini {
     if (this.inTree(e.x, e.y) || (held && this.inTree(e.x, e.y + 20))) { this.t1 = prev.t1; this.t2 = prev.t2; if (this.flash <= 0) { this.bumps++; this.flash = 1; bt.AU.sfx('hit', .5); this.sc.cameras.main.shake(120, .003); if (held) { held.held = false; held.x = 1000 + this.items.indexOf(held) * 90; held.y = 812; this.grip = false; bt.bark('撞到树枝了——掉回桌上了。'); } } }
     if (I.grip) { this.grip = !this.grip; bt.AU.sfx(this.grip ? 'uiSelect' : 'uiClose'); const e2 = this.fk();
       if (this.grip && !held) { const o = this.items.find(o => !o.placed && Math.hypot(e2.x - o.x, e2.y - o.y) < 50); if (o) o.held = true; }
-      if (!this.grip && held) { held.held = false; if (Math.hypot(e2.x - held.gx, e2.y - held.gy) < 46) { held.placed = true; held.x = held.gx; held.y = held.gy; bt.AU.sfx('perfect', .7); bt.bark(held.n + '挂上去了！'); if (this.items.every(o => o.placed)) this.win(); } else { held.x = 1000 + this.items.indexOf(held) * 90; held.y = 812; bt.AU.sfx('miss', .5); } } }
+      if (!this.grip && held) { held.held = false; if (Math.hypot(e2.x - held.gx, e2.y - held.gy) < 46) { held.placed = true; held.x = held.gx; held.y = held.gy; bt.AU.sfx('perfect', .7); bt.bark(`${held.n}挂上去了！`); if (this.items.every(o => o.placed)) this.win(); } else { held.x = 1000 + this.items.indexOf(held) * 90; held.y = 812; bt.AU.sfx('miss', .5); } } }
     const h2 = this.items.find(o => o.held); if (h2) { const e3 = this.fk(); h2.x = e3.x; h2.y = e3.y + 14; }
     if (I.exit) { this.onDone?.(); return; }
     const n = this.items.filter(o => o.placed).length; const nx = this.items.find(o => !o.placed);
@@ -414,7 +417,7 @@ class ArmGame implements Mini {
   async win() { const bt = BT(), sc = this.sc; this.done = true; const st = 1 + (this.time < 75 ? 1 : 0) + (this.bumps <= 1 ? 1 : 0); bt.AU.sfx('perfect');
     this.head.setText(`装饰完成！${'★'.repeat(st)}${'☆'.repeat(3 - st)}   用时 ${this.time.toFixed(0)} s · 碰树 ${this.bumps} 次`).setColor('#ffe7b0');
     await new Promise(r => sc.time.delayedCall(1600, r)); if (!bt.alive(sc.tok) || sc.mini !== this) return;
-    if (!sc.done.ik) { sc.done.ik = true; bt.addAch('ik'); sc.advance(4); } bt.coins(st * 3); this.onDone?.();
+    if (!sc.done.ik) { sc.done.ik = true; bt.addAch('ik'); sc.advance(4); } bt.coins(st * 3); const tour = guestStop(); this.onDone?.(); if (tour) return;
     await bt.say(['|彩球、铃铛，最后是星星。圣诞树终于完整了。', ...(this.ikUsed ? ['me|转关节一个一个凑，真的太难了。', '|打开逆运动学以后，你只管说「去那里」，角度它自己算。', '|实验室那台真机械臂，每天都在做同样的事。'] : ['|你全程手动转关节完成的。', 'me|……正运动学战士。', '|（其实按 C 可以打开逆运动学，会轻松很多。）'])]); }
   draw() { const g = this.P.g; g.clear(); const b = this.base, e = this.fk(), t = this.sc.time.now / 1000;
     g.fillStyle(0x1a2648, 1).fillRect(200, 830, 1520, 40); g.fillStyle(0x6a4a3a, 1).fillRect(960, 826, 300, 10);

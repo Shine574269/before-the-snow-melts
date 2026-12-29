@@ -74,7 +74,7 @@ export class HomeMap extends Phaser.Scene {
     const row = el('div', card, 'row'); const back = el('button', row, '', '换个地方'); const ok = el('button', row, 'main', '钉上去');
     back.onclick = () => { this.closeForm(); this.pend = null; };
     ok.onclick = async () => { const rec = { name: nm.value.trim().slice(0, 12) || '匿名同学', city: ct.value.trim().slice(0, 30), msg: ms.value.trim().slice(0, 120), lat: +lat.toFixed(2), lon: +lon.toFixed(2) };
-      try { localStorage.setItem('btsm-name', rec.name); } catch (e) { }
+      try { localStorage.setItem('btsm-name' + ((window as any).__GUEST ? '-guest' : ''), rec.name); } catch (e) { }
       ok.disabled = true; ok.textContent = '钉上去……'; const r = await bt.homes.save(rec); if (!this.scene.isActive()) return;
       this.mine = Object.assign({ id: this.uid }, this.mine || {}, rec) as Pin; this.pins = (bt.homes.mode() === 'local' ? this.pins : (await bt.homes.load().catch(() => this.pins)) || this.pins).filter((p: Pin) => p.id !== this.uid && p.id !== 'me').concat([this.mine]);
       this.closeForm(); this.pend = null; this.setSub(); bt.AU.sfx('perfect', .6); bt.UI.toast(r === 'ok' ? '钉好了' : '钉在这台设备上了', rec.city || '你的家');

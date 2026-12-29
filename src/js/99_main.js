@@ -12,7 +12,7 @@ function chapterCheckpoint(n){const c=G.chSnap;if(c&&c.n===n){for(const k of SNA
 // volume sliders (title + pause): one setting, saved with the game
 function syncVol(){const v=G.vol||{m:1,s:1};document.querySelectorAll('.volM').forEach(i=>i.value=Math.round(v.m*100));document.querySelectorAll('.volS').forEach(i=>i.value=Math.round(v.s*100));document.querySelectorAll('.volMv').forEach(e=>e.textContent=Math.round(v.m*100));document.querySelectorAll('.volSv').forEach(e=>e.textContent=Math.round(v.s*100));document.querySelectorAll('#setPanel .lang').forEach(b=>b.classList.toggle('on',(b.dataset.l==='en')===!!window.__EN))}
 function openSettings(){syncVol();$('#setPanel').hidden=false;AU.sfx('page',.6)}
-document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;if(t.closest('#bSet')||t.closest('#pSet')||t.closest('#bLang'))openSettings();else if(t.closest('#setClose'))$('#setPanel').hidden=true;else{const b=t.closest('#setPanel .lang');if(b){const en=b.dataset.l==='en';if(en===!!window.__EN)return;try{localStorage.setItem('snowLang',en?'en':'zh')}catch(_){};save();location.reload()}}});
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;if(t.closest('#bSet')||t.closest('#pSet')||t.closest('#bLang'))openSettings();else if(t.closest('#setClose'))$('#setPanel').hidden=true;else{const b=t.closest('#setPanel .lang');if(b){const en=b.dataset.l==='en';if(en===!!window.__EN)return;try{localStorage.setItem(window.__LANGK||'snowLang',en?'en':'zh')}catch(_){};save();location.reload()}}});
 document.addEventListener('input',e=>{const t=e.target;if(!t.classList)return;if(t.classList.contains('volM')){AU.init();AU.setVol('m',t.value/100);syncVol()}else if(t.classList.contains('volS')){AU.init();AU.setVol('s',t.value/100);syncVol();AU.sfx&&AU.sfx('uiHover')}});setTimeout(syncVol,0);
 // ===== the whole run is a two-hour game (pausing stops the clock); when it runs out we go straight to the ending =====
 const RUN_LIMIT=7200;let rcT=0;
@@ -119,7 +119,7 @@ const HINTS={"Lab": ["先去左边那张有显示器的实验桌（周三实验�
 
 function hintScene(){try{const s=window.__ph.scene.getScenes(true).find(x=>HINTS[x.scene.key]);return s?s.scene.key:null}catch(e){return null}}
 function nextHint(){const sc=hintScene0();if(!sc)return null;
- G.hintN=(G.hintN||0)+1;save();const pen=(window.__EN?' (hint used: this chapter\'s grade and your score drop a little)':'（用了提示：本章评价和总分会扣一点）');
+ G.hintN=(G.hintN||0)+1;save();const pen=window.__GUEST?'':(window.__EN?' (hint used: this chapter\'s grade and your score drop a little)':'（用了提示：本章评价和总分会扣一点）');
  {const t=typeof sc.hintNow==='function'?sc.hintNow():null;if(t)return (window.__EN?'Hint: ':'\u63d0\u793a\uff1a')+t+pen}
  const k=sc.scene.key;if(!HINTS[k]){G.hintN--;save();return null}G.hintLv=G.hintLv||{};const L=HINTS[k],i=Math.min(G.hintLv[k]||0,L.length-1);G.hintLv[k]=((G.hintLv[k]||0)+1)%L.length;save();return '提示 '+(i+1)+' / '+L.length+(window.__EN?': ':'：')+L[i]+pen}
 addEventListener('keydown',e=>{if(e.code!=='KeyH'||!S||!S.isCh||PAUSED)return;const t=nextHint();if(t){hint(t,14);AU.sfx('page',.5)}});

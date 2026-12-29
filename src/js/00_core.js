@@ -66,18 +66,19 @@ $('#stage').addEventListener('pointerdown',()=>AU.init());
 const G={run:{play:0,perf:0,joints:0,full:false},gender:'m',unlocked:1,mem:[],fails:0,snowman:false,last:1};
 const G0=JSON.stringify(G); // a fresh player's state, used when a different person starts on this browser
 let HAD_SAVE=false;
-const SAVEK=window.__DEV?'btsm1-dev':'btsm1';
+const KS=window.__GUEST?'-guest':window.__DEV?'-dev':'',LOCAL=!!KS; // test build and guest edition: own save, nothing goes to or comes from the shared sheet
+const SAVEK='btsm1'+KS;
 function save(){G.savedAt=Date.now();try{localStorage.setItem(SAVEK,JSON.stringify(G))}catch(e){}cloudSave();slotPut()}
 // ---- saves belong to a person (name + gender + major), not to a browser ----
 // each person gets a slot here, and on the GitHub build a copy in the shared sheet keyed by a hash of name + major + school,
 // so typing the same three on any computer or browser picks the game up again. Name, major, school and gender are taken out of the uploaded save.
-const SLOTK=window.__DEV?'btsm-slots-dev':'btsm-slots';
+const SLOTK='btsm-slots'+KS;
 function schKey(s){try{return window.__schoolKey?window.__schoolKey(s):String(s||'').trim().toLowerCase()}catch(e){return String(s||'').trim().toLowerCase()}}
 function idKey3(n,m,sc){return idKey(n,'§'+schKey(sc),m)}
 function idKey(n,s,m){n=String(n||'').trim().toLowerCase();if(!n)return'';const t=n+'|'+String(s||'').trim().toLowerCase()+'|'+String(m||'').trim().toLowerCase().replace(/\s+/g,' ');let a=5381,b=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a,33)^c;b=Math.imul(b,31)^c}return'k'+(a>>>0).toString(36)+(b>>>0).toString(36)}
 function slotsGet(){try{return JSON.parse(localStorage.getItem(SLOTK)||'{}')||{}}catch(e){return{}}}
 function slotPut(){const k=idKey3(G.name,G.major,G.school);if(!k)return;try{const s=slotsGet();s[k]=JSON.stringify(G);localStorage.setItem(SLOTK,JSON.stringify(s))}catch(e){}idCloudPush(k)}
-function sheetOn(){try{return !window.__DEV&&!(window.claude&&window.claude.use)&&!!SHEET_URL}catch(e){return false}}
+function sheetOn(){try{return !LOCAL&&!(window.claude&&window.claude.use)&&!!SHEET_URL}catch(e){return false}}
 let idCloudT=0,idCloudQ=0;
 function idCloudPush(k){if(!sheetOn())return;const go=()=>{idCloudT=Date.now();idCloudQ=0;const g=Object.assign({},G);delete g.name;delete g.sex;delete g.major;delete g.deg;delete g.school;try{fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'save',key:k,ch:G.last||0,g:JSON.stringify(g)})}).catch(()=>{})}catch(e){}};const wait=15000-(Date.now()-idCloudT);if(wait<=0)go();else if(!idCloudQ)idCloudQ=setTimeout(go,wait)}
 async function idCloudGet(k){if(!sheetOn())return null;try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),6000);const r=await fetch(SHEET_URL+'?a=load&key='+encodeURIComponent(k),{redirect:'follow',signal:ctl.signal});clearTimeout(t);const j=await r.json();if(j&&j.ok&&j.g){const g=JSON.parse(j.g);if(!g.savedAt)g.savedAt=+j.at||0;return g}}catch(e){}return null}

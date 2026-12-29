@@ -48,6 +48,7 @@ export class Mirror extends Phaser.Scene {
   }
   async start() {
     const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;
+    if (bt.guest && bt.guest.stop) { this.loadLayer(0); return; } // guest tour: only the first layer
     await bt.card('CHAPTER 08', '钟楼镜廊', 'The Mirror Hall', 2.6); if (!bt.alive(tok)) return;
     { const s0 = bt.sub ? (bt.sub.get('mirror') | 0) : 0; if (s0 > 0) { await bt.say(['yao|上次走到第 ' + (s0 + 1) + ' 层了，接着来。']); if (!bt.alive(tok)) return; this.loadLayer(s0); return; } }
     await bt.say(['|通往钟楼顶端的长廊两侧全是镜子。', 'yao|1948 年，曼大造出了世界上第一台能存储程序的电子计算机。Turing 后来也在这里写过程序。', 'yao|我们今晚只需要让一口钟重新走起来——应该不难吧？']); if (!bt.alive(tok)) return;
@@ -102,6 +103,7 @@ export class Mirror extends Phaser.Scene {
       await new Promise(r => this.time.delayedCall(700, r)); if (!bt.alive(tok)) return;
       const praise = ['可以啊，有点东西。', '完美同步！', '我们配合得越来越好了。', '……这都能想到？', '冰和火，顺序对了就都是路。', '过去的你，现在的你，还有我。', '长路也是一步一步错开的。', '反着走也能走到一起。', '滑到底，刚好停在对的地方。', '三十五步……我们真的走出来了。'];
       await bt.say(['yao|' + praise[KEEP[this.lv]] + '（' + this.moves + ' 步）']); if (!bt.alive(tok)) return;
+      if (bt.guest && bt.guest.stop) { bt.guest.done(); return; }
       if (this.lv < (LEVELS as any).length - 1) this.loadLayer(this.lv + 1); else this.finish();
     }
   }

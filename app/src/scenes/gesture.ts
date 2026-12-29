@@ -43,7 +43,7 @@ export class GestureDance implements Mini {
     this.s = s; this.done = done; this.g = s.add.graphics(); this.t = s.add.text(40, 30, '', F(28)); this.big = s.add.text(W / 2, 460, '', F(40, '#ffffff', { align: 'center', lineSpacing: 14, wordWrap: { width: 1500 } })).setOrigin(.5);
     for (let i = 0; i < 40; i++) this.pool.push(s.add.text(0, 0, '', F(30)).setOrigin(.5).setVisible(false));
     const canCam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && !(window as any).claude;
-    this.big.setText('手势舞\n\n跟着节拍，在手势图标落到圈里的那一刻，摆出同样的手势。\n先学五个：✋ 张开手 · ✊ 握拳 · ✌️ 比耶 · 👍 点赞 · ☝️ 食指朝上\n第二段加上 👎 倒赞；最后一段要用两只手：🙌 双手举高 · 💗 双手比心\n\n' + (canCam ? 'J  打开摄像头开始（画面只在你的设备上处理，不会上传）' : '这里打不开摄像头。\n手势舞必须用摄像头才能继续：请换一台带摄像头的电脑或手机，\n或者检查浏览器有没有禁止这个网页使用摄像头。\n\nEsc 先回到市集') + '\n\nEsc 退出' + (canCam || !(window as any).__WX ? '' : WXTIP));
+    this.big.setText('手势舞\n\n跟着节拍，在手势图标落到圈里的那一刻，摆出同样的手势。\n先学五个：✋ 张开手 · ✊ 握拳 · ✌️ 比耶 · 👍 点赞 · ☝️ 食指朝上\n第二段加上 👎 倒赞；最后一段要用两只手：🙌 双手举高 · 💗 双手比心\n\n' + (canCam ? 'J  打开摄像头开始（画面只在你的设备上处理，不会上传）' : '这里打不开摄像头。\n' + ((window as any).__GUEST ? '没关系，点屏幕上方的跳过按钮就行。' : '手势舞必须用摄像头才能继续：请换一台带摄像头的电脑或手机，\n或者检查浏览器有没有禁止这个网页使用摄像头。\n\nEsc 先回到市集')) + '\n\nEsc 退出' + (canCam || !(window as any).__WX ? '' : WXTIP));
     BT().keyLegend && BT().keyLegend(canCam ? '<b>J</b> 打开摄像头 · <b>Esc</b> 退出' : '<b>Esc</b> 回到市集');
     (this as any).canCam = canCam;
   }
@@ -66,7 +66,7 @@ export class GestureDance implements Mini {
       try { this.rec = await load(own + 'vision_bundle.js', own + 'wasm', own + 'gesture_recognizer.task'); }
       catch (e) { if (this.dead) return this.stopCam(); this.rec = await load(cdn + 'vision_bundle.mjs', cdn + 'wasm', 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task'); }
       if (this.dead) return this.stopCam(); this.cam = true; this.begin();
-    } catch (e) { this.stopCam(); this.big.setText('摄像头没打开（可能是没有点「允许」，或者网络加载不到识别模型）。\n手势舞必须用摄像头才能继续。\n\nJ  再试一次（浏览器问的时候点「允许」）· Esc 先回到市集' + ((window as any).__WX ? WXTIP : '')); this.mode = 'menu'; (this as any).camFail = true; BT().keyLegend && BT().keyLegend('<b>J</b> 再试一次 · <b>Esc</b> 回到市集'); }
+    } catch (e) { this.stopCam(); this.big.setText('摄像头没打开（可能是没有点「允许」，或者网络加载不到识别模型）。\n' + ((window as any).__GUEST ? '可以按 J 再试一次，也可以点屏幕上方的跳过按钮。' : '手势舞必须用摄像头才能继续。\n\nJ  再试一次（浏览器问的时候点「允许」）· Esc 先回到市集') + ((window as any).__WX ? WXTIP : '')); this.mode = 'menu'; (this as any).camFail = true; BT().keyLegend && BT().keyLegend('<b>J</b> 再试一次 · <b>Esc</b> 回到市集'); }
   }
   skip() { (this.s as any).played = true; (this.s as any).lastScore = 0; (this.s as any).leave(); } // no camera: this part is skipped, scored 0
   stopCam() { try { this.stream?.getTracks().forEach(t => t.stop()); } catch (e) { } this.video?.remove(); this.video = null; this.stream = null; try { this.rec?.close(); } catch (e) { } this.rec = null; }
