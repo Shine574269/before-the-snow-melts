@@ -25,7 +25,7 @@ function chibi(g: CanvasRenderingContext2D, scarf: string, coat: string, hair: s
   g.fillStyle = 'rgba(255,120,120,.45)'; g.beginPath(); g.arc(24, 28, 2.6, 0, 6.283); g.arc(40, 28, 2.6, 0, 6.283); g.fill();
 }
 
-// the player's small sprites, in the coat colour picked at the start (repainted when it changes)
+// the player's small sprites
 let meCoat = '';
 export function playerTextures(sc: Phaser.Scene) {
   const c = (window as any).BT?.coat?.() || '', coat = c || '#2a4a7a'; if (c !== meCoat) { meCoat = c; for (const k of ['me', 'meN', 'meF']) if (sc.textures.exists(k)) sc.textures.remove(k); }

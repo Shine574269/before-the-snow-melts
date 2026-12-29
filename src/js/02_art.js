@@ -13,9 +13,8 @@ const PAL={
  me:{hair:'#2a2236',hairL:'#4a3c5c',skin:'#f1d2b8',skinD:'#d9b096',coat:'#34528a',coatD:'#1f3462',coatL:'#5a7cbc',sc:'#3a9fc8',scD:'#23708f',leg:'#1e2438',boot:'#3a2a26',eye:'#1a1424'},
  yao:{hair:'#6e4636',hairL:'#9a6a52',skin:'#f6dccb',skinD:'#e0bba4',coat:'#f1e8da',coatD:'#c8b9a2',coatL:'#fffaf2',sc:'#e2553a',scD:'#a83426',leg:'#4a3d5c',boot:'#5a3a2e',eye:'#2a1820',hat:'#eef2f8',hatD:'#bcc6d8',pom:'#ff9fbe'}
 };
-// the coat colour the player picked at the start ('' = the original blue); every drawing of the player asks here
-const COATS=['','#d8404a','#ef8a34','#e8b92e','#3fa567','#2aa6a6','#8a5bd0','#f08ab8','#f2ede4','#3a3f52'];
-function coatOf(){const c=G.coat;return typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)?c:''}
+// the player always wears the original blue, as in the story pictures. (For a while a colour could be picked; a colour in an older save is ignored.)
+function coatOf(){return''}
 function shadeHex(h,k){const n=parseInt(h.slice(1),16),f=c=>Math.max(0,Math.min(255,Math.round(k<0?c*(1+k):c+(255-c)*k)));return'#'+[n>>16,n>>8&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('')}
 function drawChar(kind,x,y,o={}){
  const cc=kind==='me'?coatOf():'',P=kind==='me'?Object.assign({},PAL.me,cc?{coat:cc,coatD:shadeHex(cc,-.35),coatL:shadeHex(cc,.3)}:null,(o.g||G.gender)==='n'?{hat:'#3a9a6a',hatD:'#26704a',pom:'#ffd23a'}:null):PAL[kind],f=o.face||1,st=o.st||'idle',t=o.t||0,gen=o.g||G.gender,girl=kind==='yao'||gen==='f';

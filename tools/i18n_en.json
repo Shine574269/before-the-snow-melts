@@ -6375,5 +6375,6 @@
 "|老板挠挠头，往运河那边追去了。": "|The owner scratches his head and runs off towards the canal.",
 "yao|小鸭是我们的了。……走，趁现在！": "yao|The duck is ours. ...Go, now!",
 "三块都修好了就去右上角的门出发。TurtleBot 和白板都可以跳过；在 TurtleBot 里按 H 会直接给出那一关的三星程序。": "Once all three are fixed, leave by the door at the top right. The TurtleBot and whiteboard are optional; press H inside the TurtleBot for a three-star program for that level.",
-"标签上写着「不是今天」，所以不是 1225。\\n密码是一个日期，四位数：先月后日。\\n比如 8 月 5 日就是 0805。": "The tag says \"not today\", so it isn't 1225.\\nThe code is a date in four digits, month first, then day.\\nFor example, 5 August is 0805."
+"标签上写着「不是今天」，所以不是 1225。\\n密码是一个日期，四位数：先月后日。\\n比如 8 月 5 日就是 0805。": "The tag says \"not today\", so it isn't 1225.\\nThe code is a date in four digits, month first, then day.\\nFor example, 5 August is 0805.",
+"点一个样子就出发。只是外形，和性别无关。": "Click a look to set off. It's only how you look; it has nothing to do with gender."
 }
