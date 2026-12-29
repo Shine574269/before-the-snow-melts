@@ -77,13 +77,14 @@ export class Dumpling extends Phaser.Scene {
     this.cap.setText('Dream：' + say); this.tray.push({ p: [...this.pleats], mine: true, coin: i === 1 }, { p: [.14, .32, .5, .68, .86], mine: false }); this.mode = 'story'; this.pleats = [];
     this.keysFor('继续', '<b>空格</b> / 点击 继续'); this.hint.setText('空格 / 点一下 · 继续'); await this.tap();
   }
+  amb = -1; // pot level the boiling sound was last set to; -1 when it is off
   finger() { return .5 - .46 * Math.cos(this.k * 1.5); }
   async boil() {
-    const bt = BT(); this.mode = 'boil'; this.title.setText('煮饺子'); this.pot = 0; this.pours = 0; bt.AU.sfx('sizzle');
+    const bt = BT(); this.mode = 'boil'; this.title.setText('煮饺子'); this.pot = 0; this.pours = 0; bt.AU.sfx('sizzle'); const was = bt.AU._amb; this.amb = 0; bt.AU.amb && bt.AU.amb('boil', .03); this.events.once('shutdown', () => { if (bt.AU.amb && bt.AU._amb === 'boil') bt.AU.amb(null); });
     await this.lines(['老板：水滚了就点一次凉水。滚三次，点三次，皮才不破，馅才熟。']);
     for (let i = 0; i < 3; i++) { this.boiling = true; this.cap.setText(['等水滚起来……', '再等它滚起来……', '最后一次……'][i]); await new Promise<void>(r => { const ev = this.time.addEvent({ delay: 60, loop: true, callback: () => { if (this.pot >= 1) { ev.remove(); r(); } } }); });
       this.keysFor('点凉水', '<b>空格</b> / 点击 点一次凉水'); this.cap.setText('水滚了！'); this.hint.setText('空格 / 点一下 · 点一次凉水'); await this.tap(); this.pours++; this.splash = 1; this.boiling = false; bt.AU.sfx('serve', .8); this.hint.setText(''); this.cap.setText(['第一次。', '第二次。', '第三次。你看，它们都浮起来了。'][i]); this.tweens.add({ targets: this, pot: .1, duration: 500 }); await this.hold(1.1); }
-    bt.AU.sfx('ding', .8); await this.hold(.6);
+    this.amb = -1; bt.AU.amb && bt.AU.amb(was || null, .2); bt.AU.sfx('ding', .8); await this.hold(.6);
   }
   async eat() {
     const bt = BT(); this.mode = 'eat'; this.title.setText('趁热吃'); this.left = 6; bt.AU.sfx('serve', 1);
@@ -102,6 +103,7 @@ export class Dumpling extends Phaser.Scene {
     if (JD(K.SPACE) || JD(K.ENTER)) this.press();
     if (this.mode === 'fill') { const d = (JD(K.RIGHT) || JD(K.D) ? 1 : 0) - (JD(K.LEFT) || JD(K.A) ? 1 : 0); if (d) { this.sel = (this.sel + d + NF) % NF; bt.AU.sfx('blip', 700 + this.sel * 80); } }
     if (this.boiling) this.pot = Math.min(1, this.pot + dt / 2.2);
+    if (this.amb >= 0 && Math.abs(this.pot - this.amb) > .08 && bt.AU.amb) { this.amb = this.pot; bt.AU.amb('boil', .03 + .4 * this.pot * this.pot); } // louder as it comes to the boil, hushed by each splash of cold water
     if (this.mode === 'fold' && this.go && this.fold <= -1) this.hint.setText('空格 / 点一下 · 捏一个褶（' + this.pleats.length + ' / 5）');
     this.paint();
   }

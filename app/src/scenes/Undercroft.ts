@@ -64,7 +64,7 @@ export class Undercroft extends Phaser.Scene {
     const kb = this.input.keyboard!;
     this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,J,K,L,E,Q,C,V,SPACE,SHIFT,ONE,TWO,THREE,FOUR,ENTER', false); this.ctrlD = false; this.swapCd = 0; this.posCd = 0; this.chainN = 0; this.chainT = 0; this.grabCd = 22; this.d.caught = null; this.caughtTx = this.add.text(0, 0, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffe7b0', stroke: '#0a0618', strokeThickness: 6, align: 'center' }).setOrigin(.5).setDepth(8950); this.ctlMark = this.add.text(0, 0, '▼', { fontSize: '34px', color: '#ffd47a', stroke: '#1a0a20', strokeThickness: 6 }).setOrigin(.5).setDepth(8900).setAlpha(0); // the name tags above the heads already say who you control
     kb.removeAllListeners(); // keep legacy keys working too
-    bt.AU.play('bells', 1.2); bt.AU.wind(.15);
+    bt.AU.play('mystery', 1.2); bt.AU.wind(.15);
     this.enterRoom(this.rooms.get('0,0')!, null);
     this.intro();
   }
@@ -179,7 +179,7 @@ export class Undercroft extends Phaser.Scene {
   spawnBoss() {
     const bt = BT(); const spr = this.add.image(W / 2, H / 2 - 40, 'gear').setScale(1.4);
     const f: Foe = { spr, kind: 'boss', x: W / 2, y: H / 2 - 40, vx: 0, vy: 0, r: 190, hp: 260 * BT().diff().foe, max: 260 * BT().diff().foe, poise: 40, maxPoise: 40, broken: 0, frost: 0, frozen: 0, burn: 0, burnTick: 0, cd: 2, wind: 0, lunge: 0, stun: 0, hurt: 0, dead: false, boss: true, ang: 0, phase: 1 };
-    this.foes.push(f); this.bossFoe = f; bt.AU.play('sled', 1); bt.AU.sfx('toll');
+    this.foes.push(f); this.bossFoe = f; bt.AU.play('battle', 1); bt.AU.sfx('toll');
     this.busy = true; const tok = this.tok;
     bt.say(['|隧道尽头是一个巨大的圆形机房。正中央，一枚裂开的黄铜齿轮悬在半空，钟面冻成了冰。', 'yao|齿轮守卫……它在守着钟芯。', 'yao|冰会让它变脆，火会让它融化。你冻住它，我来烧——', 'me|冰火两重天。', 'yao|对。打出「融化」！']).then(() => { if (bt.alive(tok)) this.busy = false; });
   }
@@ -322,7 +322,7 @@ export class Undercroft extends Phaser.Scene {
     this.tweens.add({ targets: g, alpha: 0, duration: heavy ? 260 : 150, onComplete: () => g.destroy() });
     bt.AU.sfx(heavy ? 'crash' : 'shoot', heavy ? .5 : .4); let hits = 0;
     for (const f of this.foes) { if (f.dead) continue; const d = Phaser.Math.Distance.Between(p.x, p.y - 30, f.x, f.y - 20); if (d > reach + f.r) continue; let da = Math.abs(Phaser.Math.Angle.Wrap(Math.atan2(f.y - 20 - (p.y - 30), f.x - p.x) - a0)); if (da > arc / 2 + .25 && d > f.r + 20) continue;
-      hits++; let m = dmg; if (f.frozen > 0 && heavy) { m *= 3; f.frozen = 0; this.react(f, '碎冰', 0xbfe8ff, 18); } this.hit(f, m, poise, 'ice', heavy ? 1 : .5); impact(this, f.x, f.y - 30, 0xbfe8ff, heavy, f.y + 50);
+      hits++; let m = dmg; if (f.frozen > 0 && heavy) { m *= 3; f.frozen = 0; this.react(f, '碎冰', 0xbfe8ff, 18); BT().AU.sfx('iceBreak', .8); } this.hit(f, m, poise, 'ice', heavy ? 1 : .5); impact(this, f.x, f.y - 30, 0xbfe8ff, heavy, f.y + 50);
       if (!f.boss) { const kb = heavy ? 260 : 90; f.vx += dx * kb; f.vy += dy * kb; } }
     if (hits) { if (heavy) punch(this, .035, 110); this.freeze = heavy ? .07 : .035; this.cameras.main.shake(heavy ? 120 : 60, heavy ? .006 : .002); }
   }

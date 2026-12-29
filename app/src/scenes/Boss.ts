@@ -58,7 +58,7 @@ export class Boss extends Phaser.Scene {
     await bt.card('FINAL', '共享心跳', 'One Heartbeat', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|钟楼顶端。停摆的大钟悬在半空，钟面裂成了冰。', '|一道冰墙从地板里升起，把 Dream 隔在了另一边。', 'yao|它想把我们分开！', 'yao|先靠你自己——把它打下来！我就在这边！']); if (!bt.alive(tok)) return;
     await ruleCard('boss', ['最后一战，一共五个阶段，每个阶段上方会写这一段要做什么、用哪些键。', '基本键：方向键 / WASD 走 · J 冰霜剑（按住蓄力）· K 冲刺（贴着子弹擦过会慢动作）· 空格 弹反 · L 扔雪球。', '第一阶段你一个人打；第二阶段地板会碎，看清楚再走；第三阶段先把冻住的 Dream 救出来（靠近她连按 J 砍碎冰）。', '第四、五阶段你们共享一条命、不能离太远：跟着心跳的节拍，在 Dream 身边按 Q 合击，E 让 Dream 放火。', '卡住了按 H 看提示。']); if (!bt.alive(tok)) return;
-    this.phase = 1; this.banner('第一阶段 · 独立作战'); this.busy = false;
+    bt.AU.play('battle', 1); this.phase = 1; this.banner('第一阶段 · 独立作战'); this.busy = false;
     bt.hint('<kbd>WASD</kbd> 移动 · <kbd>J</kbd> 冰霜剑（按住蓄力）· <kbd>L</kbd> 雪球 · <kbd>K</kbd> 冲刺（擦弹慢动作）· <kbd>空格</kbd> 弹反', 8);
   }
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prev[a]; this.prev[a] = v; return v && !w; }
@@ -198,7 +198,7 @@ export class Boss extends Phaser.Scene {
     else if (this.phase === 4 && f < .1) { this.phase = 5; this.busy = true; this.shots = []; this.adds = []; await bt.say(['|大钟发出最后一声刺耳的轰鸣，弹幕像雪崩一样涌来。', 'yao|它在乱跳……像一颗失控的心脏。', 'yao|跟着我们的心跳——每一次对上，就有一盏灯重新亮起来。', ...(bt.guest && bt.guest.stop ? ['me|六次。', 'yao|六次。'] : this.syncNeed === 6 ? ['yao|……放烟花的时候，你说「我也是」。', 'yao|那个愿望有一半是你的。我们一起把它收回来——应该会快一点。', 'me|六次。', 'yao|六次。'] : ['me|八次。', 'yao|八次。'])]); if (!bt.alive(tok)) return; this.banner('最后一次同步'); this.busy = false; bt.hint(`躲开弹幕 · 在心跳声上按 <kbd>空格</kbd>，一共 ${this.syncNeed} 次`, 10); }
   }
   async freeDream() {
-    const bt = BT(), tok = this.tok; this.d.frozen = false; this.busy = true; bt.AU.sfx('break'); bt.bond(3); this.shared = this.sharedMax; this.beatT = 0; this.usedBeat = {};
+    const bt = BT(), tok = this.tok; this.d.frozen = false; this.busy = true; bt.AU.sfx('iceBig'); bt.AU.play(null, 3); /* from here on only the heartbeat keeps time */ bt.bond(3); this.shared = this.sharedMax; this.beatT = 0; this.usedBeat = {};
     await bt.say(['|冰晶碎开。Dream 跌进你怀里，手冰得像雪。', 'yao|……你来了。', 'yao|它的节拍乱了。一座钟自己走，只会越来越乱。', 'me|那就给它两个节拍。', 'yao|从现在起，我们只有一条命了——别离我太远。', 'yao|心跳对上的时候按 Q，我们一起打！']); if (!bt.alive(tok)) return;
     this.phase = 4; this.banner('第四阶段 · 共享心跳'); this.busy = false; bt.hint('两人共享一条生命 · 离太远会流失 · 靠近 Dream、在心跳上按 <kbd>Q</kbd> 合击 · <kbd>E</kbd> ' + (this.lv('phoenix') ? '凤凰突袭' : 'Dream 的火'), 10);
   }

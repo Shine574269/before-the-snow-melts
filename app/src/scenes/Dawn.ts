@@ -18,7 +18,7 @@ export class Dawn extends Phaser.Scene {
     for (let i = 0; i < 70; i++) this.flakes.push({ x: Math.random() * W, y: Math.random() * H, z: Math.random() });
     bt.AU.play('ending', 2); bt.AU.wind(.04); this.run();
   }
-  arcade(k: string) { (window as any).__noClock = true; return new Promise(res => { this.game.events.once('arcade-done', res); this.scene.pause(); this.scene.launch('Arcade', { from: 'Dawn', only: k }); this.scene.bringToTop('Arcade'); }).then((r: any) => { (window as any).__noClock = false; const bt = BT(); bt.AU.play('farewell', 2); bt.keyLegend && bt.keyLegend('<b>E</b> 翻看相册'); return r; }); }
+  arcade(k: string) { (window as any).__noClock = true; return new Promise(res => { this.game.events.once('arcade-done', res); this.scene.pause(); this.scene.launch('Arcade', { from: 'Dawn', only: k }); this.scene.bringToTop('Arcade'); }).then((r: any) => { (window as any).__noClock = false; const bt = BT(); bt.AU.play('calm', 2); bt.keyLegend && bt.keyLegend('<b>E</b> 翻看相册'); return r; }); }
   overlay(key: string) { return new Promise(res => { this.game.events.once('overlay-done', res); this.scene.pause(); this.scene.launch(key, { from: 'Dawn', story: true }); this.scene.bringToTop(key); }).then(r => { const bt = BT(); bt.keyLegend && bt.keyLegend('<b>E</b> 翻看相册'); return r; }); }
   wait(s: number) { return new Promise(r => this.time.delayedCall(s * 1000, r)); }
   async run() {
@@ -56,7 +56,7 @@ export class Dawn extends Phaser.Scene {
       await bt.say([...(r && r.city ? [`yao|${r.city}……原来你家在那里。`, 'yao|下次你回去，帮我看看那里是不是也在下雪。'] : ['yao|不想说也没关系。家在心里就行。']),
         ...(n > 1 ? ['yao|你看，钉了这么多。从这么远的地方来，凑到了同一座城市、同一个平安夜。'] : ['yao|这面墙还空着。等同学们都来钉上，就热闹了。']),
         'yao|九月那天凌晨，我一个人站在钟楼下面，以为只有我在想家。', 'yao|……原来大家都一样。', 'yao|小时候背「独在异乡为异客，每逢佳节倍思亲」，只觉得顺口。', 'yao|今年才算真的读懂。']); if (!ok()) return; }
-    bt.AU.play('farewell', 2.5); await this.wait(2); if (!ok()) return;
+    bt.AU.play('calm', 2.5); await this.wait(2); if (!ok()) return;
     await bt.say(['yao|对了——', 'yao|如果没有错过那班车，你会不会觉得今天更好一点？']); if (!ok()) return;
     const c = await bt.choose(['还是今天比较有意思。', '至少认识了一个不错的队友。', '要不，再待一会儿吧。']); if (!ok()) return;
     if (c === 0) await bt.say(['yao|嗯。我也这么觉得。']);
@@ -86,7 +86,7 @@ export class Dawn extends Phaser.Scene {
     await bt.say(['yao|对了，这个给你。', '|她撕下一张便签，在上面写了几行字。', [(this.vis ? 'yao|「下次来曼城找我。我请你吃辣椒炒肉——不放香菜。」' : 'yao|「下学期 lab 见。我请你吃辣椒炒肉——不放香菜。」'), (this.vis ? 'yao|「下次来曼城找我。说好了，下次换你请。（不放香菜）」' : 'yao|「下学期 lab 见。说好了，下次换你请。（不放香菜）」'), (this.vis ? 'yao|「下次来曼城找我。捞小鸭我教你，辣椒炒肉你请——不放香菜。」' : 'yao|「下学期 lab 见。捞小鸭我教你，辣椒炒肉你请——不放香菜。」')][(bt.G.cho || {}).meet ?? 0] || (this.vis ? 'yao|「下次来曼城找我。我请你吃辣椒炒肉——不放香菜。」' : 'yao|「下学期 lab 见。我请你吃辣椒炒肉——不放香菜。」'), 'yao|别弄丢了，这是约定。']); if (!ok()) return; bt.addMem('promise');
     // 许愿：the tree in the station hall
     await bt.say(['yao|等等，走之前还有一件事。', '|大厅中央立着一棵光秃秃的圣诞树，旁边一块小白板：「用代码画一棵树，再挂上你的愿望」。', 'yao|……这一看就是哪个写代码的人干的。', 'yao|实验室那棵树顶还空着呢，就在这里补上吧。']); if (!ok()) return;
-    await this.overlay('WishTree'); if (!ok()) return; bt.AU.play('farewell', 2);
+    await this.overlay('WishTree'); if (!ok()) return; bt.AU.play('calm', 2);
     await bt.say(['yao|我也挂了一张。', 'yao|九月那天凌晨，我对着钟楼许的愿是「让时间停下来」——差点把整座城冻住。', 'yao|这次换一个往前走的。', 'me|写了什么？', (this.vis ? 'yao|不告诉你。……好吧，一半：「希望明年大家都顺顺利利」。另一半是秘密。' : 'yao|不告诉你。……好吧，一半：「希望下学期 lab 大家都顺顺利利」。另一半是秘密。')]); if (!ok()) return;
     // 专业之树: everyone's field on one tree
     await bt.say(['yao|对了，白板背面还有一棵树。', '|上面挂满了小灯，每盏灯旁边写着一个专业。']); if (!ok()) return;

@@ -40,7 +40,7 @@ export class Rooftop extends Phaser.Scene {
     this.hud.tip = this.add.text(960, 470, '', { ...st(32, '#ffffff'), align: 'center', backgroundColor: '#1a1030cc', padding: { x: 18, y: 10 } }).setOrigin(.5).setDepth(100).setAlpha(0);
     for (let i = 0; i < 8; i++) this.items.push(this.add.text(0, 0, '', st(22)).setOrigin(.5).setDepth(60).setVisible(false));
     this.hud.pw = this.add.text(40, 130, '', st(24, '#ffe7b0')).setDepth(100).setLineSpacing(4);
-    bt.AU.play('run', 1); bt.AU.wind(.35); this.intro();
+    bt.AU.play('battle', 1); bt.AU.wind(.35); this.intro();
   }
   async intro() {
     const bt = BT(), tok = this.tok;

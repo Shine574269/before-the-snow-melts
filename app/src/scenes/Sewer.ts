@@ -65,7 +65,7 @@ export class Sewer extends Phaser.Scene {
     this.hud.pop = this.add.text(960, 420, '', { ...st(54, '#ffe7b0'), align: 'center' }).setOrigin(.5).setScrollFactor(0).setDepth(100).setAlpha(0);
     this.hud.tip = this.add.text(960, 190, '', { ...st(28, '#ffffff'), align: 'center', backgroundColor: '#0a0f24cc', padding: { x: 16, y: 8 }, wordWrap: { width: 1300 } }).setOrigin(.5, 0).setScrollFactor(0).setDepth(100).setAlpha(0);
     this.cameras.main.setBounds(0, 0, 999999, 1080);
-    bt.AU.play('dungeon', 1); this.intro();
+    bt.AU.play('mystery', 1); bt.AU.amb && bt.AU.amb('drips', .5); this.events.once('shutdown', () => bt.AU.amb && bt.AU.amb(null)); this.intro();
   }
   legend() { const bt = BT(); bt.keyLegend && bt.keyLegend('<b>←→</b> 跑 · <b>空格</b> 跳（空中再按 = 二段跳）· <b>J</b> 扔火球（拿到火苗后）'); }
   async intro() {

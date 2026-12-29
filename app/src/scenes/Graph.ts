@@ -43,7 +43,7 @@ export class Graph extends Phaser.Scene {
     this.keys = this.input.keyboard!.addKeys('LEFT,RIGHT,A,D,SPACE', false);
     this.input.on('pointerdown', (p: any) => { if (this.state === 'after' || this.state === 'end') { this.next(); return; } if (this.S.k === 'meet') { this.skip(); return; } if (p.y > 820) { this.drag = true; this.slide(p.x); } });
     this.input.on('pointermove', (p: any) => { if (this.drag && p.isDown) this.slide(p.x); }); this.input.on('pointerup', () => { this.drag = false; });
-    const at = (window as any).__graphAt | 0; (window as any).__graphAt = 0; this.begin(at); bt.AU.sfx('page', .5);
+    const at = (window as any).__graphAt | 0; (window as any).__graphAt = 0; this.begin(at); bt.AU.sfx('page', .5); if (bt.AU.amb) { bt.AU.amb('trainIn', .28); this.events.once('shutdown', () => bt.AU.amb(null)); }
   }
   get S() { return STAGES[this.st]; }
   readonly X0 = 480; readonly X1 = 1440;

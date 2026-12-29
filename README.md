@@ -63,6 +63,9 @@
 
 - 情歌：Romantics Love Valentines Day（prettyjohn1），[Pixabay](https://pixabay.com/)，Pixabay Content License
 - 现场录音：火车汽笛（Pixabay 535290）、圣诞市集（Pixabay 57425）、暴风雪 Snowstorm Wind（Dragon-Studio，Pixabay 584727）、踩雪 Walking in Snow（two_hats，Pixabay 295683），Pixabay Content License，都经过剪辑
+- 第二批声音，均来自 [Pixabay](https://pixabay.com/)，Pixabay Content License：
+  - 配乐：Epic Action Overture（rockot，245050）、Dark Mystery Piano（Universfield，161660）、Kind Soul Gentle Classical Piano（Art_Roseman，655925）
+  - 音效：Church Bell Toll（Universfield，156464）、Glacier Ice Breaking（Dragon-Studio，450458）、Riding Train Interior（freesound_community，64643）、Droplets in a Cave（freesound_community，6785）、Boiling Water（freesound_community，79323）
 - 烟花与欢呼：Wikimedia Commons 的 Fireworks_piece.ogg、Fireworks_end_of_act_applause.ogg（stephan）和 Fireworks_in_distance_5.ogg（ezwa），公有领域
 - 乐器采样：[VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/)，CC0
 - 插图的环境光和材质贴图：[Poly Haven](https://polyhaven.com/) 等，经 `@pmndrs/assets`，CC0；渲染脚本在 `tools/cg/`，音频处理脚本在 `tools/audio/`

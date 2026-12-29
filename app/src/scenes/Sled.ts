@@ -268,7 +268,7 @@ export class Sled extends Phaser.Scene {
     if (n === 3) this.startAva();
     this.busy = false;
   }
-  startRescue() { const bt = BT(); this.rescue = { t: 7, ten: .5, ok: 0, v: 0 }; bt.AU.sfx('crash'); bt.bark('啊——冰裂了！我掉下去了！绳子——拉住绳子！'); bt.hint('Dream 掉进冰湖，被绳子拖在后面：用 <kbd>↑</kbd><kbd>↓</kbd> 把绳子张力保持在绿色区间', 7); }
+  startRescue() { const bt = BT(); this.rescue = { t: 7, ten: .5, ok: 0, v: 0 }; bt.AU.sfx('iceBig'); bt.bark('啊——冰裂了！我掉下去了！绳子——拉住绳子！'); bt.hint('Dream 掉进冰湖，被绳子拖在后面：用 <kbd>↑</kbd><kbd>↓</kbd> 把绳子张力保持在绿色区间', 7); }
   updRescue(dt: number) {
     const r = this.rescue, k = this.keys, bt = BT(); r.t -= dt; r.v += ((Math.random() - .5) * 2.4 - (r.ten - .5) * .3) * dt; r.v *= .985; if (k.UP.isDown || k.W.isDown) r.v += dt * .9; if (k.DOWN.isDown || k.S.isDown) r.v -= dt * .9; r.ten = Phaser.Math.Clamp(r.ten + r.v * dt * 2, 0, 1); if (r.ten > .38 && r.ten < .66) r.ok += dt;
     this.speed = Math.min(this.speed, MAXV * .55);
