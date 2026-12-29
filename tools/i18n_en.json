@@ -6242,5 +6242,16 @@
 "结束回玩": "End replay",
 "结束回玩，回到原来的进度": "End replay and return to my game",
 "回玩 · ": "Replay · ",
-"不影响原来的进度，暂停菜单里可以随时结束": "Your game is not affected. End the replay any time from the pause menu"
+"不影响原来的进度，暂停菜单里可以随时结束": "Your game is not affected. End the replay any time from the pause menu",
+"低": "Low",
+"偏低": "Lower",
+"偏高": "Higher",
+"高": "High",
+"最高": "Highest",
+"你的三发": "Your three",
+"Dream 的三发": "Dream's three",
+"设计好了，放！": "Ready, light them!",
+"设计你的三发烟花": "Design your three fireworks",
+"点 ◀ ▶ 换样子，满意了就点「设计好了，放！」": "Tap the arrows to change a firework, then tap \"Ready, light them!\"",
+"↑↓ 换一行 · ←→ 换样子 · 空格 放烟花 · 也可以直接用鼠标点": "↑↓ choose a row · ←→ change it · Space to light them · or just use the mouse"
 }
