@@ -195,11 +195,11 @@ export class Town extends Phaser.Scene {
   async afterRing(won: string[], mine = false) {
     const bt = BT(), tok = this.tok; this.busy = true;
     await bt.say(mine
-      ? ['|你把金色小鸭稳稳地拉上了岸。老板瞪圆了眼睛：「这只……十几年没人捞上来过！」', '|老板：不行不行，镇摊之宝不能拿走，换个别的——', 'yao|规矩是你写的：捞到就归我们！', '|老板伸手要抢，Dream 一把抱起小鸭。', 'yao|跑！']
+      ? ['|你把金色小鸭稳稳地拉上了岸，赢得光明正大。老板瞪圆了眼睛：「这只……十几年没人捞上来过！」', '|老板：不行不行，镇摊之宝不能拿走，换个别的——', 'yao|牌子上写着：捞到什么就送什么！', '|老板反悔了，绕过水槽就来抢。Dream 一把抱起小鸭。', 'yao|明明是我们赢的！跑！']
       : ['|老板一回头，正好看见 Dream 伸手把那只金色小鸭直接「请」出了水槽。', '|老板：喂！你们俩——', 'yao|跑！', 'me|是你作弊的！', 'yao|那也是我们一起赢的！快跑——']);
     if (!bt.alive(tok)) return; bt.addMem('ring'); bt.bond && bt.bond(mine ? 6 : 3); if (mine) { bt.addAch && bt.addAch('goldduck'); bt.coins && bt.coins(60); bt.bark('真·镇摊之宝！默契 +6 · 金币 +60'); }
-    await bt.say(['|你们一头钻到隔壁糖果摊的帆布后面。摊主是个戴圣诞帽的老奶奶，看了你们一眼，什么都没问。', '|她把一大盘被撞乱的糖果推过来：「帮我把这盘理好，就当你们一直在这儿。」', 'yao|……成交。', EASY ? '|（消消乐：交换相邻的两块，横竖连成 3 个一样的就消掉。每关上方有目标和步数，3 关全部完成就能走。）' : '|（消消乐：交换相邻的两块，横竖连成 3 个一样的就消掉。每关上方有目标和步数，8 关全部完成就能走。）']); if (!bt.alive(tok)) return;
-    { const r = await requireMini(this, 'match'); if (!bt.alive(tok)) return; await bt.say([/奶奶放过|let you off/i.test(String(r.msg || '')) ? 'yao|奶奶摆摆手说剩下的她自己来，还往我们口袋里塞了两颗拐杖糖。' : r.score > 6000 ? 'yao|奶奶说她摆了四十年糖果摊，没见过这么快的。' : 'yao|理完了。奶奶塞给我们两颗拐杖糖。', '|门口那个老板跑过去了，没往里看。', 'yao|……走，趁现在！']); if (!bt.alive(tok)) return; }
+    await bt.say([...(mine ? ['|你们一头钻进隔壁糖果摊的帆布后面。摊主是个戴圣诞帽的老奶奶，刚才的事她全看见了。', '|奶奶：赢了就是赢了，他还想赖账。躲这儿，我帮你们。'] : ['|你们一头钻到隔壁糖果摊的帆布后面。摊主是个戴圣诞帽的老奶奶，看了你们一眼，什么都没问。']), '|她把一大盘被撞乱的糖果推过来：「老板要是找来，你们就装作一直在帮我理糖果。」', 'yao|……成交。', EASY ? '|（消消乐：交换相邻的两块，横竖连成 3 个一样的就消掉。每关上方有目标和步数，3 关全部完成就能走。）' : '|（消消乐：交换相邻的两块，横竖连成 3 个一样的就消掉。每关上方有目标和步数，8 关全部完成就能走。）']); if (!bt.alive(tok)) return;
+    { const r = await requireMini(this, 'match'); if (!bt.alive(tok)) return; await bt.say([/奶奶放过|let you off/i.test(String(r.msg || '')) ? 'yao|奶奶摆摆手说剩下的她自己来，还往我们口袋里塞了两颗拐杖糖。' : r.score > 6000 ? 'yao|奶奶说她摆了四十年糖果摊，没见过这么快的。' : 'yao|理完了。奶奶塞给我们两颗拐杖糖。', '|帆布一掀，老板探进头来：「看见两个抱着鸭子的没有？」', '|奶奶头也不抬：「没有。这两个孩子一直在帮我理糖果。」', '|老板挠挠头，往运河那边追去了。', mine ? 'yao|小鸭是我们的了。……走，趁现在！' : 'yao|……走，趁现在！']); if (!bt.alive(tok)) return; }
     await bt.fade(1, .5); if (!bt.alive(tok)) return; bt.nextCh(2);
   }
 }
