@@ -2,6 +2,7 @@
 // The piece goes from quiet to storm and back, with the instrument's own techniques: 刮奏 sweeps, 摇指 tremolo, 扫弦 strums (notes in guzhengTune.ts).
 // Nothing is timed; a tap near the lit string counts, and any other string simply sounds.
 import Phaser from 'phaser';
+import { pics } from '../art/kit';
 import { makeTownTextures } from '../townArt';
 import { loadGuzheng, pluck } from '../guzhengSound';
 import { WIND_AND_SNOW as TUNE, Phrase } from '../guzhengTune';
@@ -19,13 +20,15 @@ export class Guzheng extends Phaser.Scene {
   constructor() { super('Guzheng'); }
   from = ''; t = 0; amp: number[] = []; lit = -1; cur = 14; free = false; mood = 0; moodTo = 0; finished = false; born = 0; last = -1; down = false; was = ''; onPluck: ((i: number, exact: boolean) => void) | null = null; onTap: (() => void) | null = null; onKey: (() => void) | null = null; onFull: (() => void) | null = null; onStrum: (() => void) | null = null; flakes: { x: number; y: number; r: number; s: number }[] = []; wind = 0; windTo = 0; shakeAt = 0; shaking = false; full = 0; need = 0; strumN = -1;  q: { at: number; f: () => void }[] = [];
   g!: Phaser.GameObjects.Graphics; far!: Phaser.GameObjects.Graphics; cap!: Phaser.GameObjects.Text; hint!: Phaser.GameObjects.Text; title!: Phaser.GameObjects.Text; leave!: Phaser.GameObjects.Text; keys: any;
+  farPic: Phaser.GameObjects.Image | null = null; // the landscape that comes with the tune
   init(d: any) { this.from = d && d.from || ''; }
   create() {
     const bt = BT(); (window as any).__noClock = true; makeTownTextures(this); this.amp = STR.map(() => 0); loadGuzheng(); this.was = bt.AU.cur || ''; bt.AU.play('', 1.2); bt.AU.amb && bt.AU.amb(null); // the square goes quiet for her
     const bg = this.add.graphics(); bg.fillGradientStyle(0x0c1230, 0x0c1230, 0x2c3658, 0x2c3658, 1).fillRect(0, 0, W, H);
-    this.far = this.add.graphics(); this.paintFar();
+    this.far = this.add.graphics(); this.paintFar(); this.farPic = null; const wd = this.add.graphics().setDepth(1);
+    pics(this, ['guz', 'guzfar', 'gz'], full => { full('guz', .1); this.farPic = full('guzfar', .2).setAlpha(0); this.add.image(190, 190, 'gz').setOrigin(0).setDepth(1); wd.setVisible(false); this.far.setVisible(false); });
     const me = bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe'; this.add.image(150, 860, me).setOrigin(.5, 1).setScale(1.9).setDepth(3); this.add.image(1770, 860, 'tDream').setOrigin(.5, 1).setScale(1.9).setFlipX(true).setDepth(3);
-    this.wood(this.add.graphics().setDepth(1)); this.g = this.add.graphics().setDepth(4);
+    this.wood(wd); this.g = this.add.graphics().setDepth(4);
     this.title = this.add.text(CX, 60, '古筝', F(46, '#ffe7b0')).setOrigin(.5, 0).setDepth(5);
     this.cap = this.add.text(CX, 838, '', F(34, '#fff4dc', { lineSpacing: 8, strokeThickness: 0, backgroundColor: '#0c1020d8', padding: { x: 28, y: 14 }, wordWrap: { width: 1240, useAdvancedWrap: true } })).setOrigin(.5, 0).setDepth(7);
     this.hint = this.add.text(CX, 1030, '', F(26, '#ffe7b0', { fontFamily: '"Fredoka","Kuaile",sans-serif' })).setOrigin(.5).setDepth(7);
@@ -103,7 +106,7 @@ export class Guzheng extends Phaser.Scene {
     else if (this.shaking) { const p = this.input.activePointer, on = K.SPACE.isDown || K.J.isDown || (p.isDown && this.lit >= 0 && Math.abs(p.y - yOf(this.lit)) < NEAR); if (on) { this.full += dt; if (this.t >= this.shakeAt) { this.shakeAt = this.t + .085; this.ring(STR[this.lit], .3 + .22 * Math.min(1, this.full / this.need)); } if (this.full >= this.need && this.onFull) { const f = this.onFull; this.onFull = null; f(); } } }
     else if (sp && this.onKey) this.onKey();
     else if (sp && this.onPluck && this.lit >= 0) this.hit(this.lit);
-    for (let i = 0; i < NS; i++) this.amp[i] *= Math.exp(-dt * 2.1); this.mood += (this.moodTo - this.mood) * Math.min(1, dt * .7); this.far.setAlpha(this.mood);
+    for (let i = 0; i < NS; i++) this.amp[i] *= Math.exp(-dt * 2.1); this.mood += (this.moodTo - this.mood) * Math.min(1, dt * .7); this.far.setAlpha(this.mood); this.farPic?.setAlpha(this.mood);
     this.wind += (this.windTo - this.wind) * Math.min(1, dt * 1.4); const want = Math.round(24 + this.wind * 130), w = this.wind; while (this.flakes.length < want) this.flakes.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 6, s: 2 + Math.random() * 4 }); if (this.flakes.length > want) this.flakes.length = want;
     for (const p of this.flakes) { p.r += dt * 2; p.x -= (20 + w * 1500 * (.6 + p.s * .08)) * dt + Math.sin(p.r) * .6; p.y += (46 + p.s * 8 + w * 260) * dt; if (p.y > H) { p.y = -8; p.x = Math.random() * W * 1.3; } if (p.x < -60) { p.x = W + 40; p.y = Math.random() * H; } }
     this.paint();

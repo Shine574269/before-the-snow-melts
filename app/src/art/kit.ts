@@ -28,6 +28,8 @@ export class Kit {
   }
   end() { for (const [id, im] of this.pool) if (!this.seen.has(id)) im.setVisible(false); }
 }
+// whole pictures behind a scene; `f` runs once they are all here
+export const pics = (s: Phaser.Scene, files: string[], f: (full: (key: string, depth: number) => Phaser.GameObjects.Image, k: Kit) => void) => { const k: Kit = new Kit(s, files, '', {}, () => f((key, depth) => s.add.image(0, 0, key).setOrigin(0).setDisplaySize(1920, 1080).setDepth(depth), k)); return k; };
 export function soft(s: Phaser.Scene) {
   if (s.textures.exists('st_glow')) return; const c = s.textures.createCanvas('st_glow', 128, 128)!, g = c.getContext(), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
   r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.35, 'rgba(255,255,255,.42)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); c.refresh();

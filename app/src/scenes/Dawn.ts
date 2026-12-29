@@ -1,5 +1,7 @@
 // CHAPTER 09 — 在雪融化之前 · Piccadilly at dawn. The same goodbye, now in light.
 import Phaser from 'phaser';
+import { Kit } from '../art/kit';
+import { FRAMES } from '../atlas/dawn';
 import { makeTownTextures , autoWalk } from '../townArt';
 
 const BT = () => (window as any).BT;
@@ -8,9 +10,12 @@ const W = 1920, H = 1080, GY = 840;
 export class Dawn extends Phaser.Scene {
   constructor() { super('Dawn'); }
   tok = 0; g!: Phaser.GameObjects.Graphics; fx!: Phaser.GameObjects.Graphics; me!: Phaser.GameObjects.Image; yao!: Phaser.GameObjects.Image; train = { x: 2400, tx: 2400, v: 0, out: false }; flash = 0; stay = false; stayT = 0; lineT = 14; sun = 0; flakes: any[] = [];
+  kit!: Kit; trainPic!: Phaser.GameObjects.Image;
   get vis() { const w = (window as any).BT.who ? (window as any).BT.who() : null; return !!w && !w.uom; }
   create() {
     const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: null, shoot: null, dash: null, act: '相册', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>E</b> 翻看相册'); this.tok = bt.tok(); makeTownTextures(this); Object.assign(this, { train: { x: 2400, tx: 2400, v: 0, out: false }, flash: 0, stay: false, sun: 0 });
+    this.kit = new Kit(this, ['dawnbg', 'dawntrain', 'dawn_things'], 'dawn_things', FRAMES, () => { this.add.image(0, 0, 'dawnbg').setOrigin(0).setDisplaySize(W, H).setDepth(-4); this.trainPic = this.add.image(0, 838, 'dawntrain').setOrigin(0, 1).setDisplaySize(1560, 260).setDepth(-2); this.trainPic.setCrop(0, 0, 9999, this.trainPic.height * .855); // the wheels are down behind the platform edge
+      this.kit.put('b', 'dbench', 1040, 852, 100, -1); this.kit.put('c', 'dclock', 1507, 838, 92, -1); this.kit.put('t', 'dbox', 350, 834, 104, -1); });
     this.g = this.add.graphics(); this.fx = this.add.graphics().setDepth(40);
     this.me = this.add.image(-120, GY, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .92).setScale(1.5).setDepth(20);
     this.yao = this.add.image(-260, GY, 'tDream').setOrigin(.5, .92).setScale(1.5).setDepth(20);
@@ -112,6 +117,8 @@ export class Dawn extends Phaser.Scene {
     if (this.train.out) { this.train.v += dt * 300; this.train.x -= this.train.v * dt; } else this.train.x += (this.train.tx - this.train.x) * Math.min(1, dt * 1.1);
     if (this.stay) { this.stayT += dt; this.lineT -= dt; if (this.lineT <= 0) { this.lineT = Phaser.Math.FloatBetween(16, 26); bt.bark(Phaser.Utils.Array.GetRandom(['雪好像小了。', '听，钟声。', '下学期的设计项目，我们一组吧？', '下次一起打瓦吧，我带你上分。', '冠军赛那天，一起看比赛？', '回国第一件事：吃一盘白菜炒年糕，再来个韭菜炒蛋。', '春节的时候，唐人街有舞龙。一起去看？', '英国人圣诞节吃百果馅饼，我还是更想吃饺子。'])); } if (this.stayT > 8) bt.showStay(); if (!bt.UI.album && (bt.hit('act') || Phaser.Input.Keyboard.JustDown(this.input.keyboard!.addKey('E', false)))) bt.openAlbum(); }
     const g = this.g; g.clear();
+    if (this.kit.ready) { this.trainPic.x = this.train.x; const y = 560 - this.sun * 120; this.kit.glow('s', 1500, y, 900, 900, 0xffd8a0, .5, -3); this.kit.glow('s2', 1500, y, 210, 210, 0xfff4d8, .9, -3); this.kit.glow('w', 960, 420, 3400, 1500, 0xffb890, .16 + .14 * this.sun, -3); }
+    else {
     // sunrise sky over Piccadilly
     const top = Phaser.Display.Color.Interpolate.ColorWithColor(Phaser.Display.Color.ValueToColor(0x3a4a9a), Phaser.Display.Color.ValueToColor(0x6a9ae8), 100, this.sun * 100);
     g.fillGradientStyle(Phaser.Display.Color.GetColor(top.r, top.g, top.b), Phaser.Display.Color.GetColor(top.r, top.g, top.b), 0xffb08a, 0xffd8a8, 1).fillRect(0, 0, W, 620);
@@ -128,6 +135,7 @@ export class Dawn extends Phaser.Scene {
     g.fillStyle(0x7a5a3a, 1).fillRoundedRect(930, 790, 220, 20, 8).fillRect(950, 810, 14, 40).fillRect(1116, 810, 14, 40);
     g.fillStyle(0x3a3a5a, 1).fillRect(1500, 520, 14, 300); g.fillStyle(0xffffff, 1).fillCircle(1507, 520, 46); g.lineStyle(5, 0x2a2a3a, 1).strokeCircle(1507, 520, 46).lineBetween(1507, 520, 1507, 490).lineBetween(1507, 520, 1530, 526);
     g.fillStyle(0xd8303a, 1).fillRoundedRect(280, 640, 140, 180, 16); g.fillStyle(0xfff4d8, 1).fillRect(300, 670, 100, 70);
+    }
     const f = this.fx; f.clear(); for (const fl of this.flakes) { fl.y += (20 + fl.z * 40) * dt; fl.x += Math.sin(t + fl.z * 6) * 10 * dt; if (fl.y > H) { fl.y = -10; fl.x = Math.random() * W; } f.fillStyle(0xffffff, .5 + fl.z * .4).fillCircle(fl.x, fl.y, 2 + fl.z * 3); }
     if (this.flash > 0) { this.flash -= dt * 3; f.fillStyle(0xffffff, Math.max(0, this.flash)).fillRect(0, 0, W, H); }
   }

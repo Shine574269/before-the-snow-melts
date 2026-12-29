@@ -2,6 +2,7 @@
 // then an evidence board where you connect clues and testimonies yourself.
 import { EASY } from '../core';
 import Phaser from 'phaser';
+import { pics } from '../art/kit';
 import { requireMini } from './Arcade';
 
 const BT = () => (window as any).BT;
@@ -25,7 +26,7 @@ const LINKS: [string, string, string][] = [
 export class Archive extends Phaser.Scene {
   constructor() { super('Archive'); }
   tok = 0; c!: Phaser.GameObjects.Container; keys: any; prevHeld: Record<string, boolean> = {}; q: string | null = null;
-  create() { const bt = BT(); bt.AU && bt.AU.play('clue', 1.2); bt.touchLabels && bt.touchLabels({ jump: '确定', shoot: null, dash: null, act: '确定', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选择 · <b>空格</b> 确定'); this.tok = bt.tok(); this.keys = this.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,J,E,SPACE,ENTER,ONE,TWO,THREE,FOUR', false); this.add.rectangle(0, 0, W, H, 0x2a1a24).setOrigin(0); this.run(); }
+  create() { const bt = BT(); bt.AU && bt.AU.play('clue', 1.2); bt.touchLabels && bt.touchLabels({ jump: '确定', shoot: null, dash: null, act: '确定', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 选择 · <b>空格</b> 确定'); this.tok = bt.tok(); this.keys = this.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,J,E,SPACE,ENTER,ONE,TWO,THREE,FOUR', false); const bg = this.add.rectangle(0, 0, W, H, 0x2a1a24).setOrigin(0); pics(this, ['adesk', 'acork'], full => { full('adesk', -1); bg.setVisible(false); }); this.run(); }
   snap(k: string) { const key = 'snap_' + k; if (!this.textures.exists(key)) { const cv = BT().memSnap(k); this.textures.addCanvas(key, cv); } return key; }
   // taps on cards / lanes queue an action, so every lock works on a phone too
   tap(o: any, fn: () => void) { o.setInteractive({ useHandCursor: true }).on('pointerdown', fn); }
@@ -54,7 +55,7 @@ export class Archive extends Phaser.Scene {
     const fakes = [{ n: '赶上了末班车', k: 'fake_train' }, { n: '在图书馆通宵复习', k: 'fake_lib' }, { n: '一起坐了圣诞摩天轮', k: 'fake_wheel' }]; const fake = Phaser.Utils.Array.GetRandom(fakes); // drawn like real photos: you have to remember, not just spot the odd card
     const opts = Phaser.Utils.Array.Shuffle([...real.map(k => ({ k, real: true })), { k: 'fake', real: false }]); let sel = 0, done = false, wrong = 0;
     const c = this.frame('第一道锁 · 下面四张照片里，有一张不属于今晚。找出它。（←→ 选择 · 空格 确认 · 也可以直接点）');
-    const cards = opts.map((o, i) => { const x = 360 + i * 400, y = 520; const box = this.add.rectangle(x, y, 340, 320, 0xfbf7ee).setStrokeStyle(6, 0xffd47a, 0); c.add(box);
+    const cards = opts.map((o, i) => { const x = 360 + i * 400, y = 520; c.add(this.add.rectangle(x + 8, y + 12, 340, 320, 0x0a0608, .4)); const box = this.add.rectangle(x, y, 340, 320, 0xfbf7ee).setStrokeStyle(6, 0xffd47a, 0); c.add(box);
       if (o.real) c.add(this.add.image(x, y - 20, this.snap(o.k)).setDisplaySize(300, 225)); else c.add(this.add.image(x, y - 20, this.snap(fake.k)).setDisplaySize(300, 225));
       c.add(this.add.text(x, y + 130, o.real ? NAME[o.k] : fake.n, F(26)).setOrigin(.5)); return box; });
     const paint = () => cards.forEach((b, i) => b.setStrokeStyle(10, 0xd8303a, i === sel ? 1 : 0)); paint(); cards.forEach((b, i) => this.tap(b, () => { sel = i; this.q = 'ok'; }));
@@ -86,7 +87,7 @@ export class Archive extends Phaser.Scene {
   async order() {
     const bt = BT(); const have = ORDER.filter(k => (bt.G.mem || []).includes(k)); const set = (have.length >= 4 ? have : ORDER).slice(0, 5); const shuffled = Phaser.Utils.Array.Shuffle(set.slice());
     const c = this.frame('第三道锁 · 按今晚发生的先后顺序，依次选出这些纪念品（←→ 选择 · 空格 选中）'); let sel = 0, picked: string[] = [], wrong = 0;
-    const boxes = shuffled.map((k, i) => { const x = 280 + i * 340, y = 520; const b = this.add.rectangle(x, y, 300, 300, 0xfbf7ee).setStrokeStyle(8, 0xffd47a, 0); c.add(b); c.add(this.add.image(x, y - 20, this.snap(k)).setDisplaySize(260, 195)); c.add(this.add.text(x, y + 120, NAME[k], F(24)).setOrigin(.5)); const num = this.add.text(x - 120, y - 130, '', F(40, '#d8303a')); c.add(num); return { b, num, k }; });
+    const boxes = shuffled.map((k, i) => { const x = 280 + i * 340, y = 520; c.add(this.add.rectangle(x + 8, y + 12, 300, 300, 0x0a0608, .4)); const b = this.add.rectangle(x, y, 300, 300, 0xfbf7ee).setStrokeStyle(8, 0xffd47a, 0); c.add(b); c.add(this.add.image(x, y - 20, this.snap(k)).setDisplaySize(260, 195)); c.add(this.add.text(x, y + 120, NAME[k], F(24)).setOrigin(.5)); const num = this.add.text(x - 120, y - 130, '', F(40, '#d8303a')); c.add(num); return { b, num, k }; });
     const paint = () => boxes.forEach((o, i) => o.b.setStrokeStyle(10, 0xd8303a, i === sel ? 1 : 0)); paint(); boxes.forEach((o, i) => this.tap(o.b, () => { sel = i; this.q = 'ok'; }));
     const right = set.slice().sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
     const guide = this.add.text(W / 2, 760, '', { ...F(28, '#ffe7b0'), align: 'center', wordWrap: { width: 1500 } }).setOrigin(.5, 0); c.add(guide);
@@ -112,7 +113,7 @@ export class Archive extends Phaser.Scene {
     // P0: the board must always be solvable — if the cards you collected can't form 4 true links, Dream fills in what you missed
     const avail = () => LINKS.filter(([x, y]) => ids.includes(x) && ids.includes(y)).length;
     while (avail() < 4) { const half = LINKS.find(([x, y]) => ids.includes(x) !== ids.includes(y)); const pair = half || LINKS.find(([x, y]) => !ids.includes(x) && !ids.includes(y)); if (!pair) break; for (const k of [pair[0], pair[1]]) if (!ids.includes(k)) { ids.push(k); added.push(k); } } const c = this.frame('证据板 · 选两张互相能解释的卡片连起来（方向键移动 · 空格 选中）· 连出 4 条线索链就能推出真相 · 手机直接点两张卡');
-    c.add(this.add.rectangle(W / 2, 580, 1800, 860, 0xb88a5a).setStrokeStyle(10, 0x6a4a2a)); const g = this.add.graphics(); c.add(g);
+    c.add(this.textures.exists('acork') ? this.add.image(W / 2, 580, 'acork').setDisplaySize(1870, 900) : this.add.rectangle(W / 2, 580, 1800, 860, 0xb88a5a).setStrokeStyle(10, 0x6a4a2a)); const g = this.add.graphics(); c.add(g);
     const pos: Record<string, { x: number; y: number }> = {}; ids.forEach((k, i) => { pos[k] = { x: 260 + (i % 5) * 350, y: 300 + Math.floor(i / 5) * 270 }; });
     const cards = ids.map(k => { const p = pos[k]; const b = this.add.rectangle(p.x, p.y, 300, 200, ['guard', 'gran', 'busk'].includes(k) ? 0xe8f0ff : 0xfff6dc).setStrokeStyle(6, 0xffd47a, 0).setAngle(Phaser.Math.Between(-3, 3)); c.add(b); c.add(this.add.circle(p.x, p.y - 92, 10, 0xd8303a)); c.add(this.add.text(p.x, p.y - 50, EV[k].n, F(28, '#3a2a1a')).setOrigin(.5)); c.add(this.add.text(p.x, p.y + 20, EV[k].d, F(22, '#6a4a2a')).setOrigin(.5)); if (added.includes(k)) c.add(this.add.text(p.x + 100, p.y + 78, 'Dream 补充', F(18, '#c0503a')).setOrigin(.5)); return { b, k }; });
     let sel = 0, first: string | null = null; const made: [string, string][] = pre.map(pr => [pr[0], pr[1]] as [string, string]); let wrong = 0;
