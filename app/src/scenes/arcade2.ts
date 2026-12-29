@@ -136,9 +136,9 @@ export class FillQuiz implements Mini {
     this.why = s.add.text(W / 2, 800, '', F(32, '#ffe7b0', { align: 'center', wordWrap: { width: 1600, useAdvancedWrap: true }, lineSpacing: 10 })).setOrigin(.5);
     this.big = s.add.text(W / 2, H / 2, '', F(54, '#ffe7b0', { align: 'center', lineSpacing: 14 })).setOrigin(.5).setBackgroundColor('#140f30f2').setPadding(48, 28, 48, 28).setDepth(5);
     // the answer box sits over the canvas, centred under the question
-    const box = this.box = document.createElement('div'); box.style.cssText = 'position:fixed;left:50%;top:58%;transform:translate(-50%,-50%);z-index:50;display:none;gap:10px;align-items:center';
+    const box = this.box = document.createElement('div'); box.className = 'ovl'; box.style.cssText = 'position:fixed;left:50%;top:58%;transform:translate(-50%,-50%);z-index:50;display:none;gap:10px;align-items:center';
     const inp = this.inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 24; inp.placeholder = '在这里输入答案，按回车提交'; inp.autocomplete = 'off';
-    inp.style.cssText = 'font:600 26px/1.2 "Kuaile","Fredoka",system-ui,sans-serif;padding:14px 18px;width:min(520px,60vw);border-radius:14px;border:3px solid #ffd47a;background:#fffbe8;color:#2a1a10;outline:none';
+    inp.style.cssText = 'font:600 26px/1.2 "Kuaile","Fredoka",system-ui,sans-serif;padding:14px 18px;width:' + (BT().coarse ? 'min(420px,48vw)' : 'min(520px,60vw)') + ';border-radius:14px;border:3px solid #ffd47a;background:#fffbe8;color:#2a1a10;outline:none';
     const btn = document.createElement('button'); btn.textContent = '提交'; btn.style.cssText = 'font:700 24px "Kuaile",system-ui,sans-serif;padding:14px 22px;border-radius:14px;border:0;background:#ffd47a;color:#2a1a10;cursor:pointer';
     inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !(e as any).isComposing) { e.preventDefault(); this.submit(); } else if (e.key === 'Escape' && !(e as any).isComposing) { inp.blur(); s.quitGame(); } });
     if (BT().coarse) { inp.addEventListener('focus', () => { box.style.top = '15%'; }); inp.addEventListener('blur', () => { box.style.top = '58%'; }); } /* above the question, clear of the phone's keyboard */ btn.addEventListener('click', () => this.submit()); box.append(inp, btn); document.body.appendChild(box);

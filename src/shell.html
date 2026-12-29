@@ -149,6 +149,7 @@ body:has(#card.pic:not([hidden])) #touch{opacity:0;transition:opacity .3s}
 .jr h4{margin:.8em 0 .3em;color:#ffd47a;font:700 1.05em "Wenkai",serif}.jrow{display:flex;flex-wrap:wrap;gap:.2em 1em;padding:.25em 0;border-bottom:1px solid #ffffff12}.jrow b{color:#e8eeff;font-weight:600}.jrow span{color:#9fb0d8}.jrow.ok b::before{content:"✓ ";color:#8fe0a0}.jach{display:flex;flex-wrap:wrap;gap:.35em}.jach span{padding:.15em .6em;border-radius:99px;background:#ffffff10;color:#7a88b8}.jach span.ok{background:#ffd47a26;color:#ffd47a}
 #pause h3{margin:0;font:700 1.6em "Wenkai",serif;letter-spacing:.2em}
 #pause .pbtns{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:.5em;align-items:stretch}
+body.paused .ovl,body.paused .bt-ov,body.paused .bt-ov *{visibility:hidden!important}#pause{padding:1.2% 0;box-sizing:border-box;overflow:hidden}#pause>*{flex:none}#pause>#pJournal{flex:0 1 auto;min-height:4em}
 #pause .keys{margin:0;max-width:30em;text-align:center;font-size:.62em;color:var(--dim);line-height:1.7}
 #album{z-index:20;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5em;padding:2.5% 3%;background:repeating-linear-gradient(90deg,#3a2414 0 3px,#4a2e1a 3px 9px,#3f2716 9px 14px),#3a2414;overflow:hidden}
 #album .book{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);width:min(100%,62em);height:88%;border-radius:6px;background:#2a3a26;padding:.5em;box-shadow:0 12px 30px #0009}
@@ -306,7 +307,7 @@ header p b.kc{display:inline-flex;gap:.08em;vertical-align:-.3em}header p b.kc i
 .hcard:hover,.hcard:focus-visible{background:#22346c;border-color:#ffd47a;outline:none}.hcard b{font:600 max(14px,.92em)/1.25 "Fredoka","Kuaile",sans-serif}.hcard span{font-size:max(12px,.68em);line-height:1.4;color:#c8d4f0}.hcard em{font-style:normal;font-size:max(12px,.66em);color:#ffd47a}
 .hinv{display:flex;align-items:center;gap:1em;margin:.4em 0;padding:.6em .9em;border:1px solid #ffd47a88;border-radius:10px;background:#2a2648;text-align:left}.hinv>div{flex:1}.hinv b{display:block;color:#ffe2a0;font-size:max(14px,.88em)}.hinv span{font-size:max(12px,.7em);line-height:1.45;color:#dfe6fa}.hinv .btn{flex:none;font-size:max(13px,.78em)}
 #hallRes{inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#0a1230}#hallRes .box{min-width:min(26em,86%);padding:1.4em 1.8em;border:2px solid #ffd47a88;border-radius:16px;background:#17244f;text-align:center;color:#fff}#hallRes h3{margin:0 0 .5em;font:700 1.5em "Wenkai",serif;color:#ffe2a0}#hallRes p{margin:.3em 0}#hallRes .row{display:flex;flex-wrap:wrap;gap:.7em;justify-content:center;margin-top:1em}
-.hgate{max-width:760px;margin:12px auto;padding:12px 16px;border:1px solid #ffd47a88;border-radius:12px;background:#17244f;text-align:center}.hgate p{margin:0 0 8px;color:#fff}.hgate .hinv{margin:12px 0 0}
+.hgate{max-width:760px;margin:12px auto;border:1px solid #ffd47a88;border-radius:12px;background:#17244f}.hgate .hinv{margin:0;border:0;border-radius:0;background:none;padding:.7em 1em}.hgate .hinv+.hinv{border-top:1px solid #ffd47a33}.hgate .btn{min-width:9.5em}
 @media (max-width:1000px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 

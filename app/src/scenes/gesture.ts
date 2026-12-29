@@ -53,7 +53,7 @@ export class GestureDance implements Mini {
   async startCam0() {
     this.mode = 'loading'; this.big.setText('正在打开摄像头、加载手势识别……\n（第一次大概要十几秒）');
     try {
-      const v = document.createElement('video'); v.playsInline = true; v.muted = true; v.style.cssText = 'position:fixed;right:2%;bottom:3%;width:22%;max-width:320px;border-radius:14px;transform:scaleX(-1);z-index:30;border:3px solid #ffd47a;box-shadow:0 6px 24px #0008';
+      const v = document.createElement('video'); v.className = 'ovl'; v.playsInline = true; v.muted = true; v.style.cssText = 'position:fixed;right:2%;bottom:3%;width:22%;max-width:320px;border-radius:14px;transform:scaleX(-1);z-index:30;border:3px solid #ffd47a;box-shadow:0 6px 24px #0008';
       this.stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' }, audio: false }); if (this.dead) return this.stopCam();
       v.srcObject = this.stream; document.body.appendChild(v); await v.play(); this.video = v;
       // the recogniser ships with the game (assets/mediapipe, Apache 2.0); the public copies are only a fallback, e.g. when index.html is opened on its own

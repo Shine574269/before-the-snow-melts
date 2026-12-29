@@ -54,7 +54,7 @@ if(window.__GUEST){(()=>{
   root.append(el('p','sub','提示会替你走下一步，按住就一直走到过关。对白可以一键跳到下一个游戏，每个游戏也都能跳过。'));
   const r=el('div','row');r.append(btn('btn','任选一章',()=>openChapters()),btn('btn','回忆游戏厅',()=>openHall()));if(on)r.append(btn('btn','从头开始',()=>fresh()));r.append(btn('btn','⚙ 设置',()=>openSettings()));root.append(r)}
  function end(){show();const b=el('div','box'),r=el('div','row');r.append(btn('btn main','回到目录',()=>home()),btn('btn','任选一章',()=>openChapters()),btn('btn','回忆游戏厅',()=>openHall()));
-  b.append(el('h2','','谢谢你来玩'),el('p','d','故事到这里就结束了。钟又走起来了，雪也快化了。'),r,el('p','foot','一个曼大 Robotics 学生做的小游戏 —— Dream'));root.append(b)}
+  b.append(el('h2','','谢谢你来玩'),el('p','d','故事到这里就结束了。钟又走起来了，雪也快化了。'),hallLamps(),r,el('p','foot','一个曼大 Robotics 学生做的小游戏 —— Dream'));root.append(b)}
  function fresh(){runReset();G.run.full=false;G.mem=[];G.clues=[];G.fails=0;G.sub=null;G.chSnap=null;startCh(0)}
  function goOn(){G.last=G.guest.story;startCh(G.last)}
  // before the tree of fields and the map of universities: whose light is it? Teachers and visitors answer too, or leave it out

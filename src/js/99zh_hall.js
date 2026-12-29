@@ -64,6 +64,10 @@ function hallEnd(o={}){const it=hallNow();if(!it||it.mode)return;const t=G.run.p
  if(it.t&&t>1&&!window.__GUEST){const b=R.t[it.id];L.push('用时 '+fmtT(t)+(b?t<b?' · 新纪录！之前是 '+fmtT(b):' · 最快 '+fmtT(b):''));if(!b||t<b)R.t[it.id]=t}
  save();hallRoom(false);const p=$('#hallRes'),b=p.querySelector('.box');b.textContent='';b.append(updEl('h3','',it.n),...L.map(x=>updEl('p','',x)));if(!L.length)b.append(updEl('p','','玩完啦。'));
  const r=updEl('div','row'),a=updBtn('btn main','再玩一次',()=>hallPlay(it));r.append(a,updBtn('btn','回游戏厅',()=>openHall()));b.append(r);p.hidden=false;a.focus({preventScroll:true})}
+// the pause menu in here: the game itself, and difficulty and gear only where that game uses them
+function hallPause(j){const it=hallNow(),b=updEl('div','jr');b.append(updEl('h4','',it.n),updEl('p','',it.d));j.appendChild(b);
+ if(['roof','hill','train','surv','sewer','under','endless','boss'].includes(it.id))j.appendChild(diffHTML());
+ if(['surv','under','endless','boss'].includes(it.id)&&(G.items||[]).length)j.appendChild(eqHTML())}
 function hallBack(){hallDrop();openHall()}
 
 // ---- the room itself: a plain dark background, so the list stays easy to read ----
@@ -80,10 +84,12 @@ function buildHall(){const l=$('#hall .hlist'),y=l.scrollTop,IMG=window.K_IMG||{
   for(const it of HALLG.filter(x=>x.ch===c)){const b=updBtn('hcard','',()=>hallPlay(it)),r=hallRec(it);b.dataset.id=it.id;b.append(updEl('b','',it.n),updEl('span','',it.d));if(r)b.append(updEl('em','',r));g.append(b)}l.append(h,g)}
  l.scrollTop=y}
 // the way to the invincible edition: same page with ?guest, own save, in the language this player reads
-function hallInv(){const d=updEl('div','hinv'),t=updEl('div');t.append(updEl('b','','想轻松一点？去无敌版'),updEl('span','','不会受伤，也不会输。卡住了有提示，也能跳过。关卡和剧情一样不少，存档是分开的。'));
- d.append(t,updBtn('btn','打开无敌版',()=>{try{localStorage.setItem('snowLang-guest',window.__EN?'en':'zh')}catch(e){}const u=new URL(location.href);u.search='?guest&lang='+(window.__EN?'en':'zh')/* embedded on another site (itch.io), storage is not shared with the new tab */;u.hash='';if(!window.open(u.href,'_blank'))location.href=u.href}));return d}
+function hallInv(){return hallRow('想轻松一点？去无敌版','不会受伤，也不会输。卡住了有提示，也能跳过。关卡和剧情一样不少，存档是分开的。',updBtn('btn','打开无敌版',()=>{try{localStorage.setItem('snowLang-guest',window.__EN?'en':'zh')}catch(e){}const u=new URL(location.href);u.search='?guest&lang='+(window.__EN?'en':'zh')/* embedded on another site (itch.io), storage is not shared with the new tab */;u.hash='';if(!window.open(u.href,'_blank'))location.href=u.href}))}
+function hallRow(title,text,button){const d=updEl('div','hinv'),t=updEl('div');t.append(updEl('b','',title),updEl('span','',text));d.append(t,button);return d}
+// after the ending: who lit the lamps in chapter 6? Straight into Dream's side of the blizzard (also on the guest edition's last page)
+function hallLamps(){return hallRow('想知道那晚的灯，是谁点的吗？','换成 Dream，再走一遍那场风雪。',updBtn('btn','去看看',()=>{$('#lbPanel').hidden=true;if(S)S.ended=false;hallPlay(HALLG.find(x=>x.id==='dreamside'))}))}
 // shown under the score at the very end of the story
-function hallGate(){const d=updEl('div','hgate');d.append(updEl('p','','回忆游戏厅开门了。今晚的每一个游戏，都能单独再玩，想玩几次都行。'),updBtn('btn main','去回忆游戏厅',()=>{$('#lbPanel').hidden=true;if(S)S.ended=false;openHall()}),hallInv());return d}
+function hallGate(){const d=updEl('div','hgate');d.append(hallLamps(),hallRow('回忆游戏厅开门了','今晚的每一个游戏，都能单独再玩，想玩几次都行。',updBtn('btn main','去回忆游戏厅',()=>{$('#lbPanel').hidden=true;if(S)S.ended=false;openHall()})),hallInv());return d}
 
 $('#bHall').onclick=()=>{AU.init();openHall()};$('#hallClose').onclick=()=>hallLeave();
 // ---- what the scenes see ----
