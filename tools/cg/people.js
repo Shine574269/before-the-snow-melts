@@ -75,13 +75,14 @@ function hairTex(h){const c=document.createElement('canvas');c.width=128;c.heigh
  for(let i=0;i<70;i++){g.fillStyle=i%2?'rgba(255,216,186,.05)':'rgba(16,2,8,.08)';g.fillRect((i*37)%128,0,1+(i%2),512)}
  for(const x of[0,64,128]){const e=g.createLinearGradient(x-12,0,x+12,0);e.addColorStop(0,'rgba(16,4,8,0)');e.addColorStop(.5,'rgba(16,4,8,.34)');e.addColorStop(1,'rgba(16,4,8,0)');g.fillStyle=e;g.fillRect(x-12,0,24,512)}
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
-function hairdo({w,H,hd,add,M,skull,wind,gold}){
+function hairdo({w,H,hd,add,M,skull,wind,gold,P}){const hang=max(0,-(P?.pitch||0))*1.15,hz=y=>y*hang*ss(-.05,-.5,y);// long hair keeps hanging straight down when the head leans back
+
  const hs=w.hs,hat=!!w.hat,girl=/long/.test(w.hairKind),D=(a,t)=>V(sin(t)*sin(a),cos(t),sin(t)*cos(a)),tx=hairTex(w.hair),tx2=hairTex('#'+C(w.hair,-.16).getHexString()),mA=M(w.hair,{map:tx,rough:.6,sheen:.15,coat:.05}),mB=M(w.hair,{map:tx2,rough:.62,sheen:.15,coat:.05}),mD=M(C(w.hair,-.1),{rough:.75}),tie=M(w.tie||'#f29ab6',{rough:.9,sheen:.6,bump:'knit',rep:[8,1],bs:1.5});
  const out=p=>p.clone().add(V(0,H*.15,0)).normalize(),P3=(d,r)=>skull(d.clone().normalize()).multiplyScalar(H*r),sl=(a,b,k)=>{const q=a.clone().normalize(),z=b.clone().normalize(),c=cl(q.dot(z),-1,1),o=Math.acos(c);if(o<.001)return q;return q.multiplyScalar(sin((1-k)*o)/sin(o)).addScaledVector(z,sin(k*o)/sin(o))};
  let n=0;
  // one lock: over the skull along dirs (points on the unit sphere), then freely through tail (in head sizes)
  const L=(dirs,o={})=>{const pts=[],m=o.m||5,rf=o.r||(k=>1.08);const N=dirs.length-1;for(let i=0;i<=m*N;i++){const k=i/(m*N),j=min(N-1,Math.floor(k*N)),d=sl(dirs[j],dirs[j+1],k*N-j);pts.push(P3(d,rf(k)))}
-  if(o.tail)for(const q of o.tail){const y=q[1],f=ss(-.3,-2.2,y)*wind;pts.push(V(q[0]*H,(y+f*.35)*H,(q[2]-f*1.35)*H))}
+  if(o.tail)for(const q of o.tail){const y=q[1],f=ss(-.3,-2.2,y)*wind;pts.push(V(q[0]*H,(y+f*.35)*H,(q[2]-f*1.35+hz(y))*H))}
   if(o.wave){const L0=pts.length;const cv=new THREE.CatmullRomCurve3(pts,false,'centripetal'),q=[],M2=o.wn||26;for(let i=0;i<=M2;i++){const k=i/M2,p=cv.getPoint(k),T=cv.getTangent(k),N=out(p),S=T.clone().cross(N).normalize(),am=o.wave*H*ss(o.w0??.25,(o.w0??.25)+.3,k),ph=(o.wf||3)*2*PI*k+(o.ph||0);q.push(p.addScaledVector(S,sin(ph)*am).addScaledVector(N,cos(ph)*am*.7))}pts.length=0;pts.push(...q)}
   const wd=(o.w||.1)*H,th=(o.d||.045)*H,sh=o.sharp||2.4,root=o.root??.35,wf=t=>(root+(1-root)*ss(0,.28,t))*(1-pow(t,sh))*(o.end?mix(1,o.end,t):1)+.004;
   const q=add(hd,sweep(pts,t=>wd*wf(t),t=>th*wf(t),out,o.nt||(o.tail?40:24),10,u=>1+.05*cos(u*2*PI*4)),(n++%3)?mA:mB);q.userData.sway=o.tail?.45:0;return q};
@@ -131,7 +132,7 @@ function hairdo({w,H,hd,add,M,skull,wind,gold}){
  // under a hat: from the brim down
  if(hat&&!braid)seg(23,(k,i)=>{const a=mix(1.14,2*PI-1.14,k),side=abs(PI-a)/PI,le=mix(len,wavy?1.7:1.75,ss(.05,.62,side))+[0,.09,-.05,.05,-.09][i%5];const T=wavy?wv((a+2*PI)%(2*PI),le,floorg(i)):[-.62,-1.05,-1.5,-le].map(y=>fall(a,y));if(!wavy){T[3][0]*=.80;T[3][2]+=.05};L([D(a,1.12),D(a,1.4),D(a,1.66)],{tail:T,w:wavy?.185:.165,d:wavy?.085:.06,r:q=>1.045+.01*q,sharp:wavy?7:16,end:wavy?.6:.74,root:1,nt:54,wave:0,wf:2.0,ph:i*.32,w0:.32,wn:38})});
  // the hair behind the neck, so nothing shows through
- if(!tied)add(hd,grid(30,24,(u,v)=>{const a=mix(1.45,2*PI-1.45,v<0?0:u),y=mix(-.1,-len+.24+.42*pow(abs(u*2-1),2),v),q=fall(a,y),f=ss(-.3,-2.2,y)*wind;return V(q[0]*H*.95,(q[1]+f*.35)*H,(q[2]*.93-f*1.35)*H)},false),M(C(w.hair,-.25),{rough:.8,side:2}),1).userData.sway=.4;
+ if(!tied)add(hd,grid(30,24,(u,v)=>{const a=mix(1.45,2*PI-1.45,v<0?0:u),y=mix(-.1,-len+.24+.42*pow(abs(u*2-1),2),v),q=fall(a,y),f=ss(-.3,-2.2,y)*wind;return V(q[0]*H*.95,(q[1]+f*.35)*H,(q[2]*.93-f*1.35+hz(q[1]))*H)},false),M(C(w.hair,-.25),{rough:.8,side:2}),1).userData.sway=.4;
  // strands that frame the face
  for(const s of[-1,1]){const F=wavy?[[s*1.02,-.55,.30],[s*.90,-.98,.42],[s*.72,-1.35,.60],[s*.62,-1.72,.66]]:tied?[[s*.93,-.5,.38],[s*.82,-.80,.46]]:[[s*.95,-.5,.36],[s*.85,-.85,.46],[s*.76,-1.15,.56]];const N=wavy?4:2;seg(N,(k,i)=>L([D(s*(hat?1.05+k*.1:.75+k*.15),hat?1.12:.62),D(s*(1.06+k*.12),1.25),D(s*(1.13+k*.13),1.66)],{tail:wavy?F.flatMap((q,j)=>j<3?[q,[0,1,2].map(m=>(q[m]+F[j+1][m])/2)]:[q]).map((q,j)=>{const g=(j+.4+k*.5)*2*PI/3.4,am=.10*ss(-.5,2,j);return[q[0]+s*sin(g)*am+s*k*.10,q[1]-k*.06*j/3,q[2]+cos(g)*am*.6-k*.22]}):F.map((q,j)=>[q[0]+s*k*.05,q[1]-(j===F.length-1?k*.12:0),q[2]-k*.12]),w:wavy?.15:.085,d:wavy?.07:.045,r:q=>(wavy?1.10:1.06)+(hat?0:.04*sin(q*PI)),sharp:wavy?4.5:3,root:hat?1:.4,nt:44,wave:wavy?0:.012,wf:wavy?2.0:1,ph:i*.7+(s>0?.3:0),w0:.4,wn:36}))}
  const ring=(c,nrm,R0,R1,m)=>{const g=new THREE.TorusGeometry(R0*H,R1*H,14,36),q=add(hd,g,m);q.position.copy(c);q.quaternion.setFromUnitVectors(V(0,0,1),nrm.clone().normalize());return q};
