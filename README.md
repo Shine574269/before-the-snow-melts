@@ -69,7 +69,7 @@
 - 烟花与欢呼：Wikimedia Commons 的 Fireworks_piece.ogg、Fireworks_end_of_act_applause.ogg（stephan）和 Fireworks_in_distance_5.ogg（ezwa），公有领域
 - 乐器采样：[VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/)，CC0
 - 插图的环境光和材质贴图：[Poly Haven](https://polyhaven.com/) 等，经 `@pmndrs/assets`，CC0；渲染脚本在 `tools/cg/`，音频处理脚本在 `tools/audio/`
-- 会动的插画：`assets/cg/live/` 是每张图的景深、呼吸和摆动图（`tools/cg/run_live.js`、`packlive.py`）；第 3 章的分层背景在 `assets/bg/`（`run_hill.js`、`packhill.py`）
+- 会动的插画：`assets/cg/live/` 是每张图的景深、呼吸和摆动图（`tools/cg/run_live.js`、`packlive.py`）；第 3 章的分层背景在 `assets/bg/`（`run_hill.js`、`packhill.py`），第 4 章跳舞的舞台是 `stage*.webp`（`packstage.py`，画面代码在 `app/src/stageArt.ts`）
 - 剧情插图与远景：用 three.js 搭的 3D 场景渲染（`tools/cg.html`），模型来自 [Kenney Holiday Kit](https://kenney.nl/assets/holiday-kit)
 - 字体：[霞鹜文楷 LXGW WenKai](https://github.com/lxgw/LxgwWenKai)、[站酷快乐体 ZCOOL KuaiLe](https://fonts.google.com/specimen/ZCOOL+KuaiLe)、[Fredoka](https://fonts.google.com/specimen/Fredoka)（均为 SIL OFL，按用到的字裁剪后内嵌）
 - 古筝录音：[XSXB-Band-Samples](https://github.com/sparklecatta-lang/XSXB-Band-Samples)（CC0），原始录音为 Freesound 上 [Pufermufin 的古筝](https://freesound.org/people/Pufermufin/sounds/396868/)（CC0），截短后放在 `assets/audio/guzheng/`；弹的曲子《风雪》是原创的（`app/src/guzhengTune.ts`）

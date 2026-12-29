@@ -2,6 +2,7 @@
 // Forward, back, cha-cha-cha to the side; back, forward, cha-cha-cha to the other. You follow the lit arrow at your own pace; the steps themselves land on the music.
 import Phaser from 'phaser';
 import { celebrate } from '../fx';
+import { StageArt } from '../stageArt';
 import { Dancer } from '../latinRig';
 import { solo, pair, together, SOLO_LEN, POSE_AT, YOURS, GAP, Dir } from '../latinDance';
 
@@ -14,7 +15,7 @@ export class Latin extends Phaser.Scene {
   constructor() { super('Latin'); }
   from = ''; t = 0; e = -99; mode: 'solo' | 'yours' | 'talk' | 'end' = 'talk'; i = 0; miss = 0; finished = false; born = 0; was = ''; onTap: (() => void) | null = null; onDir: ((d: Dir) => void) | null = null; flash = 0; q: { at: number; e?: boolean; f: () => void }[] = []; freeze: number | null = null; stum = 0;
   buf: Record<string, AudioBuffer> = {}; src: AudioBufferSourceNode | null = null; gain: GainNode | null = null; t0 = 0; playing = ''; nextN = 0; vol = .75;
-  me!: Dancer; her!: Dancer; g!: Phaser.GameObjects.Graphics; beams!: Phaser.GameObjects.Graphics; cap!: Phaser.GameObjects.Text; hint!: Phaser.GameObjects.Text; call!: Phaser.GameObjects.Text; keys: any;
+  art!: StageArt; me!: Dancer; her!: Dancer; g!: Phaser.GameObjects.Graphics; beams!: Phaser.GameObjects.Graphics; cap!: Phaser.GameObjects.Text; hint!: Phaser.GameObjects.Text; call!: Phaser.GameObjects.Text; keys: any;
   init(d: any) { this.from = d && d.from || ''; }
   create() {
     const bt = BT(); (window as any).__noClock = true; this.was = bt.AU.cur || ''; bt.AU.play('', .5);
@@ -22,6 +23,7 @@ export class Latin extends Phaser.Scene {
     for (let i = 0; i < 40; i++) { const x = i * 50 + (i % 2) * 14, h = 40 + (i * 37) % 34; bg.fillStyle(0x120a24, .95).fillCircle(x, 560 - h, 25).fillRoundedRect(x - 30, 580 - h, 60, 120, 18); } // the crowd
     bg.fillStyle(0x3a2030, 1).fillRect(0, 590, W, 490); bg.fillStyle(0x8a5a44, 1).fillRect(0, 590, W, 12); for (let i = 0; i < 9; i++) bg.fillStyle(0x2e1826, 1).fillRect(0, 602 + i * 14 + i * i * 5, W, 3 + i * .5);
     for (let i = 0; i < 25; i++) { const x = i * 80, y = 74 + Math.sin(i / 24 * Math.PI * 4) * 16; bg.fillStyle([0xffd860, 0xff7a6a, 0x8fe0ff, 0x9aff9a][i % 4], 1).fillCircle(x, y, 10); }
+    this.art = new StageArt(this); // the rendered stage; the drawing above is what shows until it is there
     this.beams = this.add.graphics().setBlendMode(Phaser.BlendModes.ADD); this.g = this.add.graphics().setDepth(3);
     this.her = solo(); this.me = pair(bt.G.gender === 'f')[0]; void this.load2();
     this.call = this.add.text(CX, 170, '', F(76, '#ffe07a')).setOrigin(.5).setDepth(8);
@@ -85,8 +87,9 @@ export class Latin extends Phaser.Scene {
     const an = { R: 0, D: Math.PI / 2, L: Math.PI, U: -Math.PI / 2 }[d], R = (u: number, v: number) => ({ x: x + (u * Math.cos(an) - v * Math.sin(an)) * s, y: y + (u * Math.sin(an) + v * Math.cos(an)) * s }); g.fillStyle(c, a).fillPoints([R(1, 0), R(.1, -.85), R(.1, -.36), R(-.9, -.36), R(-.9, .36), R(.1, .36), R(.1, .85)] as any, true, true); }
   paint() {
     const g = this.g, l = this.beams, e = this.e, b = e / 2, one = this.mode === 'solo'; g.clear(); l.clear(); const at = Math.max(e, 0), hx = one ? SOLO_X + this.her.base(at)[0] * SOLO_K : HER_X + this.her.base(at)[0] * KP, mx = ME_X + this.me.base(at)[0] * KP, hot = one ? hx : (hx + mx) / 2;
-    for (const [i, c] of [0xff5a7a, 0xffc04a, 0x5ab0ff].entries()) { const x0 = 420 + i * 540, x = hot + Math.sin(b * .35 + i * 2.1) * 190; l.fillStyle(c, .07 + .04 * Math.sin(b * Math.PI / 2 + i)).fillTriangle(x0 - 14, 80, x0 + 14, 80, x - 210, 860).fillTriangle(x0 + 14, 80, x - 210, 860, x + 210, 860); }
-    l.fillStyle(0xffe0a0, .14 + this.flash * .3).fillEllipse(hx, FLOOR + 6, 460, 110); if (!one) l.fillStyle(0xa0d0ff, .12 + this.flash * .3).fillEllipse(mx, FLOOR + 6, 420, 100);
+    const R = this.art.ready; if (R) { this.art.frame(this.t, b, hot, this.flash); this.art.pool(0, hx, FLOOR + 4, 620, 170, 0xffe0a0, .5 + this.flash * .4); this.art.pool(1, mx, FLOOR + 4, 560, 150, 0xa0d0ff, one ? 0 : .42 + this.flash * .4); g.fillStyle(0x14081c, .34).fillEllipse(hx, FLOOR + 8, 190, 30); if (!one) g.fillEllipse(mx, FLOOR + 8, 190, 30); }
+    else for (const [i, c] of [0xff5a7a, 0xffc04a, 0x5ab0ff].entries()) { const x0 = 420 + i * 540, x = hot + Math.sin(b * .35 + i * 2.1) * 190; l.fillStyle(c, .07 + .04 * Math.sin(b * Math.PI / 2 + i)).fillTriangle(x0 - 14, 80, x0 + 14, 80, x - 210, 860).fillTriangle(x0 + 14, 80, x - 210, 860, x + 210, 860); }
+    if (!R) l.fillStyle(0xffe0a0, .14 + this.flash * .3).fillEllipse(hx, FLOOR + 6, 460, 110); if (!R && !one) l.fillStyle(0xa0d0ff, .12 + this.flash * .3).fillEllipse(mx, FLOOR + 6, 420, 100);
     if (this.mode === 'yours' && this.i < YOURS.length) { const q = this.onDir ? 1 + .1 * Math.sin(this.t * 6) : .9; YOURS.slice(this.i, this.i + 5).forEach((d, k) => { const x = k ? 1080 + (k - 1) * 84 : 960, y = 290; g.fillStyle(0x1a0c28, k ? .5 : .85).fillCircle(x, y, k ? 34 : 62 * q); this.arrow(g, x, y, d, k ? 18 : 38 * q, k ? 0xc8a8d8 : 0xffe07a, k ? .8 - k * .12 : this.onDir ? 1 : .5); }); }
     if (one) this.her.draw(g, SOLO_X, FLOOR, SOLO_K, at); else { const st = Math.sin(this.stum * 16) * this.stum * 14; this.me.draw(g, ME_X + st, FLOOR, KP, at); this.her.draw(g, HER_X, FLOOR, KP, at); }
     for (let i = 0; i < 26; i++) { const x = (i * 197 + this.t * 20) % W, y = (i * 131 + this.t * (40 + i % 5 * 14)) % 900; g.fillStyle(0xffffff, .5).fillCircle(x, y, 2 + i % 3); }
