@@ -1,6 +1,6 @@
 // The piece played in scenes/Guzheng.ts, kept apart from the scene so that it can be swapped for another one.
 // "风雪" (Wind and Snow) is original: B 羽 mode, quiet – rising wind – storm – quiet. It quotes no existing guzheng piece.
-// Only notes of the tuning D E F# A B (57–86, see STR in the scene) can be shown on the strings; low notes are only heard.
+// Every note has to be one of the 21 strings (D E F# A B, 38–86, see STR in the scene).
 export type Note = [number, number, ('up' | 'shake' | '')?]; // midi, length in eighths, ornament (slide up into it / vibrato)
 export type Phrase = { notes: Note[]; low: number[] }; // low: one bass note for each bar of six eighths
 export type Tune = {
