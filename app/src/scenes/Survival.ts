@@ -90,7 +90,7 @@ export class Survival extends Phaser.Scene {
     this.duo.update(dt);
     if (this.side) { this.sideStep(JD(k.E) || this.edge('act'), JD(k.K) || this.edge('dash'), JD(k.J) || this.edge('shoot')); }
     else if ((JD(k.J) || this.edge('shoot')) && !this.busy) { if (!this.duo.ready(this.duo.ice)) this.tip('icecd', '手还冻着……等一下。'); else if (this.temp < 15) this.tip('icecold', '太冷了，再用冰会冻僵的。'); else {
-      this.duo.use(this.duo.ice); this.temp -= 12; let n = 0; for (const m of this.mons) if (Math.hypot(m.x - p.x, m.y - p.y) < 420) { m.frz = m.kind === 'tall' ? 2 : 4; n++; } bt.AU.sfx('block', .6); this.cameras.main.flash(120, 160, 220, 255); reaction(this, p.x, p.y - 160, n ? '冰封 ×' + n : '冰封', '#bfe8ff'); } }
+      this.duo.use(this.duo.ice); this.temp -= 12; let n = 0; for (const m of this.mons) if (Math.hypot(m.x - p.x, m.y - p.y) < 420) { m.frz = m.kind === 'tall' ? 2 : 4; n++; } bt.AU.sfx('frost', .9); this.cameras.main.flash(120, 160, 220, 255); reaction(this, p.x, p.y - 160, n ? '冰封 ×' + n : '冰封', '#bfe8ff'); } }
     if (!this.side && (JD(k.K) || this.edge('dash')) && !this.busy) { if (!this.duo.ready(this.duo.fire)) this.tip('firecd', '灯芯还在烧……'); else if (this.fuel < 15) this.tip('fuelno', '灯油不够了。'); else {
       this.duo.use(this.duo.fire); this.fuel -= 15; this.temp = Math.min(100, this.temp + 35); for (const m of this.mons) if (Math.hypot(m.x - p.x, m.y - p.y) < 300 && (m.frz || 0) > 0) { m.frz = 0; m.x -= (p.x - m.x) * .6; m.y -= (p.y - m.y) * .6; reaction(this, m.x, m.y - 80, '融化 · 逃散', '#ffb060', 34); } bt.AU.sfx('boom', .4); reaction(this, p.x, p.y - 160, '烧灯取暖 +35', '#ffb060'); } }
     // resources

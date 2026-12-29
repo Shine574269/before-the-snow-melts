@@ -58,7 +58,7 @@ export class Boss extends Phaser.Scene {
     await bt.card('FINAL', '共享心跳', 'One Heartbeat', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|钟楼顶端。停摆的大钟悬在半空，钟面裂成了冰。', '|一道冰墙从地板里升起，把 Dream 隔在了另一边。', 'yao|它想把我们分开！', 'yao|先靠你自己——把它打下来！我就在这边！']); if (!bt.alive(tok)) return;
     await ruleCard('boss', ['最后一战，一共五个阶段，每个阶段上方会写这一段要做什么、用哪些键。', '基本键：方向键 / WASD 走 · J 冰霜剑（按住蓄力）· K 冲刺（贴着子弹擦过会慢动作）· 空格 弹反 · L 扔雪球。', '第一阶段你一个人打；第二阶段地板会碎，看清楚再走；第三阶段先把冻住的 Dream 救出来（靠近她连按 J 砍碎冰）。', '第四、五阶段你们共享一条命、不能离太远：跟着心跳的节拍，在 Dream 身边按 Q 合击，E 让 Dream 放火。', '卡住了按 H 看提示。']); if (!bt.alive(tok)) return;
-    bt.AU.play('battle', 1); this.phase = 1; this.banner('第一阶段 · 独立作战'); this.busy = false;
+    bt.AU.play('battle', 1); bt.AU.amb('gears', .2); this.events.once('shutdown', () => bt.AU.amb(null)); this.phase = 1; this.banner('第一阶段 · 独立作战'); this.busy = false;
     bt.hint('<kbd>WASD</kbd> 移动 · <kbd>J</kbd> 冰霜剑（按住蓄力）· <kbd>L</kbd> 雪球 · <kbd>K</kbd> 冲刺（擦弹慢动作）· <kbd>空格</kbd> 弹反', 8);
   }
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prev[a]; this.prev[a] = v; return v && !w; }
@@ -110,11 +110,11 @@ export class Boss extends Phaser.Scene {
   resoT() { return this.lv('reso') > 0 && this.phase >= 4; }
   target() { const a = this.adds.find(a => !a.dead && Math.hypot(a.x - this.p.x, a.y - this.p.y) < 500); if (a) return a; return this.phase === 3 && this.d.frozen && Math.hypot(this.d.x - this.p.x, this.d.y - this.p.y) < 260 ? { x: this.d.x, y: this.d.y - 60, ice: true } : { x: BX, y: BY }; }
   swing(heavy: boolean) {
-    const p = this.p, bt = BT(); p.acd = heavy ? .45 : .18; const reach = heavy ? 260 : 190; bt.AU.sfx(heavy ? 'crash' : 'shoot', .4);
+    const p = this.p, bt = BT(); p.acd = heavy ? .45 : .18; const reach = heavy ? 260 : 190; bt.AU.sfx(heavy ? 'swordBig' : 'sword', 1);
     const fx = this.add.circle(p.x + p.fx * 80, p.y - 40 + p.fy * 80, reach * .6, 0xbfe8ff, .35).setDepth(30).setBlendMode(Phaser.BlendModes.ADD); this.tweens.add({ targets: fx, alpha: 0, scale: 1.3, duration: 180, onComplete: () => fx.destroy() });
     for (const a of this.adds) if (!a.dead && Math.hypot(a.x - p.x, a.y - p.y) < reach) { a.hp -= heavy ? 4 : 2; if (a.hp <= 0) { a.dead = true; bt.addKill(160, 40, 80); this.jointG = Math.min(1, this.jointG + .05); } }
     if (this.phase === 3 && this.d.frozen && Math.hypot(this.d.x - p.x, this.d.y - p.y) < reach + 40) { this.d.ice -= heavy ? 3 : 1; this.pop('冰裂了 ' + Math.max(0, this.d.ice), '#bfe8ff'); if (this.d.ice <= 0) this.freeDream(); }
-    if (Math.hypot(BX - p.x, BY + 160 - p.y) < reach + 200) { const dm = (heavy ? 30 : 12) * (this.core > 0 ? 2.5 : 1) * this.gear.sword; this.dmg(dm); if (this.core > 0) this.pop('核心！', '#ffd47a'); }
+    if (Math.hypot(BX - p.x, BY + 160 - p.y) < reach + 200) { const dm = (heavy ? 30 : 12) * (this.core > 0 ? 2.5 : 1) * this.gear.sword; this.dmg(dm); bt.AU.sfx('clang', heavy ? 1 : .6); if (this.core > 0) this.pop('核心！', '#ffd47a'); }
   }
   dmg(n: number) { if (this.phase === 5) return; n /= BT().diff().foe; if (this.gear.thread) n *= Math.hypot(this.p.x - this.d.x, this.p.y - this.d.y) < 300 ? 1.2 : .85; this.hp -= n; if (this.phase === 3) this.hp = Math.max(this.hp, MAXHP * .36); this.flash = .08; if (this.bell) impact(this, this.bell.x + (Math.random() - .5) * 120, this.bell.y + (Math.random() - .5) * 120, n >= 40 ? 0xffd47a : 0xbfe8ff, n >= 40, 9000); BT().AU.sfx('impact', .4); this.jointG = Math.min(1, this.jointG + n / 600); }
   phoenix() { const bt = BT(); this.fireG = 0; const dm = (this.lv('phoenix') ? 120 : 60) * this.bondMul() * (this.gear.ember || 1) * (this.styleB === 'rival' ? 1.25 : 1); this.dmg(dm); this.shots = this.shots.filter(s => s.mine || Math.hypot(s.x - this.d.x, s.y - this.d.y) > 380); this.adds.forEach(a => { if (Math.hypot(a.x - this.d.x, a.y - this.d.y) < 500) a.dead = true; }); bt.AU.sfx('boom', .9); this.cameras.main.shake(300, .012); punch(this, .05, 160); edgeFlash(this, 0xff8a3a); this.pop(this.lv('phoenix') ? '凤凰突袭！' : 'Dream 的火！', '#ffb060'); bt.bark(this.lv('phoenix') ? '凤凰突袭——！' : '烧！'); }
@@ -194,11 +194,11 @@ export class Boss extends Phaser.Scene {
   async phaseCheck() {
     const bt = BT(), tok = this.tok, f = this.hp / MAXHP;
     if (this.phase === 1 && f < .75) { this.phase = 2; this.busy = true; this.shots = []; await bt.say(['|钟楼开始崩塌，地板一块一块地往下掉。', 'yao|地板要塌了！看到那些铁钩了吗——按 K 用钩索荡过去！', 'yao|小心，空间会翻转，方向会反过来！']); if (!bt.alive(tok)) return; this.banner('第二阶段 · 破碎的钟楼'); this.busy = false; }
-    else if (this.phase === 2 && f < .55) { this.phase = 3; this.busy = true; this.shots = []; this.tiles.forEach(t => t.gone = 0); this.d.frozen = true; this.d.ice = 8; this.d.x = 1500; this.d.y = 900; await bt.say(['|冰墙碎了——可一道冰晶把 Dream 整个冻在了里面。', 'yao|……动、动不了……', 'yao|别管我——不，管我！它的小怪冲着我来了！', 'me|先救你，还是先打它？', 'yao|你自己判断！']); if (!bt.alive(tok)) return; this.banner('第三阶段 · 保护 Dream'); this.busy = false; bt.hint('靠近 Dream 用冰霜剑敲碎冰晶 · 拦住冲向她的小怪 · 钟芯露出时也别放过', 8); }
+    else if (this.phase === 2 && f < .55) { this.phase = 3; this.busy = true; this.shots = []; this.tiles.forEach(t => t.gone = 0); this.d.frozen = true; bt.AU.sfx('frost', 1.2); this.d.ice = 8; this.d.x = 1500; this.d.y = 900; await bt.say(['|冰墙碎了——可一道冰晶把 Dream 整个冻在了里面。', 'yao|……动、动不了……', 'yao|别管我——不，管我！它的小怪冲着我来了！', 'me|先救你，还是先打它？', 'yao|你自己判断！']); if (!bt.alive(tok)) return; this.banner('第三阶段 · 保护 Dream'); this.busy = false; bt.hint('靠近 Dream 用冰霜剑敲碎冰晶 · 拦住冲向她的小怪 · 钟芯露出时也别放过', 8); }
     else if (this.phase === 4 && f < .1) { this.phase = 5; this.busy = true; this.shots = []; this.adds = []; await bt.say(['|大钟发出最后一声刺耳的轰鸣，弹幕像雪崩一样涌来。', 'yao|它在乱跳……像一颗失控的心脏。', 'yao|跟着我们的心跳——每一次对上，就有一盏灯重新亮起来。', ...(bt.guest && bt.guest.stop ? ['me|六次。', 'yao|六次。'] : this.syncNeed === 6 ? ['yao|……放烟花的时候，你说「我也是」。', 'yao|那个愿望有一半是你的。我们一起把它收回来——应该会快一点。', 'me|六次。', 'yao|六次。'] : ['me|八次。', 'yao|八次。'])]); if (!bt.alive(tok)) return; this.banner('最后一次同步'); this.busy = false; bt.hint(`躲开弹幕 · 在心跳声上按 <kbd>空格</kbd>，一共 ${this.syncNeed} 次`, 10); }
   }
   async freeDream() {
-    const bt = BT(), tok = this.tok; this.d.frozen = false; this.busy = true; bt.AU.sfx('iceBig'); bt.AU.play(null, 3); /* from here on only the heartbeat keeps time */ bt.bond(3); this.shared = this.sharedMax; this.beatT = 0; this.usedBeat = {};
+    const bt = BT(), tok = this.tok; this.d.frozen = false; this.busy = true; bt.AU.sfx('iceBig'); bt.AU.amb(null); bt.AU.play(null, 3); /* from here on only the heartbeat keeps time */ bt.bond(3); this.shared = this.sharedMax; this.beatT = 0; this.usedBeat = {};
     await bt.say(['|冰晶碎开。Dream 跌进你怀里，手冰得像雪。', 'yao|……你来了。', 'yao|它的节拍乱了。一座钟自己走，只会越来越乱。', 'me|那就给它两个节拍。', 'yao|从现在起，我们只有一条命了——别离我太远。', 'yao|心跳对上的时候按 Q，我们一起打！']); if (!bt.alive(tok)) return;
     this.phase = 4; this.banner('第四阶段 · 共享心跳'); this.busy = false; bt.hint('两人共享一条生命 · 离太远会流失 · 靠近 Dream、在心跳上按 <kbd>Q</kbd> 合击 · <kbd>E</kbd> ' + (this.lv('phoenix') ? '凤凰突袭' : 'Dream 的火'), 10);
   }

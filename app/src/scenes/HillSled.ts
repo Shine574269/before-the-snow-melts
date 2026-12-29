@@ -31,7 +31,7 @@ export class HillSled extends Phaser.Scene {
     this.hud.t = this.add.text(40, 26, '', stl(26)).setScrollFactor(0).setDepth(100).setLineSpacing(6);
     this.hud.pop = this.add.text(960, 360, '', { ...stl(54, '#ffe7b0'), align: 'center' }).setOrigin(.5).setScrollFactor(0).setDepth(100).setAlpha(0);
     this.hud.tip = this.add.text(960, 190, '', { ...stl(28), align: 'center', backgroundColor: '#101830cc', padding: { x: 16, y: 8 }, wordWrap: { width: 1300 } }).setOrigin(.5, 0).setScrollFactor(0).setDepth(100).setAlpha(0);
-    bt.AU.play('sled', 1); bt.AU.wind(.35); this.intro();
+    bt.AU.play('sled', 1); bt.AU.wind(.35); this.events.once('shutdown', () => bt.AU.amb(null)); this.intro();
   }
   legend() { const bt = BT(); bt.keyLegend && bt.keyLegend('在地上：<b>→</b> 加速　<b>←</b> 刹车 ｜ 在空中：按住 <b>→</b> 往前翻　按住 <b>←</b> 往后翻 ｜ 冲上红白跳台能飞很高，翻满一圈落稳 = 空翻'); }
   async intro() {
@@ -67,7 +67,8 @@ export class HillSled extends Phaser.Scene {
   }
   pop(t: string, c = '#ffe7b0') { const p = this.hud.pop; p.setText(t).setColor(c).setAlpha(1).setScale(1.1); this.tweens.killTweensOf(p); this.tweens.add({ targets: p, alpha: 0, scale: 1, duration: 1300, delay: 600 }); }
   showTip(t: string) { const p = this.hud.tip; p.setText(t).setAlpha(1); this.tweens.killTweensOf(p); this.tweens.add({ targets: p, alpha: 0, duration: 900, delay: 4500 }); }
-  update(_t: number, dms: number) { const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .033); this.tm += dt; if (!bt.paused() && !this.busy && !bt.UI.active()) this.step(dt); this.draw(); }
+  glideT = 0; // runners on snow: louder with speed, silent in the air and while anyone is talking
+  update(_t: number, dms: number) { const bt = BT(); if (!bt || !bt.alive(this.tok)) return; const dt = Math.min(dms / 1000, .033); this.tm += dt; if (this.tm > this.glideT) { this.glideT = this.tm + .09; const s = this.s, on = s.ground && !this.busy && !bt.paused() && !bt.UI.active(); bt.AU.amb('slide', on ? .5 * Math.pow(Math.min(1, Math.abs(s.speed) / 1100), 1.3) : 0, .07); } if (!bt.paused() && !this.busy && !bt.UI.active()) this.step(dt); this.draw(); }
   step(dt: number) {
     const bt = BT(), k = this.keys, s = this.s, S = STAGES[this.st];
     const R = k.RIGHT.isDown || k.D.isDown || k.UP.isDown || k.W.isDown || bt.held('right'), L = k.LEFT.isDown || k.A.isDown || k.DOWN.isDown || k.S.isDown || bt.held('left');

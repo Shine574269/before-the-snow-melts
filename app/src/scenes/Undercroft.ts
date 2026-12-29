@@ -64,7 +64,7 @@ export class Undercroft extends Phaser.Scene {
     const kb = this.input.keyboard!;
     this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,J,K,L,E,Q,C,V,SPACE,SHIFT,ONE,TWO,THREE,FOUR,ENTER', false); this.ctrlD = false; this.swapCd = 0; this.posCd = 0; this.chainN = 0; this.chainT = 0; this.grabCd = 22; this.d.caught = null; this.caughtTx = this.add.text(0, 0, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '30px', color: '#ffe7b0', stroke: '#0a0618', strokeThickness: 6, align: 'center' }).setOrigin(.5).setDepth(8950); this.ctlMark = this.add.text(0, 0, '▼', { fontSize: '34px', color: '#ffd47a', stroke: '#1a0a20', strokeThickness: 6 }).setOrigin(.5).setDepth(8900).setAlpha(0); // the name tags above the heads already say who you control
     kb.removeAllListeners(); // keep legacy keys working too
-    bt.AU.play('mystery', 1.2); bt.AU.wind(.15);
+    bt.AU.play('mystery', 1.2); bt.AU.wind(.15); bt.AU.amb('gears', .16); this.events.once('shutdown', () => bt.AU.amb(null));
     this.enterRoom(this.rooms.get('0,0')!, null);
     this.intro();
   }
@@ -313,7 +313,7 @@ export class Undercroft extends Phaser.Scene {
   aimAt(range: number) { const p = this.p, f = this.nearest(p.x, p.y, range); if (f) { const a = Math.atan2(f.y - 20 - (p.y - 30), f.x - p.x); return [Math.cos(a), Math.sin(a)]; } return [p.fx, p.fy]; }
   swing(heavy: boolean) {
     this.habit.melee++;
-    BT().AU.sfx('slash', heavy ? 1 : .7);
+    BT().AU.sfx(heavy ? 'swordBig' : 'sword', heavy ? .9 : .75);
     const p = this.p, bt = BT(); const [dx, dy] = this.aimAt(heavy ? 260 : 200); p.fx = dx; p.fy = dy;
     const chain = heavy ? 0 : this.atk.chain; const reach = heavy ? 230 : 170 + chain * 15, arc = heavy ? 1.6 : 1.15, dmg = (heavy ? 4 : chain === 2 ? 2.2 : 1.2) * this.buff.dmg, poise = heavy ? 7 : 1.5 + chain;
     this.atk.cd = heavy ? .5 : chain === 2 ? .38 : .17; this.atk.rec = heavy ? .3 : .14; this.atk.chain = heavy ? 0 : (chain + 1) % 3; this.atk.chainT = .6;
@@ -322,7 +322,7 @@ export class Undercroft extends Phaser.Scene {
     this.tweens.add({ targets: g, alpha: 0, duration: heavy ? 260 : 150, onComplete: () => g.destroy() });
     bt.AU.sfx(heavy ? 'crash' : 'shoot', heavy ? .5 : .4); let hits = 0;
     for (const f of this.foes) { if (f.dead) continue; const d = Phaser.Math.Distance.Between(p.x, p.y - 30, f.x, f.y - 20); if (d > reach + f.r) continue; let da = Math.abs(Phaser.Math.Angle.Wrap(Math.atan2(f.y - 20 - (p.y - 30), f.x - p.x) - a0)); if (da > arc / 2 + .25 && d > f.r + 20) continue;
-      hits++; let m = dmg; if (f.frozen > 0 && heavy) { m *= 3; f.frozen = 0; this.react(f, '碎冰', 0xbfe8ff, 18); BT().AU.sfx('iceBreak', .8); } this.hit(f, m, poise, 'ice', heavy ? 1 : .5); impact(this, f.x, f.y - 30, 0xbfe8ff, heavy, f.y + 50);
+      hits++; let m = dmg; if (f.frozen > 0 && heavy) { m *= 3; f.frozen = 0; this.react(f, '碎冰', 0xbfe8ff, 18); BT().AU.sfx('iceBreak', .8); } this.hit(f, m, poise, 'ice', heavy ? 1 : .5); impact(this, f.x, f.y - 30, 0xbfe8ff, heavy, f.y + 50); if (f.boss) BT().AU.sfx('clang', heavy ? .9 : .5);
       if (!f.boss) { const kb = heavy ? 260 : 90; f.vx += dx * kb; f.vy += dy * kb; } }
     if (hits) { if (heavy) punch(this, .035, 110); this.freeze = heavy ? .07 : .035; this.cameras.main.shake(heavy ? 120 : 60, heavy ? .006 : .002); }
   }
@@ -471,7 +471,7 @@ export class Undercroft extends Phaser.Scene {
     bt.AU.sfx('hit', .35);
     if (f.hp <= 0) this.kill(f);
   }
-  addFrost(f: Foe, n: number) { if (f.frozen > 0 || f.elite === 'frostclad') return; f.frost += n; if (f.frost >= (f.boss ? 10 : 3) - (this.buff.frostNeed || 0)) { f.frost = 0; f.frozen = (f.boss ? 2.2 : 2.6) * (this.buff.ice ? 1.5 : 1); f.stun = Math.max(f.stun, f.frozen); this.pop(f.x, f.y - f.r - 50, '冻结', '#bfe8ff', 34); BT().AU.sfx('block', .5); } }
+  addFrost(f: Foe, n: number) { if (f.frozen > 0 || f.elite === 'frostclad') return; f.frost += n; if (f.frost >= (f.boss ? 10 : 3) - (this.buff.frostNeed || 0)) { f.frost = 0; f.frozen = (f.boss ? 2.2 : 2.6) * (this.buff.ice ? 1.5 : 1); f.stun = Math.max(f.stun, f.frozen); this.pop(f.x, f.y - f.r - 50, '冻结', '#bfe8ff', 34); BT().AU.sfx('frost', .7); } }
   react(f: Foe, name: string, col: number, style: number) { this.explain(name);
     { const k = vfxFor(name); vfx(this, k || 'spark', f.x, f.y - 40, 1.1, f.y + 80); }
     // 元素连锁: reactions landed within 2.5 s of each other stack — each link hurts more, the third sets off 冰火交融

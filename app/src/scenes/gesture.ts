@@ -81,7 +81,7 @@ export class GestureDance implements Mini {
     // the first time each gesture appears it is easier: nothing else within two beats of it, a wider window, shown early and labelled "new"
     { const seen = new Set<number>(); for (const n of this.notes) if (!seen.has(n.g)) { seen.add(n.g); n.first = true; }
       this.notes = this.notes.filter(n => n.first || !this.notes.some(f => f.first && f !== n && Math.abs(f.t - n.t) < 2 * SPB - .01)); }
-    const A = bt.AU; A.cur = 'dance'; A.arr = null; if (A.c) { const gn = A.mus.gain; gn.cancelScheduledValues(A.c.currentTime); gn.setTargetAtTime(.65, A.c.currentTime, .05); }
+    const A = bt.AU; A.play('', .1); /* the market's waltz is a recording: it has to stop before the dance track starts */ A.cur = 'dance'; A.arr = null; if (A.c) { const gn = A.mus.gain; gn.cancelScheduledValues(A.c.currentTime); gn.setTargetAtTime(.65, A.c.currentTime, .05); }
   }
   warned = -1; jb: any = null; nb: AudioBuffer | null = null; voiceOn = true; lyr: Phaser.GameObjects.Text[] = []; lyrLine = -1;
   musicOld(b: number) { const bt = BT(), A = bt.AU, I = bt.INS, mf = bt.mf; if (!(A.ok && A.ok()) || b < 0) return; if (!this.jb) { const C = bt.CAROLS.jingle, P = bt.carolParse(C.mel), M: any = {}; P.notes.forEach((n: any) => M[n.s] = n); this.jb = { C, M, len: P.len }; }
@@ -152,7 +152,7 @@ export class GestureDance implements Mini {
         const lo = n.first ? -.7 : -.35, hi = n.first ? .8 : .45;
         if (d > lo && d < hi && cur === n.g && fresh) { n.hit = 1; const pf = Math.abs(d) < .15; if (pf) this.perfect++; else this.good++; this.combo++; this.best = Math.max(this.best, this.combo); this.score += (pf ? 100 : 60) + Math.min(50, this.combo * 2); this.judge = pf ? 'PERFECT' : 'GOOD'; this.jt = .5; if (cur === this.keyG) this.keyT = -9; }
         else if (d >= hi) { n.hit = 2; this.combo = 0; this.judge = 'MISS'; this.jt = .5; } }
-      if (this.notes.length && now > this.notes[this.notes.length - 1].t + 1.5) { this.mode = 'end'; this.stopCam(); const all = this.notes.length, ok = this.perfect + this.good; this.big.setText(`跳完了！\n\n跟上了 ${ok} / ${all} 个手势 · 最长连击 ${this.best}\nPERFECT ${this.perfect} · GOOD ${this.good}`); (window as any).__danceAcc = all ? ok / all : 0; this.done(this.score, ok >= all * .8 ? 'Dream：你跳得比我还齐！' : 'Dream：再来一遍，这次我放慢一点？'); bt.AU.play('fest', 1); }
+      if (this.notes.length && now > this.notes[this.notes.length - 1].t + 1.5) { this.mode = 'end'; this.stopCam(); const all = this.notes.length, ok = this.perfect + this.good; bt.AU.sfx('crowd2', ok >= all * .5 ? 1 : .6); this.big.setText(`跳完了！\n\n跟上了 ${ok} / ${all} 个手势 · 最长连击 ${this.best}\nPERFECT ${this.perfect} · GOOD ${this.good}`); (window as any).__danceAcc = all ? ok / all : 0; this.done(this.score, ok >= all * .8 ? 'Dream：你跳得比我还齐！' : 'Dream：再来一遍，这次我放慢一点？'); bt.AU.play('fest', 1); }
     }
     this.draw();
   }

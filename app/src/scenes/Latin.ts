@@ -46,14 +46,14 @@ export class Latin extends Phaser.Scene {
     this.mode = 'solo'; await this.hold(.5); await this.lines(['Dream 把厚外套和帽子往你怀里一塞。外套里面，是一条红裙子。', 'Dream：帮我拿一下。半分钟就好。']); this.cap.setVisible(false); this.keysFor({}, '看 Dream 跳');
     for (let i = 0; i < 40 && !this.buf.chacha && this.canLoad; i++) await this.hold(.1);
     this.start('chacha'); for (const b of [16, 24, 32, 40]) { void this.until(b + 2).then(() => this.shout('二')); void this.until(b + 4).then(() => this.shout('三')); void this.until(b + 6).then(() => this.shout('恰恰恰！')); }
-    await this.until(POSE_AT); this.flash = 1; BT().AU.sfx('win', .6); celebrate(this, true); await this.until(SOLO_LEN + 2);
+    await this.until(POSE_AT); this.flash = 1; BT().AU.sfx('win', .4); BT().AU.sfx('crowd1', 1); celebrate(this, true); await this.until(SOLO_LEN + 2);
     await this.lines(['（台下安静了一秒，然后炸了。）', '你：……你刚才是在发光吗？', 'Dream：别光看，过来。跟着我：前、后、恰恰恰！', '（跟着亮起来的箭头走。不赶拍子，慢慢来。）']);
     this.cameras.main.fadeOut(180, 26, 12, 40); await this.hold(.22); const P = pair(BT().G.gender === 'f'); [this.me, this.her] = P; this.mode = 'yours'; this.start('chachaLoop'); this.cameras.main.fadeIn(260, 26, 12, 40);
     this.keysFor({ joy: true, jump: ['转', 'Space'] }, '<b>↑↓←→</b> 跟着箭头走 · <b>空格</b> 转圈'); this.cap.setVisible(true).setText('Dream：看箭头，别看脚！');
     for (this.i = 0; this.i < YOURS.length; this.i++) { const want = YOURS[this.i]; this.hint.setText(want === 'T' ? '空格 / 点一下 · 牵着 Dream 转一圈' : '方向键 / 点那一边 · ' + (this.i + 1) + ' / ' + YOURS.length); if (want === 'T') this.cap.setText('Dream：手抬高——带我转一圈！');
       await new Promise<void>(r => { this.onDir = d => { if (d === want) { this.onDir = null; r(); } else if (this.stum <= 0) { this.miss++; this.stum = 1; BT().AU.sfx('bubble', 1); this.cap.setText(['Dream：哎，那是我的脚！', 'Dream：反啦反啦，看箭头。', 'Dream：你是在踩雪还是在踩我？'][this.miss % 3]); } }; });
       const T = Math.ceil(this.e + 1.1), end = together(P, this.i, T, this.e); this.shout(this.word(want)); await this.until(want === 'T' ? end + .6 : end - .1); }
-    this.hint.setText(''); this.mode = 'end'; this.flash = 1; celebrate(this, true); BT().AU.sfx('win', .8); BT().bond && BT().bond(2); await this.hold(1.2); this.setVol(.35);
+    this.hint.setText(''); this.mode = 'end'; this.flash = 1; celebrate(this, true); BT().AU.sfx('win', .5); BT().AU.sfx('crowd2', 1); BT().bond && BT().bond(2); await this.hold(1.2); this.setVol(.35);
     await this.lines([this.miss === 0 ? 'Dream：一次都没踩到我！你是不是偷偷学过？' : 'Dream：踩了我 ' + this.miss + ' 下。……不过最后那一圈，转得很好。', '你：是你带得好。', '（你把外套给 Dream 披上，帽子也扣好。）']); this.finish();
   }
   finish() { if (this.finished) return; this.finished = true; this.stopMusic(); const bt = BT(); bt.touchKeys && bt.touchKeys(null); (window as any).__noClock = false; if (this.was) bt.AU.play(this.was, 1); if (this.from) { this.game.events.emit('overlay-done', { played: true }); this.scene.stop(); this.scene.resume(this.from); } else (window as any).__toTitle && (window as any).__toTitle(); }

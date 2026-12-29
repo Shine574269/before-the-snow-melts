@@ -66,6 +66,7 @@
 - 第二批声音，均来自 [Pixabay](https://pixabay.com/)，Pixabay Content License：
   - 配乐：Epic Action Overture（rockot，245050）、Dark Mystery Piano（Universfield，161660）、Kind Soul Gentle Classical Piano（Art_Roseman，655925）
   - 音效：Church Bell Toll（Universfield，156464）、Glacier Ice Breaking（Dragon-Studio，450458）、Riding Train Interior（freesound_community，64643）、Droplets in a Cave（freesound_community，6785）、Boiling Water（freesound_community，79323）
+- 第三批声音，均来自 [Pixabay](https://pixabay.com/)，Pixabay Content License，都经过剪辑：Waltz Musette（Abydos_Music，208658）、Crowd cheer in school auditorium（Driken5482，236699）、Sword Slash and Swing 和 Sword Slash With Metallic Impact（DavidDumaisAudio，185432、185435）、Frost Spell Impact（Dragon-Studio，499662）、Sledding on snow（SSPsurvival，16590）、Clock wheel（spinopel，364926）
 - 烟花与欢呼：Wikimedia Commons 的 Fireworks_piece.ogg、Fireworks_end_of_act_applause.ogg（stephan）和 Fireworks_in_distance_5.ogg（ezwa），公有领域
 - 乐器采样：[VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/)，CC0
 - 插图的环境光和材质贴图：[Poly Haven](https://polyhaven.com/) 等，经 `@pmndrs/assets`，CC0；渲染脚本在 `tools/cg/`，音频处理脚本在 `tools/audio/`
