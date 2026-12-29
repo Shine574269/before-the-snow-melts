@@ -7,8 +7,6 @@ import { celebrate } from '../fx';
 import { makeTownTextures, autoWalk } from '../townArt';
 
 const BT = () => (window as any).BT;
-// guest edition only: which stop of the short tour is running ('' everywhere else)
-const guestStop = (): string => { const g = BT().guest; return g ? g.stop : ''; };
 const W = 1920, H = 1080;
 // projected from the 3D scene (tools/labrun.py → labmarks.json)
 const MK: Record<string, [number, number]> = { pid: [480, 838], arm: [266, 449], bot: [1241, 770], board: [768, 361], door: [1728, 332], coffee: [1787, 799], tree: [1521, 439], dog: [842, 770], window: [1440, 342], spawn: [620, 692] };
@@ -54,7 +52,6 @@ export class Lab extends Phaser.Scene {
     const bt = BT(), tok = this.tok;
     { const saved = (bt.sub && bt.sub.get('labDone')) || {}; this.done = new Proxy({ ...saved }, { set: (o: any, k: any, v: any) => { o[k] = v; const b = BT(); if (b.sub) b.sub.set('labDone', { ...o }); return true; } });
       if (Object.keys(saved).length) { await bt.fade(0, .8); if (!bt.alive(tok)) return; await bt.say(['|你回到实验室，上次做到的都还在。']); if (!bt.alive(tok)) return; this.busy = false; this.setObj(this.done.pid ? '23:48 的末班车！去门口（有时间的话可以四处看看）' : '去周三实验课常坐的那张桌子，修好那块电路板'); return; } }
-    { const gs = guestStop(); if (gs) { await bt.fade(0, .5); if (!bt.alive(tok)) return; await this.runMini(gs === 'bot' ? new BotGame(this) : new PidGame(this)); if (bt.alive(tok)) bt.guest.done(); return; } }
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('PROLOGUE', '实验室的最后一夜', 'Last Night in the Lab', 2.8); if (!bt.alive(tok)) return;
     { const who = bt.who ? bt.who() : { robo: true, label: 'Robotics 硕士' }; await bt.say(who.robo ? ['|平安夜，晚上十一点零五分。曼彻斯特大学，工程楼的机器人实验室。', '|你是曼大 ' + who.label + ' 的学生。', '|窗外的雪越下越大。你借了实验室的机械臂，想在放假前把实验台上那几块坏了的电路板修好。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。'] : ['|平安夜，晚上十一点零五分。曼彻斯特大学，工程楼的机器人实验室。', ...((who as any).uom === false ? ['|你是' + (who as any).school + ' ' + who.label + ' 的学生——不是曼大的，今晚来曼城找朋友。'] : ['|你是曼大 ' + who.label + ' 的学生——不是这个实验室的人。']), '|你的 Robotics 朋友今晚的飞机回家，走之前塞给你一张门禁卡：「帮我把实验台上那几块电路板修好，拜托拜托，回来请你吃饭！」', '|于是，你在一间全是机器人的实验室里，对着几块电路板发呆。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。']); } if (!bt.alive(tok)) return;
@@ -65,6 +62,7 @@ export class Lab extends Phaser.Scene {
   leaveTap = false; tapLeave() { const v = this.leaveTap; this.leaveTap = false; return v; }
   jd(k: string) { return Phaser.Input.Keyboard.JustDown(this.keys[k]); }
 
+  helpOk() { return !!(this.mini as any)?.helpStep; }
   helpStep() { const m: any = this.mini; if (m && m.helpStep) m.helpStep(); }
   // H: a hint for exactly where you are now (the mini-game you are in, or what is left to do)
   hintNow(): string | null {
@@ -204,7 +202,7 @@ const CIRC_R = [{ n: 5, t: '第 1 块 · 热身', ask: '把每一块电线转到
 const CD = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // up, right, down, left (bit 1, 2, 4, 8)
 const rot = (m: number, k: number) => { k = ((k % 4) + 4) % 4; for (let i = 0; i < k; i++) m = ((m << 1) | (m >> 3)) & 15; return m; };
 class PidGame implements Mini {
-  sc: Lab; P: Panel; step = 0; last = guestStop() ? 0 : CIRC_R.length - 1; onDone?: () => void; moves = 0; movesAll = 0; won = false; n = 5; cell = 100; ox = 0; oy = 0; src = [0, 0];
+  sc: Lab; P: Panel; step = 0; last = CIRC_R.length - 1; onDone?: () => void; moves = 0; movesAll = 0; won = false; n = 5; cell = 100; ox = 0; oy = 0; src = [0, 0];
   sol: number[][] = []; cur: number[][] = []; noMenu: any = null; hints = 0; hintT: { x: number; y: number; lv: number } | null = null; cx = 0; cy = 0; lit: boolean[][] = []; flash = 0; par = 0; stars: number[] = [];
   title!: Phaser.GameObjects.Text; ask!: Phaser.GameObjects.Text; info!: Phaser.GameObjects.Text; tip!: Phaser.GameObjects.Text; pd: (p: any) => void;
   constructor(sc: Lab) {
@@ -298,7 +296,7 @@ const BLVS: BLv[] = [
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const BOT_SOL = [['LLFRFFRFFFFRFF', ''], ['LLFLFFLFFLFFFLLF', ''], ['PPLPPLPP', 'FRF'], ['PPLFPPFP', 'RFF'], ['PPFPFPLPF', 'FLFF'], ['LPFFPFPFFP', 'FFLF'], ['LFPPLPRFFF', 'FLFFF'], ['PPFPFRFPLP', 'FRFF']];
 class BotGame implements Mini {
-  sc: Lab; P: Panel; order = guestStop() ? [2] : BLVS.map((_, i) => i); lv = 0; main: string[] = []; sub: string[] = []; row = 0; run: { x: number; y: number; d: number }[] = []; ri = -1; t = 0; onDone?: () => void;
+  sc: Lab; P: Panel; order = BLVS.map((_, i) => i); lv = 0; main: string[] = []; sub: string[] = []; row = 0; run: { x: number; y: number; d: number }[] = []; ri = -1; t = 0; onDone?: () => void;
   bot = { x: 0, y: 0, d: 0, ax: 0, ay: 0, ad: 0 }; got = new Set<string>(); info!: Phaser.GameObjects.Text; title!: Phaser.GameObjects.Text; stars: number[] = []; won = false; trail: [number, number][] = []; pops: any[] = []; flatIdx: [number, number][] = [];
   constructor(sc: Lab) { this.sc = sc; this.P = new Panel(sc, 'TurtleBot · 圣诞快递', '↑ 前进 · ← → 转向 · ↓ 删除 · F 调用 P · C 切换行 · J 运行 · Esc 离开');
     this.title = this.P.text(1180, 186, '', 30, '#ffe7b0'); this.info = this.P.text(1180, 236, '', 24, '#dfe8ff', { lineSpacing: 10, wordWrap: { width: 550 } });
@@ -361,7 +359,7 @@ class BotGame implements Mini {
     if (!bt.alive(sc.tok) || sc.mini !== this) return; if (!this.won) return; this.won = false;
     if (!last) { this.lv = this.order[this.order.indexOf(this.lv) + 1]; { const b = BT(); if (b.sub) b.sub.set('botLv', this.lv); } this.main = []; this.sub = []; this.row = 0; this.load(); return; }
     const total = this.stars.reduce((a, b) => a + b, 0); (sc as any).botStars = this.stars;
-    if (!sc.done.bot) { sc.done.bot = true; bt.addAch('turtle'); sc.advance(4); } bt.coins(total * 2); const tour = guestStop(); this.onDone?.(); if (tour) return;
+    if (!sc.done.bot) { sc.done.bot = true; bt.addAch('turtle'); sc.advance(4); } bt.coins(total * 2); this.onDone?.();
     await bt.say(['|四台 TurtleBot 背着礼物排队回到了充电桩，绿灯一盏一盏亮起来。', `|总共 ${total} / ${BLVS.length * 3} 颗星。` + (total >= 11 ? '——干净利落，像真的会写代码的人。' : ' 回头还可以再来刷三星。'), 'me|晚安，小家伙们。']); }
   draw() { const g = this.P.g; g.clear(); const m = this.L.m, cs = 124, ox = 205, oy = 200, t = this.sc.time.now / 1000;
     for (let y = 0; y < m.length; y++) for (let x = 0; x < m[0].length; x++) { const c = m[y][x], X = ox + x * cs, Y = oy + y * cs;

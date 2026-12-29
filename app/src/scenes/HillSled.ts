@@ -3,7 +3,7 @@
 // Warmth runs down as you go: grab hot cocoa to top it up. Three stages, then the frozen lake (IceMaze) to finish the chapter.
 import Phaser from 'phaser';
 import { makeTownTextures } from '../townArt';
-import { ruleCard, EASY, quick, byDiff } from '../core';
+import { ruleCard, EASY, byDiff } from '../core';
 import { HillArt } from '../hillArt';
 
 const BT = () => (window as any).BT;
@@ -39,7 +39,6 @@ export class HillSled extends Phaser.Scene {
     if (bt.sub && bt.sub.get('iceLv') !== undefined) { this.scene.start('IceMaze', { fromHill: true }); return; }
     await bt.fade(0, .6); if (!bt.alive(tok)) return;
     if (s0 > 0) { this.legend(); this.loadSt(Math.min(STAGES.length - 1, s0)); bt.bark('从' + STAGES[this.st].name + '接着滑！'); return; }
-    if (quick()) { this.legend(); this.loadSt(1); return; }
     await bt.card('CHAPTER 03', '雪坡越野', 'Down the Snowy Hills', 2.6); if (!bt.alive(tok)) return;
     await bt.say(['|Deansgate 的尽头，积雪已经堆到了二楼窗台，整条街变成了一道一道的雪坡。路边的热汤摊没人看着，炉子冻得点不着火。', 'yao|我来。', '|Dream 拢起双手凑到炉口。她的手心里亮起一小团橘色的火——炉子「噗」地一声着了。', 'me|……你刚才是怎么做到的？', 'yao|我外婆说，心里有火的人不会被冻住。', 'yao|……别问。我自己也不知道。今晚之前它从来没这样过。', 'yao|既然炉子着了——做碗汤再走。酸甜苦辣都要有，不放香菜。']); if (!bt.alive(tok)) return;
     bt.addClue('fire');
@@ -63,7 +62,7 @@ export class HillSled extends Phaser.Scene {
     if (!fromCp) { this.picks = this.picks.filter(p => !p.air && !this.ramps.some(r => p.x > r - 360 && p.x < r + 700)); for (const r of this.ramps) { const B = this.big.has(r), sp = B ? 720 : 620, vx = sp * .9, vy = -(B ? 1050 + sp * .5 : 380 + sp * .45), y0 = this.h(r) - 70;
       const T = B ? [.25, .45, .65, .85, 1.05, 1.25, 1.45] : [.2, .35, .5, .65, .8]; T.forEach((t, i) => { const top = B && i === 3; this.picks.push({ x: r + vx * t, y: y0 + vy * t + G * t * t / 2 - 20, k: top ? 'cocoa' : 'flake', air: true }); }); } }
     const x0 = this.cp ? this.checks[this.cp - 1] : 200; this.picks.sort((a, b) => a.x - b.x); Object.assign(this.s, { x: x0, y: this.h(x0) - 4, vx: 0, vy: 0, ang: this.slope(x0), av: 0, ground: true, speed: 60 }); this.warm = Math.max(this.warm, 70);
-    this.busy = false; this.pop(quick() ? '无敌 · 怎么落地都不会翻' : S.name); this.showTip(quick() ? '一直按住 → 就行。冲上红白跳台会飞得很高，在空中按 ← 或 → 可以翻跟头。' : S.tip);
+    this.busy = false; this.pop(S.name + (EASY ? ' · 无敌' : '')); this.showTip(S.tip);
   }
   pop(t: string, c = '#ffe7b0') { const p = this.hud.pop; p.setText(t).setColor(c).setAlpha(1).setScale(1.1); this.tweens.killTweensOf(p); this.tweens.add({ targets: p, alpha: 0, scale: 1, duration: 1300, delay: 600 }); }
   showTip(t: string) { const p = this.hud.tip; p.setText(t).setAlpha(1); this.tweens.killTweensOf(p); this.tweens.add({ targets: p, alpha: 0, duration: 900, delay: 4500 }); }
@@ -85,12 +84,12 @@ export class HillSled extends Phaser.Scene {
     } else {
       s.vy += G * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.av += ((R ? 1 : 0) - (L ? 1 : 0)) * 18 * dt; if (!R && !L) { const ga = this.slope(s.x + s.vx * .2); s.av += Math.atan2(Math.sin(ga - s.ang), Math.cos(ga - s.ang)) * 7 * dt; } s.av *= (1 - dt * .7); s.ang += s.av * dt; s.spin += s.av * dt; // hold a key to keep spinning: a full turn in the air is a flip // a gentle self-levelling when you don't steer
       const gy = this.h(s.x); if (s.y >= gy) { const a = this.slope(s.x), diff = Math.atan2(Math.sin(s.ang - a), Math.cos(s.ang - a));
-        if (Math.abs(diff) > (EASY ? 2.2 : byDiff(1.7, 1.25, .95)) && !quick()) { this.flip(); return; }
+        if (Math.abs(diff) > (EASY ? 2.2 : byDiff(1.7, 1.25, .95)) && !EASY) { this.flip(); return; }
         s.ground = true; s.y = gy; s.speed = Math.max(80, s.vx * Math.cos(a) + s.vy * Math.sin(a));
         { const n = Math.floor((Math.abs(s.spin) + .7) / (Math.PI * 2)); if (n > 0) { this.tricks += n; const pts = n * n * 100; this.trickPts += pts; this.warm = Math.min(100, this.warm + 12 * n); s.speed += 160 * n; bt.AU.sfx('perfect', .7); this.cameras.main.flash(150, 255, 240, 180); this.pop((s.spin < 0 ? '后空翻' : '前空翻') + (n > 1 ? ' ×' + n : '') + '！+' + pts + ' 分 · 体温 +' + 12 * n, '#ffe27a'); } s.spin = 0; }
         if (Math.abs(diff) < .25) { s.speed += 220; this.perfect++; bt.AU.sfx('perfect', .4); this.pop('漂亮落地！加速', '#9affb0'); bt.AU.sfx('combo', 4); } else bt.AU.sfx('thud', .8); s.ang = a; } }
     // warmth, pick-ups, checkpoints, finish
-    this.warm -= dt * (S.ice ? 3.2 : 2.6) * (EASY ? .5 : byDiff(.65, 1, 1.25)); if (quick()) this.warm = Math.max(30, this.warm); if (this.warm <= 0) { this.warm = 0; this.flip('冻僵了——体温见底了。路上的热可可要记得撞！'); return; }
+    this.warm -= dt * (S.ice ? 3.2 : 2.6) * (EASY ? .5 : byDiff(.65, 1, 1.25)); if (EASY) this.warm = Math.max(30, this.warm); if (this.warm <= 0) { this.warm = 0; this.flip('冻僵了——体温见底了。路上的热可可要记得撞！'); return; }
     for (const p of this.picks) if (!p.got && Math.abs(p.x - s.x) < 60 && Math.abs((p.air ? p.y : this.h(p.x) - 70) - (s.y - 40)) < (p.air ? 90 : 110)) { p.got = true; const py = p.air ? p.y : this.h(p.x) - 70; if (p.air) { this.flakes += p.k === 'flake' ? 1 : 0; this.trickPts += 20; }
         if (p.k === 'cocoa') { this.warm = 100; bt.AU.sfx('serve', 1); bt.AU.sfx('ding', .7); this.pop('热可可！体温回满', '#ffb070'); this.cameras.main.flash(220, 255, 170, 90, false);
           for (let i = 0; i < 26; i++) { const a = Math.random() * Math.PI * 2, v = 120 + Math.random() * 260; this.fxp.push({ x: p.x, y: py, vx: Math.cos(a) * v + s.vx * .6, vy: Math.sin(a) * v - 120, t: .9 + Math.random() * .4, c: [0xffb070, 0xff7a4a, 0xffe0b0, 0xff9ad0][i % 4], r: 6 + Math.random() * 6, heart: i % 3 === 0 }); }
@@ -106,9 +105,8 @@ export class HillSled extends Phaser.Scene {
   async flip(why = '翻车了！落地的时候雪橇歪得太厉害。') { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; this.flips++; bt.fail && bt.fail(); bt.AU.sfx('crash'); this.cameras.main.shake(300, .01);
     await bt.say(['|' + why, 'yao|没事，从检查点再来！在空中按 ←→ 摆平。']); if (!bt.alive(tok)) return; await bt.fade(1, .2); if (!bt.alive(tok)) return; this.loadSt(this.st, true); await bt.fade(0, .2); }
   skipGame() { return this.busy ? null : () => { this.st = STAGES.length - 1; this.stageDone(); }; }
-  async stageDone() { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('perfect', .6); this.pop(quick() ? '冲到底了！' : STAGES[this.st].name + ' 完成！', '#9affb0');
+  async stageDone() { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('perfect', .6); this.pop(STAGES[this.st].name + ' 完成！', '#9affb0');
     await new Promise(r => this.time.delayedCall(1300, r)); if (!bt.alive(tok)) return;
-    if (quick()) { bt.guest.done(); return; }
     if (this.st < STAGES.length - 1) { await bt.fade(1, .3); if (!bt.alive(tok)) return; this.loadSt(this.st + 1); await bt.fade(0, .3); return; }
     bt.coins(15 + this.flakes + Math.round(this.trickPts / 50)); if (this.flips === 0) bt.addAch('nocrash');
     await bt.say(['|雪橇冲下最后一道冰坡，一路滑到了运河边。', 'yao|呼……我们刚才……飞起来了好几次吧？', 'yao|雪花捡了 ' + this.flakes + ' 片，漂亮落地 ' + this.perfect + ' 次。', '|可前面的路被雪埋了，只能横穿 Castlefield 那片冻住的运河湖。']); if (!bt.alive(tok)) return;
@@ -155,7 +153,7 @@ export class HillSled extends Phaser.Scene {
         else if (f.heart) { g.fillStyle(f.c, al).fillCircle(f.x - f.r * .45, f.y, f.r * .55).fillCircle(f.x + f.r * .45, f.y, f.r * .55).fillTriangle(f.x - f.r, f.y + f.r * .15, f.x + f.r, f.y + f.r * .15, f.x, f.y + f.r * 1.1); }
         else g.fillStyle(f.c, al).fillCircle(f.x, f.y, f.r * al); }
       this.fxp = this.fxp.filter(f => f.t > 0); }
-    this.hud.t.setText(`${quick() ? '城堡区的雪坡' : S.name}    ${Math.min(100, Math.round(s.x / S.len * 100))}%    雪花 ${this.flakes}    空翻 ${this.tricks}（${this.trickPts} 分）\n体温 ${Math.round(this.warm)}${this.warm < 30 ? '  好冷！去撞热可可' : ''}`);
+    this.hud.t.setText(`${S.name}    ${Math.min(100, Math.round(s.x / S.len * 100))}%    雪花 ${this.flakes}    空翻 ${this.tricks}（${this.trickPts} 分）\n体温 ${Math.round(this.warm)}${this.warm < 30 ? '  好冷！去撞热可可' : ''}`);
     const bx = 40, by = 106; g.fillStyle(0x101830, .7).fillRect(cam.scrollX + bx, cam.scrollY + by, 420, 14); g.fillStyle(this.warm < 30 ? 0xff6a5a : 0xffb070, 1).fillRect(cam.scrollX + bx, cam.scrollY + by, 420 * this.warm / 100, 14);
   }
 }

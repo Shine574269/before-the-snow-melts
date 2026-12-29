@@ -138,7 +138,7 @@ export class Sewer extends Phaser.Scene {
     for (const c of this.vents) { const on = ((this.tm + c * .37) % 3) < STEAM; if (!on) continue; let top = 12; while (top > 0 && this.tileAt(c, top) !== 'P') top--; const yTop = top * T; if (p.x > c * T && p.x < (c + 2) * T && p.y <= yTop + 4 && p.y > yTop - 4 * T) this.hurt('被蒸汽烫到了！等白色的蒸汽停下再跳上去。'); }
     // checkpoints, pits, the flag
     for (let i = this.cp; i < this.checks.length; i++) if (p.x > this.checks[i] * T) { this.cp = i + 1; bt.AU.sfx('ding', .7); this.pop('检查点 ✓', '#9affb0'); }
-    if (p.y > ROWS * T + 120) this.die('掉进坑里了！');
+    if (p.y > ROWS * T + 120) { if (EASY) { p.y = ROWS * T + 100; p.vy = -1700; p.air2 = true; bt.AU.sfx('bounce', 1); this.pop('Dream 把你抛了上来！', '#ffb070'); } else this.die('掉进坑里了！'); }
     if (p.x > (this.len - 12) * T) this.levelDone();
     // camera and Dream following your trail a moment behind
     const cam = this.cameras.main; cam.scrollX = Phaser.Math.Clamp(Math.max(cam.scrollX, p.x - 760), 0, this.len * T - 1920);
@@ -153,13 +153,13 @@ export class Sewer extends Phaser.Scene {
     // a blob standing on the bumped block gets knocked off
     for (const e of this.ents) if (e.k === 'blob' && !e.dead && Math.abs(e.x - (c + .5) * T) < 60 && Math.abs(e.y - r * T) < 6) { e.dead = .5; this.flakes++; }
   }
-  hurt(why = '') { const p = this.p, bt = BT(); if (p.inv > 0) return; if (p.big) { p.big = false; p.fire = false; p.inv = 1.6; bt.AU.sfx('hurt'); this.pop('手套掉了！', '#ff9a8a'); return; } this.die(why || '被雪团怪碰到了！'); }
+  hurt(why = '') { const p = this.p, bt = BT(); if (p.inv > 0) return; if (EASY) { p.inv = 1; bt.AU.sfx('shield'); this.pop('无敌！没受伤', '#9fe0ff'); return; } if (p.big) { p.big = false; p.fire = false; p.inv = 1.6; bt.AU.sfx('hurt'); this.pop('手套掉了！', '#ff9a8a'); return; } this.die(why || '被雪团怪碰到了！'); }
   async die(why: string) { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; this.deaths++; bt.fail && bt.fail(); bt.AU.sfx('crash'); this.cameras.main.flash(300, 255, 255, 255);
     await bt.say(['|' + why, 'yao|没事，从检查点再来！']); if (!bt.alive(tok)) return; this.p.big = false; this.p.fire = false; await bt.fade(1, .2); if (!bt.alive(tok)) return; this.cameras.main.scrollX = Math.max(0, (this.cp ? this.checks[this.cp - 1] * T : 0) - 600); this.loadLv(this.lv, true); await bt.fade(0, .2); }
   skipGame() { return this.busy || this.ended ? null : () => { if (this.lv > 0) this.lv = LEVELS.length - 1; this.levelDone(); }; } // level 1 leads to the river crossing
   async levelDone() { const bt = BT(), tok = this.tok; if (this.busy) return; this.busy = true; bt.AU.sfx('perfect', .6); this.pop(LEVELS[this.lv].name + ' 过关！', '#9affb0');
     await new Promise(r => this.time.delayedCall(1200, r)); if (!bt.alive(tok)) return;
-    if (this.lv === 0) { await bt.say(['|管道尽头是一条结了半边冰的地下河，水面上漂着一排装礼物的木箱。', 'yao|跳过去。一个一个踩着箱子跳——我在你背上，别晃。', EASY ? '|（跳礼盒：按住空格（或鼠标）蓄力，松开起跳，落在下一个箱子上；落在正中间加分。跳完 2 关就到对岸。）' : '|（跳礼盒：按住空格（或鼠标）蓄力，松开起跳，落在下一个箱子上；落在正中间加分。跳完 6 关就到对岸。）']); if (!bt.alive(tok)) return; await requireMini(this, 'hop'); if (!bt.alive(tok)) return; await bt.say(['yao|……到岸了。你刚才那一下差点把我甩进河里。', 'me|是你在背上乱动。']); if (!bt.alive(tok)) return; }
+    if (this.lv === 0) { await bt.say(['|管道尽头是一条结了半边冰的地下河，水面上漂着一排装礼物的木箱。', 'yao|跳过去。一个一个踩着箱子跳——我在你背上，别晃。', '|（跳礼盒：按住空格（或鼠标）蓄力，松开起跳，落在下一个箱子上；落在正中间加分。跳完 6 关就到对岸。）']); if (!bt.alive(tok)) return; await requireMini(this, 'hop'); if (!bt.alive(tok)) return; await bt.say(['yao|……到岸了。你刚才那一下差点把我甩进河里。', 'me|是你在背上乱动。']); if (!bt.alive(tok)) return; }
     if (this.lv < LEVELS.length - 1) { await bt.fade(1, .3); if (!bt.alive(tok)) return; this.cameras.main.scrollX = 0; this.loadLv(this.lv + 1); await bt.fade(0, .3); return; }
     this.finish(); }
   async finish() {

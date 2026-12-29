@@ -56,6 +56,7 @@ export class Latin extends Phaser.Scene {
     this.hint.setText(''); this.mode = 'end'; this.flash = 1; celebrate(this, true); BT().AU.sfx('win', .5); BT().AU.sfx('crowd2', 1); BT().bond && BT().bond(2); await this.hold(1.2); this.setVol(.35);
     await this.lines([this.miss === 0 ? 'Dream：一次都没踩到我！你是不是偷偷学过？' : 'Dream：踩了我 ' + this.miss + ' 下。……不过最后那一圈，转得很好。', '你：是你带得好。', '（你把外套给 Dream 披上，帽子也扣好。）']); this.finish();
   }
+  helpStep() { if (this.off) return; if (this.onTap) this.tapOnce(); else if (this.onDir) this.onDir(YOURS[this.i]); }
   finish() { if (this.finished) return; this.finished = true; this.stopMusic(); const bt = BT(); bt.touchKeys && bt.touchKeys(null); (window as any).__noClock = false; if (this.was) bt.AU.play(this.was, 1); if (this.from) { this.game.events.emit('overlay-done', { played: true }); this.scene.stop(); this.scene.resume(this.from); } else (window as any).__toTitle && (window as any).__toTitle(); }
   // the band: real congas, cowbell, guiro, shaker, piano, bass, flute, trumpets and violins, put together by tools/audio/chacha.py (an original piece, 116 beats a minute)
   canLoad = location.protocol !== 'file:';

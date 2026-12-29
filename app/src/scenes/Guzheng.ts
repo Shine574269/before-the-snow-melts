@@ -94,6 +94,8 @@ export class Guzheng extends Phaser.Scene {
     this.cap.setText('Dream：最后这句，我们一起。你弹亮的，我来接。'); this.keysFor({ jump: ['拨弦', 'Space'] }, '<b>空格</b> 拨亮着的弦 · 也可以直接点弦'); let e = 0; const strong = TUNE.end.notes.map(([, d]) => { const s = e % 3 === 0; e += d; return s; }); await this.follow(TUNE.end, i => strong[i]); for (const [k, m] of [47, 54, 59, 66, 71].entries()) this.after(k * .06, () => this.ring(m, .42, k === 4 ? 'shake' : '')); BT().bond && BT().bond(2); await this.hold(2);
     this.title.setText('古筝'); this.free = true; this.leave.setVisible(!BT().coarse); this.cap.setText('旁边吃饺子的客人都放下了筷子鼓掌。\nDream：想再玩一会儿也行，这几根弦随便拨都好听。'); this.hint.setText('↑ ↓ 换弦 · 空格 拨 · 点弦、划弦 · 回车 弹够了'); this.keysFor({ joy: true, jump: ['拨弦', 'Space'], act: ['弹够了', 'Enter'] }, '<b>↑↓</b> 换弦 · <b>空格</b> 拨 · <b>回车</b> 弹够了');
   }
+  // guest edition's hint button: whatever the piece is waiting for
+  helpStep() { if (this.off) return; if (this.onTap) this.tapOnce(); else if (this.onStrum) this.onStrum(); else if (this.shaking) { this.full = this.need; const f = this.onFull; this.onFull = null; f && f(); } else if (this.onKey) this.onKey(); else if (this.onPluck && this.lit >= 0) this.hit(this.lit); else if (this.free) this.end(); }
   end() { if (this.free && !this.off) this.finish(); }
   finish() { if (this.finished) return; this.finished = true; const bt = BT(); bt.touchKeys && bt.touchKeys(null); (window as any).__noClock = false; bt.AU.wind(0); bt.AU.amb && bt.AU.amb(this.from ? 'market' : null, .2); if (this.was) bt.AU.play(this.was, 1); if (this.from) { this.game.events.emit('overlay-done', { played: true }); this.scene.stop(); this.scene.resume(this.from); } else (window as any).__toTitle && (window as any).__toTitle(); }
   update(_t: number, dms: number) {

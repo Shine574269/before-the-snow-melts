@@ -41,13 +41,11 @@ export function reaction(sc: Phaser.Scene, x: number, y: number, name: string, c
 }
 
 // a short card that states the chapter's version of the ice/fire rule; shown once per chapter
-// guest edition only (index.html?guest): gentler numbers; every scene's skipGame() is called only by its skip button
+// guest edition only (index.html?guest): nothing can hurt you; every scene's skipGame() is called only by its skip button,
+// and helpStep() by its hint button: one press does the next correct step, so a puzzle can be pressed all the way to the end
 export const EASY = !!(window as any).__GUEST;
 // one value for each difficulty (story, normal, hard) in the action chapters. The guest edition has its own easy numbers, so it always gets the normal one here
 export const byDiff = <T>(story: T, normal: T, hard: T): T => { const d = EASY ? '' : (window as any).BT?.G?.diff; return d === 'story' ? story : d === 'hard' ? hard : normal; };
-// the quick story of the guest edition: which of its games is running ('' everywhere else). Nothing can hurt you or fail there,
-// and each puzzle has helpStep(): one press of the hint button does the next correct step for you
-export const quick = (): string => (EASY && (window as any).BT?.guest?.stop) || '';
 // the walls, trees and maps of the ending hold made-up entries in the guest edition: say so on screen
 export function demoNote(s: Phaser.Scene) { if (EASY) s.add.text(1885, 34, '演示数据。你自己写的只存在这台设备上。', { fontFamily: '"Kuaile","Fredoka",sans-serif', fontSize: '21px', color: '#ffe7b0', stroke: '#0a1430', strokeThickness: 4, align: 'right', lineSpacing: 4, wordWrap: { width: 300, useAdvancedWrap: true } }).setOrigin(1, 0).setDepth(30); }
 export async function ruleCard(key: string, lines: string[]) {

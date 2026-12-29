@@ -1,4 +1,5 @@
 // More arcade games: a memory card game, Christmas maths olympiad questions, and brain teasers (脑筋急转弯).
+import { EASY } from '../core';
 import Phaser from 'phaser';
 import { icon, TILE_BG, capOf } from './Arcade';
 
@@ -19,6 +20,9 @@ export class Memory implements Mini {
   deal() { const L = this.L, n = L.c * L.r / 2, ks: number[] = []; for (let i = 0; i < n; i++) ks.push(i % 8 + (i >= 8 ? 0 : 0), i % 8); // 8 pictures; bigger boards reuse pictures, so look closely at which copy you saw
     Phaser.Utils.Array.Shuffle(ks); this.cards = ks.map(k => ({ k, up: true, got: false, flip: 1 })); this.open = []; this.cs = Math.min(170, Math.floor(760 / L.r)); this.ox = (W - L.c * this.cs) / 2; this.oy = 200 + (780 - L.r * this.cs) / 2; this.cx = 0; this.cy = 0;
     this.peek = L.peek; this.miss = 0; this.used = 0; this.combo = 0; this.between = false; this.big.setText('第 ' + (this.lv + 1) + ' / ' + capOf(this.s, MEM_LV.length) + ' 关\n先记住 ' + L.peek + ' 秒……' + (L.swap ? '\n这一关：翻错以后，有两张牌会偷偷换位置！' : '')); this.s.time.delayedCall(1200, () => this.big.setText('')); }
+  // guest edition's hint button: turns over a matching pair
+  help() { if (this.between) { this.next(); return; } if (this.over || this.wait > 0) return; if (this.peek > 0) { this.big.setText(''); this.peek = .001; return; }
+    const f = this.open.length ? this.open[0] : this.cards.findIndex(c => !c.got && !c.up); if (f < 0) return; const g2 = this.cards.findIndex((c, i) => i !== f && !c.got && c.k === this.cards[f].k), at = (i: number) => { this.cx = i % this.L.c; this.cy = Math.floor(i / this.L.c); this.flip(); }; if (!this.open.length) at(f); at(g2); }
   click(p: any) { if (this.between) { this.next(); return; } const L = this.L, x = Math.floor((p.x * W / this.s.scale.width - this.ox) / this.cs), y = Math.floor((p.y * H / this.s.scale.height - this.oy) / this.cs); if (x < 0 || y < 0 || x >= L.c || y >= L.r) return; this.cx = x; this.cy = y; this.flip(); }
   flip() { if (this.over || this.between || this.peek > 0 || this.wait > 0) return; const i = this.cy * this.L.c + this.cx, c = this.cards[i]; if (!c || c.up || c.got) return;
     c.up = true; c.flip = 0; this.open.push(i); BT().AU.sfx('flip', 1);
@@ -85,6 +89,7 @@ export class Quiz implements Mini {
   pos(i: number) { return { x: W / 2 + (i % 2 ? 360 : -360), y: 560 + Math.floor(i / 2) * 150 }; }
   click(p: any) { if (this.between) { this.nextLv(); return; } const x = p.x * W / this.s.scale.width, y = p.y * H / this.s.scale.height;
     if (this.answered >= 0) { this.next(); return; } for (let i = 0; i < 4; i++) { const q = this.pos(i); if (Math.abs(x - q.x) < 330 && Math.abs(y - q.y) < 62) { this.sel = i; this.answer(i); } } }
+  help() { if (this.between) this.nextLv(); else if (this.answered === -1) { this.sel = this.order.indexOf(this.Q.a); this.answer(this.sel); } else if (this.answered >= 0) this.next(); } // guest edition's hint button
   answer(i: number) { if (this.answered !== -1 || this.over) return; this.answered = i; this.total++; const ok = this.order[i] === this.Q.a, bt = BT();
     if (ok) { this.right++; this.lvRight++; this.streak++; const pts = 100 + Math.round(this.tl * 6) + Math.min(5, this.streak) * 20; this.score += pts; bt.AU.sfx('ding', 1); if (this.streak >= 2) bt.AU.sfx('combo', this.streak); this.why.setText('✓ 答对了 +' + pts + '\n' + this.Q.why + '\n（按 J / 点一下 继续）'); }
     else { this.streak = 0; bt.AU.sfx('miss', .5); this.why.setText('✗ 正确答案是「' + this.Q.o[this.Q.a] + '」\n' + this.Q.why + '\n（按 J / 点一下 继续）'); } }
@@ -95,7 +100,7 @@ export class Quiz implements Mini {
   nextLv() { if (this.over || !this.between) return; this.lv++; this.startLv(); }
   update(dt: number) { const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown;
     if (this.between) { if (JD(k.SPACE)) this.nextLv(); }
-    else if (this.answered === -1) { this.tl = Math.max(0, this.tl - dt); [k.ONE, k.TWO, k.THREE, k.FOUR].forEach((q: any, i: number) => { if (q && JD(q)) { this.sel = i; this.answer(i); } });
+    else if (this.answered === -1) { if (!EASY) this.tl = Math.max(0, this.tl - dt); [k.ONE, k.TWO, k.THREE, k.FOUR].forEach((q: any, i: number) => { if (q && JD(q)) { this.sel = i; this.answer(i); } });
       if (JD(k.LEFT) || JD(k.A)) this.sel = this.sel % 2 ? this.sel - 1 : this.sel; if (JD(k.RIGHT) || JD(k.D)) this.sel = this.sel % 2 ? this.sel : this.sel + 1; if (JD(k.UP) || JD(k.W)) this.sel = this.sel >= 2 ? this.sel - 2 : this.sel; if (JD(k.DOWN) || JD(k.S)) this.sel = this.sel >= 2 ? this.sel : this.sel + 2;
       if (JD(k.J)) this.answer(this.sel); if (this.tl <= 0) { this.answered = 9; this.total++; this.streak = 0; BT().AU.sfx('miss', .5); this.why.setText('⏰ 时间到！正确答案是「' + this.Q.o[this.Q.a] + '」\n' + this.Q.why + '\n（按 J / 点一下 继续）'); } }
     else if (this.answered >= 0) { if (JD(k.SPACE)) this.next(); }
@@ -142,6 +147,8 @@ export class FillQuiz implements Mini {
   get Q() { return this.set[this.lv][this.qi]; }
   startLv() { this.qi = 0; this.lvRight = 0; this.state = 'intro'; this.box.style.display = 'none'; this.big.setText('脑筋急转弯 · 第 ' + (this.lv + 1) + ' / ' + capOf(this.s, this.set.length) + ' 轮\n填空题 · ' + this.set[this.lv].length + ' 题'); this.s.time.delayedCall(1300, () => { if (this.state === 'intro') { this.big.setText(''); this.ask(); } }); }
   ask() { this.state = 'ask'; this.tries = 0; this.tl = 40; this.why.setText(''); this.inp.value = ''; this.box.style.display = 'flex'; setTimeout(() => { try { this.inp.focus(); } catch (e) { } }, 50); }
+  // guest edition's hint button: fills the right answer in, then moves on
+  help() { if (this.state === 'ask') { const A = this.Q.a; this.inp.value = ((window as any).__EN && A.find(a => /^[a-z]/.test(a))) || A[0]; this.submit(); } else this.click(); }
   norm(x: string) { return x.toLowerCase().replace(/[\s，。！？、,.!?"'“”‘’「」：:；;（）()]/g, ''); }
   submit() { if (this.state !== 'ask') return; const v = this.norm(this.inp.value); if (!v) return; const ok = this.Q.a.some(a => v.includes(this.norm(a))), bt = BT();
     if (ok) { const pts = (this.tries ? 60 : 120) + Math.round(this.tl * 4) + Math.min(5, this.streak) * 20; this.score += pts; this.right++; this.lvRight++; this.streak++; bt.AU.sfx('ding', 1); if (this.streak >= 2) bt.AU.sfx('combo', this.streak); this.reveal('✓ 答对了 +' + pts); return; }
@@ -156,7 +163,7 @@ export class FillQuiz implements Mini {
   click() { if (this.state === 'between') { this.lv++; this.startLv(); } else if (this.state === 'shown') this.next(); }
   update(dt: number) { const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown; const typing = document.activeElement === this.inp;
     if (!typing && (JD(k.SPACE))) { if (this.state === 'between') { this.lv++; this.startLv(); } else if (this.state === 'shown') this.next(); }
-    if (this.state === 'ask') { this.tl = Math.max(0, this.tl - dt); if (this.tl <= 0) this.reveal('⏰ 时间到'); }
+    if (this.state === 'ask') { if (!EASY) this.tl = Math.max(0, this.tl - dt); if (this.tl <= 0) this.reveal('⏰ 时间到'); }
     this.big.setVisible(this.big.text !== ''); const g = this.g; g.clear(); const show = this.state === 'ask' || this.state === 'shown';
     this.qt.setText(show ? (this.qi + 1) + '. ' + this.Q.q : '').setVisible(show);
     if (this.state === 'ask') { const u = this.tl / 40; g.fillStyle(0x2a2050, 1).fillRoundedRect(W / 2 - 400, 470, 800, 16, 8); g.fillStyle(u > .3 ? 0x9affb0 : 0xff8a8a, 1).fillRoundedRect(W / 2 - 400, 470, 800 * u, 16, 8); }

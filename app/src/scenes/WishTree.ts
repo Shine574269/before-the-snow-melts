@@ -2,7 +2,7 @@
 // hang ornaments on it, put the star on top, then write a Christmas wish and hang it next to everyone else's.
 import Phaser from 'phaser';
 import { overlay, el, limit } from '../domui';
-import { EASY, quick, demoNote } from '../core';
+import { EASY, demoNote } from '../core';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080, AX = 960, AY = 250, BY = 870, BW = 330; // the tree fits in this triangle
@@ -20,7 +20,7 @@ export class WishTree extends Phaser.Scene {
   constructor() { super('WishTree'); }
   from = ''; story = false; phase: 'choose' | 'grow' | 'decorate' | 'star' | 'wish' | 'show' = 'choose'; sel = 0; pick = 0; growT = 0; starT = 0; cur = { x: AX, y: 600 }; orn = 0; placed: { x: number; y: number; k: number }[] = [];
   g!: Phaser.GameObjects.Graphics; head!: Phaser.GameObjects.Text; sub!: Phaser.GameObjects.Text; codes: Phaser.GameObjects.Text[] = []; names: Phaser.GameObjects.Text[] = []; tip!: Phaser.GameObjects.Text; keys: any; dom: any; wishes: Wish[] = []; mine: Wish | null = null; finished = false; uid = 'me'; pool: Phaser.GameObjects.Text[] = [];
-  init(d: any) { this.from = d && d.from || ''; this.story = !!(d && d.story) || !!quick(); if (EASY) { this.finished = false; this.placed = []; } }
+  init(d: any) { this.from = d && d.from || ''; this.story = !!(d && d.story); if (EASY) { this.finished = false; this.placed = []; } }
   create() {
     const bt = BT(); (window as any).__noClock = true; if (bt.AU && bt.AU.cur !== 'silent') bt.AU.play('silent', 1.5);
     this.add.rectangle(0, 0, W, H, 0x10183a).setOrigin(0); this.g = this.add.graphics();
@@ -65,7 +65,7 @@ export class WishTree extends Phaser.Scene {
     if (!BT().coarse) setTimeout(() => ta.focus(), 30); ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ok.click(); } });
   }
   showButtons() { if (!this.story) return; const b = el('button', this.dom.root, 'main', '继续'); b.style.cssText = 'position:absolute;right:60px;bottom:40px;pointer-events:auto;font-size:30px;padding:14px 40px;border-radius:16px;border:0;background:#e8a83a;color:#1a1020;cursor:pointer;font-family:inherit'; b.onclick = () => this.finish(); }
-  finish() { if (this.finished) return; this.finished = true; BT().touchKeys && BT().touchKeys(null); (window as any).__noClock = false; if (quick()) { BT().guest.done(); return; } if (this.from) { this.game.events.emit('overlay-done', { wish: this.mine?.wish || '' }); this.scene.stop(); this.scene.resume(this.from); } else (window as any).__toTitle && (window as any).__toTitle(); }
+  finish() { if (this.finished) return; this.finished = true; BT().touchKeys && BT().touchKeys(null); (window as any).__noClock = false; if (this.from) { this.game.events.emit('overlay-done', { wish: this.mine?.wish || '' }); this.scene.stop(); this.scene.resume(this.from); } else (window as any).__toTitle && (window as any).__toTitle(); }
   // ---- the three trees; k in 0..1 is how much of it has been drawn ----
   drawTree(g: Phaser.GameObjects.Graphics, which: number, cx: number, base: number, sc: number, k: number, t: number) {
     if (which === 0) { // recursive fir: the trunk keeps growing upwards, every step sprouts two shorter side branches

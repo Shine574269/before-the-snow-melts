@@ -82,6 +82,8 @@ export class IceMaze extends Phaser.Scene {
   restartLv() { this.x = this.sx; this.y = this.sy; this.moves = 0; this.hist = []; this.got = new Set(); this.anim = null; }
   pop(t: string, c = '#ffe7b0') { const p = this.hud.pop; p.setText(t).setColor(c).setAlpha(1).setScale(1.1); this.tweens.killTweensOf(p); this.tweens.add({ targets: p, alpha: 0, scale: 1, duration: 1300, delay: 600 }); }
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prevHeld[a]; this.prevHeld[a] = v; return v && !w; }
+  helpOk() { return !!this.g.length && !this.busy; }
+  helpStep() { if (this.busy || this.anim || this.queued >= 0) return; const s = solveAll(this.g, this.x, this.y, this.got); if (s && s.length) this.queued = s[0]; else this.restartLv(); }
   hintNow() { if (!this.g || this.busy) return null; const s = solveAll(this.g, this.x, this.y, this.got); if (!s) return '从这里捡不齐礼物了——按 Z 撤销几步，或者按 R 重来。'; const N = ['上', '右', '下', '左'];
     let x = this.x, y = this.y; const got = new Set(this.got); const out: string[] = [];
     for (const d of s.slice(0, 4)) { const r = slide(this.g, x, y, d); const g2 = r.path.filter(([a, b]) => this.g[b][a] === 'G' && !got.has(a + ',' + b)); g2.forEach(([a, b]) => got.add(a + ',' + b)); x = r.x; y = r.y; out.push('「' + N[d] + '」' + (g2.length ? '（捡到礼物）' : this.g[y][x] === 'E' ? '（停到码头）' : '')); }

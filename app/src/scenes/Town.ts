@@ -190,6 +190,8 @@ export class Town extends Phaser.Scene {
     { const c = await bt.choose(['好啊，反正也走不了。', '……你请客的话。', '先说好，我捞小鸭很菜。']); if (!bt.alive(tok)) return; bt.G.cho = bt.G.cho || {}; bt.G.cho.meet = c; bt.save();
       await bt.say([['yao|爽快。走！', 'yao|……你这人，第一句话就谈钱。行，我请。', 'yao|没事，我也很菜。菜鸡互啄，公平。'][c]]); if (!bt.alive(tok)) return; } bt.addClue('watch'); bt.addMem('ticket'); this.d.follow = true; this.busy = false; this.setObj('去东北边的圣诞市集，找捞小鸭的摊位（路上可以和路人聊聊、找找蜜蜂）');
   }
+  helpOk() { return !!this.mini?.help && this.mini.done !== true && this.mini.mode !== 'end'; }
+  helpStep() { this.mini?.help?.(); }
   skipGame() {
     const m = this.mini; if (m) { if (m.done === true || m.mode === 'end' || m === this.shop) return null; return () => { if (m.end) m.end(); else m.finish(); }; }
     if (this.busy) return null;
@@ -204,7 +206,7 @@ export class Town extends Phaser.Scene {
       ? ['|你把金色小鸭稳稳地拉上了岸，赢得光明正大。老板瞪圆了眼睛：「这只……十几年没人捞上来过！」', '|老板：不行不行，镇摊之宝不能拿走，换个别的——', 'yao|牌子上写着：捞到什么就送什么！', '|老板反悔了，绕过水槽就来抢。Dream 一把抱起小鸭。', 'yao|明明是我们赢的！跑！']
       : ['|老板一回头，正好看见 Dream 伸手把那只金色小鸭直接「请」出了水槽。', '|老板：喂！你们俩——', 'yao|跑！', 'me|是你作弊的！', 'yao|那也是我们一起赢的！快跑——']);
     if (!bt.alive(tok)) return; bt.addMem('ring'); bt.bond && bt.bond(mine ? 6 : 3); if (mine) { bt.addAch && bt.addAch('goldduck'); bt.coins && bt.coins(60); bt.bark('真·镇摊之宝！默契 +6 · 金币 +60'); }
-    await bt.say([...(mine ? ['|你们一头钻进隔壁糖果摊的帆布后面。摊主是个戴圣诞帽的老奶奶，刚才的事她全看见了。', '|奶奶：赢了就是赢了，他还想赖账。躲这儿，我帮你们。'] : ['|你们一头钻到隔壁糖果摊的帆布后面。摊主是个戴圣诞帽的老奶奶，看了你们一眼，什么都没问。']), '|她把一大盘被撞乱的糖果推过来：「老板要是找来，你们就装作一直在帮我理糖果。」', 'yao|……成交。', EASY ? '|（消消乐：交换相邻的两块，横竖连成 3 个一样的就消掉。每关上方有目标和步数，3 关全部完成就能走。）' : '|（消消乐：交换相邻的两块，横竖连成 3 个一样的就消掉。每关上方有目标和步数，8 关全部完成就能走。）']); if (!bt.alive(tok)) return;
+    await bt.say([...(mine ? ['|你们一头钻进隔壁糖果摊的帆布后面。摊主是个戴圣诞帽的老奶奶，刚才的事她全看见了。', '|奶奶：赢了就是赢了，他还想赖账。躲这儿，我帮你们。'] : ['|你们一头钻到隔壁糖果摊的帆布后面。摊主是个戴圣诞帽的老奶奶，看了你们一眼，什么都没问。']), '|她把一大盘被撞乱的糖果推过来：「老板要是找来，你们就装作一直在帮我理糖果。」', 'yao|……成交。', '|（消消乐：交换相邻的两块，横竖连成 3 个一样的就消掉。每关上方有目标和步数，8 关全部完成就能走。）']); if (!bt.alive(tok)) return;
     { const r = await requireMini(this, 'match'); if (!bt.alive(tok)) return; await bt.say([/奶奶放过|let you off/i.test(String(r.msg || '')) ? 'yao|奶奶摆摆手说剩下的她自己来，还往我们口袋里塞了两颗拐杖糖。' : r.score > 6000 ? 'yao|奶奶说她摆了四十年糖果摊，没见过这么快的。' : 'yao|理完了。奶奶塞给我们两颗拐杖糖。', '|帆布一掀，老板探进头来：「看见两个抱着鸭子的没有？」', '|奶奶头也不抬：「没有。这两个孩子一直在帮我理糖果。」', '|老板挠挠头，往运河那边追去了。', mine ? 'yao|小鸭是我们的了。……走，趁现在！' : 'yao|……走，趁现在！']); if (!bt.alive(tok)) return; }
     await bt.fade(1, .5); if (!bt.alive(tok)) return; bt.nextCh(2);
   }
@@ -269,6 +271,7 @@ class RingToss {
         if (pull) { this.len -= 300 * dt; this.tension += 30 * dt; } else { this.len += 50 * dt; this.tension = Math.max(0, this.tension - 60 * dt); }
         this.len = Math.min(this.len, 760); this.shake = Math.max(0, (this.shake || 0) - dt);
         const p = this.tip(), j = (this.shake || 0) > 0 ? Math.sin(this.tm * 60) * 10 : 0; d.x = p.x + j; d.y = p.y + 30;
+        if (EASY) this.tension = Math.min(96, this.tension); // guest edition: the line never snaps
         if (this.tension >= 100) { // snap! the duck flops back into the pond, warier than before
           this.held = null; this.tension = 0; d.wary = (d.wary || 0) + 1; d.y = Phaser.Math.Clamp(d.y + 120, 520, 790); d.x = Phaser.Math.Clamp(d.x, 200, 1720); d.v = (Math.random() < .5 ? -1 : 1) * 200; d.next = 0; d.dive = 1.1;
           this.s.cameras.main.shake(180, .006); bt.AU.sfx('break', .8); bt.AU.sfx('lose', .6); bt.bark(['啪——线断了！金色小鸭扑腾着逃回水里，好像更警惕了。', '又断了！它游得更快了……下次早点松手。', '线又断了。Dream：「……要不，我来？」'][Math.min(2, d.wary - 1)]); bt.keyLegend && bt.keyLegend('<b>J</b> 放钩（鱼钩自己左右摆）'); }
@@ -278,6 +281,9 @@ class RingToss {
     }
     this.draw();
   }
+  // one press puts the hook on the golden duck (then on the others) and reels it in
+  help() { if (this.done) return; if (this.held) { this.tension = 0; this.len = Math.max(60, this.len - 220); return; } if (this.mode !== 'swing') return; if (this.goldMine) { this.finish(); return; }
+    const d = this.ducks.find(q => q.gold)!; d.dive = 0; this.ang = Math.atan2(d.x - this.ox, d.y - this.oy); this.len = Math.hypot(d.x - this.ox, d.y - this.oy); this.held = d; this.mode = 'back'; this.tension = 0; this.yankIn = .6; this.tries = Math.max(0, this.tries - 1); BT().AU.sfx('perfect', .6); }
   collect() { const bt = BT(), d = this.held; this.held = null; d.won = true; this.score += { candy: 50, cocoa: 60, warmer: 120, keychain: 150, bell: 200, beehat: 200, ringmem: 400 }[d.item as 'candy'] || 50; this.won.push(d.item); if (d.gold) { this.goldMine = true; bt.bark('镇摊之宝！老板的下巴掉下来了。Dream 在旁边疯狂鼓掌。'); if (this.tries <= 0 || this.ducks.every(x => x.won)) this.finish(); return; } bt.bark(Phaser.Utils.Array.GetRandom(['捞到了：' + d.name + '！', d.name + '！手感不错嘛！', '可以啊，' + d.name + '归你了。'])); if (this.tries <= 0 || this.ducks.every(x => x.won)) this.finish(); }
   finish() {
     if (this.done) return; this.done = true; const bt = BT();
@@ -353,8 +359,8 @@ class Crackers {
   }
   update(dt: number) {
     const k = this.s.keys, JD = Phaser.Input.Keyboard.JustDown, bt = BT(); this.tm += dt; this.wait -= dt;
-    const go = JD(k.J) || this.s.edge('shoot'), up = JD(k.UP) || JD(k.W) || this.s.edge('up'), down = JD(k.DOWN) || JD(k.S) || this.s.edge('down');
-    const J = this.list[this.round];
+    const go = JD(k.J) || this.s.edge('shoot') || this.hgo, up = JD(k.UP) || JD(k.W) || this.s.edge('up'), down = JD(k.DOWN) || JD(k.S) || this.s.edge('down');
+    const J = this.list[this.round]; this.hgo = false;
     if (this.mode === 'pull') { this.bar = Math.sin(this.tm * 2.6) ; if (go) { this.won = Math.abs(this.bar) < .28; this.mode = 'bang'; this.sel = 0; this.order = Phaser.Utils.Array.Shuffle([1, 2, 3]); this.wait = 1; bt.AU.sfx('boom', .5); this.s.cameras.main.shake(150, .006); if (this.won) this.hats++; } }
     else if (this.mode === 'bang') { if (this.wait <= 0) { this.mode = 'ask'; bt.bark(this.won ? '大半边是你的！纸皇冠戴上，笑话你来念。' : '大半边被 Dream 抢走了——她戴着皇冠，清了清嗓子给你念笑话。'); } }
     else if (this.mode === 'ask') { if (up) this.sel = (this.sel + 2) % 3; if (down) this.sel = (this.sel + 1) % 3;
@@ -363,6 +369,8 @@ class Crackers {
     else if (this.mode === 'reveal') { if (go && this.wait <= 0) { this.round++; if (this.round >= this.list.length) this.end(); else { this.mode = 'pull'; this.tm = 0; this.ex.setText(''); } } }
     this.draw(J);
   }
+  hgo = false;
+  help() { if (this.mode === 'pull') { this.tm = 0; this.hgo = true; } else if (this.mode === 'ask') { this.sel = this.order.indexOf(1); this.pick(); } else if (this.mode === 'reveal') this.hgo = this.wait <= 0; }
   pick() { const bt = BT(), J = this.list[this.round], ok = this.order[this.sel] === 1; this.mode = 'reveal'; this.wait = .5;
     if (ok) { this.right++; bt.AU.sfx('perfect', .5); bt.coins(3); bt.bark(Phaser.Utils.Array.GetRandom(['……哈。哈哈。这个好冷。（但我笑了。）', '答对了。我们都输了。', '你怎么连这个都猜得到？你是英国人吗？', '对……我宣布这是今晚最烂的笑话。'])); }
     else { bt.AU.sfx('miss', .5); bt.bark('答案是「' + J[1] + '」。……不好笑对吧？这就对了。'); }
@@ -435,6 +443,7 @@ class Gallery {
     if (!hit) this.mult = 1;
   }
   reload() { if (this.rel > 0 || this.reserve <= 0) return; this.rel = [1, 1.6, 1.3][this.wp]; BT().AU.sfx('gate', .3); }
+  help() { const t = this.tg.find(q => !q.dead && q.kind !== 'friend' && q.x > 60 && q.x < 1860); if (!t) return; this.cx = t.x; this.cy = t.y; this.shots++; BT().AU.sfx('shoot', .4); t.ang = 0; this.hitAt(t.x, t.y, true); }
   pop(t: string) { BT().UI.toast('射击摊', t); }
   update(dt: number) {
     const s = this.s, k = s.keys, JD = Phaser.Input.Keyboard.JustDown, bt = BT(); if (this.done) return;

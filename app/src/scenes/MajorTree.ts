@@ -2,7 +2,7 @@
 // People from very different fields, each one shining on their own, hoping to meet and learn from each other one day.
 import Phaser from 'phaser';
 import { TREE } from '../treeShape';
-import { EASY, quick, demoNote } from '../core';
+import { EASY, demoNote } from '../core';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080;
@@ -120,5 +120,5 @@ export class MajorTree extends Phaser.Scene {
     if (this.star) { const k = Phaser.Math.Clamp((T - 1.2) / .6, 0, 1); this.star.setScale(k * (.62 + .04 * Math.sin(T * 3))).setAngle(Math.sin(T * .8) * 5); this.starG.setScale(k * (1.9 + .25 * Math.sin(T * 2))).setAlpha(k * .8); }
     if (this.ready && Phaser.Input.Keyboard.JustDown(this.keys.SPACE)) this.finish();
   }
-  finish() { if (this.done) return; this.done = true; BT().touchKeys && BT().touchKeys(null); (window as any).__noClock = false; if (quick()) { BT().guest.done(); return; } if (this.from) { this.game.events.emit('overlay-done', {}); this.scene.stop(); this.scene.resume(this.from); } }
+  finish() { if (this.done) return; this.done = true; BT().touchKeys && BT().touchKeys(null); (window as any).__noClock = false; if (this.from) { this.game.events.emit('overlay-done', {}); this.scene.stop(); this.scene.resume(this.from); } }
 }

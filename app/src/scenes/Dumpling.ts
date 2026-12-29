@@ -100,6 +100,7 @@ export class Dumpling extends Phaser.Scene {
     await bite(['Dream：国内已经是早上了。同一个太阳，先照过那边，再照到我们这儿。', '她给碗拍了张照片，发了条朋友圈：「在曼城，自己包的。」']);
     await bite(['老板：明年冬天，不管你们在哪儿，记得吃口热的。', '老板：忘了也没事，来我这儿，锅一直热着。']);
   }
+  helpStep() { if (this.mode === 'fold' && this.go && this.fold > -1 && !this.coin) return; this.press(); }
   finish() { if (this.finished) return; this.finished = true; const bt = BT(); bt.touchKeys && bt.touchKeys(null); (window as any).__noClock = false; bt.addFood && bt.addFood('饺子'); if (this.from) { this.game.events.emit('overlay-done', { played: true }); this.scene.stop(); this.scene.resume(this.from); } else (window as any).__toTitle && (window as any).__toTitle(); }
   update(_t: number, dms: number) {
     const bt = BT(); if (this.finished || (bt.paused && bt.paused())) return; const dt = Math.min(dms / 1000, .05), K = this.keys, JD = Phaser.Input.Keyboard.JustDown; this.t += dt; this.k += dt; this.splash = Math.max(0, this.splash - dt * 1.6);

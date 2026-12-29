@@ -4,7 +4,7 @@ import Phaser from 'phaser';
 import LAND from '../land.json';
 import { CITIES } from '../cities';
 import { overlay, el, limit } from '../domui';
-import { EASY, quick, demoNote } from '../core';
+import { EASY, demoNote } from '../core';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080, K0 = W / 360, CY = 590, TOPLAT = 84, BOTLAT = -58, TW = 4096, TPD = TW / 360;
@@ -26,7 +26,7 @@ export class HomeMap extends Phaser.Scene {
   constructor() { super('HomeMap'); }
   from = ''; story = false; cl = 20; ca = 20; z = 1; img!: Phaser.GameObjects.Image; g!: Phaser.GameObjects.Graphics; ui!: Phaser.GameObjects.Graphics; labels: Phaser.GameObjects.Text[] = []; tip!: Phaser.GameObjects.Text; head!: Phaser.GameObjects.Text; sub!: Phaser.GameObjects.Text;
   pins: Pin[] = []; mine: Pin | null = null; pend: { lat: number; lon: number } | null = null; down: { x: number; y: number; cl: number; ca: number } | null = null; drag = false; keys: any; dom: any; form: HTMLElement | null = null; finished = false; uid = 'me'; t0 = 0;
-  init(d: any) { this.from = d && d.from || ''; this.story = !!(d && d.story) || !!quick(); this.finished = false; this.form = null; this.pend = null; }
+  init(d: any) { this.from = d && d.from || ''; this.story = !!(d && d.story); this.finished = false; this.form = null; this.pend = null; }
   create() {
     const bt = BT(); (window as any).__noClock = true; bt.AU && bt.AU.play('silent', 1.5);
     makeLand(this);
@@ -85,7 +85,7 @@ export class HomeMap extends Phaser.Scene {
     if (this.story) { const skip = el('button', row, '', '先不留了'); row.insertBefore(skip, back); skip.onclick = () => { this.closeForm(); this.finish(); }; }
   }
   closeForm() { this.form?.remove(); this.form = null; (document.activeElement as HTMLElement)?.blur?.(); }
-  finish() { if (this.finished) return; this.finished = true; BT().touchKeys && BT().touchKeys(null); (window as any).__noClock = false; const city = this.mine ? this.mine.city : ''; if (quick()) { BT().guest.done({ city }); return; }
+  finish() { if (this.finished) return; this.finished = true; BT().touchKeys && BT().touchKeys(null); (window as any).__noClock = false; const city = this.mine ? this.mine.city : '';
     if (this.from) { this.game.events.emit('overlay-done', { city }); this.scene.stop(); this.scene.resume(this.from); } else (window as any).__toTitle && (window as any).__toTitle(); }
   update(_t: number, dms: number) {
     const dt = Math.min(dms / 1000, .05), k = this.keys, JD = Phaser.Input.Keyboard.JustDown, typing = !!(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName));

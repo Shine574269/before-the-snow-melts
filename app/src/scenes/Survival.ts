@@ -2,7 +2,7 @@
 // Light drives the shades away but draws the moths in; the tall one can only be avoided.
 import Phaser from 'phaser';
 import { requireMini } from './Arcade';
-import { DuoHud, reaction, ruleCard } from '../core';
+import { DuoHud, reaction, ruleCard, EASY } from '../core';
 import { prop, makeTownTextures, building , autoWalk } from '../townArt';
 
 const BT = () => (window as any).BT;
@@ -131,7 +131,7 @@ export class Survival extends Phaser.Scene {
     else await bt.say(['|中餐馆的灯还亮着。老板站在门口，手里拎着一罐灯油。', '|老板：说了给你们留灯的。', '|老板：那个姑娘刚才跑过去了，往钟楼那边。快去吧，面我给你们热着。']);
     if (!bt.alive(tok)) return; this.fuel = 100; this.hp = Math.min(5, this.hp + 2); this.temp = 100; bt.UI.toast('好心有好报', '灯油满 · 生命 +2 · 体温回满'); this.busy = false;
   }
-  hurt() { const bt = BT(); this.hp--; bt.AU.sfx('hurt'); this.cameras.main.shake(200, .01); this.cameras.main.flash(120, 255, 80, 80); if (this.hp === 2) bt.bark('……要是她在就好了。她一定会说「你行不行啊」。', 'me'); if (this.hp <= 0) { bt.fail && bt.fail(); this.down(); } }
+  hurt() { const bt = BT(); if (EASY) { bt.AU.sfx('shield'); return; } this.hp--; bt.AU.sfx('hurt'); this.cameras.main.shake(200, .01); this.cameras.main.flash(120, 255, 80, 80); if (this.hp === 2) bt.bark('……要是她在就好了。她一定会说「你行不行啊」。', 'me'); if (this.hp <= 0) { bt.fail && bt.fail(); this.down(); } }
   async down() {
     const bt = BT(), tok = this.tok; this.busy = true; await bt.fade(1, .6); if (!bt.alive(tok)) return;
     const sh = this.shelters.filter(s => s.y > this.p.y - 200).sort((a, b) => Math.hypot(a.x - this.p.x, a.y - this.p.y) - Math.hypot(b.x - this.p.x, b.y - this.p.y))[0] || this.shelters[0];
@@ -181,7 +181,7 @@ export class Survival extends Phaser.Scene {
     await bt.say(['|钟楼底下。Dream 回头看了一眼——一路点过来的灯，像一条发光的线。', this.litN >= 10 ? `yao|……都点上了。这下${nm()}想走错都难。` : 'yao|还有几盏没点上……希望够了。', `yao|我就在这里等${nm()}。`, 'yao|要是没人来呢？', `yao|……${nm()}会来的。`, '|远处，有一盏小小的提灯，正跟着灯光一点一点靠近。']); if (!bt.alive(tok)) return;
     await bt.fade(1, 1.2); bt.modeDone('dreamside', {});
   }
-  skipGame() { return this.busy || this.ended || this.side || this.panel ? null : () => { this.p.x = TOWER.x; this.p.y = 900; this.ambush(); }; }
+  skipGame() { return this.busy || this.ended || this.side || this.panel ? null : !this.linked ? { go: () => this.loot(this.shops.find((s: any) => !s.done)) } : () => { this.p.x = TOWER.x; this.p.y = 900; this.ambush(); }; }
   async ambush() {
     const bt = BT(), tok = this.tok; this.ended = true; this.busy = true; bt.AU.sfx('rumble', .6); this.cameras.main.shake(600, .01);
     for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; const c = this.add.container(this.p.x + Math.cos(a) * 300, this.p.y + Math.sin(a) * 220).setDepth(this.p.y); const g = this.add.graphics(); g.fillStyle(0x2a3050, .9).fillEllipse(0, -60, 70, 130).fillStyle(0x9fd8ff, 1).fillCircle(-12, -80, 6).fillCircle(12, -80, 6); c.add(g); this.tweens.add({ targets: c, x: this.p.x + Math.cos(a) * 140, y: this.p.y + Math.sin(a) * 100, duration: 2400 }); this.time.delayedCall(4200, () => { this.tweens.add({ targets: c, alpha: 0, duration: 400 }); }); }

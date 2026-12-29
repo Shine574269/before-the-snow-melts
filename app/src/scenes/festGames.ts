@@ -1,4 +1,5 @@
 // The festival's three deep mini-games: a tactical snowball match, a spatial co-op kitchen, a full rhythm concert.
+import { EASY } from '../core';
 import Phaser from 'phaser';
 import { Kit } from '../art/kit';
 import { MiniArt } from '../art/miniArt';
@@ -87,10 +88,11 @@ export class Snowball implements Game {
   }
   check(b: any, x: number, y: number, r: number) {
     const bt = BT(); const victim = b.who === 0 ? this.dr : this.me; const vi = b.who === 0 ? 1 : 0;
-    if (victim.inv > 0) return; if (Math.hypot(victim.x - x, victim.y - y) < r) { b.dead = true; this.hits[b.who] += b.dmg >= 2 ? 1 : 1; victim.inv = .7; bt.AU.sfx(vi ? 'hit' : 'hurt', .5);
+    if (victim.inv > 0) return; if (Math.hypot(victim.x - x, victim.y - y) < r) { if (EASY && !vi) { b.dead = true; victim.inv = .7; bt.AU.sfx('shield', .7); this.pop(victim.x, victim.y - 170, '无敌！没受伤'); return; } b.dead = true; this.hits[b.who] += b.dmg >= 2 ? 1 : 1; victim.inv = .7; bt.AU.sfx(vi ? 'hit' : 'hurt', .5);
       this.pop(victim.x, victim.y - 170, b.kind === 'charge' ? '蓄力命中！' : b.kind === 'lob' ? '从天而降！' : '命中！');
       if (vi) bt.bark(Phaser.Utils.Array.GetRandom(['喂！', '嘶——冰到脖子里了！', '好，这球我记住了。'])); else bt.bark(Phaser.Utils.Array.GetRandom(['哈！吃我一球！', '不是吧，这都躲不开？', '你行不行啊？'])); }
   }
+  help() { if (this.finished || this.pause > 0 || this.dr.inv > 0) return; const d = this.dr; this.hits[0]++; d.inv = .7; BT().AU.sfx('hit', .5); this.pop(d.x, d.y - 170, '命中！'); } // guest edition's hint button: a sure hit
   dream(dt: number) {
     const d = this.dr, me = this.me, bt = BT(); d.cd -= dt; d.dodge -= dt;
     // she reads your habits: charges get dodged, wall-camping gets lobbed, lobs make her keep moving
@@ -545,7 +547,7 @@ export class Concert implements Game {
   update(dt: number) {
     const k = (this.s as any).keys, bt = BT(), JD = Phaser.Input.Keyboard.JustDown; if (this.shade) this.shade.alpha += ((this.result || this.pick < 0 ? .66 : .16) - this.shade.alpha) * Math.min(1, dt * 5);
     if (this.result) { if (JD(k.SPACE) || this.medge('jump')) this.retry(); else if ((k.ESC && JD(k.ESC)) || this.medge('act')) this.end(); return; }
-    if (this.pick < 0) { this.press = []; this.lastR = -1; const mu = this.medge('up'), md = this.medge('down'), mg = this.medge('jump') || this.medge('act') || this.medge('shoot'); if (JD(k.UP) || JD(k.W) || mu) { this.sel = (this.sel + SONGS.length - 1) % SONGS.length; this.drawMenu(); } if (JD(k.DOWN) || JD(k.S) || md) { this.sel = (this.sel + 1) % SONGS.length; this.drawMenu(); } if (JD(k.SPACE) || mg) { this.pick = this.sel; bt.touchLabels && bt.touchLabels(CON_PLAY); this.menu.setVisible(false); this.build(SONGS[this.pick]); { const A = bt.AU; A.play('', .1); A.cur = 'concert'; A.arr = null; if (A.c) { const g = A.mus.gain; g.cancelScheduledValues(A.c.currentTime); g.setTargetAtTime(.6, A.c.currentTime, .05); } } this.capT.forEach(t => t.setVisible(true)); bt.bark(bt.quest('busk') === 'done' ? '看——那个弹吉他的也来了！他说要给我们伴奏。' : '你弹旋律，我来和声。打得越准，我加的声部越多。'); } return; }
+    if (this.pick < 0) { this.press = []; this.lastR = -1; const mu = this.medge('up'), md = this.medge('down'), mg = this.medge('jump') || this.medge('act') || this.medge('shoot'); if (JD(k.UP) || JD(k.W) || mu) { this.sel = (this.sel + SONGS.length - 1) % SONGS.length; this.drawMenu(); } if (JD(k.DOWN) || JD(k.S) || md) { this.sel = (this.sel + 1) % SONGS.length; this.drawMenu(); } if (JD(k.SPACE) || mg || this.menuGo) { this.menuGo = false; this.pick = this.sel; bt.touchLabels && bt.touchLabels(CON_PLAY); this.menu.setVisible(false); this.build(SONGS[this.pick]); { const A = bt.AU; A.play('', .1); A.cur = 'concert'; A.arr = null; if (A.c) { const g = A.mus.gain; g.cancelScheduledValues(A.c.currentTime); g.setTargetAtTime(.6, A.c.currentTime, .05); } } this.capT.forEach(t => t.setVisible(true)); bt.bark(bt.quest('busk') === 'done' ? '看——那个弹吉他的也来了！他说要给我们伴奏。' : '你弹旋律，我来和声。打得越准，我加的声部越多。'); } return; }
     if (this.finished) { this.press = []; return; } const nowR = performance.now() / 1000; if (this.lastR < 0) this.lastR = nowR; { const gap = Math.max(0, nowR - this.lastR); this.tt += gap > 2 ? 1 / 60 : gap; /* a long gap means the game was paused or hidden */ } this.lastR = nowR; this.jt -= dt; const lat = bt.G.lat || 0, now = this.tt - lat - this.outLat();
     const AU = bt.AU, INS = bt.INS, mf = bt.mf; const ok = AU.ok && AU.ok();
     // backing track; layers grow with combo
@@ -558,6 +560,7 @@ export class Concert implements Game {
         if (best && bd < .2) { best.hit = 1; const pf = bd < .08; this.score(pf, best.lane); if (best.chord || this.notes.some(o => o !== best && o.chord && Math.abs(o.t - best.t) < .01)) { if (Math.abs(this.duetT - best.t) < .01) { this.duet++; this.setJ('冰火和声'); } else this.duetT = best.t; } if (best.len > 0) this.holdOn[l] = best; if (ok) { const m = best.m != null ? best.m : MEL[(Math.floor(best.t * 4) + l) % 6]; INS.piano(AU.c.currentTime + .005, mf(m), pf ? .13 : .09, 1.2); if (best.m != null) INS.bell(AU.c.currentTime + .005, mf(m + 12), pf ? .04 : .025); } } }
       const h = this.holdOn[l]; const held = down || this.kbDown[l]; if (h) { if (!held && now < h.t + h.len * .7 - .1) { this.holdOn[l] = null; this.combo = 0; this.miss++; this.setJ('断了'); } else if (now >= h.t + h.len || (!held && now >= h.t + h.len * .7 - .1)) { this.holdOn[l] = null; this.score(true, l); } } }
     this.press = [];
+    if (this.auto > 0) this.autoPlay(dt, now);
     for (const n of this.notes) if (!n.hit && now - n.t > .22) { n.hit = 2; this.miss++; this.combo = 0; this.setJ('MISS'); }
     if (this.tt > this.beatT[this.beatT.length - 1] + 2) this.finish();
     this.draw(now);
@@ -580,6 +583,10 @@ export class Concert implements Game {
   // what you hear lags what the code schedules by the audio output latency, so judging and drawing use the heard time
   outLat() { const c = BT().AU && BT().AU.c; return Math.min(.3, Math.max(0, c ? (c.outputLatency || c.baseLatency || 0) : 0)); }
   songNow() { return this.tt + Math.max(0, performance.now() / 1000 - this.lastR) - (BT().G.lat || 0) - this.outLat(); }
+  // guest edition's hint button: picks the song, then plays the notes for you for a while; on the result page it takes the bow
+  auto = 0; menuGo = false;
+  help() { if (this.result) this.end(); else if (this.pick < 0) this.menuGo = true; else this.auto = 8; }
+  autoPlay(dt: number, now: number) { this.auto -= dt; for (const n of this.notes) if (!n.hit && now >= n.t - .01) { n.hit = 1; this.score(true, n.lane); if (BT().AU.ok && BT().AU.ok()) BT().INS.piano(BT().AU.c.currentTime + .002, BT().mf(n.m != null ? n.m : 76), .11, 1.2); } }
   hitLane(l: number, pt: number) { const bt = BT(), AU = bt.AU, INS = bt.INS, mf = bt.mf, ok = AU.ok && AU.ok(); const MEL = [72, 74, 76, 79, 81, 84];
     let best: any = null, bd = 9; for (const n of this.notes) { if (n.hit || n.lane !== l) continue; const d = Math.abs(n.t - pt); if (d < bd) { bd = d; best = n; } }
     if (best && bd < .2) { best.hit = 1; const pf = bd < .08; this.score(pf, best.lane); if (best.chord || this.notes.some(o => o !== best && o.chord && Math.abs(o.t - best.t) < .01)) { if (Math.abs(this.duetT - best.t) < .01) { this.duet++; this.setJ('冰火和声'); } else this.duetT = best.t; } if (best.len > 0) this.holdOn[l] = best;

@@ -2,7 +2,7 @@
 // Steering runs through a PID controller the player tunes before the start.
 import Phaser from 'phaser';
 import { makeSledTextures } from '../textures';
-import { DuoHud, ruleCard } from '../core';
+import { DuoHud, ruleCard, EASY } from '../core';
 import { makeTownTextures } from '../townArt';
 import { Shop } from '../shop';
 import { starPick } from '../stars';
@@ -233,7 +233,7 @@ export class Sled extends Phaser.Scene {
   async fall() { const bt = BT(); if (this.crashT > 0) return; this.crashT = 2; bt.AU.sfx('crash'); this.flash = 1; this.addPop('掉进峡谷了……', '#ffb0a0'); bt.bark('速度不够！冲坡要快！'); this.pos = Math.max(0, Math.floor((this.pos + PLAYER_Z) / SEG) - 60) * SEG - PLAYER_Z; this.speed = MAXV * .75; this.px = 0; this.raceT += 3; }
   avaStart = 0;
   startAva() { this.avaZ = this.pos - SEG * 120; this.avaStart = this.raceT; } // the snow wall starts this far behind, however the stage was entered
-  async caught() { const bt = BT(); bt.fail && bt.fail(); this.flash = 1; this.shake = 1; bt.AU.sfx('rumble'); bt.bark('被雪崩追上了——再来！别松油门！'); this.pos = this.stageStart[3] * SEG; this.speed = MAXV * .6; this.startAva(); }
+  async caught() { const bt = BT(); if (EASY) { this.avaZ = this.pos - SEG * 14; return; } bt.fail && bt.fail(); this.flash = 1; this.shake = 1; bt.AU.sfx('rumble'); bt.bark('被雪崩追上了——再来！别松油门！'); this.pos = this.stageStart[3] * SEG; this.speed = MAXV * .6; this.startAva(); }
   // 冰: harden the next stretch of wet snow into a fast ice lane (less grip — the price of speed)
   prevE: Record<string, boolean> = {};
   edge(a: string) { const v = !!BT().held(a); const w = !!this.prevE[a]; this.prevE[a] = v; return v && !w; }

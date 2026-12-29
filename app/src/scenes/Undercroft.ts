@@ -6,7 +6,7 @@ import { playerTextures } from '../textures';
 import { punch, impact, edgeFlash, slowmo } from '../fx';
 import { vfx, vfxFor } from '../vfx';
 import { offer, SIDE_COL, SIDE_NAME, Skill, SKILLS } from '../skills';
-import { ruleCard } from '../core';
+import { ruleCard, EASY } from '../core';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080, WL = 112, WT = 150, DOOR = 220;
@@ -489,7 +489,7 @@ export class Undercroft extends Phaser.Scene {
   }
   hurtPlayer(n: number, fromX: number, fromY: number) {
     this.habit.hurt++;
-    const bt = BT(); if (this.inv > 0 || this.busy) return;
+    const bt = BT(); if (this.inv > 0 || this.busy) return; if (EASY) { this.inv = 1; this.burst(this.p.x, this.p.y - 40, 0xffb060, 12); bt.AU.sfx('shield'); return; }
     if (this.buff.pudding && !this.puddingUsed) { this.puddingUsed = true; this.inv = .6; this.pop(this.p.x, this.p.y - 120, '约克郡布丁挡了一下', '#ffe7b0', 28); return; }
     if (this.style2 === 'care' && !this.careUsed && this.hp - n <= 1 && this.hp - n > 0) { this.careUsed = true; this.time.delayedCall(300, () => { if (this.hp < this.maxHp) { this.hp++; this.pop(this.p.x, this.p.y - 120, 'Dream：抓住我！ +1', '#ff9ab0', 30); BT().AU.sfx('pickup', .6); } }); }
     if (this.hp - n <= 1 && this.candy > 0) { this.candy = 0; this.hp = Math.min(this.maxHp, this.hp + 1); this.pop(this.p.x, this.p.y - 120, '+1 糖果', '#ff9ab0', 30); }

@@ -5,7 +5,7 @@ import Phaser from 'phaser';
 import LAND from '../land.json';
 import { makeLand } from './HomeMap';
 import { placeSchool, zhPart } from '../schools';
-import { EASY, quick, demoNote } from '../core';
+import { EASY, demoNote } from '../core';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080, MX = 0, MY = 150, PX = W / 360; // map: whole world, 1920 wide; latitude 84 → -58
@@ -140,5 +140,5 @@ export class SchoolMap extends Phaser.Scene {
       if (s.me) { g.lineStyle(2, 0xffd47a, .6 + .4 * Math.sin(T * 4)).strokeCircle(x, y, 22 * sz); } }
     if (this.ready && Phaser.Input.Keyboard.JustDown(this.keys.SPACE)) this.finish();
   }
-  finish() { if (this.done) return; this.done = true; BT().touchKeys && BT().touchKeys(null); (window as any).__noClock = false; if (quick()) { BT().guest.done(); return; } if (this.from) { this.game.events.emit('overlay-done', {}); this.scene.stop(); this.scene.resume(this.from); } }
+  finish() { if (this.done) return; this.done = true; BT().touchKeys && BT().touchKeys(null); (window as any).__noClock = false; if (this.from) { this.game.events.emit('overlay-done', {}); this.scene.stop(); this.scene.resume(this.from); } }
 }

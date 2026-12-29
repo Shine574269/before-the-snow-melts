@@ -3,7 +3,7 @@
 import Phaser from 'phaser';
 import { makeLand } from './HomeMap';
 import { CITIES } from '../cities';
-import { EASY, quick } from '../core';
+import { EASY } from '../core';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080, TOPLAT = 84, BOTLAT = -58;
@@ -60,7 +60,7 @@ export class Invite extends Phaser.Scene {
     bt.addMem && bt.addMem('trip'); bt.G.trip = 1; bt.save && bt.save();
     this.hint.setText('按空格 / 点击 继续'); bt.keyLegend && bt.keyLegend('<b>空格</b> / 点击 继续');
   }
-  finish() { if (this.finished) return; this.finished = true; BT().touchKeys && BT().touchKeys(null); (window as any).__noClock = false; if (quick()) { BT().guest.done(); return; } if (this.from) { this.game.events.emit('overlay-done', { stops: this.stops.map(s => s.n) }); this.scene.stop(); this.scene.resume(this.from); } else (window as any).__toTitle && (window as any).__toTitle(); }
+  finish() { if (this.finished) return; this.finished = true; BT().touchKeys && BT().touchKeys(null); (window as any).__noClock = false; if (this.from) { this.game.events.emit('overlay-done', { stops: this.stops.map(s => s.n) }); this.scene.stop(); this.scene.resume(this.from); } else (window as any).__toTitle && (window as any).__toTitle(); }
   update(_t: number, dms: number) {
     const dt = Math.min(dms / 1000, .05), k = this.keys, JD = Phaser.Input.Keyboard.JustDown, t = this.time.now / 1000;
     if (JD(k.SPACE)) this.next();
