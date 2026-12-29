@@ -36,6 +36,9 @@ ORC.p=function(inst,t,m,dur,v,o){const L=ORC.b[inst];if(!L||!L.length)return fal
  INS.snare=(t,v=.22)=>{if(!ORC.ready)return S.snare(t,v);ORC.p('snL',t,0,.5,v*1.6)};
  INS.tom=(t,v=.3)=>{if(!ORC.ready)return S.tom(t,v);ORC.p('timp',t,0,1.6,v*1.7,{rate:.94+Math.random()*.08})};
  INS.brush=(t,v)=>{if(!ORC.ready)return nz(t,.09,v,'bandpass',1800,AU.mus);ORC.p('sn',t,0,.4,v*3.2)};
+ // on the concert stage nothing is synthetic any more: sleigh bells keep the quick beat, a tambourine claps
+ INS.hat=(t,v=.05)=>{if(AU.cur!=='concert'||!ORC.ready)return S.hat(t,v);ORC.p('sleigh',t,0,.12,v*4,{rel:.08,rate:1.05+Math.random()*.05})};
+ INS.clap=(t,v=.2)=>{if(AU.cur!=='concert'||!ORC.ready)return S.clap(t,v);ORC.p('tamb',t,0,.4,v*1.5)};
  INS.sleigh=(t,v)=>{if(!ORC.ready)return nz(t,.04,v,'highpass',9000,AU.mus);ORC.p('sleigh',t,0,.6,v*4.5,{rate:.97+Math.random()*.06})};
 })();
 ORC.leadOf={sled:'horn',run:'violin',train:'horn',dungeon:'horn',silent:'violin',deal:'clar',cook:'clar',clue:'flute',boss:'violin',resolve:'violin'};

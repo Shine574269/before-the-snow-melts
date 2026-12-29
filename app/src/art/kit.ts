@@ -5,7 +5,7 @@ import Phaser from 'phaser';
 export type Frames = Record<string, number[]>; // x, y, w, h, foot x and y (0..1), pixels per metre
 export const calm = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 export class Kit {
-  ready = false; dead = false; private pool = new Map<string, Phaser.GameObjects.Image>(); private seen = new Set<string>();
+  ready = false; dead = false; into: Phaser.GameObjects.Container | null = null; /* put new sprites in here */ private pool = new Map<string, Phaser.GameObjects.Image>(); private seen = new Set<string>();
   constructor(public s: Phaser.Scene, files: string[], private sheet: string, private frames: Frames, build: () => void) {
     s.events.once('shutdown', () => this.drop());
     if (location.protocol === 'file:' || s.game.renderer.type !== Phaser.WEBGL) return;
@@ -18,12 +18,12 @@ export class Kit {
   begin() { this.seen.clear(); }
   // a rendered thing with its foot at (x, y); the same id keeps the same sprite. size: height of one metre in pixels
   put(id: string, frame: string, x: number, y: number, size: number, depth = 0) {
-    let im = this.pool.get(id); if (!im) { im = this.s.add.image(0, 0, this.sheet, frame); this.pool.set(id, im); } else if (im.frame.name !== frame) im.setFrame(frame);
+    let im = this.pool.get(id); if (!im) { im = this.s.add.image(0, 0, this.sheet, frame); this.into?.add(im); this.pool.set(id, im); } else if (im.frame.name !== frame) im.setFrame(frame);
     const f = this.frames[frame]; this.seen.add(id); return im.setOrigin(f[4], f[5]).setScale(size / f[6]).setPosition(x, y).setDepth(depth).setVisible(true).setRotation(0).setAlpha(1).clearTint();
   }
   // a soft round light or puff
   glow(id: string, x: number, y: number, w: number, h: number, c: number, a: number, depth = 0, add = true) {
-    let im = this.pool.get(id); if (!im) { im = this.s.add.image(0, 0, 'st_glow'); this.pool.set(id, im); } this.seen.add(id);
+    let im = this.pool.get(id); if (!im) { im = this.s.add.image(0, 0, 'st_glow'); this.into?.add(im); this.pool.set(id, im); } this.seen.add(id);
     return im.setBlendMode(add ? Phaser.BlendModes.ADD : Phaser.BlendModes.NORMAL).setPosition(x, y).setDisplaySize(w, h).setTint(c).setAlpha(a).setDepth(depth).setVisible(true);
   }
   end() { for (const [id, im] of this.pool) if (!this.seen.has(id)) im.setVisible(false); }

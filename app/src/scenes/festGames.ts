@@ -1,5 +1,7 @@
 // The festival's three deep mini-games: a tactical snowball match, a spatial co-op kitchen, a full rhythm concert.
 import Phaser from 'phaser';
+import { Kit } from '../art/kit';
+import { MiniArt } from '../art/miniArt';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080;
@@ -14,11 +16,19 @@ const edgeOf = (store: Record<string, boolean>) => (a: string) => { const v = !!
 
 // =============== SNOWBALL MATCH: best of three, charge / lob / spread, walls, ammo, adaptive Dream ===============
 export class Snowball implements Game {
+  art!: MiniArt; iceG: Phaser.GameObjects.Graphics | null = null;
   emptyT = 0; s: Phaser.Scene; done: Done; c: Phaser.GameObjects.Container; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; me: any; dr: any; balls: any[] = []; walls: any[] = []; piles: any[] = []; round = 1; wins = [0, 0]; hits = [0, 0]; hold = 0; slow = 0; pause = 0; usage = { quick: 0, charge: 0, lob: 0, spread: 0, wall: 0 }; finished = false; ps: Phaser.GameObjects.Image; ds: Phaser.GameObjects.Image; prev: Record<string, boolean> = {}; edge = edgeOf(this.prev); ice = false;
   constructor(s: Phaser.Scene, gender: string, done: Done) {
     TL({ shoot: '扔雪球', dash: '翻滚', throw: '高抛', finisher: '散射', act: null, tactic: null, swap: null, swappos: null }, '<b>↑↓←→</b> 走 · <b>J</b> 扔雪球（按住蓄力）· <b>K</b> 翻滚 · <b>L</b> 高抛（自动砸向她要跑到的位置，能越过雪墙）· <b>Q</b> 散射 · 按住 <b>E</b> 补雪球'); this.s = s; this.done = done; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(30000);
-    this.c.add(s.add.rectangle(0, 0, W, H, 0xeef4ff).setOrigin(0)); this.g = s.add.graphics(); this.c.add(this.g);
-    this.ps = s.add.image(0, 0, (gender === 'f' ? 'tMeF' : gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .9).setScale(1.4); this.ds = s.add.image(0, 0, 'tDream').setOrigin(.5, .9).setScale(1.4); this.c.add([this.ps, this.ds]);
+    this.c.add(s.add.rectangle(0, 0, W, H, 0xeef4ff).setOrigin(0));
+    this.art = new MiniArt(s, ['top_snow'], a => { a.snow(0, 0, W, H).setTileScale(.9).setDepth(0); a.shade(0x3a4c9c, .16);
+      const q = this.iceG = s.add.graphics(); a.back.add(q); q.fillStyle(0xe4ecff, 1).fillRoundedRect(44, 86, 1832, 930, 90); q.fillStyle(0x7fb4ea, 1).fillRoundedRect(56, 100, 1808, 904, 80); q.fillStyle(0x9ccdf6, .55).fillRoundedRect(80, 124, 1760, 840, 70);
+      for (let i = 0; i < 46; i++) { const x = 130 + (i * 397) % 1600, y = 140 + (i * 229) % 800, l = 40 + (i * 53) % 130; q.lineStyle(2 + i % 3, 0xffffff, .16 + (i % 4) * .07).lineBetween(x, y, x + l, y - l * .42); }
+      const m = s.add.graphics(); a.back.add(m); for (let y = 96; y < H - 70; y += 44) m.fillStyle(0xd0508a, .5).fillRoundedRect(W / 2 - 4, y, 8, 26, 4);
+      for (let i = 0; i < 17; i++) a.still('mfir', 24 + i * 118, 92 + (i % 3) * 7, 56 + (i * 5 % 4) * 5).setFlipX(i % 2 > 0); for (const p of this.piles) a.still('spilex', p.x, p.y + 22, 84);
+      a.back.each((o: any) => { o.under = true; }); a.back.add([this.ps, this.ds]); a.kit.into = a.back; }, this.c);
+    this.g = s.add.graphics();
+    this.ps = s.add.image(0, 0, (gender === 'f' ? 'tMeF' : gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .9).setScale(1.4); this.ds = s.add.image(0, 0, 'tDream').setOrigin(.5, .9).setScale(1.4); this.c.add([this.g, this.ps, this.ds]);
     this.t = s.add.text(W / 2, 20, '', font(30, '#2a2a5a')).setOrigin(.5, 0).setStroke('#ffffff', 8); this.c.add(this.t);
     { const tip = s.add.text(W / 2, 1030, 'WASD 移动 · 点按 J 快投 · 按住 J 蓄力（更快更痛，但会发光被看穿）· L 弧线投（越过雪墙）· Q 散射（耗 2 个）· K 翻滚闪避 · 站在雪堆上按住 E 补雪球', font(24, '#2a2a5a')).setOrigin(.5).setStroke('#ffffff', 6); if (tip.width > 1860) tip.setFontSize(Math.floor(24 * 1860 / tip.width)); this.c.add(tip); } // the English line is longer than the screen
     this.setup();
@@ -103,13 +113,15 @@ export class Snowball implements Game {
   }
   pop(x: number, y: number, t: string) { const tx = this.s.add.text(x, y, t, font(36, '#ff5a6a')).setOrigin(.5); this.c.add(tx); this.s.tweens.add({ targets: tx, y: y - 60, alpha: 0, duration: 900, onComplete: () => tx.destroy() }); }
   draw() {
-    const g = this.g; g.clear();
-    g.fillStyle(this.ice ? 0xcfe8ff : 0xf8fbff, 1).fillRect(0, 80, W, H - 80); g.lineStyle(4, 0xd8a8c8, 1).lineBetween(W / 2, 90, W / 2, H - 70);
+    const g = this.g, art = this.art, on = art.ready; g.clear(); if (on) { this.iceG!.setVisible(this.ice); art.kit.begin(); this.walls.forEach((w, i) => { if (w.hp > 0) art.kit.put('w' + i, 'sw' + Math.min(3, w.hp) + 'x', w.x, w.y + 36, 100); }); }
+    else { g.fillStyle(this.ice ? 0xcfe8ff : 0xf8fbff, 1).fillRect(0, 80, W, H - 80); g.lineStyle(4, 0xd8a8c8, 1).lineBetween(W / 2, 90, W / 2, H - 70);
     for (const p of this.piles) { g.fillStyle(0xffffff, 1).fillEllipse(p.x, p.y, 120, 60); g.fillStyle(0xc8d8f8, 1).fillEllipse(p.x + 10, p.y + 14, 90, 22); }
-    for (const w of this.walls) if (w.hp > 0) { g.fillStyle(0xffffff, 1).fillRoundedRect(w.x - 70, w.y - 50, 140, 70 + w.hp * 8, 22); g.fillStyle(0xb8c8ec, 1).fillRoundedRect(w.x - 70, w.y + 10 + w.hp * 8, 140, 12, 6); }
-    for (const b of this.balls) { if (b.kind === 'lob') g.fillStyle(0x8a9ac8, .4).fillEllipse(b.tx, b.ty, 70 * (1 - (b.h || 0) / 400), 24); g.fillStyle(b.kind === 'charge' ? 0x9fe0ff : 0xffffff, 1).fillCircle(b.x, b.y, b.kind === 'charge' ? 18 : 13); g.lineStyle(2, 0x8a9ac8, 1).strokeCircle(b.x, b.y, b.kind === 'charge' ? 18 : 13); }
+    for (const w of this.walls) if (w.hp > 0) { g.fillStyle(0xffffff, 1).fillRoundedRect(w.x - 70, w.y - 50, 140, 70 + w.hp * 8, 22); g.fillStyle(0xb8c8ec, 1).fillRoundedRect(w.x - 70, w.y + 10 + w.hp * 8, 140, 12, 6); } }
+    for (const b of this.balls) { if (b.kind === 'lob') g.fillStyle(0x8a9ac8, .4).fillEllipse(b.tx, b.ty, 70 * (1 - (b.h || 0) / 400), 24); const r = b.kind === 'charge' ? 18 : 13; if (on) { if (b.kind === 'charge') g.fillStyle(0x7fd4ff, .35).fillCircle(b.x, b.y, 30); g.fillStyle(0x5a6aa8, 1).fillCircle(b.x, b.y, r + 2); g.fillStyle(b.kind === 'charge' ? 0xb8e8ff : 0xdfe6fa, 1).fillCircle(b.x, b.y, r); g.fillStyle(0xffffff, 1).fillCircle(b.x - r * .22, b.y - r * .25, r * .62); continue; }
+      g.fillStyle(b.kind === 'charge' ? 0x9fe0ff : 0xffffff, 1).fillCircle(b.x, b.y, r); g.lineStyle(2, 0x8a9ac8, 1).strokeCircle(b.x, b.y, r); }
     if (this.hold > .45) g.fillStyle(0x9fe0ff, .5 + .3 * Math.sin(this.s.time.now / 50)).fillCircle(this.me.x, this.me.y - 60, 46);
     this.ps.setPosition(this.me.x, this.me.y).setAlpha(this.me.inv > 0 ? .5 : 1).setFlipX(false); this.ds.setPosition(this.dr.x, this.dr.y).setAlpha(this.dr.inv > 0 ? .5 : 1).setFlipX(true);
+    if (on) { art.kit.end(); const z = (o: any) => o.under ? -1 : o === this.ps || o === this.ds ? o.y : o.y + 4; art.back.list.sort((a, b) => z(a) - z(b)); } // whoever stands behind a wall is hidden by it
     for (let i = 0; i < 6; i++) g.fillStyle(i < this.me.ammo ? 0xffffff : 0x3a4466, 1).fillCircle(60 + i * 34, 130, 12).lineStyle(2, 0x8a9ac8, 1).strokeCircle(60 + i * 34, 130, 12);
     this.t.setText(`第 ${this.round} 局${this.ice ? '（冰面）' : ''}   ·   本局 ${this.hits[0]} : ${this.hits[1]}（先中 3 次）   ·   总比分 ${this.wins[0]} : ${this.wins[1]}`);
   }
@@ -500,11 +512,12 @@ export class Concert implements Game {
     for (const ev of ['touchstart', 'touchend', 'touchcancel']) window.addEventListener(ev, this.onTouch, { passive: true, capture: true });
     s.events.once('shutdown', () => this.offTouch());
     TL(CON_MENU, '四个并排的键：<b>D</b> <b>F</b> <b>J</b> <b>K</b>（左手 D F，右手 J K）· 音符落到圈里时按'); this.s = s; this.done = done; this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(30000);
-    this.c.add(s.add.rectangle(0, 0, W, H, 0x1a1040).setOrigin(0)); this.g = s.add.graphics(); this.c.add(this.g);
+    this.c.add(s.add.rectangle(0, 0, W, H, 0x1a1040).setOrigin(0)); { const k = BT().G.gender === 'f' ? 'concert_f' : 'concert'; new Kit(s, [k], '', {}, () => { if (!this.c.active) return; this.shade = s.add.rectangle(0, 0, W, H, 0x0a0824).setOrigin(0).setAlpha(.66); this.c.addAt(s.add.image(0, 0, k).setOrigin(0).setDisplaySize(W, H), 1); this.c.addAt(this.shade, 2); }); } this.g = s.add.graphics(); this.c.add(this.g);
     this.t = s.add.text(40, 24, '', font(26, '#ffe7b0')).setOrigin(0, 0); this.j = s.add.text(W / 2, 480, '', font(64, '#fff2c0')).setOrigin(.5); this.c.add([this.t, this.j]);
     this.menu = s.add.text(W / 2, 520, '', font(40, '#ffffff')).setOrigin(.5).setAlign('center'); this.c.add(this.menu); this.drawMenu();
     this.kk = s.input.keyboard!.addKeys('D,F,J,K', false); this.onKey = (e: KeyboardEvent) => { if (e.repeat) return; const l = ({ KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3 } as any)[e.code]; if (l === undefined || this.pick < 0 || this.finished || this.result || this.lastR < 0) return; this.kbDown[l] = true; this.hitLane(l, this.songNow()); }; this.onKeyUp = (e: KeyboardEvent) => { const l = ({ KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3 } as any)[e.code]; if (l !== undefined) this.kbDown[l] = false; }; window.addEventListener('keyup', this.onKeyUp, true); window.addEventListener('keydown', this.onKey, true); this.capT = ['D', 'F', 'J', 'K'].map((L, i) => { const t = s.add.text(660 + i * 200, 905, L, font(44, '#ffffff')).setOrigin(.5).setVisible(false); this.c.add(t); return t; });
   }
+  shade: Phaser.GameObjects.Rectangle | null = null;
   drawMenu() { this.menu.setText('选一首歌（↑↓ 选择，空格 开始 · 手机：摇杆上下选；弹的时候屏幕从左到右分成四块，对应四条线）\n共 3 次机会，算最高的一次 · 等级看准确率 × 难度：简单最高 A，困难才拿得到 S' + (this.bestRes ? '（目前最高 ' + this.bestRes.score + ' 分 · ' + this.bestRes.song + '）' : '') + ' · 第 ' + (this.tries + 1) + ' / 3 次\n\n' + SONGS.map((s, i) => (i === this.sel ? '▶ ' : '   ') + s.n + '  ·  ' + s.diff + '（分数 ×' + MULT[s.diff] + '）  ·  BPM ' + s.bpm.join('→')).join('\n\n') + '\n\n左边两条是你的冰声部，右边两条是 Dream 的火声部\n和弦 = 冰火和声（两边同时按）· 单击 · 长按 · 连打'); }
   build(song: typeof SONGS[0]) {
     const R = new Phaser.Math.RandomDataGenerator([String(song.seed)]); this.notes = []; this.beatT = []; let t = 2, b = 0;
@@ -530,7 +543,7 @@ export class Concert implements Game {
     this.notes.sort((a, b) => a.t - b.t);
   }
   update(dt: number) {
-    const k = (this.s as any).keys, bt = BT(), JD = Phaser.Input.Keyboard.JustDown;
+    const k = (this.s as any).keys, bt = BT(), JD = Phaser.Input.Keyboard.JustDown; if (this.shade) this.shade.alpha += ((this.result || this.pick < 0 ? .66 : .16) - this.shade.alpha) * Math.min(1, dt * 5);
     if (this.result) { if (JD(k.SPACE) || this.medge('jump')) this.retry(); else if ((k.ESC && JD(k.ESC)) || this.medge('act')) this.end(); return; }
     if (this.pick < 0) { this.press = []; this.lastR = -1; const mu = this.medge('up'), md = this.medge('down'), mg = this.medge('jump') || this.medge('act') || this.medge('shoot'); if (JD(k.UP) || JD(k.W) || mu) { this.sel = (this.sel + SONGS.length - 1) % SONGS.length; this.drawMenu(); } if (JD(k.DOWN) || JD(k.S) || md) { this.sel = (this.sel + 1) % SONGS.length; this.drawMenu(); } if (JD(k.SPACE) || mg) { this.pick = this.sel; bt.touchLabels && bt.touchLabels(CON_PLAY); this.menu.setVisible(false); this.build(SONGS[this.pick]); { const A = bt.AU; A.play('', .1); A.cur = 'concert'; A.arr = null; if (A.c) { const g = A.mus.gain; g.cancelScheduledValues(A.c.currentTime); g.setTargetAtTime(.6, A.c.currentTime, .05); } } this.capT.forEach(t => t.setVisible(true)); bt.bark(bt.quest('busk') === 'done' ? '看——那个弹吉他的也来了！他说要给我们伴奏。' : '你弹旋律，我来和声。打得越准，我加的声部越多。'); } return; }
     if (this.finished) { this.press = []; return; } const nowR = performance.now() / 1000; if (this.lastR < 0) this.lastR = nowR; { const gap = Math.max(0, nowR - this.lastR); this.tt += gap > 2 ? 1 / 60 : gap; /* a long gap means the game was paused or hidden */ } this.lastR = nowR; this.jt -= dt; const lat = bt.G.lat || 0, now = this.tt - lat - this.outLat();
@@ -577,6 +590,8 @@ export class Concert implements Game {
     const g = this.g; g.clear(); const t = this.s.time.now / 1000;
     for (let i = 0; i < 10; i++) { const a = -1.3 + i * .29 + Math.sin(t * .7 + i) * .1; g.fillStyle(this.COL[i % 4], .08 + this.layer * .03).fillTriangle(960, -20, 960 + Math.cos(a + 1.57) * 1400 - 80, H, 960 + Math.cos(a + 1.57) * 1400 + 80, H); }
     const X = (l: number) => 660 + l * 200, HIT = 810, SPD = 560;
+    // over the painted stage the notes run on a dark board, so nothing behind them gets in the way
+    if (this.shade) { g.fillStyle(0x0b0926, .74).fillRect(560, 0, 800, H); for (const x of [560, 1360]) g.fillStyle(0xffd890, .5).fillRect(x - 2, 0, 4, H); }
     for (let l = 0; l < 4; l++) { g.fillStyle(0xffffff, .05).fillRect(X(l) - 80, 0, 160, H);
       // the next note in this lane: an approach ring closes onto the circle, and the circle lights up while the note is inside the hit window
       const nx = this.notes.find(n => n.lane === l && !n.hit && n.t - now > -.16 && n.t - now < .7), d = nx ? nx.t - now : 9, inWin = Math.abs(d) < .16;

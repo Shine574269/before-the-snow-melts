@@ -2,6 +2,7 @@
 // Free roaming, NPC testimonies, hidden bees, and two physical mini-games at the market.
 import { EASY } from '../core';
 import Phaser from 'phaser';
+import { MiniArt, booth } from '../art/miniArt';
 import { requireMini } from './Arcade';
 import { prop, makeTownTextures, building , autoWalk } from '../townArt';
 import { Night } from '../night';
@@ -212,6 +213,7 @@ export class Town extends Phaser.Scene {
 // ================= hook-a-duck, Gold Miner style: the hook swings by itself, press to shoot it out and reel a duck in =================
 const TOWN_TL = { jump: null, shoot: null, dash: null, act: '互动', tactic: null, throw: null, finisher: null, swap: null, swappos: null };
 class RingToss {
+  art!: MiniArt;
   s: Town; c: Phaser.GameObjects.Container; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; info: Phaser.GameObjects.Text; tags: Phaser.GameObjects.Text[] = [];
   ducks: { x: number; y: number; v: number; name: string; item: string; w: number; gold?: boolean; won?: boolean; bob: number; tv?: number; next?: number; dive?: number; diveIn?: number; wary?: number; yb?: number; yo?: number; cd?: number; dash?: number }[] = []; goldMine = false;
   ox = 960; oy = 250; ang = 0; len = 90; tension = 0; yankIn = 0; shake = 0; tLab!: Phaser.GameObjects.Text; mode: 'swing' | 'out' | 'back' = 'swing'; held: any = null; tries = 8; score = 0; won: string[] = []; done = false; tm = 0; tapQ = false;
@@ -219,6 +221,7 @@ class RingToss {
     this.s = s; const W = 1920, H = 1080; BT().touchLabels && BT().touchLabels({ ...TOWN_TL, act: null, jump: '放钩', joy: false });
     this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(20000);
     this.c.add(s.add.rectangle(0, 0, W, H, 0x2a1a4a).setOrigin(0));
+    this.art = new MiniArt(s, ['mini_pond', 'booth'], a => { const b = a.full('booth'); b.setPosition(0, -330); a.shade(0x0c0824, .3, 0, 0, W, 420); a.full('mini_pond'); a.still('ptable', W / 2, this.oy + 168, 104); a.still('pawn', W / 2, 180, 100); const u = s.add.container(0, 0); a.back.add(u); a.kit.into = u; }, this.c);
     this.g = s.add.graphics(); this.c.add(this.g);
     const F = (size: number, color: string) => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: size + 'px', color, stroke: '#1a1030', strokeThickness: 5 });
     this.c.add(s.add.image(this.ox - 120, this.oy + 6, (BT().G.gender === 'f' ? 'tMeF' : BT().G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, 1).setScale(.8));
@@ -290,16 +293,17 @@ class RingToss {
   draw() {
     const g = this.g; g.clear(); this.tags.forEach(t => t.setVisible(false));
     // stall: awning, pier, pond
-    g.fillStyle(0x3a2458, 1).fillRect(0, 120, 1920, 300); for (let i = 0; i < 24; i++) { g.fillStyle(i % 2 ? 0xffffff : 0xff3a4a, 1).fillRect(i * 80, 60, 80, 60); g.fillCircle(i * 80 + 40, 120, 40); }
+    const art = this.art, on = art.ready; if (on) art.kit.begin(); else { g.fillStyle(0x3a2458, 1).fillRect(0, 120, 1920, 300); for (let i = 0; i < 24; i++) { g.fillStyle(i % 2 ? 0xffffff : 0xff3a4a, 1).fillRect(i * 80, 60, 80, 60); g.fillCircle(i * 80 + 40, 120, 40); }
     g.fillStyle(0x8a5a3a, 1).fillRect(700, this.oy, 520, 26); g.fillStyle(0x6a3a2a, 1).fillRect(720, this.oy + 26, 20, 140).fillRect(1180, this.oy + 26, 20, 140);
-    g.fillStyle(0x2a6ab8, 1).fillRoundedRect(60, 420, 1800, 490, 40); g.fillStyle(0x4a9ae8, 1).fillRoundedRect(80, 440, 1760, 450, 30);
-    g.lineStyle(4, 0xbfe4ff, .5); for (let i = 0; i < 18; i++) { const x = ((i * 110 + this.tm * 60) % 1800) + 60, y = 470 + (i % 5) * 85; g.lineBetween(x, y, x + 50, y); }
-    g.fillStyle(0x6a3a2a, 1).fillRect(0, 910, 1920, 170); g.fillStyle(0x8a5a3a, 1).fillRect(0, 910, 1920, 14);
+    g.fillStyle(0x2a6ab8, 1).fillRoundedRect(60, 420, 1800, 490, 40); g.fillStyle(0x4a9ae8, 1).fillRoundedRect(80, 440, 1760, 450, 30); }
+    g.lineStyle(on ? 3 : 4, 0xbfe4ff, on ? .3 : .5); for (let i = 0; i < 18; i++) { const x = ((i * 110 + this.tm * 60) % (on ? 1700 : 1800)) + (on ? 90 : 60), y = 470 + (i % 5) * 85; g.lineBetween(x, y, x + 50, y); }
+    if (!on) g.fillStyle(0x6a3a2a, 1).fillRect(0, 910, 1920, 170); if (!on) g.fillStyle(0x8a5a3a, 1).fillRect(0, 910, 1920, 14);
     // ducks + prize tags
     this.ducks.forEach((d, i) => { if (d.won && d !== this.held) return; const y = d.y + (d === this.held ? 0 : Math.sin(this.tm * 3 + d.bob) * 6), s = .7 + d.w * .15;
       if (d.gold && (d.dive ?? 0) > 0) { const g = this.g; for (let r = 0; r < 3; r++) g.lineStyle(3, 0xffe27a, .5 - r * .14).strokeEllipse(d.x, y + 30 * s, (60 + r * 30 + (1.1 - d.dive!) * 40) * s, (16 + r * 8) * s); this.tags[i].setPosition(d.x, y + 60 * s).setText('（潜下去了）').setColor('#ffd23a').setVisible(true); return; }
       if (d.gold && (d.dash ?? 0) > 0) { const g = this.g, dir = -Math.sign(d.v || 1); for (let k = 0; k < 4; k++) g.lineStyle(4, 0xffe9a0, .7 - k * .15).lineBetween(d.x + dir * (50 + k * 22) * s, y - 20 + k * 12, d.x + dir * (110 + k * 30) * s, y - 20 + k * 12); g.fillStyle(0xbfe8ff, .7); for (let k = 0; k < 5; k++) g.fillCircle(d.x + dir * (40 + Math.random() * 60), y + 26 * s + Math.random() * 10, 3 + Math.random() * 4); }
-      this.duck(d.x, y, s, !!d.gold, d.v); this.tags[i].setPosition(d.x, y + 60 * s).setText(d.name).setColor(d.gold ? '#ffd23a' : '#ffffff').setVisible(true); });
+      if (on) { const k = art.kit, z = 78 * s; if (d !== this.held) k.put('r' + i, 'ripple', d.x, y + 26 * s, z); k.put('d' + i, d.gold ? 'duck1x' : 'duck0x', d.x, y + 30 * s, z).setFlipX(d.v < 0); } else this.duck(d.x, y, s, !!d.gold, d.v); this.tags[i].setPosition(d.x, y + 60 * s).setText(d.name).setColor(d.gold ? '#ffd23a' : '#ffffff').setVisible(true); });
+    if (on) art.kit.end();
     // line and claw
     const p = this.tip(), tg = this.held && this.held.gold ? this.tension / 100 : 0;
     g.lineStyle(4 + tg * 2, tg > .7 ? 0xff4a3a : tg > .4 ? 0xffd23a : 0xffffff, .9).lineBetween(this.ox, this.oy, p.x, p.y);
@@ -330,11 +334,12 @@ const JOKES: [string, string, string, string, string][] = [
   ['Riddle: what gets wetter the more it dries?', 'A towel.', 'The rain.', 'Manchester.', '谜语：毛巾帮别人擦干，自己越来越湿。（选 Manchester 也情有可原。）'],
 ];
 class Crackers {
+  art!: MiniArt;
   s: Town; c: Phaser.GameObjects.Container; g: Phaser.GameObjects.Graphics; q: Phaser.GameObjects.Text; opts: Phaser.GameObjects.Text[] = []; info: Phaser.GameObjects.Text; ex: Phaser.GameObjects.Text;
   list: typeof JOKES = []; round = 0; mode: 'pull' | 'bang' | 'ask' | 'reveal' | 'end' = 'pull'; bar = 0; tm = 0; sel = 0; order: number[] = []; right = 0; hats = 0; won = false; wait = 0; hatCol = [0xff4a5a, 0x4ac0ff, 0xffd23a, 0x6ad86a, 0xc87aff];
   constructor(s: Town) {
     this.s = s; const W = 1920, H = 1080; BT().touchLabels && BT().touchLabels({ ...TOWN_TL, act: null, shoot: '拉 / 选' }); this.c = s.add.container(0, 0).setScrollFactor(0).setDepth(20000);
-    this.c.add(s.add.rectangle(0, 0, W, H, 0x241436).setOrigin(0)); this.g = s.add.graphics(); this.c.add(this.g);
+    this.c.add(s.add.rectangle(0, 0, W, H, 0x241436).setOrigin(0)); this.art = booth(s, .5, this.c); this.g = s.add.graphics(); this.c.add(this.g);
     const F = (size: number, color: string, extra: any = {}) => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: size + 'px', color, stroke: '#140a20', strokeThickness: 5, ...extra });
     this.c.add(s.add.image(560, 540, (BT().G.gender === 'f' ? 'tMeF' : BT().G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, 1).setScale(1.3));
     this.c.add(s.add.image(1360, 540, 'tDream').setOrigin(.5, 1).setScale(1.3).setFlipX(true));
@@ -368,22 +373,25 @@ class Crackers {
   draw(J: any) { const g = this.g; g.clear(); const W = 1920;
     this.info.setText(`第 ${Math.min(this.round + 1, 5)} / 5 个拉炮    猜中 ${this.right}    纸皇冠 ${this.hats}`);
     // string lights
-    for (let i = 0; i < 24; i++) { const x = 40 + i * 80, y = 110 + Math.sin(i * .8) * 12; g.fillStyle(this.hatCol[i % 5], .6 + .4 * Math.sin(this.tm * 3 + i)).fillCircle(x, y, 9); }
+    const art = this.art, on = art.ready; if (on) art.kit.begin(); else for (let i = 0; i < 24; i++) { const x = 40 + i * 80, y = 110 + Math.sin(i * .8) * 12; g.fillStyle(this.hatCol[i % 5], .6 + .4 * Math.sin(this.tm * 3 + i)).fillCircle(x, y, 9); }
     // the cracker between you
     const cy = 380, open = this.mode !== 'pull';
-    const piece = (x0: number, x1: number, col: number) => { g.fillStyle(col, 1).fillRoundedRect(x0, cy - 34, x1 - x0, 68, 16); g.fillStyle(0xffd23a, 1).fillRect(x0 + (x1 - x0) * .3, cy - 34, 10, 68).fillRect(x0 + (x1 - x0) * .7, cy - 34, 10, 68); };
+    // the rendered cracker: white paper tinted with this round's colour, gold bands on top; torn in two it is mirrored so that the winner holds the larger part
+    const pic = (id: string, part: string, x: number, flip: boolean, col: number) => { for (const [k, c] of [['crkp', col], ['crkbx', 0xffffff]] as const) { const im = art.kit.put(id + k, k + part, x, cy + 58, 116).setTint(c).setFlipX(flip); im.setOrigin(flip ? 1 - im.originX : im.originX, im.originY); } };
+    const piece = (x0: number, x1: number, col: number) => { if (on) return; g.fillStyle(col, 1).fillRoundedRect(x0, cy - 34, x1 - x0, 68, 16); g.fillStyle(0xffd23a, 1).fillRect(x0 + (x1 - x0) * .3, cy - 34, 10, 68).fillRect(x0 + (x1 - x0) * .7, cy - 34, 10, 68); };
     const col = this.hatCol[this.round % 5];
-    if (!open) { piece(700, 1220, col); g.fillStyle(0xffffff, .9).fillTriangle(690, cy - 50, 690, cy + 50, 650, cy).fillTriangle(1230, cy - 50, 1230, cy + 50, 1270, cy);
+    if (!open) { piece(700, 1220, col); if (on) pic('w', '', 960, false, col); else g.fillStyle(0xffffff, .9).fillTriangle(690, cy - 50, 690, cy + 50, 650, cy).fillTriangle(1230, cy - 50, 1230, cy + 50, 1270, cy);
       // timing bar
       const bx = 660, bw = 600, by = 290; g.fillStyle(0x140a20, 1).fillRoundedRect(bx, by, bw, 26, 13); g.fillStyle(0x6ad86a, 1).fillRect(bx + bw / 2 - bw * .14, by, bw * .28, 26); g.fillStyle(0xffd23a, 1).fillCircle(bx + bw / 2 + this.bar * bw / 2, by + 13, 18);
       this.q.setText('黄点走到中间绿色那格时按 J——抢到大半边！'); this.opts.forEach(o => o.setText('')); }
-    else { const big = this.won ? 0 : 1; piece(this.won ? 600 : 760, this.won ? 1010 : 900, col); piece(this.won ? 1060 : 910, this.won ? 1200 : 1320, col);
+    else { const big = this.won ? 0 : 1; piece(this.won ? 600 : 760, this.won ? 1010 : 900, col); piece(this.won ? 1060 : 910, this.won ? 1200 : 1320, col); if (on) { pic('a', 'A', this.won ? 900 : 1020, !this.won, col); pic('b', 'B', this.won ? 1010 : 910, !this.won, col); }
       if (this.mode === 'bang') { for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, r = 60 + (1 - Math.max(0, this.wait)) * 160; g.fillStyle(this.hatCol[i % 5], 1).fillCircle(1035 + Math.cos(a) * r, cy + Math.sin(a) * r, 8); } }
       const hx = this.won ? 560 : 1360; g.fillStyle(col, 1); for (let i = 0; i < 5; i++) g.fillTriangle(hx - 60 + i * 24, 236, hx - 48 + i * 24, 196, hx - 36 + i * 24, 236); g.fillRect(hx - 62, 234, 124, 18); void big;
       this.q.setText(J ? J[0] : '');
       this.opts.forEach((o, i) => { const idx = this.order[i]; const txt = J ? J[idx] : ''; const ok = idx === 1; let c = i === this.sel ? '#ffd47a' : '#c8d4f0';
         if (this.mode === 'reveal') c = ok ? '#8affb0' : i === this.sel ? '#ff8a8a' : '#6a7a9a'; o.setText((i === this.sel && this.mode === 'ask' ? '▶ ' : '   ') + (i + 1) + '. ' + txt).setColor(c); });
       if (this.mode === 'reveal' && this.wait <= 0) this.info.setText(this.info.text + '    （按 J 拉下一个）'); }
+    if (on) art.kit.end();
   }
 }
 
