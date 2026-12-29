@@ -31,6 +31,11 @@ export function initSnowFx() {
   for (let i = 0; i < MAX; i++) flakes.push(spawn(false));
   (window as any).__snowFx = (v: number) => { target = Math.max(0, Math.min(1.5, v)); };
   (window as any).__snowFxScene = (key: string) => { target = LEVEL[key] ?? 0; };
+  // the snow falls over the whole picture, so it has to make way for words: flakes fade out before they touch any text that is fixed to the screen (or a panel marked noSnow = [x, y, w, h])
+  let keep: number[][] = [], look = 0;
+  const words = () => { const out: number[][] = [], g: any = (window as any).__ph; if (!g || !g.scene) return out;
+    const walk = (o: any, fixed: boolean, al: number) => { if (!o.visible || (al *= o.alpha ?? 1) < .15) return; if (o.noSnow) out.push(o.noSnow); if (o.type === 'Container') { for (const k of o.list) walk(k, fixed, al); return; } if (!fixed || o.type !== 'Text' || !o.text) return; const b = o.getBounds(); if (b.right > 0 && b.x < 1920 && b.bottom > 0 && b.y < 1080) out.push([b.x, b.y, b.width, b.height]); };
+    for (const sc of g.scene.getScenes(true)) { const c = sc.cameras && sc.cameras.main; if (!c) continue; const still = Math.abs(c.scrollX) < 1 && Math.abs(c.scrollY) < 1; for (const o of sc.children.list as any[]) walk(o, still || o.scrollFactorX === 0, 1); } return out; };
   const frame = (now: number) => {
     requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000); last = now;
     chk -= dt; if (chk <= 0) { chk = .4; const g: any = (window as any).__ph; if (g && g.scene) { const act = g.scene.getScenes(true).filter((x: any) => x.scene.key !== 'Boot'); const top = act[act.length - 1]; target = top ? (LEVEL[top.scene.key] ?? 0) * (top.mg || top.mini || top.busyGame ? .15 : 1) : 0; } }
@@ -39,11 +44,13 @@ export function initSnowFx() {
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     ctx.setTransform(cv.width / 1920, 0, 0, cv.height / 1080, 0, 0); ctx.clearRect(0, 0, 1920, 1080);
     if (level < .01 || (ph as HTMLElement).hidden) return;
+    look -= dt; if (look <= 0) { look = .2; keep = words(); }
     const n = Math.floor(MAX * Math.min(1, level)); wind += (Math.sin(now / 4000) * 22 - 14 - wind) * dt * .3;
     for (let i = 0; i < n; i++) { const f = flakes[i]; f.ph += dt * (1 + f.z); f.a += f.spin * dt;
       f.x += (wind * (.4 + f.z) + Math.sin(f.ph) * 14 * f.z + f.vx) * dt; f.y += (30 + 90 * f.z) * dt;
       if (f.y > 1140 || f.x < -120 || f.x > 2040) Object.assign(f, spawn(true), { x: Math.random() * 2100 - 90 });
-      const img = IMGS[f.kind], s = f.r * 2; ctx.globalAlpha = (f.kind === 8 ? .35 : .45 + f.z * .5) * Math.min(1, level * 1.4);
+      let far = 1; for (const [x, y, bw, bh] of keep) { const d = Math.hypot(Math.max(x - f.x, 0, f.x - x - bw), Math.max(y - f.y, 0, f.y - y - bh)) - f.r; if (d < 36) far = Math.min(far, Math.max(0, d / 36)); } if (far <= 0) continue;
+      const img = IMGS[f.kind], s = f.r * 2; ctx.globalAlpha = (f.kind === 8 ? .35 : .45 + f.z * .5) * Math.min(1, level * 1.4) * far;
       ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.a); ctx.drawImage(img, -s / 2, -s / 2, s, s); ctx.restore(); }
     ctx.globalAlpha = 1;
   };

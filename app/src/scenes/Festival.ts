@@ -75,13 +75,13 @@ export class Festival extends Phaser.Scene {
     { const t = this.time.now / 1000; autoWalk(this.p, this.p.spr, (BT().G.gender === 'f' ? 'tMeF' : BT().G.gender === 'n' ? 'tMeN' : 'tMe'), t); autoWalk(this.d, this.d.spr, 'tDream', t); }
     if (!busy && !this.lockOn) this.interact();
     // on-screen keypad for the gift-box lock (number keys alone left phones with no way to type)
-    if (this.lockOn && !this.pad) { this.prompt.setVisible(false); const c = this.pad = this.add.container(0, 0).setDepth(9500); bt.touchLabels && bt.touchLabels({ jump: null, shoot: null, dash: null, act: null, throw: null, finisher: null, tactic: null, swap: null, swappos: null, joy: false, esc: '放弃' }); const F = (sz: number, col = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: sz + 'px', color: col });
+    if (this.lockOn && !this.pad) { this.prompt.setVisible(false); const c = this.pad = this.add.container(0, 0).setDepth(9500); (c as any).noSnow = [1240, 130, 520, 860]; bt.touchLabels && bt.touchLabels({ jump: null, shoot: null, dash: null, act: null, throw: null, finisher: null, tactic: null, swap: null, swappos: null, joy: false, esc: '放弃' }); const F = (sz: number, col = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: sz + 'px', color: col });
       c.add(this.add.rectangle(1500, 560, 520, 860, 0x0c1734, .95).setStrokeStyle(4, 0xffd47a)); c.add(this.add.text(1500, 170, '四位数密码锁', F(30, '#ffe7b0')).setOrigin(.5));
       const disp = this.add.text(1500, 232, '', F(46, '#9affb0')).setOrigin(.5); c.add(disp);
       const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '💡'];
       keys.forEach((n, i) => { const x = 1380 + (i % 3) * 120, y = 330 + Math.floor(i / 3) * 104; const r = this.add.rectangle(x, y, 100, 86, n === '💡' ? 0x5a4a1a : n === '⌫' ? 0x3a2a3a : 0x22314e).setStrokeStyle(2, 0x5a6a9a).setInteractive({ useHandCursor: true }); const t = this.add.text(x, y, n, F(n.length > 1 ? 36 : 46)).setOrigin(.5);
         r.on('pointerover', () => r.setFillStyle(0x34508a)); r.on('pointerout', () => r.setFillStyle(n === '💡' ? 0x5a4a1a : n === '⌫' ? 0x3a2a3a : 0x22314e)); r.on('pointerdown', () => n === '⌫' ? this.backspace() : n === '💡' ? this.moreHint() : this.digit(n)); c.add([r, t]); });
-      const hint = this.add.text(1500, 860, '', { ...F(22, '#ffe7b0'), align: 'center', wordWrap: { width: 460, useAdvancedWrap: true }, lineSpacing: 6 }).setOrigin(.5, 0); c.add(hint);
+      const hint = this.add.text(1500, 740, '', { ...F(24, '#ffe7b0'), align: 'center', wordWrap: { width: 484, useAdvancedWrap: true }, lineSpacing: 6 }).setOrigin(.5, 0); c.add(hint);
       if (!bt.coarse) c.add(this.add.text(1500, 960, '点按钮或按数字键 · ⌫ 删除 · 💡 再给一点提示 · Esc 放弃', F(18, '#9aa8c8')).setOrigin(.5));
       (this as any).padDisp = disp; (this as any).padHint = hint; c.setScrollFactor(0); c.list.forEach((o: any) => o.setScrollFactor(0)); /* children need it too, or their click areas follow the camera */ this.refreshPad(); }
     if (!this.lockOn && this.pad) { this.pad.destroy(); this.pad = null; bt.touchLabels && bt.touchLabels({ jump: null, shoot: null, dash: null, act: '互动', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); }
@@ -131,7 +131,7 @@ export class Festival extends Phaser.Scene {
   moreHint() { (this as any).hintLv = Math.min(4, ((this as any).hintLv || 0) + 1); BT().AU.sfx('blip', 1100); this.refreshPad(); }
   refreshPad() { const lv = Math.max((this as any).hintLv || 0, Math.min(4, (this as any).tries || 0)); const shown = (this.code + '····').slice(0, 4).split('').join(' ');
     this.prompt.setText('🔒  ' + shown + '   （点密码锁上的数字，或按数字键 · Esc 放弃）'); const d = (this as any).padDisp; if (d) d.setText(shown);
-    const H = ['标签上写着「不是今天」，所以不是 1225。\n密码是一个日期：月月日日。', '和 Dream 有关的日子——她的生日？', '还记得冰湖那晚的极光吗？她认出了自己的星座：白羊座。', '白羊座的生日在 3 月 21 日到 4 月 19 日之间。', '四月，前十天里的某一天。开头是 04。'];
+    const H = ['标签上写着「不是今天」，所以不是 1225。\n密码是一个日期，四位数：先月后日。\n比如 8 月 5 日就是 0805。', '和 Dream 有关的日子——她的生日？', '还记得冰湖那晚的极光吗？她认出了自己的星座：白羊座。', '白羊座的生日在 3 月 21 日到 4 月 19 日之间。', '四月，前十天里的某一天。开头是 04。'];
     const h = (this as any).padHint; if (h) h.setText('💡 ' + H.slice(0, lv + 1).slice(-2).join('\n💡 ')); }
   async tryCode() {
     const bt = BT(), tok = this.tok; const c = this.code; this.code = ''; this.refreshPad();
