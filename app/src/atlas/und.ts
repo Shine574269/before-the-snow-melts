@@ -1,0 +1,2 @@
+// frames in assets/bg/und_things.webp: x, y, w, h, foot x and y (0..1), pixels per metre. Written by tools/cg/pack*.py
+export const FRAMES: Record<string, number[]> = {"uknight": [0, 0, 168, 228, 0.47, 0.877, 100.0], "upil": [170, 0, 150, 220, 0.5, 0.8, 100.0], "uch1": [322, 0, 170, 178, 0.5, 0.826, 100.0], "garmor": [494, 0, 120, 151, 0.5, 0.894, 100.0], "uch0": [616, 0, 170, 144, 0.5, 0.785, 100.0], "ucrt": [788, 0, 130, 136, 0.5, 0.772, 100.0], "uspit": [920, 0, 100, 128, 0.5, 0.875, 100.0], "gwraith": [0, 230, 100, 124, 0.5, 0.871, 100.0]};

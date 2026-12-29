@@ -5,6 +5,8 @@ import Phaser from 'phaser';
 import { requireMini } from './Arcade';
 import { makeTownTextures } from '../townArt';
 import { ruleCard, EASY, byDiff } from '../core';
+import { Kit, calm } from '../art/kit';
+import { FRAMES } from '../atlas/sew';
 
 const BT = () => (window as any).BT;
 const T = 72, ROWS = 15, GRAV = 2600;
@@ -48,16 +50,19 @@ function buildLevel(n: number): { map: Tile[][]; blobs: [number, number][]; vent
 
 export class Sewer extends Phaser.Scene {
   constructor() { super('Sewer'); }
-  tok = 0; g!: Phaser.GameObjects.Graphics; keys: any; busy = true; lv = 0; map: Tile[][] = []; len = 0; ents: Ent[] = []; vents: number[] = []; checks: number[] = []; cp = 0;
+  kit!: Kit; wall: Phaser.GameObjects.TileSprite | null = null; tok = 0; g!: Phaser.GameObjects.Graphics; keys: any; busy = true; lv = 0; map: Tile[][] = []; len = 0; ents: Ent[] = []; vents: number[] = []; checks: number[] = []; cp = 0;
   p = { x: 0, y: 0, vx: 0, vy: 0, w: 46, h: 62, g: false, big: false, fire: false, inv: 0, face: 1, jumpHeld: false, coyote: 0, buf: 0, air2: false }; me: any; dr: any; trail: { x: number; y: number }[] = [];
   flakes = 0; deaths = 0; hud: any = {}; tm = 0; prevHeld: Record<string, boolean> = {}; ended = false; ballCd = 0;
   create() {
     const bt = BT(); this.tok = bt.tok(); makeTownTextures(this);
     bt.touchLabels && bt.touchLabels({ jump: '跳', shoot: '火球', dash: null, act: null, throw: null, finisher: null, tactic: null, swap: null, swappos: null });
     Object.assign(this, { busy: true, lv: 0, ents: [], flakes: 0, deaths: 0, tm: 0, ended: false, cp: 0, trail: [] });
-    this.add.graphics().setScrollFactor(0).setDepth(-20).fillGradientStyle(0x10183a, 0x10183a, 0x23305e, 0x23305e, 1).fillRect(0, 0, 1920, 1080);
-    { const bg = this.add.graphics().setScrollFactor(.3, 0).setDepth(-19); for (let i = 0; i < 60; i++) { const x = i * 160; bg.fillStyle(0x1c2650, 1).fillRect(x, 120, 120, 900); bg.fillStyle(0x2a3666, 1).fillRect(x + 10, 140, 100, 12); for (let y = 200; y < 900; y += 90) bg.fillStyle(0x172044, 1).fillRoundedRect(x + 30, y, 60, 50, 25); } }
+    const old: Phaser.GameObjects.Graphics[] = []; this.wall = null;
+    old[0] = this.add.graphics().setScrollFactor(0).setDepth(-20).fillGradientStyle(0x10183a, 0x10183a, 0x23305e, 0x23305e, 1).fillRect(0, 0, 1920, 1080);
+    { const bg = old[1] = this.add.graphics().setScrollFactor(.3, 0).setDepth(-19); for (let i = 0; i < 60; i++) { const x = i * 160; bg.fillStyle(0x1c2650, 1).fillRect(x, 120, 120, 900); bg.fillStyle(0x2a3666, 1).fillRect(x + 10, 140, 100, 12); for (let y = 200; y < 900; y += 90) bg.fillStyle(0x172044, 1).fillRoundedRect(x + 30, y, 60, 50, 25); } }
     this.g = this.add.graphics().setDepth(0);
+    this.kit = new Kit(this, ['sew_things', 'swbg'], 'sew_things', FRAMES, () => { old.forEach(o => o.destroy()); this.wall = this.add.tileSprite(0, 0, 1920, 1080, 'swbg').setOrigin(0).setScrollFactor(0).setDepth(-20).setTileScale(1.2).setTint(0xb4b8d8);
+      this.add.graphics().setScrollFactor(0).setDepth(-15).fillGradientStyle(0x060a22, 0x060a22, 0x02040f, 0x02040f, .55, .55, 1, 1).fillRect(0, 936, 1920, 144); });
     this.dr = this.add.image(0, 0, 'tDream').setOrigin(.5, 1).setDepth(9).setScale(.62);
     this.me = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, 1).setDepth(10);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,J,K,E', false);
@@ -169,8 +174,8 @@ export class Sewer extends Phaser.Scene {
   }
   draw() {
     const g = this.g, cam = this.cameras.main, t = this.tm; g.clear();
-    const c0 = Math.max(0, Math.floor(cam.scrollX / T) - 1), c1 = Math.min(this.len, c0 + 30);
-    for (let c = c0; c < c1; c++) for (let r = 0; r < ROWS; r++) { const v = this.map[r]?.[c]; if (!v) continue; const x = c * T, y = r * T;
+    const c0 = Math.max(0, Math.floor(cam.scrollX / T) - 1), c1 = Math.min(this.len, c0 + 30), K = this.kit, on = K.ready; if (on) { K.begin(); this.wall!.tilePositionX = cam.scrollX * .3 / 1.2; this.tilesArt(c0, c1, t); }
+    if (!on) for (let c = c0; c < c1; c++) for (let r = 0; r < ROWS; r++) { const v = this.map[r]?.[c]; if (!v) continue; const x = c * T, y = r * T;
       if (v === '#') { g.fillStyle(0x3a4a7a, 1).fillRect(x, y, T, T); g.fillStyle(0x4a5c90, 1).fillRect(x + 3, y + 3, T / 2 - 4, T / 2 - 4).fillRect(x + T / 2 + 1, y + T / 2 + 1, T / 2 - 4, T / 2 - 4); if (r === 13 || this.map[r - 1]?.[c] === '') { g.fillStyle(LEVELS[this.lv].ice ? 0xbfe8ff : 0xeef4ff, 1).fillRect(x, y, T, 12); } }
       else if (v === 'B') { g.fillStyle(0x8a4a3a, 1).fillRect(x, y, T, T); g.lineStyle(3, 0x5a2a22, 1); g.lineBetween(x, y + T / 2, x + T, y + T / 2); g.lineBetween(x + T / 2, y, x + T / 2, y + T / 2); g.lineBetween(x + T / 4, y + T / 2, x + T / 4, y + T); g.lineBetween(x + T * .75, y + T / 2, x + T * .75, y + T); g.fillStyle(0xeef4ff, 1).fillRect(x, y, T, 6); }
       else if (v === '?' || v === 'M' || v === 'F') { const pulse = .85 + .15 * Math.sin(t * 5); g.fillStyle(0xe8a83a, 1).fillRoundedRect(x + 2, y + 2, T - 4, T - 4, 8); g.fillStyle(0xffd86a, pulse).fillRoundedRect(x + 8, y + 8, T - 16, T - 16, 6); g.lineStyle(7, 0x8a5a1a, 1); g.beginPath(); g.arc(x + T / 2, y + 28, 11, Math.PI * 1.05, Math.PI * 2.25); g.strokePath(); g.lineBetween(x + T / 2 + 4, y + 36, x + T / 2, y + 46); g.fillStyle(0x8a5a1a, 1).fillCircle(x + T / 2, y + 56, 4.5); }
@@ -181,12 +186,12 @@ export class Sewer extends Phaser.Scene {
       else if (v === 'H') { g.fillStyle(0x5a6a9a, 1).fillRect(x, y, T, T); g.lineStyle(2, 0x3a4a7a, 1).strokeRect(x + 2, y + 2, T - 4, T - 4); g.fillStyle(0xeef4ff, .9).fillRect(x, y, T, 6); }
     }
     // steam
-    for (const c of this.vents) { const ph = (this.tm + c * .37) % 3; let top = 12; while (top > 0 && this.tileAt(c, top) !== 'P') top--; const x = c * T, y = top * T; if (ph < STEAM) { const a = Math.min(1, ph * 4, (STEAM - ph) * 4); for (let i = 0; i < 6; i++) g.fillStyle(0xffffff, .55 * a).fillCircle(x + T + Math.sin(t * 8 + i) * 18, y - i * 50 - 20, 34 + i * 4); } else if (ph > 2.6) { g.fillStyle(0xffffff, .3).fillCircle(x + T, y - 10, 14); } }
+    for (const c of this.vents) { const ph = (this.tm + c * .37) % 3; let top = 12; while (top > 0 && this.tileAt(c, top) !== 'P') top--; const x = c * T, y = top * T; if (on) { if (x > cam.scrollX - 200 && x < cam.scrollX + 2000) { if (ph < STEAM) { const a = Math.min(1, ph * 4, (STEAM - ph) * 4); for (let i = 0; i < 7; i++) { const w = 92 + i * 13; K.glow('v' + c + '_' + i, x + T + Math.sin(t * 8 + i) * (6 + i * 2), y - i * 44 - 14, w * 1.5, w * 1.5, 0xeaf2ff, .85 * a, 2, false); } } else if (ph > 2.6) K.glow('v' + c + '_0', x + T, y - 10, 70, 50, 0xeaf2ff, .5, 2, false); } } else if (ph < STEAM) { const a = Math.min(1, ph * 4, (STEAM - ph) * 4); for (let i = 0; i < 6; i++) g.fillStyle(0xffffff, .55 * a).fillCircle(x + T + Math.sin(t * 8 + i) * 18, y - i * 50 - 20, 34 + i * 4); } else if (ph > 2.6) { g.fillStyle(0xffffff, .3).fillCircle(x + T, y - 10, 14); } }
     // the scarf flag at the end
-    { const fx = (this.len - 12) * T; g.fillStyle(0xdfe8ff, 1).fillRect(fx, 3 * T, 10, 10 * T); g.fillStyle(0xffd23a, 1).fillCircle(fx + 5, 3 * T, 14); const w = Math.sin(t * 4) * 10; g.fillStyle(0xe8303a, 1).fillTriangle(fx + 10, 3 * T + 20, fx + 130, 3 * T + 50 + w, fx + 10, 3 * T + 90); g.fillStyle(0xffffff, 1).fillRect(fx + 30, 3 * T + 40, 50, 6); }
-    for (const c of this.checks) { const x = c * T; g.fillStyle(0x9affb0, .5).fillRect(x, 11 * T, 6, 2 * T); }
+    { const fx = (this.len - 12) * T; if (on) { K.put('pole', 'spole', fx + 5, 13 * T + 4, 100, -2); const f = K.put('scarf', 'sscarf', fx + 8, 3 * T + 92, 100, -2.1).setOrigin(.02, 1); f.setRotation(calm() ? 0 : Math.sin(t * 2.6) * .05).setScale(f.scaleX, f.scaleY * (calm() ? 1 : 1 + Math.sin(t * 4) * .08)); K.glow('goal', fx + 5, 3 * T, 260, 260, 0xffd27a, .4, -2.2); } else { g.fillStyle(0xdfe8ff, 1).fillRect(fx, 3 * T, 10, 10 * T); g.fillStyle(0xffd23a, 1).fillCircle(fx + 5, 3 * T, 14); const w = Math.sin(t * 4) * 10; g.fillStyle(0xe8303a, 1).fillTriangle(fx + 10, 3 * T + 20, fx + 130, 3 * T + 50 + w, fx + 10, 3 * T + 90); g.fillStyle(0xffffff, 1).fillRect(fx + 30, 3 * T + 40, 50, 6); } }
+    for (const c of this.checks) { const x = c * T; if (on) { K.put('ck' + c, 'scheck', x + 4, 13 * T + 4, 100, -2); K.glow('cg' + c, x + 4, 13 * T - 120, 260, 260, 0x8affb0, .35, -2.1); } else g.fillStyle(0x9affb0, .5).fillRect(x, 11 * T, 6, 2 * T); }
     // entities
-    for (const e of this.ents) { const sq = e.dead !== undefined && e.dead > 0; if (sq && e.k !== 'blob') continue;
+    for (const e of this.ents) { const sq = e.dead !== undefined && e.dead > 0; if (sq && e.k !== 'blob') continue; if (on) { this.entArt(e, sq, t); continue; }
       if (e.k === 'blob') { const y = e.y, x = e.x, s = sq ? .35 : 1; g.fillStyle(0x000000, .2).fillEllipse(x, y, 60, 12); g.fillStyle(0xf4f8ff, 1).fillEllipse(x, y - 26 * s, 62, 52 * s); g.fillStyle(0xd8e4f4, 1).fillEllipse(x + 8, y - 18 * s, 40, 26 * s);
         if (!sq) { const f = e.vx > 0 ? 1 : -1; g.fillStyle(0x1a1a3a, 1).fillCircle(x + f * 4 - 10, y - 32, 5).fillCircle(x + f * 4 + 10, y - 32, 5); g.lineStyle(4, 0x1a1a3a, 1).lineBetween(x - 18, y - 44, x - 4, y - 38).lineBetween(x + 18, y - 44, x + 4, y - 38); const st = Math.sin(t * 12 + x) * 5; g.fillStyle(0x6a7aa8, 1).fillEllipse(x - 14 + st, y - 2, 18, 10).fillEllipse(x + 14 - st, y - 2, 18, 10); } }
       else if (e.k === 'mitten') { const x = e.x, y = e.y; g.fillStyle(0xe8303a, 1).fillRoundedRect(x - 20, y - 44, 36, 40, 12).fillRoundedRect(x + 8, y - 36, 16, 20, 8); g.fillStyle(0xffffff, 1).fillRect(x - 22, y - 10, 40, 10); }
@@ -194,11 +199,32 @@ export class Sewer extends Phaser.Scene {
       else if (e.k === 'ball') { g.fillStyle(0xff8a2a, 1).fillCircle(e.x, e.y - 12, 13); g.fillStyle(0xffe07a, 1).fillCircle(e.x - 3, e.y - 15, 6); }
       else if (e.k === 'coin') { const r = 16, a = t * 6; g.lineStyle(4, 0xffffff, 1); for (let i = 0; i < 3; i++) { const q = a + i * Math.PI / 3; g.lineBetween(e.x - Math.cos(q) * r, e.y - Math.sin(q) * r, e.x + Math.cos(q) * r, e.y + Math.sin(q) * r); } }
     }
+    if (on) K.end();
     // you and Dream
     const p = this.p, sc = p.big ? .78 : .58, run = Math.abs(p.vx) > 40 && p.g ? Math.sin(t * 18) * 3 : 0;
     { const T2: any = this; if (T2.dj > 0) { T2.dj -= 1 / 60; const k = 1 - T2.dj / .35; g.lineStyle(5, 0xffb070, 1 - k).strokeEllipse(p.x, p.y + 6, 60 + k * 90, 16 + k * 20); g.fillStyle(0xffe0b0, .6 * (1 - k)); for (let i = 0; i < 6; i++) g.fillCircle(p.x - 50 + i * 20, p.y + 10 + k * 30, 6); } }
     this.me.setPosition(p.x, p.y + run * 0).setScale(sc).setFlipX(p.face < 0).setAngle(p.g ? run : -6 * p.face).setAlpha(p.inv > 0 && Math.floor(t * 12) % 2 === 0 ? .4 : 1).setTint(p.fire ? 0xffd8c0 : 0xffffff);
     { const bob = p.g ? Math.abs(run) * 1.2 : -4; this.dr.setPosition(p.x - p.face * 14, p.y - p.h * (p.big ? .62 : .5) + bob).setScale(sc * .92).setFlipX(p.face < 0).setAngle(p.g ? -run * .6 : -8 * p.face).setAlpha(this.me.alpha); } // piggyback: Dream rides on your back, so there is only one body to judge
     this.hud.t.setText(`${LEVELS[this.lv]?.name || ''}    雪花 ${this.flakes}\n状态：${p.fire ? 'Dream 的火苗（J 扔火球）' : p.big ? 'Dream 的手套（多挨一下）' : '普通'}${this.cp ? '    检查点 ' + this.cp : ''}`);
+  }
+  // the rendered look: the same tiles and creatures, on the same cells
+  private slot = new WeakMap<Ent, number>(); private slots = 0;
+  tilesArt(c0: number, c1: number, t: number) {
+    const K = this.kit, ice = LEVELS[this.lv].ice, solid = (r: number, c: number) => this.map[r]?.[c];
+    for (let c = c0; c < c1; c++) for (let r = 0; r < ROWS; r++) { const v = this.map[r][c]; if (!v) continue; const x = c * T + T / 2, y = r * T + T, id = 't' + (c % 34) + '_' + r;
+      if (v === '#') { if (r === 13) K.put(id, (ice ? 'sgi' : 'sgr') + (c * 7 + (c >> 2)) % 3, x, 15 * T, 100, -1); }
+      else if (v === 'H') K.put(id, solid(r - 1, c) === 'H' ? 'shb' : 'shbs', x, y, 100, -1.5 + r * .01);
+      else if (v === 'B') K.put(id, 'sbr', x, y, 100, -1.5);
+      else if (v === '?' || v === 'M' || v === 'F') { K.put(id, 'sqb', x, y, 100, -1.5); K.glow('q' + id, x, y - T / 2, 170, 170, 0xffc050, .26 + .14 * Math.sin(t * 5), -1.6); }
+      else if (v === 'U') K.put(id, 'squ', x, y, 100, -1.5);
+      else if (v === 'P') { const L = c > 0 && solid(r, c - 1) === 'P' && !(solid(r, c - 2) === 'P'); if (!L) K.put(id, r <= 10 ? 'sp3' : 'sp2', x + T / 2, 13 * T, 100, -2); } }
+  }
+  entArt(e: Ent, sq: boolean, t: number) {
+    const K = this.kit; if (e.x < this.cameras.main.scrollX - 120 || e.x > this.cameras.main.scrollX + 2040) return; let n = this.slot.get(e); if (n === undefined) this.slot.set(e, n = this.slots++ % 90); const id = 'e' + n;
+    if (e.k === 'blob') { const w = Math.sin(t * 12 + e.x * .05), im = K.put(id, 'sblob', e.x, e.y + 2, 100, 1).setFlipX(e.vx < 0); if (sq) im.setScale(im.scaleX * 1.15, im.scaleY * .35); else im.setScale(im.scaleX * (1 + w * .03), im.scaleY * (1 - w * .03)).setRotation(w * .05); }
+    else if (e.k === 'mitten') { K.glow('g' + id, e.x, e.y - 28, 130, 130, 0xffb0b0, .4, .9); K.put(id, 'smit', e.x, e.y, 92, 1).setFlipX(false); }
+    else if (e.k === 'fire') { K.glow('g' + id, e.x, e.y - 28, 170, 170, 0xff9a3a, .6, .9); const im = K.put(id, 'sflame', e.x, e.y, 92, 1).setFlipX(false); im.setScale(im.scaleX, im.scaleY * (1 + Math.sin(t * 10) * .06)); }
+    else if (e.k === 'ball') { K.glow('g' + id, e.x, e.y - 12, 110, 110, 0xff7a2a, .9, 1); K.glow('h' + id, e.x, e.y - 12, 44, 44, 0xffe8a0, 1, 1.1); }
+    else { K.glow('g' + id, e.x, e.y, 90, 90, 0xbfe8ff, .5, .9); K.put(id, 'sflake', e.x, e.y, 84, 1).setFlipX(false).setOrigin(.5, .5).setRotation(calm() ? 0 : t * 1.6); }
   }
 }

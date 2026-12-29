@@ -6,8 +6,9 @@ import { Night } from '../night';
 import { FRAMES as TOP } from '../atlas/top';
 import { FRAMES as TOWN } from '../atlas/town';
 import { FRAMES as FEST } from '../atlas/fest';
+import { FRAMES as BLIZ } from '../atlas/bliz';
 
-const SHEET: Record<string, Frames> = { top_things: TOP, town_things: TOWN, fest_things: FEST };
+const SHEET: Record<string, Frames> = { top_things: TOP, town_things: TOWN, fest_things: FEST, bliz_things: BLIZ };
 type Img = Phaser.GameObjects.Image;
 export class TopArt {
   ready = false; private queue: (() => void)[] = []; private sheets: string[];

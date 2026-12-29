@@ -6,6 +6,8 @@ import { makeTextures } from '../textures';
 import { Night } from '../night';
 import { punch, impact, edgeFlash, slowmo } from '../fx';
 import { makeTownTextures } from '../townArt';
+import { Kit } from '../art/kit';
+import { FRAMES } from '../atlas/bos';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080, BX = 960, BY = 300, MAXHP = 1000;
@@ -13,7 +15,7 @@ interface Shot { x: number; y: number; vx: number; vy: number; r: number; mine?:
 
 export class Boss extends Phaser.Scene {
   constructor() { super('Boss'); }
-  tok = 0; goalT!: Phaser.GameObjects.Text; legPh = -1; g!: Phaser.GameObjects.Graphics; ui!: Phaser.GameObjects.Graphics; t!: Phaser.GameObjects.Text; big!: Phaser.GameObjects.Text; keys: any; ps!: Phaser.GameObjects.Image; ds!: Phaser.GameObjects.Image; bell!: Phaser.GameObjects.Image; styleB = 'tacit'; syncNeed = 8; tether = 420; night: any; dGlow: any; pGlow: any;
+  kit!: Kit; litPic: Phaser.GameObjects.Image | null = null; face: Phaser.GameObjects.Image | null = null; tok = 0; goalT!: Phaser.GameObjects.Text; legPh = -1; g!: Phaser.GameObjects.Graphics; ui!: Phaser.GameObjects.Graphics; t!: Phaser.GameObjects.Text; big!: Phaser.GameObjects.Text; keys: any; ps!: Phaser.GameObjects.Image; ds!: Phaser.GameObjects.Image; bell!: Phaser.GameObjects.Image; styleB = 'tacit'; syncNeed = 8; tether = 420; night: any; dGlow: any; pGlow: any;
   phase = 0; hp = MAXHP; p = { x: 960, y: 860, fx: 0, fy: -1, hp: 6, inv: 0, dash: 0, dcd: 0, parry: 0, pcd: 0, hold: 0, acd: 0 }; d = { x: 700, y: 900, frozen: false, ice: 0, hp: 6, cd: 0 };
   shared = 0; sharedMax = 12; shots: Shot[] = []; adds: any[] = []; cd = 2; ang = 0; slow = 0; invert = 0; tiles: { x: number; y: number; gone: number }[] = []; hooks = [{ x: 380, y: 620 }, { x: 1540, y: 620 }, { x: 960, y: 560 }]; zip: any = null;
   beatT = 0; period = .86; nextBeat = 0; syncHits = 0; lit = 0; fireG = 0; jointG = 0; busy = true; core = 0; rewound = false; embered = false; glove = 0; flash = 0; prev: Record<string, boolean> = {}; perfect = 0; done = false; tips = new Set<string>();
@@ -29,7 +31,10 @@ export class Boss extends Phaser.Scene {
     this.add.rectangle(0, 0, W, H, 0x120a2a).setOrigin(0);
     this.g = this.add.graphics(); this.bell = this.add.image(BX, BY, 'gear').setScale(1.9).setDepth(5);
     this.ps = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .9).setDepth(20); this.ds = this.add.image(0, 0, 'tDream').setOrigin(.5, .9).setDepth(19);
-    { const n = this.night = new Night(this, 'night', 30); n.rt.fillColor = 0x9494dc; n.add(BX, BY, 430, 0xffd27a, .3); this.dGlow = n.add(700, 900, 170, 0xff9a4a, .7); this.pGlow = n.add(960, 860, 130, 0x9fd8ff, .2); for (const x of [160, 1760]) n.add(x, 300, 260, 0xffc880, .4); }
+    { const n = this.night = new Night(this, 'night', 30); n.rt.fillColor = 0x9494dc; n.add(BX, BY, 430, 0xffd27a, .3); this.dGlow = n.add(700, 900, 170, 0xff9a4a, .7); this.pGlow = n.add(960, 860, 130, 0x9fd8ff, .2); for (const x of [160, 1760]) n.add(x, 300, 260, 0xffc880, .4);
+      this.litPic = this.face = null; this.kit = new Kit(this, ['bbg', 'bbgL', 'bgear', 'bface', 'bos_things'], 'bos_things', FRAMES, () => { // the rendered tower top
+        this.add.image(0, 0, 'bbg').setOrigin(0).setDisplaySize(W, H).setDepth(.1); this.litPic = this.add.image(0, 0, 'bbgL').setOrigin(0).setDisplaySize(W, H).setDepth(.2).setVisible(false); this.add.rectangle(100, 500, 1720, 580, 0x0c0428, .4).setOrigin(0).setDepth(.5); this.g.setDepth(4);
+        this.bell.setTexture('bgear').setDisplaySize(608, 608); this.face = this.add.image(BX, BY, 'bface').setDisplaySize(431, 431).setDepth(5.1); n.rt.fillColor = 0xc4c4f0; n.gain = .6; }); }
     this.ui = this.add.graphics().setDepth(50); this.t = this.add.text(40, 30, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#ffe7b0', stroke: '#0a0618', strokeThickness: 6 }).setDepth(51);
     this.goalT = this.add.text(110, 340, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '26px', color: '#ffffff', stroke: '#0a0618', strokeThickness: 6, wordWrap: { width: 820 }, lineSpacing: 6 }).setDepth(52);
     this.big = this.add.text(960, 470, '', { fontFamily: '"Wenkai",serif', fontSize: '64px', color: '#ffe7b0', stroke: '#0a0618', strokeThickness: 8 }).setOrigin(.5).setDepth(52).setAlpha(0);
@@ -212,23 +217,26 @@ export class Boss extends Phaser.Scene {
   pop(s: string, c: string) { const tx = this.add.text(this.p.x, this.p.y - 160, s, { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '36px', fontStyle: '700', color: c, stroke: '#0a0618', strokeThickness: 6 }).setOrigin(.5).setDepth(60); this.tweens.add({ targets: tx, y: tx.y - 70, alpha: 0, duration: 900, onComplete: () => tx.destroy() }); }
   render(dt: number) {
     const g = this.g, p = this.p, d = this.d, t = this.time.now / 1000; g.clear();
+    const K = this.kit, on = K.ready; if (on) { K.begin(); this.stage(dt, t); }
     // the city below lights up with each sync
-    g.fillStyle(0x0a0618, 1).fillRect(0, 0, W, H); for (let i = 0; i < 24; i++) { const x = i * 82, h = 120 + (i * 53 % 160); g.fillStyle(0x1a1238, 1).fillRect(x, 460 - h, 76, h); for (let wy = 470 - h; wy < 450; wy += 30) for (let wx = x + 8; wx < x + 70; wx += 22) { const on = this.phase < 5 ? (i * wy) % 5 === 0 : (i / 24) < this.lit; g.fillStyle(on ? [0xffd87a, 0xff9ab8, 0x8ad8ff][(wx + wy) % 3] : 0x2a2448, 1).fillRect(wx, wy, 12, 16); } }
+    if (!on) { g.fillStyle(0x0a0618, 1).fillRect(0, 0, W, H); for (let i = 0; i < 24; i++) { const x = i * 82, h = 120 + (i * 53 % 160); g.fillStyle(0x1a1238, 1).fillRect(x, 460 - h, 76, h); for (let wy = 470 - h; wy < 450; wy += 30) for (let wx = x + 8; wx < x + 70; wx += 22) { const on = this.phase < 5 ? (i * wy) % 5 === 0 : (i / 24) < this.lit; g.fillStyle(on ? [0xffd87a, 0xff9ab8, 0x8ad8ff][(wx + wy) % 3] : 0x2a2448, 1).fillRect(wx, wy, 12, 16); } } }
     // floor
-    g.fillStyle(0x3a2a4a, 1).fillRect(100, 480, 1720, 600); for (const tl of this.tiles) { if (this.phase === 2 && tl.gone > 0) { tl.gone += dt; if (tl.gone > 4.5) tl.gone = 0; } const crack = tl.gone > 0 && tl.gone <= 1, gone = tl.gone > 1; g.fillStyle(gone ? 0x0a0618 : crack && Math.floor(t * 12) % 2 ? 0xff8a8a : 0x6a5a8a, 1).fillRoundedRect(tl.x - 90, tl.y - 60, 180, 120, 10); }
-    if (this.phase === 2) for (const h of this.hooks) { g.fillStyle(0x8a9ab8, 1).fillCircle(h.x, h.y, 18); g.lineStyle(3, 0xffd47a, .5 + .3 * Math.sin(t * 6)).strokeCircle(h.x, h.y, 34); }
+    if (!on) g.fillStyle(0x3a2a4a, 1).fillRect(100, 480, 1720, 600); if (!on) for (const tl of this.tiles) { if (this.phase === 2 && tl.gone > 0) { tl.gone += dt; if (tl.gone > 4.5) tl.gone = 0; } const crack = tl.gone > 0 && tl.gone <= 1, gone = tl.gone > 1; g.fillStyle(gone ? 0x0a0618 : crack && Math.floor(t * 12) % 2 ? 0xff8a8a : 0x6a5a8a, 1).fillRoundedRect(tl.x - 90, tl.y - 60, 180, 120, 10); }
+    if (this.phase === 2) for (const h of this.hooks) { if (on) K.put('hk' + h.x, 'bhook', h.x, h.y + 40, 100, 6); else g.fillStyle(0x8a9ab8, 1).fillCircle(h.x, h.y, 18); g.lineStyle(3, 0xffd47a, .5 + .3 * Math.sin(t * 6)).strokeCircle(h.x, h.y, 34); }
     if (this.zip) g.lineStyle(5, 0xd8c08a, 1).lineBetween(p.x, p.y - 50, this.zip.x1, this.zip.y1 - 60);
-    if (this.phase === 1) g.fillStyle(0xbfe8ff, .5).fillRect(520, 480, 20, 600);
+    if (this.phase === 1 && !on) g.fillStyle(0xbfe8ff, .5).fillRect(520, 480, 20, 600);
     const sl = (this as any).slamAt; if (sl) g.lineStyle(6, 0xff5a5a, .6 + .4 * Math.sin(t * 30)).strokeCircle(sl.x, sl.y, 220);
     if (this.core > 0) g.fillStyle(0xffd47a, .35 + .2 * Math.sin(t * 10)).fillCircle(BX, BY + 160, 120);
-    for (const a of this.adds) { g.fillStyle(0xdfe8ff, .9).fillEllipse(a.x, a.y - 40, 60, 90).fillStyle(0x3a6cff, 1).fillCircle(a.x - 10, a.y - 55, 5).fillCircle(a.x + 10, a.y - 55, 5); }
+    for (const a of this.adds) { if (on) { K.put('ad' + this.adds.indexOf(a), 'gwraith', a.x, a.y, 105, 7 + a.y / 2000); continue; } g.fillStyle(0xdfe8ff, .9).fillEllipse(a.x, a.y - 40, 60, 90).fillStyle(0x3a6cff, 1).fillCircle(a.x - 10, a.y - 55, 5).fillCircle(a.x + 10, a.y - 55, 5); }
+    if (on) this.shots.forEach((s, i) => { const c = s.mine ? (s.fire ? 0xff8a3a : 0xd8f0ff) : s.ref ? 0xff6a9a : 0x7aa8ff; K.glow('sg' + i, s.x, s.y, s.r * 5.4, s.r * 5.4, c, .75, 8); }); // a halo; the solid middle below still shows where it hits
     for (const s of this.shots) g.fillStyle(s.mine ? (s.fire ? 0xffa04a : 0xffffff) : s.ref ? 0xff8ab0 : 0x9fc4ff, 1).fillCircle(s.x, s.y, s.r);
-    if (this.flash > 0) this.bell.setTint(0xffffff); else this.bell.clearTint();
+    if (this.flash > 0) this.bell.setTint(0xffffff); else this.bell.clearTint(); if (this.face) { this.face.setPosition(this.bell.x, this.bell.y).setVisible(this.bell.visible).setAlpha(this.bell.alpha); this.flash > 0 ? this.face.setTintFill(0xffffff) : this.face.clearTint(); }
     this.ps.setPosition(p.x, p.y).setAlpha(p.inv > 0 && Math.floor(p.inv * 14) % 2 ? .4 : 1).setFlipX(p.fx < 0);
     if (this.phase === 1) { d.x = 330; d.y = 820; } this.ds.setPosition(d.x, d.y).setTint(d.frozen ? 0x9fd8ff : 0xffffff);
-    if (d.frozen) g.fillStyle(0xbfe8ff, .55).fillRoundedRect(d.x - 70, d.y - 190, 140, 200, 30);
+    if (d.frozen && on) K.put('shell', 'bshell', d.x, d.y + 14, 100, 21).setAlpha(.92); else if (d.frozen) g.fillStyle(0xbfe8ff, .55).fillRoundedRect(d.x - 70, d.y - 190, 140, 200, 30);
     if (p.parry > 0) g.lineStyle(5, 0xbfe8ff, 1).strokeCircle(p.x, p.y - 40, 60);
     if (this.phase >= 4) g.lineStyle(4, Math.hypot(p.x - d.x, p.y - d.y) > 420 ? 0xff5a5a : 0xff9ab8, .5).lineBetween(p.x, p.y - 50, d.x, d.y - 50);
+    if (on) K.end();
     // HUD
     const u = this.ui; u.clear(); u.fillStyle(0x1a1020, 1).fillRect(460, 30, 1000, 22); u.fillStyle(0xff7a6a, 1).fillRect(460, 30, 1000 * Math.max(0, this.hp / MAXHP), 22);
     if (this.phase >= 4) { for (let i = 0; i < this.sharedMax; i++) u.fillStyle(i < this.shared ? 0xff6a7a : 0x3a2a3a, 1).fillCircle(60 + i * 34, 120, 13); const pul = 1 - Math.min(1, Math.abs(this.beatErr()) / .2); u.fillStyle(0xff6a7a, .3 + pul * .7).fillCircle(960, 1000, 26 + pul * 14); }
@@ -236,5 +244,12 @@ export class Boss extends Phaser.Scene {
     u.fillStyle(0x2a1810, 1).fillRect(40, 160, 300, 12); u.fillStyle(this.fireG >= 1 ? 0xffd47a : 0xff8a3a, 1).fillRect(40, 160, 300 * this.fireG, 12);
     if (this.lv('shield')) { u.fillStyle(0x2a1810, 1).fillRect(40, 180, 300, 8); u.fillStyle(0xffb060, 1).fillRect(40, 180, 300 * this.glove, 8); }
     this.t.setText(['', '第一阶段 · 独立作战', '第二阶段 · 破碎的钟楼', '第三阶段 · 保护 Dream', '第四阶段 · 共享心跳（共享生命 ' + this.shared + '）', '最后一次同步 ' + this.syncHits + ' / ' + this.syncNeed][this.phase] + (this.invert > 0 ? '   ⚠ 方向反转' : ''));
+  }
+  // city, terrace slabs, the ice wall of phase 1: same places and timing as the drawn ones
+  stage(dt: number, t: number) {
+    const K = this.kit, L = this.litPic!; if (this.phase >= 5) { const w = Math.min(1, this.lit); L.setVisible(w > 0).setCrop(0, 0, L.frame.width * w, L.frame.height * 480 / H); } else L.setVisible(false);
+    this.tiles.forEach((tl, i) => { if (this.phase === 2 && tl.gone > 0) { tl.gone += dt; if (tl.gone > 4.5) tl.gone = 0; } const crack = tl.gone > 0 && tl.gone <= 1, gone = tl.gone > 1;
+      const im = K.put('tl' + i, gone ? 'bhole' : crack ? 'btilec' : 'btile' + (i * 5 + (i >> 3)) % 3, tl.x + (crack ? Math.sin(t * 60 + i) * 2 : 0), tl.y + 60, 100, 1); if (crack && Math.floor(t * 12) % 2) im.setTint(0xff9a9a); });
+    if (this.phase === 1) for (let i = 0; i < 11; i++) { const im = K.put('iw' + i, 'mcrys', 530 + (i % 2 ? 5 : -5), 520 + i * 55, 92, 6 + i * .01); im.setFlipX(i % 2 === 1); }
   }
 }

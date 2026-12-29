@@ -7,6 +7,8 @@ import { punch, impact, edgeFlash, slowmo } from '../fx';
 import { vfx, vfxFor } from '../vfx';
 import { offer, SIDE_COL, SIDE_NAME, Skill, SKILLS } from '../skills';
 import { ruleCard, EASY } from '../core';
+import { Kit } from '../art/kit';
+import { FRAMES } from '../atlas/und';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080, WL = 112, WT = 150, DOOR = 220;
@@ -24,6 +26,7 @@ interface Shot { spr: Phaser.GameObjects.Image; x: number; y: number; vx: number
 export class Undercroft extends Phaser.Scene {
   constructor() { super('Undercroft'); }
   // state
+  kit!: Kit; flat: Phaser.GameObjects.GameObject[] = []; face: Phaser.GameObjects.Image | null = null; // flat: the drawn floor and walls, hidden once the rendered room is there
   rooms = new Map<string, Room>(); cur!: Room; skills = new Map<string, number>();
   p: any; d: any; foes: Foe[] = []; shots: Shot[] = []; obst: { x: number; y: number; r: number; spr: Phaser.GameObjects.Image }[] = [];
   hp = 5; maxHp = 5; inv = 0; shield = 0; shieldCd = 0; emberUsed = false; rewindUsed = false; rescueUsed = false; hist: any[] = [];
@@ -52,7 +55,8 @@ export class Undercroft extends Phaser.Scene {
       if (ch.glove === 1) { this.fireG = 1; notes.push('手套当面还给了她：Dream 的火满格'); }
       if (has('candy')) this.candy = 1; if (notes.length) this.time.delayedCall(4000, () => bt.UI.toast('今晚带来的东西', notes.join(' · '))); }
     playerTextures(this); this.genFloor();
-    this.add.tileSprite(0, 0, W, H, 'floor').setOrigin(0).setDepth(-10);
+    const fl = this.add.tileSprite(0, 0, W, H, 'floor').setOrigin(0).setDepth(-10); this.flat = []; this.face = null;
+    this.kit = new Kit(this, ['und_things', 'uroom0', 'uroom1', 'uroom2', 'bgear', 'bface'], 'und_things', FRAMES, () => { fl.destroy(); this.kit.ready = true; if (this.cur) { this.dress(this.cur); this.foes.forEach(f => this.foeArt(f.spr, f.kind)); } });
     this.layer = this.add.container(0, 0).setDepth(0);
     this.p = { x: W / 2, y: H / 2 + 200, fx: 0, fy: -1, spr: this.add.image(0, 0, (bt.G.gender === 'f' ? 'meF' : bt.G.gender === 'n' ? 'meN' : 'me')).setOrigin(.5, .9).setScale(1.5) };
     this.d = { x: W / 2 - 80, y: H / 2 + 260, spr: this.add.image(0, 0, 'dream').setOrigin(.5, .9).setScale(1.5), lan: this.add.image(0, 0, 'lantern').setScale(1.2) };
@@ -101,9 +105,9 @@ export class Undercroft extends Phaser.Scene {
   enterRoom(r: Room, from: Dir | null) {
     (r as any).visited = true;
     this.cur = r; this.puddingUsed = false; this.careUsed = false; this.pending = 0; this.time.removeAllEvents(); this.layer.removeAll(true); this.foes.forEach(f => { f.spr.destroy(); f.tag?.destroy(); }); this.foes = []; this.shots.forEach(s => s.spr.destroy()); this.shots = []; this.obst = []; this.torches = []; this.frostZones.forEach(z => z.g.destroy()); this.frostZones = []; this.rewindUsed = false; this.rescueUsed = false; this.hist = []; this.bossFoe = null;
-    const L = this.layer;
+    const L = this.layer; this.flat = []; this.face?.destroy(); this.face = null;
     // walls with door gaps
-    const wall = (x: number, y: number, w: number, h: number) => L.add(this.add.tileSprite(x, y, w, h, 'brick').setOrigin(0));
+    const wall = (x: number, y: number, w: number, h: number) => { const t = this.add.tileSprite(x, y, w, h, 'brick').setOrigin(0); L.add(t); this.flat.push(t); };
     const gapX = [W / 2 - DOOR / 2, W / 2 + DOOR / 2], gapY = [H / 2 - DOOR / 2, H / 2 + DOOR / 2];
     if (r.doors.n) { wall(0, 0, gapX[0], WT); wall(gapX[1], 0, W - gapX[1], WT); } else wall(0, 0, W, WT);
     if (r.doors.s) { wall(0, H - WL, gapX[0], WL); wall(gapX[1], H - WL, W - gapX[1], WL); } else wall(0, H - WL, W, WL);
@@ -111,7 +115,7 @@ export class Undercroft extends Phaser.Scene {
     if (r.doors.e) { wall(W - WL, 0, WL, gapY[0]); wall(W - WL, gapY[1], WL, H - gapY[1]); } else wall(W - WL, 0, WL, H);
     L.add(this.add.rectangle(0, WT - 10, W, 10, 0x000010, .35).setOrigin(0));
     // torches on the top wall
-    for (const tx of [W * .22, W * .78]) { L.add(this.add.image(tx, WT - 40, 'torch').setScale(1.4)); this.torches.push({ x: tx, y: WT - 70 }); const fl = this.add.image(tx, WT - 74, 'fireball').setScale(.9).setBlendMode(Phaser.BlendModes.ADD); L.add(fl); this.tweens.add({ targets: fl, scale: 1.1, duration: 180, yoyo: true, repeat: -1 }); }
+    for (const tx of [W * .22, W * .78]) { { const s = this.add.image(tx, WT - 40, 'torch').setScale(1.4); L.add(s); this.flat.push(s); } this.torches.push({ x: tx, y: WT - 70 }); const fl = this.add.image(tx, WT - 74, 'fireball').setScale(.9).setBlendMode(Phaser.BlendModes.ADD); L.add(fl); this.tweens.add({ targets: fl, scale: 1.1, duration: 180, yoyo: true, repeat: -1 }); }
     // obstacles from a seeded template
     const rng = new Phaser.Math.RandomDataGenerator([String(r.seed)]);
     if (r.kind !== 'boss' && r.kind !== 'start') {
@@ -139,7 +143,22 @@ export class Undercroft extends Phaser.Scene {
     if (from) { const [dx, dy] = DV[OPP[from]]; this.p.x = W / 2 + dx * (W / 2 - WL - 90); this.p.y = H / 2 + 30 + dy * (H / 2 - WL - 90); this.d.x = this.p.x - dx * 70; this.d.y = this.p.y - dy * 70; }
     if (r.kind === 'treasure' && !r['looted' as any]) this.spawnTreasure(r);
     if (!r.cleared) this.time.delayedCall(700, () => this.startCombat());
-    this.drawMap();
+    this.drawMap(); this.dress(r);
+  }
+  // the rendered room: one picture, with a piece of the open-door and iced-door pictures laid over each door; obstacles and foes keep their places and sizes
+  dress(r: Room) {
+    if (!this.kit.ready) return; const L = this.layer; this.flat.forEach(o => o.destroy()); this.flat = [];
+    const CUT: Record<Dir, number[]> = { n: [800, 0, 320, 172], s: [800, 904, 320, 176], w: [0, 330, 142, 340], e: [1778, 330, 142, 340] }, cut = (im: Phaser.GameObjects.Image, d: Dir) => { const [x, y, w, h] = CUT[d], k = im.frame.width / W; return im.setRotation(0).setOrigin(0).setPosition(0, 0).setDisplaySize(W, H).setCrop(x * k, y * k, w * k, h * k); };
+    const back = [this.add.image(0, 0, 'uroom0').setOrigin(0).setDisplaySize(W, H)]; if (r.kind === 'boss') back[0].setTint(0xc8b8e8);
+    (Object.keys(r.doors) as Dir[]).forEach((d, i) => { const o = cut(this.add.image(0, 0, 'uroom1'), d); if (r.kind === 'boss') o.setTint(0xc8b8e8); back.push(o); const s = this.hud.doors[i]; if (s) cut(s.setTexture('uroom2'), d); });
+    L.addAt(back, 0);
+    for (const o of this.obst) { const k = o.spr.texture.key, n = k === 'pillar' ? 'upil' : k === 'crate' ? (o.spr === (r as any).chestSpr ? 'uch0' : 'ucrt') : ''; if (n) this.look(o.spr, n, n === 'upil' ? 1.12 : n === 'ucrt' ? 1.08 : 1).clearTint(); }
+  }
+  look(im: Phaser.GameObjects.Image, n: string, k = 1) { const f = FRAMES[n]; return im.setTexture('und_things', n).setOrigin(f[4], f[5]).setScale(k * 100 / f[6]); }
+  foeArt(spr: Phaser.GameObjects.Image, kind: string) {
+    const n = ({ wraith: 'gwraith', spitter: 'uspit', shell: 'garmor', knight: 'uknight' } as Record<string, string>)[kind], big = spr.scale;
+    if (n) this.look(spr, n, kind === 'knight' ? 1.05 : 1.1).setScale((kind === 'knight' ? .85 : .95) * big / (kind === 'knight' ? 2.2 : 1.25));
+    else if (kind === 'boss') { spr.setTexture('bgear').setDisplaySize(448, 448); this.face = this.add.image(spr.x, spr.y, 'bface').setDisplaySize(318, 318).setDepth(10.5); }
   }
 
   startCombat() {
@@ -164,7 +183,7 @@ export class Undercroft extends Phaser.Scene {
   spawnFoe(kind: string, x: number, y: number) {
     const tex = kind === 'knight' ? 'shell' : kind; const stats: any = { wraith: [4, 3, 34], spitter: [3, 2, 32], shell: [7, 8, 38], wisp: [1, 1, 18], knight: [22, 16, 56] }[kind];
     const spr = this.add.image(x, y, tex).setOrigin(.5, .8).setScale(kind === 'knight' ? 2.2 : kind === 'wisp' ? 1.6 : 1.25).setAlpha(0); this.tweens.add({ targets: spr, alpha: 1, duration: 300 });
-    if (kind === 'knight') spr.setTint(0xb8d8ff);
+    if (kind === 'knight') spr.setTint(0xb8d8ff); if (this.kit.ready) this.foeArt(spr, kind);
     this.foes.push({ spr, kind, x, y, vx: 0, vy: 0, r: stats[2], hp: stats[0] * BT().diff().foe, max: stats[0] * BT().diff().foe, poise: stats[1], maxPoise: stats[1], broken: 0, frost: 0, frozen: 0, burn: 0, burnTick: 0, cd: Phaser.Math.FloatBetween(.8, 2), wind: 0, lunge: 0, stun: 0, hurt: 0, dead: false });
     this.burst(x, y, 0xbfe8ff, 12);
     const cur = this.cur; if (kind !== 'wisp' && cur && ((cur.depth >= 2 && Math.random() < .2) || (cur.kind === 'elite' && kind !== 'knight' && Math.random() < .5))) this.makeElite(this.foes[this.foes.length - 1]);
@@ -177,7 +196,7 @@ export class Undercroft extends Phaser.Scene {
     const seen = (this as any)._eliteSeen = (this as any)._eliteSeen || {}; if (!seen[k]) { seen[k] = 1; this.time.delayedCall(500, () => BT().bark(tip)); }
   }
   spawnBoss() {
-    const bt = BT(); const spr = this.add.image(W / 2, H / 2 - 40, 'gear').setScale(1.4);
+    const bt = BT(); const spr = this.add.image(W / 2, H / 2 - 40, 'gear').setScale(1.4); if (this.kit.ready) this.foeArt(spr, 'boss');
     const f: Foe = { spr, kind: 'boss', x: W / 2, y: H / 2 - 40, vx: 0, vy: 0, r: 190, hp: 260 * BT().diff().foe, max: 260 * BT().diff().foe, poise: 40, maxPoise: 40, broken: 0, frost: 0, frozen: 0, burn: 0, burnTick: 0, cd: 2, wind: 0, lunge: 0, stun: 0, hurt: 0, dead: false, boss: true, ang: 0, phase: 1 };
     this.foes.push(f); this.bossFoe = f; bt.AU.play('battle', 1); bt.AU.sfx('toll');
     this.busy = true; const tok = this.tok;
@@ -186,8 +205,8 @@ export class Undercroft extends Phaser.Scene {
   spawnTreasure(r: Room) {
     const bt = BT(); const L = this.layer;
     const chest = this.add.image(W / 2, H / 2, 'crate').setScale(1.4).setTint(0xffe0a0); L.add(chest);
-    const gl = this.add.image(W / 2, H / 2 - 30, 'gWarm').setScale(2).setBlendMode(Phaser.BlendModes.ADD); L.add(gl);
-    this.obst.push({ x: W / 2, y: H / 2, r: 50, spr: chest });
+    const gl = this.add.image(W / 2, H / 2 - 30, 'gWarm').setScale(2).setBlendMode(Phaser.BlendModes.ADD).setAlpha(this.kit.ready ? .45 : 1); L.add(gl);
+    this.obst.push({ x: W / 2, y: H / 2, r: 50, spr: chest }); (r as any).chestSpr = chest;
     (r as any).chest = { x: W / 2, y: H / 2, open: false };
     bt.bark('那边有个箱子，上面落着很厚的灰。');
   }
@@ -669,7 +688,7 @@ export class Undercroft extends Phaser.Scene {
     this.cameras.main.once('camerafadeoutcomplete', () => { if (!bt.alive(tok)) return; this.enterRoom(nr, dir!); this.cameras.main.fadeIn(200, 2, 4, 10); this.busy = false; if (nr.kind === 'boss' && !nr.cleared) this.busy = true; });
   }
   async openChest(chest: any) {
-    const bt = BT(), tok = this.tok; chest.open = true; (this.cur as any).looted = true; this.busy = true; bt.AU.sfx('gate');
+    const bt = BT(), tok = this.tok; chest.open = true; { const s = (this.cur as any).chestSpr; if (s?.active && this.kit.ready) this.look(s, 'uch1'); } (this.cur as any).looted = true; this.busy = true; bt.AU.sfx('gate');
     await bt.say(['|箱子里是一捆备用的灯芯，还有半块包着锡纸的巧克力。', 'yao|……谁会把巧克力藏在钟楼底下啊。', 'yao|一人一半。吃完继续。']);
     if (!bt.alive(tok)) return; this.hp = this.maxHp; this.fireG = 1; this.busy = false; this.bond(2);
   }
@@ -718,6 +737,7 @@ export class Undercroft extends Phaser.Scene {
     d.spr.setPosition(d.x, d.y + Math.sin(t * 6) * 2).setDepth(d.y).setFlipX(this.ctrlD ? (d.fx || 0) < 0 : p.x < d.x); d.lan.setPosition(d.x + (p.x < d.x ? -30 : 30), d.y - 50 + Math.sin(t * 3) * 3).setDepth(d.y + 1);
     for (const f of this.foes) { if (f.dead) continue; const wob = f.boss ? 0 : Math.sin(t * 4 + f.x) * 4; f.spr.setPosition(f.x, f.y + wob).setDepth(f.boss ? 10 : f.y);
       f.spr.setTint(f.hurt > 0 ? 0xffffff : f.frozen > 0 ? 0x8fd8ff : f.broken > 0 ? 0xffe08a : f.burn > 0 ? 0xffb090 : f.wind > 0 ? (Math.floor(t * 20) % 2 ? 0xff7a7a : 0xffffff) : f.kind === 'knight' ? 0xb8d8ff : 0xffffff); }
+    if (this.face) { const b = this.bossFoe; if (!b || b.dead) { this.face.destroy(); this.face = null; } else this.face.setPosition(b.x, b.y).setTint(b.spr.tintTopLeft); }
   }
   renderDark() {
     const rt = this.dark, p = this.p, d = this.d, L = this.lightImg; if (!rt) return; rt.clear(); rt.fill(0x03050c, this.cur.kind === 'boss' ? .55 : .8);
