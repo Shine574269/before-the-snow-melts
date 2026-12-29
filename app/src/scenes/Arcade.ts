@@ -1,6 +1,7 @@
 // 圣诞游戏厅 · the Christmas arcade: one small game of each kind (tile-link, match-3, snake, hop, bumper cars, cards with
 // Dream as your partner, gesture dance). Opened from a stall at the Christmas market, or from the title screen.
 import Phaser from 'phaser';
+import { plate } from '../art/kit';
 import { MiniArt, booth } from '../art/miniArt';
 import { makeTownTextures } from '../townArt';
 import { celebrate } from '../fx';
@@ -64,7 +65,7 @@ export class Arcade extends Phaser.Scene {
   init(d: any) { this.from = d && d.from || ''; this.only = d && d.only || ''; this.cap = d && d.cap || 0; this.played = false; this.res = null; }
   create() {
     const bt = BT(); this.tok = bt.tok ? bt.tok() : 0; makeTownTextures(this); this.mini = null; this.texts = []; this.best = bt.G.arcade || {};
-    this.add.rectangle(0, 0, W, H, 0x1a1236).setOrigin(0); if (!['snake', 'bump', 'dance'].includes(this.only)) booth(this, this.only === 'hop' ? .3 : .5); this.g = this.add.graphics();
+    this.add.rectangle(0, 0, W, H, 0x1a1236).setOrigin(0); if (!['snake', 'bump', 'dance'].includes(this.only)) booth(this, .5); this.g = this.add.graphics();
     this.keys = this.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,J,K,L,E,Q,V,SPACE,ENTER,ESC,BACKSPACE,H,Z,R,ONE,TWO,THREE,FOUR,FIVE,SIX,SEVEN,EIGHT,NINE', false);
     this.texts.push(this.add.text(140, 60, '圣诞游戏厅', F(64, '#ffe7b0')).setOrigin(0, 0));
     HUB.forEach((gm, i) => { const x = 330 + (i % 4) * 420, y = 300 + Math.floor(i / 4) * 360; { const nm = this.add.text(x, y + 66, gm.n, F(38)).setOrigin(.5); for (let fs = 38; nm.width > 350 && fs > 22; fs -= 2) nm.setFontSize(fs); this.texts.push(nm); } this.texts.push(this.add.text(x, y + 102, '', F(21, '#c8d4f0', { align: 'center', wordWrap: { width: 340, useAdvancedWrap: true } })).setOrigin(.5, 0)); });
@@ -388,7 +389,7 @@ class Snake implements Mini {
     this.art = new MiniArt(s, ['top_snow'], a => { const cs = this.cs, w = this.C * cs, h = this.R * cs; a.snow(0, 0, W, H).setTileScale(.8); a.shade(0x1a2050, .5); a.snow(this.ox, this.oy, w, h).setTileScale(.6); a.shade(0xffffff, .16, this.ox, this.oy, w, h);
       const q = s.add.graphics(); a.back.add(q); for (let y = 0; y < this.R; y++) for (let x = 0; x < this.C; x++) if ((x + y) % 2) q.fillStyle(0x6a7cc0, .13).fillRect(this.ox + x * cs, this.oy + y * cs, cs, cs);
       for (let y = -1; y <= this.R; y++) for (let x = -1; x <= this.C; x++) if (y < 0 || y === this.R || x < 0 || x === this.C) a.still('mfir', this.cx(x), this.cy(y) + 22, 29 + ((x * 7 + y * 5) & 3) * 1.6).setFlipX(!!((x + y) & 1)); });
-    this.g = s.add.graphics(); this.t = s.add.text(40, 30, '', F(28, '#ffffff', { lineSpacing: 6 })); BT().keyLegend && BT().keyLegend('<b>↑↓←→</b> 转向 · 吃热可可变长 · 捡道具 · 别撞墙、别撞自己、别撞雪人 · <b>Esc</b> 退出');
+    this.g = s.add.graphics(); this.t = plate(s.add.text(40, 30, '', F(28, '#ffffff', { lineSpacing: 6 }))); BT().keyLegend && BT().keyLegend('<b>↑↓←→</b> 转向 · 吃热可可变长 · 捡道具 · 别撞墙、别撞自己、别撞雪人 · <b>Esc</b> 退出');
     s.input.keyboard!.on('keydown', this.key, this);
     for (let i = 0; i < 10; i++) this.pops.push(s.add.text(0, 0, '', F(32, '#ffffff')).setOrigin(.5).setStroke('#1a2a4a', 7).setDepth(6).setVisible(false));
     for (let i = 0; i < 4; i++) this.icons.push(s.add.text(0, 0, '', F(40)).setOrigin(.5).setDepth(3).setVisible(false)); }
@@ -474,7 +475,7 @@ class Hop implements Mini {
   art: MiniArt; front: Phaser.GameObjects.Container; ground: Phaser.GameObjects.TileSprite[] = []; ids = 0;
   s: Arcade; done: any; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; plats: { x: number; w: number; c: number; base?: number; amp?: number; ph?: number }[] = []; hops = 0; tt = 0; px = 0; py = 0; charge = 0; flying = false; fx = 0; vy = 0; vx = 0; camX = 0; score = 0; combo = 0; over = false; hold = false; pdown = false; falling = 0;
   constructor(s: Arcade, done: any) { this.s = s; this.done = done; this.art = new MiniArt(s, ['top_snow', 'top_bank'], a => { const Y = 806; const edge = s.add.tileSprite(0, Y - 34, W, 96, 'top_bank').setOrigin(0).setFlipY(true); this.ground = [edge, a.snow(0, Y + 46, W, H - Y - 46)]; this.front.add(this.ground); a.shade(0x141040, .22, 0, Y + 46, W, H, this.front); });
-    this.g = s.add.graphics(); this.front = s.add.container(0, 0); this.t = s.add.text(40, 30, '', F(28)); this.plats = [{ x: 400, w: 200, c: 0xe84a5a }]; for (let i = 0; i < 3; i++) this.addPlat(); this.px = 400; BT().keyLegend && BT().keyLegend('按住 <b>J</b> / <b>空格</b> / 鼠标 蓄力，松开起跳 · <b>Esc</b> 退出');
+    this.g = s.add.graphics(); this.front = s.add.container(0, 0); this.t = plate(s.add.text(40, 30, '', F(28))); this.plats = [{ x: 400, w: 200, c: 0xe84a5a }]; for (let i = 0; i < 3; i++) this.addPlat(); this.px = 400; BT().keyLegend && BT().keyLegend('按住 <b>J</b> / <b>空格</b> / 鼠标 蓄力，松开起跳 · <b>Esc</b> 退出');
     s.input.on('pointerdown', this.pd, this); s.input.on('pointerup', this.pu, this); }
   pd() { this.pdown = true; } pu() { this.pdown = false; }
   // guest edition's hint button: a jump that lands on the middle of the next box, wherever it will be by then
@@ -508,7 +509,7 @@ class Bumper implements Mini {
   art: MiniArt; mid: Phaser.GameObjects.Container; top: Phaser.GameObjects.Graphics;
   s: Arcade; done: any; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; tags: Phaser.GameObjects.Text[] = []; cars: Car[] = []; time = 60; score = 0; them = 0; over = false; round = 1; sparks: { x: number; y: number; t: number }[] = [];
   parts: { x: number; y: number; vx: number; vy: number; t: number; c: number; r: number; g?: number }[] = []; skids: { x: number; y: number; t: number }[] = []; rings: { x: number; y: number; t: number; c: number }[] = []; pops: Phaser.GameObjects.Text[] = []; popI = 0; warned = false; hud = 0;
-  constructor(s: Arcade, done: any) { this.s = s; this.done = done; this.art = new MiniArt(s, ['mini_rink'], a => { a.full('mini_rink'); a.kit.into = this.mid; }); this.g = s.add.graphics(); this.mid = s.add.container(0, 0); this.top = s.add.graphics(); this.t = s.add.text(40, 30, '', F(28));
+  constructor(s: Arcade, done: any) { this.s = s; this.done = done; this.art = new MiniArt(s, ['mini_rink'], a => { a.full('mini_rink'); a.kit.into = this.mid; }); this.g = s.add.graphics(); this.mid = s.add.container(0, 0); this.top = s.add.graphics(); this.t = plate(s.add.text(40, 30, '', F(28)));
     const C = (x: number, y: number, team: number, col: number, name: string, hair: number) => { this.cars.push({ x, y, a: team ? Math.PI : 0, v: 0, kx: 0, ky: 0, team, col, name, cd: 0, hair, flash: 0 }); this.tags.push(s.add.text(0, 0, name, F(22, team ? '#ffb0b0' : '#bfe0ff')).setOrigin(.5)); };
     for (let i = 0; i < 8; i++) this.pops.push(s.add.text(0, 0, '', F(44, '#ffffff')).setOrigin(.5).setStroke('#1a1030', 9).setDepth(6).setVisible(false));
     C(560, 440, 0, 0x4a8ae8, '你', 0x2a1a10); C(560, 740, 0, 0xe86a3a, 'Dream', 0x3a1a10); C(1360, 440, 1, 0x5ac85a, '雪人', 0xffffff); C(1360, 740, 1, 0xa080e0, '驯鹿', 0x8a5a2a);

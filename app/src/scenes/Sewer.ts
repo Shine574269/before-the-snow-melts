@@ -61,7 +61,7 @@ export class Sewer extends Phaser.Scene {
     old[0] = this.add.graphics().setScrollFactor(0).setDepth(-20).fillGradientStyle(0x10183a, 0x10183a, 0x23305e, 0x23305e, 1).fillRect(0, 0, 1920, 1080);
     { const bg = old[1] = this.add.graphics().setScrollFactor(.3, 0).setDepth(-19); for (let i = 0; i < 60; i++) { const x = i * 160; bg.fillStyle(0x1c2650, 1).fillRect(x, 120, 120, 900); bg.fillStyle(0x2a3666, 1).fillRect(x + 10, 140, 100, 12); for (let y = 200; y < 900; y += 90) bg.fillStyle(0x172044, 1).fillRoundedRect(x + 30, y, 60, 50, 25); } }
     this.g = this.add.graphics().setDepth(0);
-    this.kit = new Kit(this, ['sew_things', 'swbg'], 'sew_things', FRAMES, () => { old.forEach(o => o.destroy()); this.wall = this.add.tileSprite(0, 0, 1920, 1080, 'swbg').setOrigin(0).setScrollFactor(0).setDepth(-20).setTileScale(1.2).setTint(0xb4b8d8);
+    this.kit = new Kit(this, ['sew_things', 'swbg'], 'sew_things', FRAMES, () => { old.forEach(o => o.destroy()); this.wall = this.add.tileSprite(0, 0, 1920, 1080, 'swbg').setOrigin(0).setScrollFactor(0).setDepth(-20).setTileScale(1.2).setTint(0x6e769e);
       this.add.graphics().setScrollFactor(0).setDepth(-15).fillGradientStyle(0x060a22, 0x060a22, 0x02040f, 0x02040f, .55, .55, 1, 1).fillRect(0, 936, 1920, 144); });
     this.dr = this.add.image(0, 0, 'tDream').setOrigin(.5, 1).setDepth(9).setScale(.62);
     this.me = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, 1).setDepth(10);

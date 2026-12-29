@@ -2,7 +2,7 @@
 // stops you (or soft snow catches you). Find the route to the pier. Every level is generated and checked by a solver,
 // so it always has a route; the solver also gives the H hint and the par for the stars.
 import Phaser from 'phaser';
-import { Kit } from '../art/kit';
+import { Kit, plate } from '../art/kit';
 import { FRAMES } from '../atlas/tile';
 import { starPick } from '../stars';
 import { makeTownTextures } from '../townArt';
@@ -58,13 +58,14 @@ export class IceMaze extends Phaser.Scene {
     Object.assign(this, { busy: true, n: 0, stars: [], giftsTotal: 0, giftsGot: 0, tm: 0, anim: null });
     this.add.graphics().setDepth(-10).fillGradientStyle(0x2a3a7a, 0x2a3a7a, 0x8a9ad8, 0x8a9ad8, 1).fillRect(0, 0, 1920, 1080);
     this.gr = this.add.graphics().setDepth(0);
-    this.kit = new Kit(this, ['lake', 'tile_things'], 'tile_things', FRAMES, () => { this.add.image(0, 0, 'lake').setOrigin(0).setDisplaySize(1920, 1080).setDepth(-5); });
+    this.kit = new Kit(this, ['lake', 'tile_things'], 'tile_things', FRAMES, () => { this.add.image(0, 0, 'lake').setOrigin(0).setDisplaySize(1920, 1080).setDepth(-5); const q = this.add.graphics().setDepth(-4), R = OX + CW * CS; q.fillGradientStyle(0x1c2a66, 0x1c2a66, 0x1c2a66, 0x1c2a66, .66, .3, .66, .3).fillRect(0, 0, OX, 1080).fillGradientStyle(0x1c2a66, 0x1c2a66, 0x1c2a66, 0x1c2a66, .3, .66, .3, .66).fillRect(R, 0, 1920 - R, 1080); });
     this.me = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .85).setScale(.5).setDepth(20);
     this.dr = this.add.image(0, 0, 'tDream').setOrigin(.5, .85).setScale(.5).setDepth(19);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,Z,R,BACKSPACE,SPACE,K', false);
     const st = (s: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: '#101830', strokeThickness: 6 });
     this.hud.t = this.add.text(40, 26, '', st(26)).setDepth(100).setLineSpacing(6);
     this.hud.goal = this.add.text(960, OY + CH * CS + 22, '', { ...st(26, '#ffe7b0'), align: 'center' }).setOrigin(.5, 0).setDepth(100);
+    plate(this.hud.t); plate(this.hud.goal);
     this.hud.pop = this.add.text(960, 520, '', st(58, '#ffe7b0')).setOrigin(.5).setDepth(100).setAlpha(0);
     bt.AU.play('glass', 1); bt.AU.wind(.3); this.intro();
   }

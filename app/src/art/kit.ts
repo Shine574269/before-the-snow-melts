@@ -40,3 +40,8 @@ export function mips(s: Phaser.Scene, key: string) {
   const old = gl.getParameter(gl.TEXTURE_BINDING_2D); gl.bindTexture(gl.TEXTURE_2D, t); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
   const x = gl.getExtension('EXT_texture_filter_anisotropic'); if (x) gl.texParameterf(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, gl.getParameter(x.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); gl.bindTexture(gl.TEXTURE_2D, old);
 }
+// a dark strip behind a line of text, so that it reads on snow and on busy pictures; it goes away while the text is empty
+export function plate(t: Phaser.GameObjects.Text, c = '#0e1634c0') {
+  const set = t.setText.bind(t), px = 14, py = 7, on = (v: any) => { t.style.backgroundColor = (Array.isArray(v) ? v.join('') : String(v ?? '')) ? c : (null as any); };
+  t.x -= px * (1 - 2 * t.originX); t.y -= py * (1 - 2 * t.originY); on(t.text); t.setPadding(px, py, px, py); t.setText = (v: any) => { on(v); return set(v); }; return t;
+}

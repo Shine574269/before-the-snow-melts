@@ -1,7 +1,7 @@
 // CHAPTER 05 — 列车上的雪球大作战 · a top-down snowball-bomb chapter across three freight cars.
 // Drop snowball bombs: they burst in a cross, break ice blocks, freeze snow wraiths. Clear a car and the door opens.
 import Phaser from 'phaser';
-import { Kit, calm } from '../art/kit';
+import { Kit, calm, plate } from '../art/kit';
 import { FRAMES } from '../atlas/tile';
 import { requireMini } from './Arcade';
 import { makeTownTextures } from '../townArt';
@@ -46,6 +46,7 @@ export class TrainDef extends Phaser.Scene {
     const st = (s: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: s + 'px', color: c, stroke: '#101830', strokeThickness: 6 });
     this.hud.t = this.add.text(40, 18, '', st(26)).setDepth(100).setLineSpacing(4);
     this.hud.goal = this.add.text(W / 2, OY + ROWS * CS + 28, '', st(28, '#ffe7b0')).setOrigin(.5, 0).setDepth(100).setAlign('center');
+    plate(this.hud.t); plate(this.hud.goal);
     this.hud.pop = this.add.text(W / 2, 520, '', st(56, '#ffe7b0')).setOrigin(.5).setDepth(120).setAlpha(0);
     for (let i = 0; i < 12; i++) { const t = this.add.text(0, 0, '', st(22, '#ffffff')).setOrigin(.5).setDepth(90).setVisible(false); this.labels.push(t); }
     bt.AU.play('train', .8); bt.AU.amb && bt.AU.amb('trainIn', .3); this.events.once('shutdown', () => bt.AU.amb && bt.AU.amb(null)); bt.AU.wind(.3); bt.AU.sfx('whistle', .8); bt.AU.sfx('steam', .7); this.intro();

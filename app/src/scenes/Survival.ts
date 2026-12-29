@@ -70,7 +70,7 @@ export class Survival extends Phaser.Scene {
     this.busy = false; this.tip('temp', '好冷……体温在往下掉。前面有个避风处，里面有火。');
   }
   art!: TopArt;
-  monArt(c: Phaser.GameObjects.Container, g: Phaser.GameObjects.Graphics, kind: Mon['kind']) { const n = kind === 'tall' ? 'stall' : kind === 'moth' ? 'smoth' : 'sshade'; this.art.on(() => { if (!c.active) return; g.destroy(); const im = this.art.look(this.add.image(0, 0, '__WHITE'), n, 0, 0, kind === 'moth' ? .9 : 1); c.add(im); if (kind === 'moth') this.tweens.add({ targets: im, scaleX: im.scaleX * .62, duration: 150 + Math.random() * 60, yoyo: true, repeat: -1 }); }); }
+  monArt(c: Phaser.GameObjects.Container, g: Phaser.GameObjects.Graphics, kind: Mon['kind']) { const n = kind === 'tall' ? 'stall' : kind === 'moth' ? 'smoth' : 'sshade'; this.art.on(() => { if (!c.active) return; g.destroy(); if (kind !== 'moth') for (const [a, b] of [[-4, 0], [4, 0], [0, -4], [0, 3]]) c.add(this.art.look(this.add.image(0, 0, '__WHITE'), n, a, b).setTintFill(kind === 'tall' ? 0xff9a9a : 0xb8d4ff).setAlpha(.6)); /* a pale rim: dark shapes in a dark storm */ const im = this.art.look(this.add.image(0, 0, '__WHITE'), n, 0, 0, kind === 'moth' ? .9 : 1); c.add(im); if (kind === 'moth') this.tweens.add({ targets: im, scaleX: im.scaleX * .62, duration: 150 + Math.random() * 60, yoyo: true, repeat: -1 }); }); }
   // snowed-in streets in the rendered look: paving, cobbles, and ragged snow lying over every kerb between the crossings
   streets() {
     const art = this.art; art.tile('top_snow', 0, 0, WW, WH, -100).setTint(0xc8d0f0); const xs = [0, 1, 2, 3, 4].map(i => 500 + i * 850), ys = [0, 1, 2, 3, 4].map(i => 700 + i * 800);

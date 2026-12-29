@@ -149,8 +149,8 @@ export class Undercroft extends Phaser.Scene {
   dress(r: Room) {
     if (!this.kit.ready) return; const L = this.layer; this.flat.forEach(o => o.destroy()); this.flat = [];
     const CUT: Record<Dir, number[]> = { n: [800, 0, 320, 172], s: [800, 904, 320, 176], w: [0, 330, 142, 340], e: [1778, 330, 142, 340] }, cut = (im: Phaser.GameObjects.Image, d: Dir) => { const [x, y, w, h] = CUT[d], k = im.frame.width / W; return im.setRotation(0).setOrigin(0).setPosition(0, 0).setDisplaySize(W, H).setCrop(x * k, y * k, w * k, h * k); };
-    const back = [this.add.image(0, 0, 'uroom0').setOrigin(0).setDisplaySize(W, H)]; if (r.kind === 'boss') back[0].setTint(0xc8b8e8);
-    (Object.keys(r.doors) as Dir[]).forEach((d, i) => { const o = cut(this.add.image(0, 0, 'uroom1'), d); if (r.kind === 'boss') o.setTint(0xc8b8e8); back.push(o); const s = this.hud.doors[i]; if (s) cut(s.setTexture('uroom2'), d); });
+    const back = [this.add.image(0, 0, 'uroom0').setOrigin(0).setDisplaySize(W, H)]; const dim = r.kind === 'boss' ? 0x988cbc : 0xa2a8cc; back[0].setTint(dim); // the floor steps back, so foes, shots and warnings stand out
+    (Object.keys(r.doors) as Dir[]).forEach((d, i) => { const o = cut(this.add.image(0, 0, 'uroom1'), d); o.setTint(dim); back.push(o); const s = this.hud.doors[i]; if (s) cut(s.setTexture('uroom2'), d).setTint(dim); });
     L.addAt(back, 0);
     for (const o of this.obst) { const k = o.spr.texture.key, n = k === 'pillar' ? 'upil' : k === 'crate' ? (o.spr === (r as any).chestSpr ? 'uch0' : 'ucrt') : ''; if (n) this.look(o.spr, n, n === 'upil' ? 1.12 : n === 'ucrt' ? 1.08 : 1).clearTint(); }
   }

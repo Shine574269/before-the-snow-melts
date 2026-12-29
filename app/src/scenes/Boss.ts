@@ -6,7 +6,7 @@ import { makeTextures } from '../textures';
 import { Night } from '../night';
 import { punch, impact, edgeFlash, slowmo } from '../fx';
 import { makeTownTextures } from '../townArt';
-import { Kit } from '../art/kit';
+import { Kit, plate } from '../art/kit';
 import { FRAMES } from '../atlas/bos';
 
 const BT = () => (window as any).BT;
@@ -33,10 +33,10 @@ export class Boss extends Phaser.Scene {
     this.ps = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .9).setDepth(20); this.ds = this.add.image(0, 0, 'tDream').setOrigin(.5, .9).setDepth(19);
     { const n = this.night = new Night(this, 'night', 30); n.rt.fillColor = 0x9494dc; n.add(BX, BY, 430, 0xffd27a, .3); this.dGlow = n.add(700, 900, 170, 0xff9a4a, .7); this.pGlow = n.add(960, 860, 130, 0x9fd8ff, .2); for (const x of [160, 1760]) n.add(x, 300, 260, 0xffc880, .4);
       this.litPic = this.face = null; this.kit = new Kit(this, ['bbg', 'bbgL', 'bgear', 'bface', 'bos_things'], 'bos_things', FRAMES, () => { // the rendered tower top
-        this.add.image(0, 0, 'bbg').setOrigin(0).setDisplaySize(W, H).setDepth(.1); this.litPic = this.add.image(0, 0, 'bbgL').setOrigin(0).setDisplaySize(W, H).setDepth(.2).setVisible(false); this.add.rectangle(100, 500, 1720, 580, 0x0c0428, .4).setOrigin(0).setDepth(.5); this.g.setDepth(4);
+        this.add.image(0, 0, 'bbg').setOrigin(0).setDisplaySize(W, H).setDepth(.1).setTint(0x8c88b4); this.litPic = this.add.image(0, 0, 'bbgL').setOrigin(0).setDisplaySize(W, H).setDepth(.2).setVisible(false).setTint(0xa8a4c4); this.add.rectangle(100, 500, 1720, 580, 0x0c0428, .56).setOrigin(0).setDepth(.5); this.g.setDepth(4);
         this.bell.setTexture('bgear').setDisplaySize(608, 608); this.face = this.add.image(BX, BY, 'bface').setDisplaySize(431, 431).setDepth(5.1); n.rt.fillColor = 0xc4c4f0; n.gain = .6; }); }
     this.ui = this.add.graphics().setDepth(50); this.t = this.add.text(40, 30, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '28px', color: '#ffe7b0', stroke: '#0a0618', strokeThickness: 6 }).setDepth(51);
-    this.goalT = this.add.text(110, 340, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '26px', color: '#ffffff', stroke: '#0a0618', strokeThickness: 6, wordWrap: { width: 820 }, lineSpacing: 6 }).setDepth(52);
+    this.goalT = this.add.text(110, 340, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '26px', color: '#ffffff', stroke: '#0a0618', strokeThickness: 6, wordWrap: { width: 820 }, lineSpacing: 6 }).setDepth(52); plate(this.goalT);
     this.big = this.add.text(960, 470, '', { fontFamily: '"Wenkai",serif', fontSize: '64px', color: '#ffe7b0', stroke: '#0a0618', strokeThickness: 8 }).setOrigin(.5).setDepth(52).setAlpha(0);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,J,K,L,E,Q,SPACE', false);
     bt.AU.play(null); this.intro();

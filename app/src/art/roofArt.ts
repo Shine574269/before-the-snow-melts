@@ -17,11 +17,11 @@ void main() {
   // houses on both sides of the street, 3.3 lanes away, feet three units below the roof
   float s = abs(X) / (LW * 3.3), z = CAM / max(s, .001) - CAM;
   if (z < 110.) { float h = (HOR + K * s - Y) / (260. * s); float v = (h + 3.15) / 5.6; float side = X < 0. ? 0. : .43;
-    if (v > 0. && v < .985) { vec4 w = texture2D(iChannel0, vec2((z + dist) / 48. * (X < 0. ? -1. : 1.) + side, 1. - v)); float f = fog(z); vec3 lift = vec3(.16, .07, .02) * smoothstep(.45, 0., v); w.rgb *= .92; w.rgb += lift * w.a; c = vec4(mix(w.rgb, FOG * w.a, f * .92), w.a); }
+    if (v > 0. && v < .985) { vec4 w = texture2D(iChannel0, vec2((z + dist) / 48. * (X < 0. ? -1. : 1.) + side, 1. - v)); float f = fog(z); vec3 lift = vec3(.1, .045, .015) * smoothstep(.45, 0., v); w.rgb *= .66; w.rgb += lift * w.a; c = vec4(mix(w.rgb, FOG * w.a, f * .92), w.a); }
     else if (v <= 0.) { float s2 = (Y - HOR) / (K + 260. * 3.1), z2 = CAM / max(s2, .001) - CAM; c = vec4(mix(vec3(.46, .4, .58), FOG, fog(z2)), 1.); } }
   // behind them: a second row of houses, then the haze over the town
   if (c.a < 1. && Y > HOR - 190.) { vec4 b = vec4(0.); float s3 = abs(X) / (LW * 7.5), z3 = CAM / max(s3, .001) - CAM, v3 = ((HOR + K * s3 - Y) / (260. * s3) + 2.95) / 5.6;
-    if (z3 < 90. && v3 > 0. && v3 < .985) { vec4 w = texture2D(iChannel0, vec2((z3 + dist) / 48. * (X < 0. ? -1. : 1.) + .27, 1. - v3)); b = vec4(mix(w.rgb * .8, FOG * w.a, .38 + .6 * fog(z3)), w.a); }
+    if (z3 < 90. && v3 > 0. && v3 < .985) { vec4 w = texture2D(iChannel0, vec2((z3 + dist) / 48. * (X < 0. ? -1. : 1.) + .27, 1. - v3)); b = vec4(mix(w.rgb * .6, FOG * w.a, .38 + .6 * fog(z3)), w.a); }
     b = b + vec4(mix(FOG, vec3(.4, .32, .5), clamp((Y - HOR) / 420., 0., 1.)), 1.) * smoothstep(HOR - 30., HOR + 66., Y) * (1. - b.a);
     c = c + b * (1. - c.a); }
   // the roof

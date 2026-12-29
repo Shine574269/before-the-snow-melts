@@ -1,7 +1,7 @@
 // The festival's three deep mini-games: a tactical snowball match, a spatial co-op kitchen, a full rhythm concert.
 import { EASY } from '../core';
 import Phaser from 'phaser';
-import { Kit } from '../art/kit';
+import { Kit, plate } from '../art/kit';
 import { MiniArt } from '../art/miniArt';
 
 const BT = () => (window as any).BT;
@@ -30,8 +30,8 @@ export class Snowball implements Game {
       a.back.each((o: any) => { o.under = true; }); a.back.add([this.ps, this.ds]); a.kit.into = a.back; }, this.c);
     this.g = s.add.graphics();
     this.ps = s.add.image(0, 0, (gender === 'f' ? 'tMeF' : gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .9).setScale(1.4); this.ds = s.add.image(0, 0, 'tDream').setOrigin(.5, .9).setScale(1.4); this.c.add([this.g, this.ps, this.ds]);
-    this.t = s.add.text(W / 2, 20, '', font(30, '#2a2a5a')).setOrigin(.5, 0).setStroke('#ffffff', 8); this.c.add(this.t);
-    { const tip = s.add.text(W / 2, 1030, 'WASD 移动 · 点按 J 快投 · 按住 J 蓄力（更快更痛，但会发光被看穿）· L 弧线投（越过雪墙）· Q 散射（耗 2 个）· K 翻滚闪避 · 站在雪堆上按住 E 补雪球', font(24, '#2a2a5a')).setOrigin(.5).setStroke('#ffffff', 6); if (tip.width > 1860) tip.setFontSize(Math.floor(24 * 1860 / tip.width)); this.c.add(tip); } // the English line is longer than the screen
+    this.t = s.add.text(W / 2, 20, '', font(28, '#ffffff')).setOrigin(.5, 0); plate(this.t); this.c.add(this.t);
+    { const tip = s.add.text(W / 2, 1030, 'WASD 移动 · 点按 J 快投 · 按住 J 蓄力（更快更痛，但会发光被看穿）· L 弧线投（越过雪墙）· Q 散射（耗 2 个）· K 翻滚闪避 · 站在雪堆上按住 E 补雪球', font(24, '#ffffff')).setOrigin(.5); plate(tip); if (tip.width > 1860) tip.setFontSize(Math.floor(24 * 1860 / tip.width)); this.c.add(tip); } // the English line is longer than the screen
     this.setup();
   }
   setup() {
