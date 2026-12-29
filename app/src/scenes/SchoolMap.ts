@@ -5,6 +5,7 @@ import Phaser from 'phaser';
 import LAND from '../land.json';
 import { makeLand } from './HomeMap';
 import { placeSchool, zhPart } from '../schools';
+import { EASY, quick, demoNote } from '../core';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080, MX = 0, MY = 150, PX = W / 360; // map: whole world, 1920 wide; latitude 84 → -58
@@ -52,9 +53,9 @@ export class SchoolMap extends Phaser.Scene {
     this.g = this.add.graphics();
     const hd = this.add.graphics().setDepth(4); hd.fillGradientStyle(0x140b10, 0x140b10, 0x140b10, 0x140b10, .95, .95, 0, 0).fillRect(0, 0, W, 190);
     this.add.text(W / 2, 34, '散落世界各地 · 一起拼搏', F(54, '#ffd47a')).setOrigin(.5, 0).setDepth(5);
-    this.add.text(W / 2, 104, '每一盏灯笼，是一位在那所学校拼搏的中国学生', F(26, '#f3d9c0', { strokeThickness: 0 })).setOrigin(.5, 0).setDepth(5);
+    this.add.text(W / 2, 104, EASY ? '每一盏灯笼，是一位在那所学校读书或工作的人' : '每一盏灯笼，是一位在那所学校拼搏的中国学生', F(26, '#f3d9c0', { strokeThickness: 0 })).setOrigin(.5, 0).setDepth(5);
     bt.touchKeys && bt.touchKeys({ joy: false, esc: null, jump: ['继续', 'Space'] }); bt.keyLegend && bt.keyLegend('<b>空格</b> 继续'); this.keys = this.input.keyboard!.addKeys('SPACE', false);
-    this.prep().then(() => this.build(), () => this.build());
+    demoNote(this); this.prep().then(() => this.build(), () => this.build());
   }
   // make sure everyone's latest schools are here and ours is on the shared list (no names on the map); never waits more than 4 s
   async prep() {
@@ -111,7 +112,7 @@ export class SchoolMap extends Phaser.Scene {
     const order = [...see].sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0) || b.n - a.n), step = Math.min(120, 1500 / Math.max(1, order.length));
     order.forEach((s, i) => {
       if (!near && !s.me && see.filter(o => Math.hypot(o.x - s.x, o.y - s.y) < 34).length > 5) return; // too crowded from far away: named up close
-      const txt = s.label + (s.n > 1 ? ' · ' + s.n + ' 位同胞' : '') + (s.me ? '（你）' : '');
+      const txt = s.label + (s.n > 1 ? ' · ' + s.n + (EASY ? ' 位' : ' 位同胞') : '') + (s.me ? '（你）' : '');
       const t = this.add.text(0, 0, txt, F(s.me ? 24 : near ? 18 : 20, s.me ? '#ffd47a' : '#ffe9d6', { strokeThickness: 4 })).setAlpha(0).setDepth(s.me ? 3 : 2);
       const cand = [[18, -8, 0, .5], [-18, -8, 1, .5], [0, -28, .5, 1], [0, 12, .5, 0], [18, 14, 0, .5], [-18, 14, 1, .5], [18, -28, 0, .5], [-18, -28, 1, .5]];
       let ok = false; for (const strict of s.me ? [true, false] : [true]) { for (const [dx, dy, ox, oy] of cand) { t.setOrigin(ox, oy).setPosition(s.x + dx, s.y + dy); const b = t.getBounds(), r = new R(b.x - 4, b.y + 1, b.width + 8, b.height - 2);
@@ -122,7 +123,7 @@ export class SchoolMap extends Phaser.Scene {
   async talk(people: number) {
     const bt = BT();
     await this.lines(people <= 2 ? ['yao|现在地图上只有我们俩的灯笼。', 'yao|等更多人来，这张地图会慢慢亮起来——在各地拼的人，其实比想象的多。']
-      : ['yao|你看，这些灯笼都是跟我们一样的人。有的在国内上学，有的在国外。', 'yao|在不同的城市、不同的学校，大家都在拼。', 'yao|赶不完的作业，凌晨还亮着的台灯，视频里那句「我挺好的」。', 'yao|可是抬头一看，原来有这么多人跟我们一起亮着。', 'yao|不管在国内还是国外，我们都不是一个人在拼。']);
+      : [EASY ? 'yao|你看，这些灯笼都是跟我们一样的人。有的离家近，有的离家很远。' : 'yao|你看，这些灯笼都是跟我们一样的人。有的在国内上学，有的在国外。', 'yao|在不同的城市、不同的学校，大家都在拼。', 'yao|赶不完的作业，凌晨还亮着的台灯，视频里那句「我挺好的」。', 'yao|可是抬头一看，原来有这么多人跟我们一起亮着。', EASY ? 'yao|不管在哪儿，我们都不是一个人在拼。' : 'yao|不管在国内还是国外，我们都不是一个人在拼。']);
     this.ready = true; this.add.text(W / 2, H - 40, '空格 / 点击 继续', F(24, '#f3d9c0', { strokeThickness: 0 })).setOrigin(.5).setDepth(5);
     this.input.once('pointerdown', () => this.finish());
   }
@@ -139,5 +140,5 @@ export class SchoolMap extends Phaser.Scene {
       if (s.me) { g.lineStyle(2, 0xffd47a, .6 + .4 * Math.sin(T * 4)).strokeCircle(x, y, 22 * sz); } }
     if (this.ready && Phaser.Input.Keyboard.JustDown(this.keys.SPACE)) this.finish();
   }
-  finish() { if (this.done) return; this.done = true; BT().touchKeys && BT().touchKeys(null); (window as any).__noClock = false; if (this.from) { this.game.events.emit('overlay-done', {}); this.scene.stop(); this.scene.resume(this.from); } }
+  finish() { if (this.done) return; this.done = true; BT().touchKeys && BT().touchKeys(null); (window as any).__noClock = false; if (quick()) { BT().guest.done(); return; } if (this.from) { this.game.events.emit('overlay-done', {}); this.scene.stop(); this.scene.resume(this.from); } }
 }

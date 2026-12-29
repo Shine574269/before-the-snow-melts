@@ -3,6 +3,7 @@
 import Phaser from 'phaser';
 import { makeLand } from './HomeMap';
 import { CITIES } from '../cities';
+import { EASY, quick } from '../core';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080, TOPLAT = 84, BOTLAT = -58;
@@ -32,10 +33,10 @@ export class Invite extends Phaser.Scene {
     else if (this.phase === 'read') this.accept();
     else if (this.phase === 'done') this.finish(); }
   showLetter() {
-    const bt = BT(); this.phase = 'read'; const name = (bt.homes && bt.homes.name()) || '队友';
+    const bt = BT(); this.phase = 'read'; const name = EASY ? '今晚的队友' : (bt.homes && bt.homes.name()) || '队友';
     const c = this.add.container(W / 2, H / 2 + 30).setDepth(10).setScale(.3).setAlpha(0); this.paper = c;
     const pg = this.add.graphics(); pg.fillStyle(0x000000, .25).fillRoundedRect(-700 + 12, -470 + 16, 1400, 900, 18); pg.fillStyle(0xf6ead0, 1).fillRoundedRect(-700, -470, 1400, 900, 18); pg.lineStyle(3, 0xc8a06a, 1).strokeRoundedRect(-680, -450, 1360, 860, 12); pg.lineStyle(1, 0xc8a06a, .7).strokeRoundedRect(-670, -440, 1340, 840, 10); c.add(pg);
-    const T = (x: number, y: number, s: string, size: number, extra: any = {}) => { const t = this.add.text(x, y, s, { ...INK, fontSize: size + 'px', ...extra }); c.add(t); return t; };
+    const T = (x: number, y: number, s: string, size: number, extra: any = {}) => { const t = this.add.text(x, y, s, { ...INK, fontSize: size + 'px', ...extra }); const mx = x === 200 ? 450 : x === -620 ? 790 : 0; if (mx && t.width > mx) t.setScale(mx / t.width); /* the English lines are longer: keep them on the paper */ c.add(t); return t; };
     T(0, -420, '邀 请 函', 54, { color: '#8a3a2a' }).setOrigin(.5, 0);
     T(-620, -330, '致 ' + name + '：', 30);
     T(-620, -280, '今晚我们从 Oxford Road 一路跑到了钟楼，\n可是世界比曼彻斯特大得多。\n从今往后，和我一起去环游世界吧。', 28, { lineSpacing: 12 });
@@ -59,7 +60,7 @@ export class Invite extends Phaser.Scene {
     bt.addMem && bt.addMem('trip'); bt.G.trip = 1; bt.save && bt.save();
     this.hint.setText('按空格 / 点击 继续'); bt.keyLegend && bt.keyLegend('<b>空格</b> / 点击 继续');
   }
-  finish() { if (this.finished) return; this.finished = true; BT().touchKeys && BT().touchKeys(null); (window as any).__noClock = false; if (this.from) { this.game.events.emit('overlay-done', { stops: this.stops.map(s => s.n) }); this.scene.stop(); this.scene.resume(this.from); } else (window as any).__toTitle && (window as any).__toTitle(); }
+  finish() { if (this.finished) return; this.finished = true; BT().touchKeys && BT().touchKeys(null); (window as any).__noClock = false; if (quick()) { BT().guest.done(); return; } if (this.from) { this.game.events.emit('overlay-done', { stops: this.stops.map(s => s.n) }); this.scene.stop(); this.scene.resume(this.from); } else (window as any).__toTitle && (window as any).__toTitle(); }
   update(_t: number, dms: number) {
     const dt = Math.min(dms / 1000, .05), k = this.keys, JD = Phaser.Input.Keyboard.JustDown, t = this.time.now / 1000;
     if (JD(k.SPACE)) this.next();

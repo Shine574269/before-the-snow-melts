@@ -2,6 +2,7 @@
 // People from very different fields, each one shining on their own, hoping to meet and learn from each other one day.
 import Phaser from 'phaser';
 import { TREE } from '../treeShape';
+import { quick, demoNote } from '../core';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080;
@@ -54,7 +55,7 @@ export class MajorTree extends Phaser.Scene {
     this.add.text(70, 36, '专业之树', F(46, '#ffe7b0')).setDepth(9);
     this.add.text(70, 104, '每一盏灯是一个走到这里的人，枝条是 TA 的专业。', F(22, '#d6e0f8', { strokeThickness: 3, lineSpacing: 6, wordWrap: { width: 290, useAdvancedWrap: true } })).setDepth(9);
     bt.touchKeys && bt.touchKeys({ joy: false, esc: null, jump: ['继续', 'Space'] }); bt.keyLegend && bt.keyLegend('<b>空格</b> 继续'); this.keys = this.input.keyboard!.addKeys('SPACE', false);
-    this.prep().then(() => this.build(), () => this.build());
+    demoNote(this); this.prep().then(() => this.build(), () => this.build());
   }
   // make sure everyone's latest majors are here and ours is on the shared list (no name shown on the tree); never waits more than 4 s
   async prep() {
@@ -119,5 +120,5 @@ export class MajorTree extends Phaser.Scene {
     if (this.star) { const k = Phaser.Math.Clamp((T - 1.2) / .6, 0, 1); this.star.setScale(k * (.62 + .04 * Math.sin(T * 3))).setAngle(Math.sin(T * .8) * 5); this.starG.setScale(k * (1.9 + .25 * Math.sin(T * 2))).setAlpha(k * .8); }
     if (this.ready && Phaser.Input.Keyboard.JustDown(this.keys.SPACE)) this.finish();
   }
-  finish() { if (this.done) return; this.done = true; BT().touchKeys && BT().touchKeys(null); (window as any).__noClock = false; if (this.from) { this.game.events.emit('overlay-done', {}); this.scene.stop(); this.scene.resume(this.from); } }
+  finish() { if (this.done) return; this.done = true; BT().touchKeys && BT().touchKeys(null); (window as any).__noClock = false; if (quick()) { BT().guest.done(); return; } if (this.from) { this.game.events.emit('overlay-done', {}); this.scene.stop(); this.scene.resume(this.from); } }
 }

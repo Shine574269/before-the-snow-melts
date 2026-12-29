@@ -51,7 +51,7 @@ export class Dawn extends Phaser.Scene {
     this.train.tx = 200; await this.wait(3.2); if (!ok()) return;
     await bt.say(['yao|你的车到了。', 'me|你呢？', 'yao|我的在对面。去机场，回家过圣诞。']); if (!ok()) return;
     // 想家：the station's homesick wall
-    await bt.say(['yao|……说起来，你家在哪儿？', '|候车大厅的墙上挂着一张很大的世界地图，上面钉满了小图钉。旁边的牌子写着：「想家墙 · 把你的家钉在这里」。', 'yao|来曼城读书的人，都会在上面钉一下自己的家。', 'yao|你也钉一个吧。再写一句——你最想念家里的什么。']); if (!ok()) return;
+    await bt.say(['yao|……说起来，你家在哪儿？', '|候车大厅的墙上挂着一张很大的世界地图，上面钉满了小图钉。旁边的牌子写着：「想家墙 · 把你的家钉在这里」。', (window as any).__GUEST ? 'yao|来曼城读书、工作的人，都会在上面钉一下自己的家。' : 'yao|来曼城读书的人，都会在上面钉一下自己的家。', 'yao|你也钉一个吧。再写一句——你最想念家里的什么。']); if (!ok()) return;
     { const r: any = await this.overlay('HomeMap'); if (!ok()) return; const n = ((bt.homes && await bt.homes.load().catch(() => [])) || []).filter((p: any) => p.city || p.msg).length;
       await bt.say([...(r && r.city ? [`yao|${r.city}……原来你家在那里。`, 'yao|下次你回去，帮我看看那里是不是也在下雪。'] : ['yao|不想说也没关系。家在心里就行。']),
         ...(n > 1 ? ['yao|你看，钉了这么多。从这么远的地方来，凑到了同一座城市、同一个平安夜。'] : ['yao|这面墙还空着。等同学们都来钉上，就热闹了。']),
@@ -90,6 +90,7 @@ export class Dawn extends Phaser.Scene {
     await bt.say(['yao|我也挂了一张。', 'yao|九月那天凌晨，我对着钟楼许的愿是「让时间停下来」——差点把整座城冻住。', 'yao|这次换一个往前走的。', 'me|写了什么？', (this.vis ? 'yao|不告诉你。……好吧，一半：「希望明年大家都顺顺利利」。另一半是秘密。' : 'yao|不告诉你。……好吧，一半：「希望下学期 lab 大家都顺顺利利」。另一半是秘密。')]); if (!ok()) return;
     // 专业之树: everyone's field on one tree
     await bt.say(['yao|对了，白板背面还有一棵树。', '|上面挂满了小灯，每盏灯旁边写着一个专业。']); if (!ok()) return;
+    if (bt.guest) { await bt.guest.ask(); if (!ok()) return; }
     await this.overlay('MajorTree'); if (!ok()) return;
     // 拼搏地图: everyone's school as a lantern on one world map
     await bt.say(['yao|还有一张地图。这次不是家乡，是我们现在在拼的地方。']); if (!ok()) return;

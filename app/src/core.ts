@@ -46,6 +46,8 @@ export const EASY = !!(window as any).__GUEST;
 // the quick story of the guest edition: which of its games is running ('' everywhere else). Nothing can hurt you or fail there,
 // and each puzzle has helpStep(): one press of the hint button does the next correct step for you
 export const quick = (): string => (EASY && (window as any).BT?.guest?.stop) || '';
+// the walls, trees and maps of the ending hold made-up entries in the guest edition: say so on screen
+export function demoNote(s: Phaser.Scene) { if (EASY) s.add.text(1885, 34, '演示数据。你自己写的只存在这台设备上。', { fontFamily: '"Kuaile","Fredoka",sans-serif', fontSize: '21px', color: '#ffe7b0', stroke: '#0a1430', strokeThickness: 4, align: 'right', lineSpacing: 4, wordWrap: { width: 300, useAdvancedWrap: true } }).setOrigin(1, 0).setDepth(30); }
 export async function ruleCard(key: string, lines: string[]) {
   const bt = BT(); bt.G.duoSeen = bt.G.duoSeen || {}; if (bt.G.duoSeen[key]) return; bt.G.duoSeen[key] = 1; bt.save();
   await bt.say(['|【冰火协作】' + lines[0], ...lines.slice(1).map(l => '|' + l)]);

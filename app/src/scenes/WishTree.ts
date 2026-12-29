@@ -2,6 +2,7 @@
 // hang ornaments on it, put the star on top, then write a Christmas wish and hang it next to everyone else's.
 import Phaser from 'phaser';
 import { overlay, el, limit } from '../domui';
+import { EASY, quick, demoNote } from '../core';
 
 const BT = () => (window as any).BT;
 const W = 1920, H = 1080, AX = 960, AY = 250, BY = 870, BW = 330; // the tree fits in this triangle
@@ -19,7 +20,7 @@ export class WishTree extends Phaser.Scene {
   constructor() { super('WishTree'); }
   from = ''; story = false; phase: 'choose' | 'grow' | 'decorate' | 'star' | 'wish' | 'show' = 'choose'; sel = 0; pick = 0; growT = 0; starT = 0; cur = { x: AX, y: 600 }; orn = 0; placed: { x: number; y: number; k: number }[] = [];
   g!: Phaser.GameObjects.Graphics; head!: Phaser.GameObjects.Text; sub!: Phaser.GameObjects.Text; codes: Phaser.GameObjects.Text[] = []; names: Phaser.GameObjects.Text[] = []; tip!: Phaser.GameObjects.Text; keys: any; dom: any; wishes: Wish[] = []; mine: Wish | null = null; finished = false; uid = 'me'; pool: Phaser.GameObjects.Text[] = [];
-  init(d: any) { this.from = d && d.from || ''; this.story = !!(d && d.story); }
+  init(d: any) { this.from = d && d.from || ''; this.story = !!(d && d.story) || !!quick(); if (EASY) { this.finished = false; this.placed = []; } }
   create() {
     const bt = BT(); (window as any).__noClock = true; if (bt.AU && bt.AU.cur !== 'silent') bt.AU.play('silent', 1.5);
     this.add.rectangle(0, 0, W, H, 0x10183a).setOrigin(0); this.g = this.add.graphics();
@@ -29,7 +30,7 @@ export class WishTree extends Phaser.Scene {
     this.tip = this.add.text(0, 0, '', F(22, '#2a1a10', { backgroundColor: '#fff4dcf2', padding: { x: 14, y: 10 }, strokeThickness: 0, wordWrap: { width: 480 }, lineSpacing: 6 })).setDepth(20).setVisible(false);
     this.keys = this.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,J,SPACE,ENTER,Z,E,ESC,ONE,TWO,THREE,FOUR,FIVE,SIX', false);
     this.input.on('pointerdown', (p: any) => this.click(p.x, p.y));
-    this.dom = overlay(this); this.setPhase('choose');
+    demoNote(this); this.dom = overlay(this); this.setPhase('choose');
     bt.homes.load().then((l: any[]) => { if (!this.scene.isActive()) return; this.uid = bt.homes.uid(); this.wishes = (l || []).filter(r => r.wish).map(r => ({ id: r.id, name: r.name, wish: r.wish, tree: r.tree })); const m = bt.homes.mine(); if (m && m.wish) this.mine = { id: this.uid, name: m.name, wish: m.wish, tree: m.tree }; }).catch(() => { });
   }
   setPhase(p: WishTree['phase']) { this.phase = p; const bt = BT(), ch = p === 'choose'; bt.touchKeys && bt.touchKeys({ joy: false, esc: this.story ? null : '离开', throw: p === 'decorate' ? ['撤销', 'KeyZ'] : null });
@@ -38,7 +39,7 @@ export class WishTree extends Phaser.Scene {
       choose: ['三段代码，会画出三棵不一样的树。先读读代码，猜猜它会画出什么样的树，再选一段运行。', '<b>←→</b> 选代码 · <b>J</b> / 点击 运行'],
       grow: ['运行中……', ''],
       decorate: ['挂装饰：选一种（1–6 或点下面的按钮），再点树上的位置。挂够三个，按空格（或点右下角）放上树顶的星星。', '点树 = 挂装饰 · <b>1</b>–<b>6</b> 换装饰 · 方向键 + <b>J</b> 也能挂 · <b>Z</b> 撤销 · 挂够 3 个后按 <b>空格</b> 放星星'],
-      star: ['', ''], wish: ['写一个圣诞愿望，挂到树上。同学们挂的愿望也在树上——鼠标移上去就能看到。', ''],
+      star: ['', ''], wish: [EASY ? '写一个圣诞愿望，挂到树上。树上已经有几张例子，移上去就能看到。' : '写一个圣诞愿望，挂到树上。同学们挂的愿望也在树上——鼠标移上去就能看到。', ''],
       show: ['树上每一张小纸条都是一个愿望。鼠标移上去看看大家写了什么。', (this.story ? '<b>J</b> / 点击右下角 继续' : '<b>Esc</b> 离开')] };
     this.sub.setText(L[p][0]); if (L[p][1]) bt.keyLegend && bt.keyLegend(L[p][1]);
     if (p === 'wish') this.wishForm(); if (p === 'show') this.showButtons(); }
@@ -53,18 +54,18 @@ export class WishTree extends Phaser.Scene {
   putStar() { this.setPhase('star'); this.starT = 0; BT().AU.sfx('perfect', .7); BT().addAch && BT().addAch('ik'); }
   wishForm() {
     const bt = BT(), card = el('div', this.dom.root, 'card'); card.style.cssText = 'right:50px;top:200px;width:560px';
-    el('h3', card, '', '我的圣诞愿望'); const ta = el('textarea', card); ta.placeholder = '比如：希望明年的这个时候，大家都拿到了想要的 offer。'; ta.value = (this.mine && this.mine.wish) || ''; const cnt = el('div', card, 'count'); limit(ta, 120, cnt);
+    el('h3', card, '', '我的圣诞愿望'); const ta = el('textarea', card); ta.placeholder = EASY ? '比如：希望新的一年，想见的人都能见到。' : '比如：希望明年的这个时候，大家都拿到了想要的 offer。'; ta.value = (this.mine && this.mine.wish) || ''; const cnt = el('div', card, 'count'); limit(ta, 120, cnt);
     el('label', card, '', '署名（可以写昵称）'); const nm = el('input', card); nm.value = (this.mine && this.mine.name) || bt.homes.name() || ''; limit(nm, 20);
-    el('p', card, '', '同学们都能看到你的署名和这个愿望。');
+    el('p', card, '', EASY ? '只存在这台设备上，不会上传。' : '同学们都能看到你的署名和这个愿望。');
     const row = el('div', card, 'row'); const skip = el('button', row, '', '不写了'); const ok = el('button', row, 'main', '挂上去');
     skip.onclick = () => { card.remove(); this.setPhase('show'); };
-    ok.onclick = async () => { const wish = ta.value.trim().slice(0, 120); if (!wish) { ta.focus(); return; } const name = nm.value.trim().slice(0, 12) || '匿名同学'; try { localStorage.setItem('btsm-name' + ((window as any).__GUEST ? '-guest' : ''), name); } catch (e) { }
+    ok.onclick = async () => { const wish = ta.value.trim().slice(0, 120); if (!wish) { ta.focus(); return; } const name = nm.value.trim().slice(0, 12) || (EASY ? '访客' : '匿名同学'); try { localStorage.setItem('btsm-name' + ((window as any).__GUEST ? '-guest' : ''), name); } catch (e) { }
       ok.disabled = true; ok.textContent = '挂上去……'; const r = await bt.homes.save({ wish, name, tree: this.pick }); if (!this.scene.isActive()) return;
       this.mine = { id: this.uid, name, wish, tree: this.pick }; this.wishes = this.wishes.filter(w => w.id !== this.uid && w.id !== 'me'); card.remove(); bt.AU.sfx('pickup', .7); bt.UI.toast(r === 'ok' ? '愿望挂好了' : '愿望挂在这台设备上了', '圣诞快乐'); this.setPhase('show'); };
     if (!BT().coarse) setTimeout(() => ta.focus(), 30); ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ok.click(); } });
   }
   showButtons() { if (!this.story) return; const b = el('button', this.dom.root, 'main', '继续'); b.style.cssText = 'position:absolute;right:60px;bottom:40px;pointer-events:auto;font-size:30px;padding:14px 40px;border-radius:16px;border:0;background:#e8a83a;color:#1a1020;cursor:pointer;font-family:inherit'; b.onclick = () => this.finish(); }
-  finish() { if (this.finished) return; this.finished = true; BT().touchKeys && BT().touchKeys(null); (window as any).__noClock = false; if (this.from) { this.game.events.emit('overlay-done', { wish: this.mine?.wish || '' }); this.scene.stop(); this.scene.resume(this.from); } else (window as any).__toTitle && (window as any).__toTitle(); }
+  finish() { if (this.finished) return; this.finished = true; BT().touchKeys && BT().touchKeys(null); (window as any).__noClock = false; if (quick()) { BT().guest.done(); return; } if (this.from) { this.game.events.emit('overlay-done', { wish: this.mine?.wish || '' }); this.scene.stop(); this.scene.resume(this.from); } else (window as any).__toTitle && (window as any).__toTitle(); }
   // ---- the three trees; k in 0..1 is how much of it has been drawn ----
   drawTree(g: Phaser.GameObjects.Graphics, which: number, cx: number, base: number, sc: number, k: number, t: number) {
     if (which === 0) { // recursive fir: the trunk keeps growing upwards, every step sprouts two shorter side branches
