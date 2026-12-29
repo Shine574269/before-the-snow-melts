@@ -187,12 +187,12 @@ SC.title = async () => {
 };
 SC.dawn = async () => {
   await stationSet(true);
-  keyLight(0xffd8b0, 40, [6, 5, 8], [0, 1.2, 1.5], .3, false);
-  pointLight(0xffdcb8, 2.6, 7, .1, 1.6, 4.6); // soft light on the two faces: the sun is behind them
+  keyLight(0xffc89c, 33, [6, 5, 8], [0, 1.2, 1.5], .3, false);
+  pointLight(0xffa878, .45, 7, .1, 1.6, 4.6); // soft light on the two faces: the sun is behind them
   add(DREAM({ look: -.1, tilt: -.05, armL: { out: .14 }, armR: { out: 2.5, fwd: -.1 } }), -.6, 0, 1.5, .55);
   add(PLAYER({ look: .1, armL: { out: .25 } }), .65, 0, 1.75, -.7);
   snowfall(500, [-14, 14, 0, 9, -10, 7], .07, .8);
-  return shot(30, [4.2, 2.15, 9.2], [-.6, 1.75, 0], [.45, .6, .9], 1.0);
+  return shot(30, [4.2, 2.15, 9.2], [-.6, 1.75, 0], [.25, .5, .95], 1.0);
 };
 SC.roof = async () => {
   seed = 21; newScene(skyTex((g, w, h) => { grad(g, w, h, [[0, '#070c30'], [.45, '#22246a'], [.75, '#4a3a8a'], [1, '#7a5aa0']]); stars(g, w, h * .55, 380); clouds(g, w, h, 520, 900, '#c0a0e0', 40); g.fillStyle = '#fbf6e8'; g.beginPath(); g.arc(w * .2, h * .18, 46, 0, 6.283); g.fill(); g.fillStyle = '#e8dcc8'; g.beginPath(); g.arc(w * .2 - 12, h * .18 - 8, 9, 0, 6.283); g.fill(); glow(g, w * .2, h * .18, 300, 'rgba(200,190,255,.4)') }), 0x2a2a6a, .022);
@@ -512,7 +512,7 @@ SC.run = async () => {
   const pl = add(PLAYER({ step: .85, look: .3, tilt: -.1, armL: { out: .5, fwd: .9 }, armR: { out: .55, fwd: -1.2 }, wind: true }), 1.05, .55, .7, 1.25); pl.rotation.z = -.16;
   const dr = add(DREAM({ step: -.8, look: -.3, tilt: -.05, armL: { out: .6, fwd: -1.1 }, armR: { out: .9, fwd: .7 }, wind: true }), -.75, .95, .4, 1.2); dr.rotation.z = -.05;
   for (let i = 0; i < 380; i++) { const t = R(); ball(RR(.008, .035), M(0xffffff, { em: 0x9ab0ff, ei: .25 }), -2.4 - t * 1.4 + RR(-.3, .3), .05 + R() * .7 * (1 - t), .5 + RR(-.7, .7)).castShadow = false }
-  keyLight(0xffcf9a, 60, [4, 4, 8], [0, 1.4, .5], .35); keyLight(0xa8b8ff, 60, [0, 6, -7], [0, 1.4, .5], .4, false); snowfall(2000, [-14, 14, -4, 12, -18, 6], .085, .9); snowfall(70, [-5, 5, -1, 5, 3, 7], .18, .4);
+  keyLight(0xffcf9a, 46, [4, 4, 8], [0, 1.4, .5], .35); keyLight(0xa8b8ff, 60, [0, 6, -7], [0, 1.4, .5], .4, false); snowfall(2000, [-14, 14, -4, 12, -18, 6], .085, .9); snowfall(70, [-5, 5, -1, 5, 3, 7], .18, .4);
   return shot(31, [1.6, .7, 8.4], [.1, 1.35, 0], [.6, .5, .86], 1.1, { focus: [.2, 1.6, .6], ap: .9 });
 };
 // 3 downhill
