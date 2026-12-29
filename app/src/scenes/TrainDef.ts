@@ -42,7 +42,7 @@ export class TrainDef extends Phaser.Scene {
     this.hud.goal = this.add.text(W / 2, OY + ROWS * CS + 28, '', st(28, '#ffe7b0')).setOrigin(.5, 0).setDepth(100).setAlign('center');
     this.hud.pop = this.add.text(W / 2, 520, '', st(56, '#ffe7b0')).setOrigin(.5).setDepth(120).setAlpha(0);
     for (let i = 0; i < 12; i++) { const t = this.add.text(0, 0, '', st(22, '#ffffff')).setOrigin(.5).setDepth(90).setVisible(false); this.labels.push(t); }
-    bt.AU.play('train', .8); bt.AU.wind(.3); this.intro();
+    bt.AU.play('train', .8); bt.AU.wind(.3); bt.AU.sfx('whistle', .8); bt.AU.sfx('steam', .7); this.intro();
   }
   async intro() {
     const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;

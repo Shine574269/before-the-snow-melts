@@ -11,8 +11,10 @@ for kind, ext, mime in (('img', '.png', 'image/png'), ('sfx', '.mp3', 'audio/mpe
         out.append("  '%s': 'data:%s;base64,%s'," % (f[:-len(ext)], mime, b))
     out.append('};')
 cg = os.path.join(root, 'assets', 'cg'); out.append('export const K_CG: Record<string, string> = {')
+INLINE = {'labBg', 'labFront', 'mapNight', 'skyAlbert', 'skyManc'}  # drawn inside scenes; the story pictures stay separate files and load when they are needed
 for f in sorted(os.listdir(cg)):
-    if f.endswith('.webp'): out.append("  '%s': 'data:image/webp;base64,%s'," % (f[:-5], base64.b64encode(open(os.path.join(cg, f), 'rb').read()).decode()))
+    if f.endswith('.webp') and f[:-5] not in INLINE: out.append("  '%s': 'assets/cg/%s'," % (f[:-5], f))
+    elif f.endswith('.webp'): out.append("  '%s': 'data:image/webp;base64,%s'," % (f[:-5], base64.b64encode(open(os.path.join(cg, f), 'rb').read()).decode()))
 out.append('};')
 open(os.path.join(root, 'app', 'src', 'kassets.ts'), 'w').write('\n'.join(out) + '\n')
 print('kassets.ts', os.path.getsize(os.path.join(root, 'app', 'src', 'kassets.ts')), 'bytes')

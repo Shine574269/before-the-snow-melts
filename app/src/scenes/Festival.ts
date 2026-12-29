@@ -1,6 +1,7 @@
 // CHAPTER 04 — 圣诞庆典 · Albert Square at its brightest, right before the clock stops.
 import { EASY } from '../core';
 import Phaser from 'phaser';
+import { shell, fxArt } from '../vfx';
 import { playMini } from './Arcade';
 import { prop, makeTownTextures, building , autoWalk } from '../townArt';
 import { Snowball, Concert, Game } from './festGames';
@@ -48,7 +49,7 @@ export class Festival extends Phaser.Scene {
     { const n = (this as any).night = new Night(this, 'snow'); for (const [x, y] of [[700, 820], [1300, 860], [2500, 820]]) n.add(x, y, 380, 0xffb868, .4); n.add(1900, 800, 560, 0xffc870, .3); n.add(1840, 640, 180, 0xff5a7a, 1); n.add(1960, 760, 180, 0x5ac8ff, 1);
       for (let x = 860; x < 2380; x += 110) for (const y of [330, 450]) if ((x + y) % 3) n.add(x, y, 70, 0xffc070, .3); n.add(1600, 40, 220, 0xfff0c0, 0); n.add(1600, 1580, 300, 0xffb060, .5);
       this.bulbs.forEach((b, i) => { if (i % 6 === 0) n.add(b.x, b.y, 120, [0xff4a5a, 0xffd23a, 0x3ac8ff, 0x9aff7a][i % 4], .8); }); }
-    bt.AU.play('fest', 1.2); this.intro();
+    bt.AU.play('fest', 1.2); bt.AU.amb && bt.AU.amb('market', .2); this.events.once('shutdown', () => bt.AU.amb && bt.AU.amb(null)); this.intro();
   }
   async intro() {
     const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;
@@ -154,7 +155,8 @@ export class Festival extends Phaser.Scene {
     const plan: any[] = []; for (let i = 0; i < 3; i++) plan.push({ shape: 0, col: i, h: .5, side: 0 });
     const dreamPlan = [{ shape: 1, col: 0, h: .6, side: 1 }, { shape: 2, col: 1, h: .45, side: 1 }, { shape: 5, col: 5, h: .7, side: 1 }];
     const c = this.add.container(0, 0).setScrollFactor(0).setDepth(30000); const gg = this.add.graphics(); const tx = this.add.text(960, 60, '', { fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: '32px', color: '#ffe7b0', align: 'center' }).setOrigin(.5, 0);
-    c.add([this.add.rectangle(0, 0, 1920, 1080, 0x0a0a28).setOrigin(0), gg, tx]);
+    const sky = this.add.graphics(); sky.fillGradientStyle(0x050822, 0x050822, 0x2a2464, 0x2a2464, 1).fillRect(0, 0, 1920, 1080); for (let i = 0; i < 150; i++) sky.fillStyle(0xffffff, .12 + Math.random() * .4).fillCircle(Math.random() * 1920, Math.random() * 760, Math.random() * 1.4 + .4);
+    const show = this.add.container(0, 0), town = this.add.graphics(); this.skyline(town); c.add([sky, show, town, gg, tx]); fxArt(this);
     let slot = 0, field = 0; const k = this.keys, JD = Phaser.Input.Keyboard.JustDown;
     const drawD = () => { gg.clear(); plan.forEach((p, i) => { const x = 360 + i * 300; gg.fillStyle(i === slot ? 0x3a3a7a : 0x1a1a4a, 1).fillRoundedRect(x - 130, 300, 260, 420, 20); this.preview(gg, x, 480, p, 1); }); dreamPlan.forEach((p, i) => this.preview(gg, 1320 + i * 200, 480, p, .7)); tx.setText(`设计你的三发烟花（←→ 选择烟花 · ↑↓ 选择项目 · J 修改 · 空格 完成 · 触屏：跳 = 修改，互动 = 完成）\n\n第 ${slot + 1} 发：${['形状', '颜色', '高度'][field]} ▶  形状 ${SHAPES[plan[slot].shape]} · 颜色 ${CNAME[plan[slot].col]} · 高度 ${Math.round(plan[slot].h * 100)}%            右边三发是 Dream 设计的`); };
     drawD(); this.fwDesign = true; this.fwSkip = false;
@@ -166,25 +168,24 @@ export class Festival extends Phaser.Scene {
     bt.G.fireworks = [...plan, ...dreamPlan]; bt.save(); TLF({ jump: null, shoot: '点火' });
     // performance: shells rise on a beat; press J when yours reach their height; Dream's go off by themselves
     const shells = [...plan.map((p, i) => ({ ...p, beat: 2 + i * 4 })), ...dreamPlan.map((p, i) => ({ ...p, beat: 2 + i * 4 }))];
-    const spb = .6; let t = -1, good = 0, sync = 0; const sparks: any[] = []; tx.setText('烟花秀 · 左边是你设计的，右边是 Dream 的');
+    const spb = .6; let t = -1, good = 0, sync = 0; tx.setText('烟花秀 · 左边是你设计的，右边是 Dream 的');
     await new Promise<void>(res => { const ev = this.time.addEvent({ delay: 16, loop: true, callback: () => {
-      t += .016; gg.clear(); gg.fillStyle(0x0a0a28, 1).fillRect(0, 0, 1920, 1080); gg.fillStyle(0x3a2a5a, 1).fillRect(0, 980, 1920, 100);
-      for (const s of shells) { const st = s.beat * spb; if (t < st || (s as any).boom) continue; const u = (t - st) / (spb * 2); const x = s.side ? 1400 + (s.beat % 3) * 80 : 520 - (s.beat % 3) * 80; const y = 980 - u * 900; const ty = 980 - s.h * 900; (s as any).y = y; gg.lineStyle(2, 0xffffff, .4).lineBetween(x - 60, ty, x + 60, ty); gg.fillStyle(0xffffff, 1).fillCircle(x, y, 8);
-        const fire = () => { (s as any).boom = t; const ok = Math.abs(y - ty) < 70; if (s.side === 0 && ok) good++; this.boom(sparks, x, y, s, ok ? 1 : .5); BT().AU.sfx('boom', ok ? .6 : .3); const pair = shells.find(o => o !== s && o.beat === s.beat && (o as any).boom && Math.abs((o as any).boom - t) < .25); if (pair) { sync++; tx.setText('同步引爆！×' + sync); BT().AU.sfx('perfect', .6); } };
+      t += .016; gg.clear(); 
+      for (const s of shells) { const st = s.beat * spb; if (t < st || (s as any).boom) continue; const u = (t - st) / (spb * 2); const x = s.side ? 1400 + (s.beat % 3) * 80 : 520 - (s.beat % 3) * 80; const y = 980 - u * 900; const ty = 980 - s.h * 900; (s as any).y = y; gg.lineStyle(2, 0xffffff, .4).lineBetween(x - 60, ty, x + 60, ty); gg.fillStyle(0xffe0a0, .25).fillCircle(x, y, 18).fillStyle(0xfff6dc, 1).fillCircle(x, y, 6); if (Math.random() < .8) { const q = this.add.image(x + (Math.random() - .5) * 8, y + 10, 'fxEmber').setTint(0xffc070).setBlendMode('ADD').setScale(.5); show.add(q); this.tweens.add({ targets: q, y: y + 60 + Math.random() * 40, alpha: 0, scale: .1, duration: 600, onComplete: () => q.destroy() }); }
+        const fire = () => { (s as any).boom = t; const ok = Math.abs(y - ty) < 70; if (s.side === 0 && ok) good++; shell(this, show, x, y, this.shapePts(s.shape, 40), COLS[s.col], ok ? 1 : .6); BT().AU.sfx('fw', ok ? 1 : .6); const pair = shells.find(o => o !== s && o.beat === s.beat && (o as any).boom && Math.abs((o as any).boom - t) < .25); if (pair) { sync++; tx.setText('同步引爆！×' + sync); BT().AU.sfx('perfect', .6); } };
         if (s.side === 1 && y <= ty) fire(); else if (s.side === 0 && y <= ty) fire(); else if (y < 60) fire(); }
-      for (const p of sparks) { p.x += p.vx * .016; p.y += p.vy * .016; p.vy += 60 * .016; p.vx *= .99; p.life -= .016; gg.fillStyle(p.c, Math.max(0, p.life)).fillCircle(p.x, p.y, 4); }
       if (t > (2 + 12) * spb + 3) { ev.remove(); res(); } } }); });
     TLF({ jump: null, shoot: null, act: '互动' }); c.destroy(); if (!bt.alive(tok)) return; bt.addMem('firework'); bt.bond(good + sync >= 4 ? 4 : 2);
-    await bt.cg('fireworks', '最后一发，是一颗金色的心。'); if (!bt.alive(tok)) return;
+    bt.AU.sfx('fw', 1); bt.AU.sfx('cheer', 1); await bt.cg('fireworks', '最后一发，是一颗金色的心。'); if (!bt.alive(tok)) return;
     await bt.say(['|最后一发是大叔自己放的。一颗巨大的金色心形，在钟楼上方慢慢散开。', 'yao|……今天是我来曼城以后，最开心的一天。', 'me|才过了半个晚上。', 'yao|那也算。', 'yao|要是时间能停在这一刻就好了。']); if (!bt.alive(tok)) return;
     { const c = await bt.choose(['别乱许愿。圣诞节许的愿会成真的。', '……我也是。', '时间停了，你的飞机怎么办？']); if (!bt.alive(tok)) return; bt.G.cho = bt.G.cho || {}; bt.G.cho.wish = c; bt.save();
       await bt.say([['yao|切，迷信。', 'yao|……嗯。', 'yao|……你真的很会破坏气氛。'][c]]); if (!bt.alive(tok)) return; }
-    this.stopped = true; bt.AU.cut(); bt.AU.sfx('toll', .8); this.cameras.main.shake(400, .006);
+    this.stopped = true; bt.AU.cut(); bt.AU.amb && bt.AU.amb(null); bt.AU.sfx('toll', .8); this.cameras.main.shake(400, .006);
     this.bulbs.forEach((l, i) => this.time.delayedCall(i * 25, () => l.setAlpha(.05)));
     await bt.say(['|——咚。', '|市政厅的钟敲了一下，然后停住了。指针停在一个不是任何整点的位置。', '|广场上的灯，一串一串地暗了下去。', 'yao|……钟停了。你听，连风声都没有了。']); if (!bt.alive(tok)) return;
     await bt.cg('clockstop', '时间停住了。雪从四面八方压过来，雪里有几十双冷光的眼睛。', 5); if (!bt.alive(tok)) return;
     { const n = (this as any).night; if (n) { n.lights.forEach((l: any) => n.off(l)); n.setWeather('blizzard'); } }
-    bt.addClue('wish'); bt.AU.sfx('rumble', .8); bt.AU.wind(.6); this.cameras.main.shake(1200, .015); this.cameras.main.flash(600, 230, 240, 255);
+    bt.addClue('wish'); bt.AU.sfx('rumble', .8); bt.AU.wind(.3); bt.AU.amb && bt.AU.amb('storm', .4); this.cameras.main.shake(1200, .015); this.cameras.main.flash(600, 230, 240, 255);
     await bt.say(['|下一秒，暴雪从城市的每一个方向压过来。雪里有几十双发着冷光的眼睛。', 'yao|雪魇……刚才那些人、那些灯、那锅汤、那场音乐会……', 'me|我们去把时间拿回来。', 'yao|……嗯。Piccadilly 方向还有一列货运列车在等信号。这次，换我们守护它们了。']); if (!bt.alive(tok)) return;
     await bt.fade(1, .8, '#f4f8ff'); bt.nextCh(5);
   }
@@ -200,5 +201,7 @@ export class Festival extends Phaser.Scene {
       out.push([x, y]); }
     return out;
   }
-  boom(sparks: any[], x: number, y: number, s: any, k: number) { for (const [dx, dy] of this.shapePts(s.shape, 40)) sparks.push({ x, y, vx: dx * 260 * k, vy: dy * 260 * k, life: 1.6, c: COLS[s.col] }); }
+  // the roofs of Albert Square under the show, windows lit, snow on the ledges
+  skyline(g: Phaser.GameObjects.Graphics) { let q = 77; const R = () => (q = (q * 9301 + 49297) % 233280) / 233280; for (const [base, col, hi] of [[1000, 0x1c1a50, 240], [1080, 0x0e0e30, 190]]) for (let x = -20; x < 1920;) { const w = 80 + R() * 120, h = hi * (.5 + R() * .7); g.fillStyle(col, 1).fillRect(x, base - h, w, h + 90); if (R() < .4) g.fillTriangle(x - 6, base - h, x + w / 2, base - h - 60, x + w + 6, base - h); else g.fillStyle(0xdfe8ff, .55).fillRect(x, base - h - 5, w, 6); for (let yy = base - h + 20; yy < base - 12; yy += 30) for (let xx = x + 12; xx < x + w - 16; xx += 24) if (R() < .45) g.fillStyle(R() < .8 ? 0xffd48a : 0xffa870, .85).fillRect(xx, yy, 10, 15); x += w + 3; }
+    g.fillStyle(0x15143e, 1).fillRect(905, 640, 110, 440).fillTriangle(895, 642, 960, 470, 1025, 642); g.fillStyle(0xffe9b0, 1).fillCircle(960, 720, 36); g.lineStyle(4, 0x2a2040, 1).lineBetween(960, 720, 960, 694).lineBetween(960, 720, 978, 728); g.fillStyle(0xeaf0ff, 1).fillRect(0, 1058, 1920, 22); }
 }

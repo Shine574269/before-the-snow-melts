@@ -15,6 +15,7 @@ interface Npc { key: string; x: number; y: number; spr: Phaser.GameObjects.Image
 const quest = (k: string, v?: any) => BT().quest(k, v);
 export class Town extends Phaser.Scene {
   constructor() { super('Town'); }
+  ambT = 0;
   tok = 0; p: any; d: any; keys: any; solid: Box[] = []; npcs: Npc[] = []; props: { x: number; y: number; r: number; k: string; spr?: any; done?: boolean }[] = [];
   night!: Night; tramLight: any; lightQ: [number, number, number, number, number][] = [];
   state = 'arrive'; busy = true; obj!: Phaser.GameObjects.Text; prompt!: Phaser.GameObjects.Text; tram: any; bees = 0; mini: any = null; prevHeld: Record<string, boolean> = {};
@@ -90,7 +91,7 @@ export class Town extends Phaser.Scene {
     this.obj = this.add.text(40, 40, '', st).setScrollFactor(0).setDepth(9000).setVisible(false);
     this.prompt = this.add.text(960, 980, '', { ...st, color: '#ffffff', backgroundColor: '#2a2a5ad8' }).setOrigin(.5).setScrollFactor(0).setDepth(9000).setVisible(false);
     this.night = new Night(this, 'snow'); for (const [x, y, r, c, f] of this.lightQ) this.night.add(x, y, r, c, f); this.tramLight = this.night.add(-600, 1400, 300, 0xfff0c0, 0);
-    bt.AU.play('town', 1.2); bt.AU.wind(.06);
+    bt.AU.play('town', 1.2); bt.AU.wind(.06); this.events.once('shutdown', () => bt.AU.amb && bt.AU.amb(null));
     this.intro();
   }
 
@@ -108,6 +109,8 @@ export class Town extends Phaser.Scene {
     if (bt.paused()) return; if (this.mini && this.obj.visible) this.obj.setVisible(false);
     this.tram.x += this.tram.v * dt; if (this.tram.x > WW + 700) this.tram.x = -700; this.tram.spr.x = this.tram.x;
     if (this.mini) { this.mini.update(dt); return; }
+    // the market crowd gets louder as you walk towards the stalls
+    this.ambT = (this.ambT || 0) - dt; if (this.ambT <= 0 && this.p) { this.ambT = .4; const d = Math.hypot(this.p.x - 2840, (this.p.y - 780) * .8), v = .3 * Phaser.Math.Clamp(1.3 - d / 1500, 0, 1); bt.AU.amb && bt.AU.amb(v > .015 ? 'market' : null, v); }
     const busy = this.busy || bt.UI.active();
     if (!busy) this.move(dt);
     this.followDream(dt);
@@ -175,7 +178,7 @@ export class Town extends Phaser.Scene {
   getBee(q: any) { const bt = BT(); q.done = true; this.tweens.add({ targets: q.spr, y: q.y - 120, alpha: 0, duration: 500 }); this.bees++; bt.AU.sfx('pickup', .7); bt.UI.toast('曼彻斯特蜜蜂', this.bees + ' / 8'); bt.coins(15); if (this.bees === 8) { bt.addAch && bt.addAch('bees'); bt.giveItem('badge'); bt.bark('八只全找到了？！……辣椒炒肉，我请。'); } }
   async meet() {
     const bt = BT(), tok = this.tok; this.state = 'met'; this.busy = true; this.prompt.setVisible(false);
-    { const a = (bt.G.arrive ?? 23 * 60 + 48) % 1440, hm = String(Math.floor(a / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0'); await bt.cg('station', a < 23 * 60 + 48 ? `${hm} · Oxford Road 站。电子屏在闪：因大雪，23:48 的末班车已提前发车。站台上只剩下两个人。` : `${hm} · Oxford Road 站。末班车刚刚开走，站台上只剩下两个人。`); } if (!bt.alive(tok)) return;
+    { const a = (bt.G.arrive ?? 23 * 60 + 48) % 1440, hm = String(Math.floor(a / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0'); bt.AU.sfx('whistleFar', .9); await bt.cg('station', a < 23 * 60 + 48 ? `${hm} · Oxford Road 站。电子屏在闪：因大雪，23:48 的末班车已提前发车。站台上只剩下两个人。` : `${hm} · Oxford Road 站。末班车刚刚开走，站台上只剩下两个人。`); } if (!bt.alive(tok)) return;
     await bt.say(['yao|你也是来赶末班车的？', 'me|……我看起来像赶上了吗？', 'yao|不像。像刚跑完马拉松，发现终点线被人搬走了。', ...((bt.who ? bt.who() : { robo: true }).robo ? ['yao|等等——你是 Robotics 的吧？控制课坐第三排那个。', 'me|……你怎么知道？', 'yao|每周三的 lab，你都坐同一张桌子。想不注意都难。'] : (bt.who && bt.who().uom === false ? ['yao|等等——你不是曼大的吧？刚才在实验室帮人修电路板的那个？', 'me|……你怎么知道？', 'yao|我在隔壁桌收东西。看你对着电路板叹了一晚上气，想不注意都难。', 'yao|' + bt.who().school + ' 的？大老远来曼城，还帮朋友修电路板，挺仗义的。'] : ['yao|等等——你不是我们 Robotics 的吧？刚才在实验室帮人修电路板的那个？', 'me|……你怎么知道？', 'yao|我在隔壁桌收东西。看你对着电路板叹了一晚上气，想不注意都难。', 'yao|' + (bt.who ? bt.who().major : '') + ' 的？跨专业来修电路板，挺勇的。'])), 'yao|九月刚到曼城。在曼大的第一个学期、在曼城的第一个圣诞、第一次错过末班车——今晚全是第一次。', 'yao|叫我 Dream 就行，是我的昵称。', 'yao|我明早六点的飞机回家。今晚没车了……打车软件说要排一百四十个人。', '|她从口袋里摸出一块怀表看了一眼。表针停在 03:17。', 'yao|……别看，坏了，懒得修。', 'yao|反正也走不了，陪我逛逛圣诞市集？就在东北边。我请你捞小鸭。']);
     if (!bt.alive(tok)) return;
     { const c = await bt.choose(['好啊，反正也走不了。', '……你请客的话。', '先说好，我捞小鸭很菜。']); if (!bt.alive(tok)) return; bt.G.cho = bt.G.cho || {}; bt.G.cho.meet = c; bt.save();

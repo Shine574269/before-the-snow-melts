@@ -41,6 +41,9 @@ body:has(#dlg:not([hidden])) #ph canvas,body:has(#dlg:not([hidden])) #cv{filter:
 #toast{right:2.5%;top:12%;z-index:40;padding:.6em 1em;border-radius:8px;background:linear-gradient(#2a2412f2,#1b170bf2);border:1px solid #ffcc6e70;font-size:.74em;line-height:1.4;transition:opacity .5s,transform .5s;max-width:46%}
 #toast small{display:block;color:var(--gold);font-size:.85em}
 #card{inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at center,#0a1430cc,#030712f5);transition:opacity 1s}
+#card>*{position:relative}#card .art{display:none}#card.pic{place-content:end start;text-align:left;padding:0 0 8% 6%;background:#050a20;overflow:hidden}
+#card.pic .art{display:block;position:absolute;inset:0;background-size:cover;background-position:50% 40%;animation:cardz 7s ease-out forwards}#card.pic .art:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#040818f2 0,#0408189c 22%,transparent 52%),linear-gradient(to right,#04081880,transparent 55%)}
+#card.pic .no,#card.pic .zh,#card.pic .en{text-shadow:0 2px 14px #030614,0 0 3px #030614}#card.pic .en{color:#e4ebff}@keyframes cardz{from{transform:scale(1.02)}to{transform:scale(1.1)}}@media (prefers-reduced-motion:reduce){#card.pic .art{animation:none}}
 #card .no{color:var(--gold);font:600 .8em/1 "Fredoka","Kuaile",sans-serif;letter-spacing:.3em;margin-bottom:1.2em}
 #card .zh{font:900 2.4em/1.15 "Wenkai",serif;letter-spacing:.08em}
 #card .en{margin-top:.6em;color:var(--dim);font:italic 1em/1.3 Georgia,serif}
@@ -172,7 +175,7 @@ body:has(#dlg:not([hidden])) #ph canvas,body:has(#dlg:not([hidden])) #cv{filter:
 #album .pol .cap{font:400 .62em/1.2 "Wenkai",serif;color:#4a3420;text-align:center}
 #album .pol.empty{opacity:.45;cursor:default}
 @media (max-width:700px){#album .book{grid-template-columns:minmax(0,1fr);height:auto;max-height:88%;overflow-y:auto}#album .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-#ph{position:absolute;inset:0;background:#02040a}#cv{filter:saturate(1.4) brightness(1.1) contrast(1.06)}#ph canvas{filter:saturate(1.08)}#ph canvas{display:block;width:100%!important;height:100%!important;margin:0!important}
+#ph{position:absolute;inset:0;background:#02040a}#cv{filter:saturate(1.4) brightness(1.1) contrast(1.06)}#ph canvas{filter:saturate(1.08)}#ph:after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 58%,#02061a59 100%)}#ph canvas{display:block;width:100%!important;height:100%!important;margin:0!important}
 #endtx{inset:0;display:grid;place-content:center;text-align:center;background:#03060ef2;font:500 1.05em/1.9 "Wenkai",serif;padding:4%}
 #endtx p:empty{height:.8em}
 #endtx p{margin:0;opacity:0;transition:opacity 2s}
@@ -302,7 +305,7 @@ header p b.kc{display:inline-flex;gap:.08em;vertical-align:-.3em}header p b.kc i
   <div id="choices" class="pe" hidden></div>
   <div id="album" class="pe" hidden><div class="book"><div class="pg left"><h3>想一直记住的那一晚</h3><p class="to">To 一起赶过末班车的你</p><div class="side"></div><div class="memo"></div></div><div class="pg right"><div class="grid"></div></div></div><button class="btn" id="albumClose">合上相册</button></div>
   <button id="stay" class="btn pe" hidden>该出发了</button>
-  <div id="card" hidden><div class="no"></div><div class="zh"></div><div class="en"></div></div>
+  <div id="card" hidden><div class="art"></div><div class="no"></div><div class="zh"></div><div class="en"></div></div>
   <div id="endtx" class="pe" hidden></div>
   <div id="menu" class="pe" hidden>
    <h2>在雪融化之前</h2><div class="en">Before the Snow Melts</div>

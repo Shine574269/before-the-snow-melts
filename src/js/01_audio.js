@@ -51,7 +51,7 @@ const CH={C:[48,52,55],F:[41,45,48],G:[43,47,50],Am:[45,48,52],Dm:[50,53,57],Em:
 const MEL={};
 (()=>{let s=0;THEME.split('|').forEach(bar=>{bar.trim().split(' ').forEach(tok=>{const[n,d]=tok.split(':');MEL[s]=[nm(n),(+d||1)*2];s+=(+d||1)*2})})})();
 function themeArr(o){return{bpm:o.bpm,tick(t,s,sd){const ls=s%96,bar=(ls/6|0),b=ls%6,ch=CH[CHORDS[bar]],n=MEL[ls];
- if(n&&o.mel)o.mel(t,n[0],n[1]*sd,b,s);if(o.acc)o.acc(t,ch,b,sd,bar,s)}}}
+ if(n&&o.mel)o.mel(t,n[0],n[1]*sd,b,s);if(o.acc)o.acc(t,ch,b,sd,bar,s);if(AU.ex)AU.ex(t,{s,b,bl:6,bar,bars:16,rep:s/96|0,ch,n:n&&n[0],d:n&&n[1]},sd)}}}
 // original ballad theme (4/4, I-V-vi-IV), used for the tender scenes
 const LOVE='E5:2 G5:2 C6:3 B5:1|B5:2 D5:2 G5:4|C6:2 B5:2 A5:2 E5:2|F5:4 A5:2 C6:2|E6:3 D6:1 C6:2 G5:2|D6:4 B5:2 G5:2|A5:2 C6:2 F5:2 A5:2|G5:6 E5:1 F5:1|C5:2 E5:2 G5:3 F5:1|D5:2 B4:2 D5:4|E5:2 G5:2 C6:2 B5:2|A5:4 F5:2 A5:2|G5:3 E5:1 G5:2 C6:2|B5:4 D6:2 B5:2|C6:2 A5:2 F5:2 D5:2|C5:8';
 const LCH=['C','G','Am','F','C','G','F','G','Am','G','C','F','C','G','F','C'];const LMEL={};
@@ -59,7 +59,7 @@ const LCH=['C','G','Am','F','C','G','F','G','Am','G','C','F','C','G','F','C'];co
 function loveArr(o){return{bpm:o.bpm,tick(t,s,sd){const ls=s%128,bar=ls>>3,b=ls%8,ch=CH[LCH[bar]],n=LMEL[ls];
  if(n&&o.mel)o.mel(t,n[0],n[1]*sd);
  const arp=[ch[0]-12,ch[2]-12,ch[0],ch[1],ch[2],ch[1],ch[0],ch[2]-12];if(o.arp)o.arp(t,arp[b],b,sd);
- if(b===0&&o.pad)INS.pad(t,ch.map(f=>mf(f)),sd*8,o.pad);if(b===0&&o.bass)INS.piano(t,mf(ch[0]-24),o.bass,3)}}}
+ if(b===0&&o.pad)INS.pad(t,ch.map(f=>mf(f)),sd*8,o.pad);if(b===0&&o.bass)INS.piano(t,mf(ch[0]-24),o.bass,3);if(AU.ex)AU.ex(t,{s,b,bl:8,bar,bars:16,rep:s>>7,ch,n:n&&n[0],d:n&&n[1]},sd)}}}
 const ARR={
  title:loveArr({bpm:66,mel:(t,m)=>INS.box(t,mf(m),.13),arp:(t,m,b)=>{if(b%2===0)INS.piano(t,mf(m),.035,1.4)},bass:.06}),
  meetOld:themeArr({bpm:84,mel:(t,m)=>INS.box(t,mf(m),.15),acc:(t,ch,b)=>{if(b===0)INS.piano(t,mf(ch[0]-12),.1,1.6);if(b===2||b===4){INS.piano(t,mf(ch[1]),.045,.8);INS.piano(t,mf(ch[2]),.04,.8)}}}),
@@ -76,7 +76,7 @@ Object.assign(ARR,{
  farewell:loveArr({bpm:58,mel:(t,m)=>INS.box(t,mf(m),.15),arp:(t,m,b)=>{if(b%2===0)INS.box(t,mf(m+12),.035)}})
 });
 // one groove per chapter, so each place has its own pulse (same two melodies, different tempo, metre and drums)
-const SN=(t,v)=>nz(t,.09,v,'bandpass',1800,AU.mus), SLEIGH=(t,v)=>nz(t,.04,v,'highpass',9000,AU.mus);
+const SN=(t,v)=>INS.brush(t,v), SLEIGH=(t,v)=>INS.sleigh(t,v); // both live in 01b_orch.js
 Object.assign(ARR,{
  // lab: lo-fi study beat, laid-back 4/4 with a lazy kick and swung hats
  lab:loveArr({bpm:84,mel:(t,m)=>INS.piano(t,mf(m),.1,1.4),arp:(t,m,b,sd)=>{const sw=b%2?sd*.18:0;INS.hat(t+sw,b%2?.022:.032);if(b===0||b===5)INS.kick(t,.34);if(b===4)SN(t,.05);if(b%2)INS.piano(t+sw,mf(m),.03,.9)},bass:.06}),
@@ -111,7 +111,7 @@ const CAROLS={
 };
 function carolParse(str){const out=[];let s=0;str.split('|').forEach(bar=>bar.trim().split(/\s+/).forEach(tok=>{const[n,d]=tok.split(':');if(n!=='R')out.push({s,m:nm(n),d:+d});s+=+d}));return{notes:out,len:s}}
 function carolArr(k,o){const C=CAROLS[k],P=carolParse(C.mel),M={};P.notes.forEach(n=>M[n.s]=n);return{bpm:o.bpm||C.bpm,tick(t,s,sd){const ls=s%P.len,bar=(ls/C.bar|0),b=ls%C.bar,ch=CH[C.ch[bar%C.ch.length]]||CH.C,n=M[ls];
- if(n&&o.mel)o.mel(t,n.m,n.d*sd,b);if(o.acc)o.acc(t,ch,b,sd,bar,C.bar)}}}
+ if(n&&o.mel)o.mel(t,n.m,n.d*sd,b);if(o.acc)o.acc(t,ch,b,sd,bar,C.bar);if(AU.ex)AU.ex(t,{s,b,bl:C.bar,bar,bars:P.len/C.bar,rep:s/P.len|0,ch,n:n&&n.m,d:n&&n.d},sd)}}}
 Object.assign(ARR,{
  // Christmas market in chapter 1: We Wish You a Merry Christmas as a music-box waltz
  town:carolArr('wish',{mel:(t,m)=>{INS.box(t,mf(m),.13);INS.bell(t,mf(m+12),.02)},acc:(t,ch,b)=>{if(b===0)INS.piano(t,mf(ch[0]-12),.11,1.2);if(b===2||b===4){INS.piano(t,mf(ch[1]),.04,.5);INS.piano(t,mf(ch[2]),.035,.5)}}}),

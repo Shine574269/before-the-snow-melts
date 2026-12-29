@@ -23,11 +23,12 @@ function runClockUI(){{const k2=$('#keyhint2');if(k2){k2.hidden=!(S&&S.isCh&&!PA
 setInterval(runClockUI,500);
 function runLimit(){return; /* no time limit any more */ if(!runTimed()||G.run.timeout||G.last>=9)return;const l=runLeft();if(l>600)G.run.warn10=false;if(l<=600&&!G.run.warn10){G.run.warn10=true;UI.toast&&UI.toast('还剩 10 分钟','时间到了会直接进入结局')}
  if(l<=0){G.run.timeout=true;save();(async()=>{const tok=sceneTok;await fade(1,.8);if(!alive(tok))return;G.unlocked=9;G.last=9;save();startCh(9)})()}}
-function startCh(n){chapterCheckpoint(n);jrBegin(n);AU.init();AU.useCustom('c'+n);$('#fade').style.transition='none';$('#fade').style.opacity=1;$('#menu').hidden=true;G.last=n;save();go(CHS[n]);S.isCh=true;$('#pauseBtn').hidden=false}
+function startCh(n){chapterCheckpoint(n);cgPreload(n);jrBegin(n);AU.init();AU.useCustom('c'+n);$('#fade').style.transition='none';$('#fade').style.opacity=1;$('#menu').hidden=true;G.last=n;save();go(CHS[n]);S.isCh=true;$('#pauseBtn').hidden=false}
 window.__go=startCh;window.__dbg={get S(){return S},HB,AU,G,UI};
 let TITLEIMG=null;{const src=(window.K_CG||{}).title;if(src){const i=new Image();i.onload=()=>TITLEIMG=i;i.src=src}}
 function Title(){const S={t:0};
  S.start=async function(){SNOW.wind=-14;SNOW.dens=.7;SNOW.fall=1;AU.play('title',2);AU.wind(.08);buildMenu();$('#menu').hidden=false;await fade(0,1.2)};
+ if(!S.pl)S.pl=setTimeout(()=>cgPreload(G.last||0),4000);
  S.update=dt=>{S.t+=dt;cam.x+=dt*5;if(S.t>1.5&&!$('#menu').hidden&&$('#mpanel').hidden&&$('#lbPanel').hidden){if(!$('#pick').hidden){if(hit('left')){PICK.sel=(PICK.sel+2)%3;markPick()}if(hit('right')){PICK.sel=(PICK.sel+1)%3;markPick()}if(hit('jump'))pickGender(['m','f','n'][PICK.sel]||'m')}else if(G.unlocked===1&&hit('jump'))showPick(true)}};
  S.draw=function(){if(TITLEIMG){const k=1.06+Math.sin(S.t*.05)*.02,dx=Math.sin(S.t*.07)*4;ctx.drawImage(TITLEIMG,(W-W*k)/2+dx,(H-H*k)/2,W*k,H*k);ctx.fillStyle=lg(0,0,W*.62,0,['rgba(6,10,34,.72)','rgba(6,10,34,0)']);ctx.fillRect(0,0,W*.62,H);return}ctx.drawImage(BG.sky,0,0,W,H);moon(236,34);layer(BG.mtn,.2,46);layer(BG.manc,.35,48);fogBand(115,40,.18);
   const gy=150;fr(0,gy,W,H-gy,'#26304b');fr(0,gy,W,5,'#eef4ff');fr(0,gy+5,W,1,'#b5c6e4');for(let x=0;x<W;x+=24)fr(x+4,gy+12,14,1,'#353e62');

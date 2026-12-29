@@ -8,13 +8,10 @@ export function punch(sc: Phaser.Scene, amt = .04, ms = 120) {
 }
 export function impact(sc: Phaser.Scene, x: number, y: number, col = 0xffffff, big = false, depth = 9000) {
   { const warm = ((col >> 16) & 255) > (col & 255) + 40; vfx(sc, big ? (warm ? 'boom' : 'shatter') : 'hit', x, y, big ? .9 : .8, depth + 1); }
-  const g = sc.add.graphics().setDepth(depth).setBlendMode(Phaser.BlendModes.ADD); const o = { r: big ? 30 : 16, a: 1 };
-  const ang = Math.random() * Math.PI;
-  sc.tweens.add({ targets: o, r: big ? 190 : 90, a: 0, duration: big ? 380 : 220, ease: 'Cubic.out', onUpdate: () => {
-    g.clear(); g.lineStyle(big ? 10 : 6, col, o.a).strokeCircle(x, y, o.r);
-    const L = o.r * 1.6; g.lineStyle(big ? 8 : 4, 0xffffff, o.a).lineBetween(x - Math.cos(ang) * L, y - Math.sin(ang) * L, x + Math.cos(ang) * L, y + Math.sin(ang) * L);
-    for (let i = 0; i < (big ? 10 : 6); i++) { const a = i / (big ? 10 : 6) * 6.283 + ang; g.lineStyle(3, col, o.a).lineBetween(x + Math.cos(a) * o.r * .6, y + Math.sin(a) * o.r * .6, x + Math.cos(a) * o.r * 1.1, y + Math.sin(a) * o.r * 1.1); }
-  }, onComplete: () => g.destroy() });
+  // a shock ring in the attack's colour and one long blade of light across the target
+  const ang = Math.random() * Math.PI, ring = sc.add.image(x, y, 'fxRing').setTint(col).setBlendMode(Phaser.BlendModes.ADD).setDepth(depth).setScale(.12), cut = sc.add.image(x, y, 'fxRay').setBlendMode(Phaser.BlendModes.ADD).setDepth(depth + 1).setRotation(ang).setScale(.2, big ? 1.8 : 1), halo = sc.add.image(x, y, 'fxRay').setTint(col).setBlendMode(Phaser.BlendModes.ADD).setDepth(depth).setRotation(ang).setScale(.2, big ? 4 : 2.2).setAlpha(.7);
+  sc.tweens.add({ targets: ring, scale: big ? 1.6 : .8, alpha: 0, duration: big ? 420 : 240, ease: 'Cubic.out', onComplete: () => ring.destroy() });
+  sc.tweens.add({ targets: [cut, halo], scaleX: big ? 2.6 : 1.2, scaleY: .1, alpha: 0, duration: big ? 360 : 220, ease: 'Cubic.out', onComplete: () => { cut.destroy(); halo.destroy(); } });
 }
 export function edgeFlash(sc: Phaser.Scene, col = 0xffd27a, ms = 260) {
   const cam = sc.cameras.main; const w = cam.width, h = cam.height;
