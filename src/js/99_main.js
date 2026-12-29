@@ -64,10 +64,15 @@ function openChapters(){const grid=$('#chpanel .chgrid');grid.textContent='';con
   if(!lock&&g&&g[1].length){const n=g[1].filter(x=>ach.includes(x)).length;const pr=document.createElement('i');pr.className='pr';pr.textContent='挑战 '+n+'/'+g[1].length;b.appendChild(pr)}
   b.onclick=()=>{$('#chpanel').hidden=true;if(G.run)G.run.full=false;startCh(i)};grid.appendChild(b)}
  $('#chpanel').hidden=false}
-function showPick(on){{const tp=document.querySelector('#menu .tip');if(tp)tp.hidden=on}{const mo=document.querySelector('#menu .more'),bl=$('#bLang'),w=$('#who');if(mo)mo.hidden=on;if(bl)bl.hidden=on;if(w)w.hidden=on||!(G.savedAt&&G.gender)}{const n=$('#pickName');if(n&&on){n.value=G.name||'';{const sx=$('#pickSex'),ss=$('#pickSexSel');if(ss&&sx){const v=G.sex||'',std=['','男','女'].includes(v);ss.value=std?v:'其他';sx.value=std?'':v;sx.hidden=std;ss.onchange=()=>{sx.hidden=ss.value!=='其他';if(!sx.hidden)sx.focus()}}}const m=$('#pickMajor');if(m)m.value=G.major&&G.major!=='Robotics'?G.major:'';const d=$('#pickDeg');if(d){const i=['本科','硕士','博士'].indexOf(G.deg||'硕士');d.selectedIndex=i<0?1:i}}}$('#pick').hidden=!on;document.querySelector('#menu nav').hidden=on;$('#menu h2').hidden=false;if(on){PICK.sel=G.gender==='f'?1:0;markPick()}}
+function showPick(on){{const tp=document.querySelector('#menu .tip');if(tp)tp.hidden=on}{const mo=document.querySelector('#menu .more'),bl=$('#bLang'),w=$('#who');if(mo)mo.hidden=on;if(bl)bl.hidden=on;if(w)w.hidden=on||!(G.savedAt&&G.gender)}{const n=$('#pickName');if(n&&on){n.value=G.name||'';{const sx=$('#pickSex'),ss=$('#pickSexSel');if(ss&&sx){const v=G.sex||'',std=['','男','女'].includes(v);ss.value=std?v:'其他';sx.value=std?'':v;sx.hidden=std;ss.onchange=()=>{sx.hidden=ss.value!=='其他';if(!sx.hidden)sx.focus()}}}const m=$('#pickMajor');if(m)m.value=G.major&&G.major!=='Robotics'?G.major:'';const d=$('#pickDeg');if(d){const i=['本科','硕士','博士'].indexOf(G.deg||'硕士');d.selectedIndex=i<0?1:i}}}$('#pick').hidden=!on;document.querySelector('#menu nav').hidden=on;$('#menu h2').hidden=false;if(on){PICK.sel=G.gender==='f'?1:0;markPick();pickDiff('normal')}}
 // the three figures on the start screen; the player always wears blue, as in the story pictures
 function drawPick(){document.querySelectorAll('#pick .opts button').forEach(b=>{const cv=b.querySelector('canvas'),cg=cv.getContext('2d');cv.width=128;cv.height=192;if(window.PEOPLE_TOWN(cg,{f:'tMeF',n:'tMeN'}[b.dataset.g]||'tMe',0,0,128,192))return;cg.setTransform(8,0,0,8,0,0);const old=ctx;ctx=cg;drawChar('me',8,23,{face:1,st:'idle',g:b.dataset.g});ctx=old})}
-const PICK={sel:0};function markPick(){document.querySelectorAll('#pick .opts button').forEach((b,i)=>b.classList.toggle('sel',i===PICK.sel))}
+const PICK={sel:0,diff:'normal'};
+// difficulty, offered before the first chapter; the pause menu can change it later (diffHTML)
+const DIFTXT={story:'故事：生命 +2，敌人更脆，暴雪没那么冷。排行榜分数 ×0.8。',normal:'标准：推荐第一次玩选这个。排行榜分数 ×1。',hard:'挑战：生命 -1，敌人更硬，暴雪更冷。排行榜分数 ×1.25。'};
+function pickDiff(k){PICK.diff=k;const box=$('#pickDiff');if(!box.querySelector('button'))for(const d in DIFF){const b=document.createElement('button');b.type='button';b.dataset.d=d;b.textContent=DIFF[d].n;b.onclick=()=>{pickDiff(d);b.blur()};box.appendChild(b)}
+ box.querySelectorAll('button').forEach(b=>{const on=b.dataset.d===k;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on)});$('#pickDiffTxt').textContent=DIFTXT[k]+'\n'+'之后在暂停菜单里也能改，排行榜按整局玩过的最低难度算。'}
+function markPick(){document.querySelectorAll('#pick .opts button').forEach((b,i)=>b.classList.toggle('sel',i===PICK.sel))}
 let PICKING=false;
 // the person typed name + gender + major: if that person already has a save (on this browser or, on the GitHub build, in the cloud), offer to carry on
 async function pickGender(g){if(PICKING)return;PICKING=true;try{
@@ -82,7 +87,7 @@ async function pickGender(g){if(PICKING)return;PICKING=true;try{
  // a different person on this browser starts from a clean slate (their own unlocks, album and achievements)
  if(k!==cur&&(G.name||HAD_SAVE)){const keep=JSON.parse(G0);for(const x of Object.keys(G))if(x!=='set'&&x!=='lang')delete G[x];Object.assign(G,keep)}
  if(n)G.name=n;G.major=mj;G.deg=dg;G.sex=sx;G.school=sch;
- G.gender=g;G.coat='';runReset();G.mem=[];G.clues=[];G.snowman=false;G.fails=0;G.done=false;HAD_SAVE=true;save();showPick(false);startCh(0)}finally{PICKING=false}}
+ G.gender=g;G.coat='';G.diff=PICK.diff;/* a resumed save keeps its own */runReset();G.mem=[];G.clues=[];G.snowman=false;G.fails=0;G.done=false;HAD_SAVE=true;save();showPick(false);startCh(0)}finally{PICKING=false}}
 function askResume(n,f){return new Promise(res=>{const b=$('#pickResume');if(!b){res('new');return}b.hidden=false;$('#prTxt').textContent='找到「'+(n||'你')+'」的存档：'+(f.done?'已经通关':(f.last?`第 ${f.last} 章`:'序章')+(CHN[f.last]?'《'+CHN[f.last]+'》':''))+'。要接着玩吗？';const done=v=>{b.hidden=true;res(v)};$('#prGo').onclick=()=>done('resume');$('#prNew').onclick=()=>done('new');$('#prBack').onclick=()=>done('back')})}
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;realT+=dt;

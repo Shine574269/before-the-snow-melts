@@ -6376,5 +6376,10 @@
 "yao|小鸭是我们的了。……走，趁现在！": "yao|The duck is ours. ...Go, now!",
 "三块都修好了就去右上角的门出发。TurtleBot 和白板都可以跳过；在 TurtleBot 里按 H 会直接给出那一关的三星程序。": "Once all three are fixed, leave by the door at the top right. The TurtleBot and whiteboard are optional; press H inside the TurtleBot for a three-star program for that level.",
 "标签上写着「不是今天」，所以不是 1225。\\n密码是一个日期，四位数：先月后日。\\n比如 8 月 5 日就是 0805。": "The tag says \"not today\", so it isn't 1225.\\nThe code is a date in four digits, month first, then day.\\nFor example, 5 August is 0805.",
-"点一个样子就出发。只是外形，和性别无关。": "Click a look to set off. It's only how you look; it has nothing to do with gender."
+"点一个样子就出发。只是外形，和性别无关。": "Click a look to set off. It's only how you look; it has nothing to do with gender.",
+"故事：生命 +2，敌人更脆，暴雪没那么冷。排行榜分数 ×0.8。": "Story: 2 more health, weaker enemies, a milder blizzard. Leaderboard score ×0.8.",
+"标准：推荐第一次玩选这个。排行榜分数 ×1。": "Standard: recommended for a first playthrough. Leaderboard score ×1.",
+"挑战：生命 -1，敌人更硬，暴雪更冷。排行榜分数 ×1.25。": "Challenge: 1 less health, tougher enemies, a colder blizzard. Leaderboard score ×1.25.",
+"之后在暂停菜单里也能改，排行榜按整局玩过的最低难度算。": "You can change this later in the pause menu; the leaderboard uses the lowest difficulty you played in the run.",
+"选好难度，点一个样子就出发。样子只是外形，和性别无关。": "Choose a difficulty, then click a look to set off. The look is only appearance; it has nothing to do with gender."
 }
