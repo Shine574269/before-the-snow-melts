@@ -48,8 +48,61 @@ function search(b: Board, side: Side, depth: number, lo: number, hi: number, ply
   if ((depth <= 0 && !L[0].caps.length) || ply > 14 || nodes > 60000) return side * worth(b); // a capture is always played out first
   let best = -99999; for (const m of L) { const v = -search(play(b, m), -side as Side, depth - 1, -hi, -lo, ply + 1); if (v > best) best = v; if (v > lo) lo = v; if (lo >= hi) break; } return best;
 }
-// depth: how far ahead to look; slack: how much worse than the best a move may look and still be picked now and then
-export function choose(b: Board, side: Side, depth: number, slack = 0): Move {
-  const L = moves(b, side); if (L.length === 1) return L[0]; nodes = 0;
-  const S = L.map(m => ({ m, v: -search(play(b, m), -side as Side, depth - 1, -99999, 99999, 1) + Math.random() * (slack || 1) })); S.sort((x, y) => y.v - x.v); return S[0].m;
+// how good the board is for the side that is to move, looking a few moves ahead
+export function judge(b: Board, side: Side, depth: number): number { nodes = 0; return search(b, side, depth, -99999, 99999, 0); }
+// depth: how far ahead to look; slack: how much worse than the best a move may look and still be picked now and then;
+// seen: the positions so far, so that the side that is ahead does not walk in circles into a draw
+export function choose(b: Board, side: Side, depth: number, slack = 0, seen: string[] = []): Move {
+  const L = moves(b, side); if (L.length === 1) return L[0]; nodes = 0; const ahead = side * worth(b) > 60;
+  const S = L.map(m => { const n = play(b, m), k = ahead ? keyOf(n, -side as Side) : ''; return { m, v: -search(n, -side as Side, depth - 1, -99999, 99999, 1) + Math.random() * (slack || 1) - (ahead ? 70 * seen.filter(x => x === k).length : 0) }; }); S.sort((x, y) => y.v - x.v); return S[0].m;
 }
+
+// ---- when a game is drawn: FMJD, Annex 1, articles 6.1 to 6.4 ----
+export type Draw = 'three' | 'kings' | 'sixteen' | 'five' | 'diagonal' | 'bare';
+// numbers of single moves: quiet = king moves without a capture; the rest count from the first position of that kind, -1 = not there
+export interface Count { quiet: number; end: number; two: number; diag: number }
+export const LIMIT = { quiet: 50, end: 32, two: 10, diag: 10 }; // 25, 16, 5 and 5 moves by each player
+const men = (b: Board, s: Side) => b.reduce((o, v) => { if (sideOf(v) === s) { o.all++; if (Math.abs(v) === 2) o.kings++; } return o; }, { all: 0, kings: 0 });
+// a lone king against at most three pieces with a king among them: how many pieces the stronger side has, and whether the lone king has the long diagonal to itself
+export function ending(b: Board): { strong: number; diag: boolean } | null {
+  const a = men(b, 1), z = men(b, -1), lone = (o: any) => o.all === 1 && o.kings === 1; const s: Side | 0 = lone(z) && a.kings && a.all <= 3 ? 1 : lone(a) && z.kings && z.all <= 3 ? -1 : 0; if (!s) return null;
+  let own = false, other = false; for (let r = 0; r < N; r++) { const v = sideOf(b[r * N + 9 - r]); if (v === -s) own = true; if (v === s) other = true; } return { strong: s === 1 ? a.all : z.all, diag: own && !other };
+}
+export const fresh = (b: Board): Count => tally({ quiet: -1, end: -1, two: -1, diag: -1 }, b, true);
+export function tally(c: Count, b: Board, quiet: boolean): Count { const e = ending(b); return { quiet: quiet ? c.quiet + 1 : 0, end: e ? c.end + 1 : -1, two: e && e.strong <= 2 ? c.two + 1 : -1, diag: e && e.strong === 3 && e.diag ? c.diag + 1 : -1 }; }
+// can the side to move win at once, or within one more move, whatever the other does? Enough to tell a dead king-against-king ending from a trap
+function traps(b: Board, side: Side, d: number): boolean { return d > 0 && moves(b, side).some(m => { const n = play(b, m), R = moves(n, -side as Side); return !R.length || (d > 1 && R.every(o => traps(play(n, o), side, d - 1))); }); }
+// called after every move, once it is clear that the side to move still has one
+export function drawn(b: Board, side: Side, c: Count, seen: string[]): Draw | null {
+  const k = seen[seen.length - 1]; if (seen.filter(x => x === k).length >= 3) return 'three';
+  const e = ending(b); if (e && e.strong === 1 && !traps(b, side, 2) && !moves(b, side).every(m => traps(play(b, m), -side as Side, 1))) return 'bare';
+  if (c.two >= LIMIT.two) return 'five'; if (c.diag >= LIMIT.diag) return 'diagonal'; if (c.end >= LIMIT.end) return 'sixteen'; if (c.quiet >= LIMIT.quiet) return 'kings'; return null;
+}
+// how many more moves each side has before one of the counting rules ends the game; only told when it is close
+export function movesLeft(c: Count): number | null { const L = [LIMIT.quiet - c.quiet]; if (c.end >= 0) L.push(LIMIT.end - c.end); if (c.two >= 0) L.push(LIMIT.two - c.two); if (c.diag >= 0) L.push(LIMIT.diag - c.diag); const m = Math.ceil(Math.min(...L) / 2); return c.end >= 0 || m <= 10 ? m : null; }
+
+// ---- endgames that can be won: is there a win for `side` (to move) within n of its own moves, whatever the other does? ----
+// null = too many positions to tell. Everything is tried, so a yes is a proof.
+let left = 0; const known = new Map<string, boolean>();
+function wins(b: Board, side: Side, n: number): boolean {
+  if (n <= 0) return false; const k = n + keyOf(b, side), o = known.get(k); if (o !== undefined) return o; if (--left < 0) return false;
+  const r = moves(b, side).some(m => holds(play(b, m), side, n)); if (left >= 0) known.set(k, r); return r;
+}
+const holds = (b: Board, side: Side, n: number): boolean => { const R = moves(b, -side as Side); return !R.length || (n > 1 && R.every(m => wins(play(b, m), side, n - 1))); };
+// the fewest moves in which `side` wins by force, up to `most`; 0 = no such win, null = could not tell. With a move: after that move
+export function winIn(b: Board, side: Side, most: number, m?: Move, budget = 60000): number | null { left = budget; if (known.size > 200000) known.clear(); for (let n = 1; n <= most; n++) { const r = m ? holds(play(b, m), side, n) : wins(b, side, n); if (left < 0) return null; if (r) return n; } return 0; }
+
+// Starting positions, made for this game by a search (tools/draughts_find.ts). Blue is to move in all of them.
+// ENDS: a proven win in n moves with only one right first move; pieces are given away first, and the rest are taken in one go.
+export const ENDS: { n: number; me: number[]; her: number[] }[] = [
+  { n: 3, me: [49, 58, 69, 76, 87], her: [14, 16, 34, 36, 74] }, { n: 3, me: [32, 52, 61, 70], her: [12, 34, 36, 58] }, { n: 3, me: [30, 52, 58, 61, 89], her: [34, 38, 70, 74, 76] }, { n: 3, me: [27, 36, 38, 41], her: [34, 49, 54, 74, 76] },
+  { n: 3, me: [50, 56, 69, 78], her: [16, 18, 54, 76] }, { n: 4, me: [32, 34, 49, 58, 69], her: [12, 14, 54, 74, 76] }, { n: 4, me: [29, 34, 36, 38, 85], her: [12, 52, 54, 56, 72] }, { n: 5, me: [27, 30, 34, 36, 38], her: [10, 12, 49, 58, 61, 63] }];
+// MIDS: level positions out of games the search played against itself: as many pieces each, nothing to take, no quick win for either side
+export const MIDS: { me: number[]; her: number[] }[] = [
+  { me: [52, 70, 72, 74, 78, 81, 85, 87, 89, 90, 92, 94, 96, 98], her: [1, 3, 5, 7, 9, 10, 12, 14, 18, 23, 25, 27, 30, 56] },
+  { me: [56, 67, 69, 72, 76, 78, 87, 89, 90, 92, 94, 96, 98], her: [1, 3, 5, 7, 9, 16, 18, 21, 27, 29, 36, 38, 41] },
+  { me: [52, 54, 63, 65, 67, 69, 70, 72, 74, 85, 90, 94, 96, 98], her: [3, 9, 10, 12, 14, 21, 25, 30, 32, 34, 36, 41, 47, 49] },
+  { me: [52, 61, 63, 65, 67, 70, 72, 74, 87, 90, 92, 94, 96, 98], her: [1, 3, 5, 7, 9, 10, 14, 16, 25, 30, 34, 36, 45, 50] },
+  { me: [50, 52, 54, 61, 63, 65, 69, 72, 74, 83, 85, 92, 96, 98], her: [1, 3, 7, 14, 16, 18, 21, 23, 25, 30, 32, 34, 36, 41] },
+  { me: [52, 61, 69, 70, 72, 78, 81, 83, 85, 87, 90, 94, 96, 98], her: [1, 3, 5, 7, 9, 10, 16, 21, 25, 30, 32, 34, 36, 47] }
+];
