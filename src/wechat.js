@@ -1,21 +1,29 @@
-// Opened inside WeChat: show at once (before the 9 MB game has loaded) how to switch to a real browser, and let people stay if they prefer.
+// The one note before the game on a phone or tablet, shown at once (before the 9 MB game has loaded). Inside WeChat: how to switch to a real browser.
+// Everywhere else: once, that a computer is the better place to play. Both can be waved away; the "turn your phone" note comes after it, only if still needed.
 // build.sh puts this right after <meta charset>, ahead of everything else. window.__WX tells the game it runs inside WeChat.
-(function(){if(!/MicroMessenger/i.test(navigator.userAgent))return;window.__WX=true;
- var ls=null,seen=false;try{ls=localStorage.getItem('snowLang');seen=sessionStorage.getItem('wxSeen')==='1';
-  if(!ls&&/^zh/i.test(navigator.language||'')){ls='zh';localStorage.setItem('snowLang','zh')}}catch(e){}
+(function(){var ua=navigator.userAgent,WX=/MicroMessenger/i.test(ua),guest=/[?&]guest\b/.test(location.search),framed=false;try{framed=window.top!==window}catch(e){framed=true}
+ var hand=/Android|iPhone|iPad|iPod|HarmonyOS|Mobile/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)||!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+ var pcWX=WX&&!hand;if(WX)window.__WX=true;else if(!hand)return;
+ var ls=null,seen=false,zhNav=/^zh/i.test(navigator.language||'');try{ls=localStorage.getItem(guest?'snowLang-guest':'snowLang');seen=WX?sessionStorage.getItem('wxSeen')==='1':localStorage.getItem('pcTip')==='1';
+  if(!ls&&zhNav&&!guest){ls='zh';if(WX)localStorage.setItem('snowLang','zh')}}catch(e){}
  // WeChat's own text-size setting would blow up the layout
  var fix=function(){try{WeixinJSBridge.invoke('setFontSizeCallback',{fontSize:0});WeixinJSBridge.on('menu:setfont',function(){WeixinJSBridge.invoke('setFontSizeCallback',{fontSize:0})})}catch(e){}};
- if(window.WeixinJSBridge)fix();else document.addEventListener('WeixinJSBridgeReady',fix,false);
+ if(!WX);else if(window.WeixinJSBridge)fix();else document.addEventListener('WeixinJSBridgeReady',fix,false);
  if(seen)return;var zh=ls==='zh',H=document.head||document.documentElement;
  var vp=document.createElement('meta');vp.name='viewport';vp.content='width=device-width,initial-scale=1,viewport-fit=cover';H.appendChild(vp);
  var st=document.createElement('style');st.textContent='html{-webkit-text-size-adjust:100%;text-size-adjust:100%}#wx{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:70px 24px 20px;box-sizing:border-box;text-align:center;overflow:auto;background:#0a1430f7;color:#eef3ff;font:16px/1.6 -apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}#wx b{font-size:22px;line-height:1.4;color:#ffe7b0}#wx p{margin:0;max-width:30em;color:#c3d0ee;font-size:15px}#wx .ar{position:absolute;right:20px;top:6px;width:92px;height:74px}#wx .bs{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:6px}#wx button{font:inherit;min-height:44px;padding:0 20px;border-radius:22px;border:1px solid #ffd47a;background:#ffd47a;color:#2a1c08}#wx button.s{background:none;color:#dfe8ff;border-color:#8fa3d4}@media (max-height:420px){#wx{gap:7px;padding-top:26px}#wx .ar{width:70px;height:56px}}';H.appendChild(st);
  var d=document.createElement('div');d.id='wx';
- d.innerHTML='<svg class="ar" viewBox="0 0 92 74" fill="none" stroke="#ffd47a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 66C40 64 70 46 78 12M62 22L79 8L88 28"/></svg>'+
-  (zh?'<b>点右上角 ⋯，用浏览器打开</b><p>这个游戏在手机浏览器里玩更稳：能全屏，声音和摄像头也更可靠。</p><p>最好现在就换，进度存在打开它的那个浏览器里。</p><div class="bs"><button id="wxC">复制链接</button><button id="wxS" class="s">先在微信里玩</button></div>'
-     :'<b>Tap ⋯ at the top right, then open in your browser</b><p>The game runs better in a real browser: full screen, and more reliable sound and camera.</p><p>Best to switch now, because progress is kept in the browser you play in.</p><div class="bs"><button id="wxC">Copy link</button><button id="wxS" class="s">Play in WeChat anyway</button></div>');
+ // saves can be found again on another device only on the GitHub build (kept online under name + major + school); the guest edition keeps its save on the device
+ var cloud=!guest&&!/test\.html/.test(location.pathname)&&/\.github\.io$/.test(location.hostname),P=function(t){return t?'<p>'+t+'</p>':''};
+ var keep=cloud?(zh?'换到电脑也不会丢进度：填同样的姓名、专业、学校，就能接着玩。':'You won\'t lose your progress: enter the same name, major and school on the computer to carry on.'):'';
+ d.innerHTML=WX?'<svg class="ar" viewBox="0 0 92 74" fill="none" stroke="#ffd47a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 66C40 64 70 46 78 12M62 22L79 8L88 28"/></svg>'+
+  (zh?'<b>点右上角 ⋯，用浏览器打开</b>'+P('微信里容易没声音、不能全屏，摄像头也不稳，换到浏览器更好。')+(pcWX?'':P('有电脑的话，更推荐用电脑玩，画面和操作都更好。'))+P(cloud?'进度不会丢：换浏览器或换电脑后，填同样的姓名、专业、学校，就能接着玩。':'最好现在就换，进度存在打开它的那个浏览器里。')+'<div class="bs"><button id="wxC">复制链接</button><button id="wxS" class="s">先在微信里玩</button></div>'
+     :'<b>Tap ⋯ at the top right, then open in your browser</b>'+P('A real browser gives you full screen and more reliable sound and camera.')+(pcWX?'':P('If you have a computer, it is better still: a bigger picture and easier controls.'))+P(cloud?'You won\'t lose your progress: enter the same name, major and school in the new browser or on the computer to carry on.':'Best to switch now, because progress is kept in the browser you play in.')+'<div class="bs"><button id="wxC">Copy link</button><button id="wxS" class="s">Play in WeChat anyway</button></div>')
+  :zh?'<b>推荐用电脑玩</b>'+P('电脑上画面更大，操作也更顺手。手机和平板也能玩完整个故事。')+P(framed?'在电脑上打开同一个页面就行。':keep)+'<div class="bs"><button id="wxS">继续用'+(Math.min(screen.width,screen.height)>=600?'平板':'手机')+'玩</button>'+(framed?'':'<button id="wxC" class="s">复制链接，到电脑打开</button>')+'</div>'
+     :'<b>Best played on a computer</b>'+P('A computer gives you a bigger picture and easier controls. You can still play the whole story on a phone or tablet.')+P(framed?'Just open this same page on your computer.':keep)+'<div class="bs"><button id="wxS">Keep playing here</button>'+(framed?'':'<button id="wxC" class="s">Copy link for my computer</button>')+'</div>';
  document.documentElement.appendChild(d);
  var $=function(i){return document.getElementById(i)};
- $('wxS').onclick=function(){try{sessionStorage.setItem('wxSeen','1')}catch(e){}d.remove()};
- $('wxC').onclick=function(){var u=location.href,b=this,ok=function(){b.textContent=zh?'已复制，去浏览器里粘贴':'Copied. Paste it in your browser'},old=function(){var t=document.createElement('textarea');t.value=u;t.readOnly=true;t.style.cssText='position:fixed;left:0;top:0;opacity:0';d.appendChild(t);t.focus();t.select();t.setSelectionRange(0,u.length);var y=false;try{y=document.execCommand('copy')}catch(e){}t.remove();if(y)ok();else b.textContent=zh?'没复制成，请点右上角 ⋯':'Copy failed. Please use ⋯ above'};
+ $('wxS').onclick=function(){try{if(WX)sessionStorage.setItem('wxSeen','1');localStorage.setItem('pcTip','1')}catch(e){}d.remove()};
+ if($('wxC'))$('wxC').onclick=function(){var u=location.href.split('#')[0],b=this,ok=function(){b.textContent=WX?(zh?'已复制，去浏览器里粘贴':'Copied. Paste it in your browser'):(zh?'已复制，发到电脑上打开':'Copied. Send it to your computer')},old=function(){var t=document.createElement('textarea');t.value=u;t.readOnly=true;t.style.cssText='position:fixed;left:0;top:0;opacity:0';d.appendChild(t);t.focus();t.select();t.setSelectionRange(0,u.length);var y=false;try{y=document.execCommand('copy')}catch(e){}t.remove();if(y)ok();else b.textContent=WX?(zh?'没复制成，请点右上角 ⋯':'Copy failed. Please use ⋯ above'):(zh?'没复制成，请复制地址栏里的网址':'Copy failed. Please copy the address bar')};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,old);else old()};
 })();
