@@ -37,7 +37,7 @@ export class Lab extends Phaser.Scene {
       : ['|同学：编译，第七次了。', '|同学：每次都是同一个包挂掉，我怀疑它在针对我。', '|同学：对了，那几块电路板还没接通？先从角落下手。']);
     N('nMate2', 1640, 880, '收拾背包的同学', () => ['|同学：我先撤了，明天一早的飞机回家。', '|同学：白板上大家都留了话，你也去写一句吧。', '|同学：Semester 2 见！别熬太晚。'], true);
     N('nTA', 1000, 470, '助教', () => this.done.pid
-      ? ['|助教：灯串是你修好的？那几块板子坏了一个星期了。', '|助教：比我当年修得快多了。……这句不许说出去。', '|助教：走之前记得把机械臂回零位。']
+      ? ['|助教：灯串是你修好的？那几块板子坏了一个星期了。', '|助教：比我当年修得快多了。……这句不许说出去。', '|助教：走之前记得关显示器。']
       : ['|助教：还没走？', '|助教：那几块电路板，先从角落和边上的格子下手——它们能转的方向最少。', '|助教：每次只动一块，看哪儿亮了。乱转一气，一晚上也接不通。']);
     N('nTech', 1560, 520, '实验室管理员', () => ['|管理员：十一点半我就锁门了哦。', '|管理员：Oxford Road 的末班车是 23:48，从这儿走过去要十分钟。', '|管理员：别让我把你锁在里面过圣诞。'], true);
     const st = { fontFamily: FONT, fontSize: '30px', color: '#2a2a5a', backgroundColor: '#ffffffd8', padding: { x: 16, y: 10 } };
@@ -54,7 +54,7 @@ export class Lab extends Phaser.Scene {
       if (Object.keys(saved).length) { await bt.fade(0, .8); if (!bt.alive(tok)) return; await bt.say(['|你回到实验室，上次做到的都还在。']); if (!bt.alive(tok)) return; this.busy = false; this.setObj(this.done.pid ? '23:48 的末班车！去门口（有时间的话可以四处看看）' : '去周三实验课常坐的那张桌子，修好那块电路板'); return; } }
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('PROLOGUE', '实验室的最后一夜', 'Last Night in the Lab', 2.8); if (!bt.alive(tok)) return;
-    { const who = bt.who ? bt.who() : { robo: true, label: 'Robotics 硕士' }; await bt.say(who.robo ? ['|平安夜，晚上十一点零五分。曼彻斯特大学，工程楼的机器人实验室。', '|你是曼大 ' + who.label + ' 的学生。', '|窗外的雪越下越大。你借了实验室的机械臂，想在放假前把实验台上那几块坏了的电路板修好。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。'] : ['|平安夜，晚上十一点零五分。曼彻斯特大学，工程楼的机器人实验室。', ...((who as any).uom === false ? ['|你是' + (who as any).school + ' ' + who.label + ' 的学生——不是曼大的，今晚来曼城找朋友。'] : ['|你是曼大 ' + who.label + ' 的学生——不是这个实验室的人。']), '|你的 Robotics 朋友今晚的飞机回家，走之前塞给你一张门禁卡：「帮我把实验台上那几块电路板修好，拜托拜托，回来请你吃饭！」', '|于是，你在一间全是机器人的实验室里，对着几块电路板发呆。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。']); } if (!bt.alive(tok)) return;
+    { const who = bt.who ? bt.who() : { robo: true, label: 'Robotics 硕士' }; await bt.say(who.robo ? ['|平安夜，晚上十一点零五分。曼彻斯特大学，工程楼的机器人实验室。', '|你是曼大 ' + who.label + ' 的学生。', '|窗外的雪越下越大。你想在放假前，把实验台上那几块坏了的电路板修好。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。'] : ['|平安夜，晚上十一点零五分。曼彻斯特大学，工程楼的机器人实验室。', ...((who as any).uom === false ? ['|你是' + (who as any).school + ' ' + who.label + ' 的学生——不是曼大的，今晚来曼城找朋友。'] : ['|你是曼大 ' + who.label + ' 的学生——不是这个实验室的人。']), '|你的 Robotics 朋友今晚的飞机回家，走之前塞给你一张门禁卡：「帮我把实验台上那几块电路板修好，拜托拜托，回来请你吃饭！」', '|于是，你在一间全是机器人的实验室里，对着几块电路板发呆。', 'me|……再试最后一次就走。', '|这句话你三个小时前就说过了。']); } if (!bt.alive(tok)) return;
     this.busy = false; this.setObj('去周三实验课常坐的那张桌子，把电路板修好');
   }
   setObj(t: string) { this.obj.setText('◆ ' + t).setVisible(!!t); }
@@ -166,7 +166,7 @@ export class Lab extends Phaser.Scene {
   async leave() {
     const bt = BT(), tok = this.tok, ok = () => bt.alive(tok); this.leaving = true;
     const extra = ['bot', 'quiz'].filter(k => k === 'quiz' ? this.quizBest > 0 : this.done[k]).length;
-    await bt.say(['|你把机械臂回到零位，关掉显示器，按下了实验室的总电源。', ...(extra >= 2 ? ['|今晚做的事比原计划多得多。不过，挺开心的。'] : []), `|管理员在门口晃了晃钥匙：「23:${String(this.minute).padStart(2, '0')} 了，快跑。」`, 'me|谢谢！圣诞快乐！']); if (!ok()) return;
+    await bt.say(['|你把工具收好，关掉显示器，按下了实验室的总电源。', ...(extra >= 2 ? ['|今晚做的事比原计划多得多。不过，挺开心的。'] : []), `|管理员在门口晃了晃钥匙：「23:${String(this.minute).padStart(2, '0')} 了，快跑。」`, 'me|谢谢！圣诞快乐！']); if (!ok()) return;
     bt.G.arrive = 23 * 60 + this.minute + 12; bt.save && bt.save(); // the walk through the snow takes about twelve minutes
     bt.AU.sfx('door'); await bt.fade(1, .8); if (!ok()) return;
     await bt.say(['|你冲出工程楼。Oxford Road 上的雪已经没过了鞋面。', '|站台就在前面——']); if (!ok()) return;

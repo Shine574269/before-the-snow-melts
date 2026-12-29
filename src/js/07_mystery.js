@@ -1,13 +1,13 @@
 // ===== the mystery thread: clues, the memory lock, the deduction, beat calibration =====
 const CLUE={
- legend:{n:'钟楼的传说',d:'Oxford Road 站的告示栏：冬至最长的夜里，若市政厅钟楼的大钟停止跳动，曼彻斯特将被大雪永远掩埋。'},
- watch:{n:'停住的怀表',d:'Dream 的怀表是外婆送的礼物，九月刚到曼城的第一个凌晨停在了 03:17，再也没走过。她说「坏了，懒得修」。'},
+ legend:{n:'钟楼的传说',d:'Oxford Road 站的告示栏：冬至前后最长的那几夜，若市政厅钟楼的大钟停止跳动，曼彻斯特将被大雪永远掩埋。'},
+ watch:{n:'停住的怀表',d:'Dream 的旧怀表停在 03:17。她说「坏了，懒得修」，却一直把它带在身上。'},
  huygens:{n:'惠更斯的两座钟',d:'阁楼里的旧书，1665 年：两座摆钟挂在同一根木梁上，过一夜会自己对上节拍。Dream：耦合振子。一座钟自己走，有一点扰动就会越走越偏，最后停下。'},
  fire:{n:'Dream 手心的火',d:'炉子点不着时，Dream 拢起双手，手心里亮起一小团火。她说：外婆讲过，心里有火的人不会被冻住。……她自己也不知道为什么。'},
  wish:{n:'烟花下的愿望',d:'Dream 在烟花下说「要是时间能停在这一刻就好了」。下一秒，市政厅的钟真的停了。'},
  gear:{n:'刻着蜜蜂的齿轮',d:'列车上的雪魇首领消散后，留下一枚黄铜齿轮，上面刻着曼彻斯特的蜜蜂。它是从钟楼里掉出来的。'},
  blueprint:{n:'钟楼的设计图',d:'钟楼地下室里找到的 1877 年设计图。钟芯旁边画着两个并排的摆锤，页边有一行褪色的铅笔字：Two beats keep time.'},
- lastyear:{n:'九月的纸条',d:'黑暗里 Dream 留下的纸条：「九月刚到曼城的第一晚，时差倒不过来，一个人都不认识。凌晨的时候，我对着钟楼说了一句话……那天钟好像也停了一下。」'}};
+ lastyear:{n:'九月的纸条',d:'黑暗里 Dream 留下的纸条：「九月刚到曼城的那晚，飞机晚点，我拖着箱子迷了路，一个人都不认识。凌晨的时候，我对着钟楼说了一句话……那天钟好像也停了一下。」'}};
 const CLUEORDER=['legend','watch','huygens','fire','wish','gear','lastyear','blueprint'];
 function addClue(k){G.clues=G.clues||[];if(G.clues.includes(k)||!CLUE[k])return;G.clues.push(k);save();UI.toast('获得线索 '+G.clues.length+'/'+CLUEORDER.length,CLUE[k].n);AU.sfx('blip',1500)}
 const hasClue=k=>(G.clues||[]).includes(k);

@@ -210,7 +210,7 @@ export class Boss extends Phaser.Scene {
     await bt.cg('relight', '钟声重新响起。整座曼彻斯特的灯，一片一片亮了回来。', 7); if (!bt.alive(tok)) return;
     this.night?.setWeather('dawn');
     if (bt.G.run) { bt.G.run.perf = (bt.G.run.perf || 0) + this.perfect + this.syncHits; }
-    await bt.say(['|钟声重新响了起来。一下，又一下，和心跳一样的节奏。', '|窗外，整座曼彻斯特的灯，一片一片地亮了回来。', 'yao|……我们，还活着？', 'me|嗯。两个人都在。', '|Dream 口袋里那块停住的怀表，滴答一声，重新走了起来。', 'yao|……它动了。', 'yao|谢谢你今晚陪我把时间修好，搭档。']); if (!bt.alive(tok)) return;
+    await bt.say(['|钟声重新响了起来。一下，又一下，和心跳一样的节奏。', '|窗外，整座曼彻斯特的灯，一片一片地亮了回来。', 'yao|……我们，还活着？', 'me|嗯。两个人都在。', '|Dream 口袋里那块停住的怀表，滴答一声，重新走了起来。', 'yao|……它动了。', 'me|那你手里的火呢？', 'yao|是在屋顶上拉住你的时候，才开始烫的。……大概是因为，今晚不是一个人了吧。', '|你低头看了看自己的手。指尖那层霜，不知什么时候已经化了。', 'yao|谢谢你今晚陪我把时间修好，搭档。']); if (!bt.alive(tok)) return;
     if (bt.mode() === 'boss') { await bt.fade(1, 1.2); bt.modeDone('boss', { t: this.elapsed }); return; }
     bt.addMem('heart'); bt.bond(10); await bt.fade(1, 1.2); bt.nextCh(9);
   }

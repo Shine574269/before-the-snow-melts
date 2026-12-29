@@ -49,7 +49,7 @@ export class Survival extends Phaser.Scene {
     for (const [x, y] of [[1700, 2900], [2300, 2700], [1900, 2100], [2500, 1800], [1500, 1700], [2600, 1300]]) mk('moth', x, y);
     mk('tall', 1500, 2300, [[1200, 2350], [2300, 2350], [2300, 1800], [1200, 1800]]); mk('tall', 2400, 1350, [[1500, 1250], [2900, 1250]]);
     const side = bt.mode() === 'dreamside'; this.side = side; const g = side ? 'tDream' : (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe');
-    if (side) { this.time.delayedCall(50, () => { this.duo.t1.setText('J  （冰是他的）'); this.duo.t2.setText('K  火焰驱散（耗灯油）'); }); this.lamps.forEach(q => { q.on = false; q.glow.setVisible(false); }); this.shops.forEach(q => q.sign && q.sign.destroy()); this.shops = []; this.shelters.forEach(s => { s.who = null; }); }
+    if (side) { this.time.delayedCall(50, () => { this.duo.t1.setText('J  （冰不归我管）'); this.duo.t2.setText('K  火焰驱散（耗灯油）'); }); this.lamps.forEach(q => { q.on = false; q.glow.setVisible(false); }); this.shops.forEach(q => q.sign && q.sign.destroy()); this.shops = []; this.shelters.forEach(s => { s.who = null; }); }
     this.p = { x: 560, y: 4200, fx: 0, fy: -1, spr: this.add.image(0, 0, g).setOrigin(.5, .92).setScale(1.2), lan: this.add.image(0, 0, 'lantern').setScale(1.6), pt: 0 };
     this.cameras.main.startFollow(this.p.spr, true, .1, .1);
     this.snow = this.add.graphics().setScrollFactor(0).setDepth(6000); for (let i = 0; i < 260; i++) this.flakes.push({ x: Math.random() * 1920, y: Math.random() * 1080, z: Math.random() });
@@ -131,9 +131,9 @@ export class Survival extends Phaser.Scene {
       fuel: async () => { this.fuel = Math.min(100, this.fuel + 45); bt.UI.toast('找到了', '灯油 +45'); },
       med: async () => { this.hp = Math.min(5, this.hp + 2); bt.UI.toast('找到了', '急救包 · 生命 +2'); },
       warm: async () => { this.temp = Math.min(100, this.temp + 40); bt.UI.toast('找到了', '暖宝宝 · 体温 +40'); },
-      glove: async () => { this.busy = true; await bt.say(['|柜台上放着一只红色的手套。', '|是 Dream 借你的那只……不，这是另一只。她把自己剩下的那只也留在这儿了。', '|手套里塞着一张纸条：「戴上。别冻着。」']); bt.addMem('glove'); const c = await bt.choose(['戴上。（体温回满）', '揣进口袋，留着当面还给她。']); bt.G.cho = bt.G.cho || {}; bt.G.cho.glove = c; bt.save(); if (c === 0) this.temp = 100; else { bt.bond(3); bt.bark('……手冻得发疼。但还是想亲手还给她。'); } this.busy = false; },
+      glove: async () => { this.busy = true; await bt.say(['|柜台上放着一只手套。', '|是 Dream 借你的那只……不，这是另一只。她把自己剩下的那只也留在这儿了。', '|手套里塞着一张纸条：「戴上。别冻着。」']); bt.addMem('glove'); const c = await bt.choose(['戴上。（体温回满）', '揣进口袋，留着当面还给她。']); bt.G.cho = bt.G.cho || {}; bt.G.cho.glove = c; bt.save(); if (c === 0) this.temp = 100; else { bt.bond(3); bt.bark('……手冻得发疼。但还是想亲手还给她。'); } this.busy = false; },
       note1: async () => { this.fuel = Math.min(100, this.fuel + 20); bt.UI.toast('还找到了', '半罐灯油 · 灯油 +20'); this.busy = true; await bt.say(['|门上贴着一张纸条，字迹被冻得有点抖。', '|「这边好黑。我把灯一盏一盏点着，你应该看得到吧。顺着灯走。」', '|「其实我有点怕黑。……不许笑。」']); this.busy = false; },
-      note2: async () => { this.temp = Math.min(100, this.temp + 25); bt.UI.toast('还找到了', '一包暖宝宝 · 体温 +25'); this.busy = true; await bt.say(['|一张旧一点的纸条，像是在口袋里放了很久。', '|「九月刚到曼城那晚，时差倒不过来，宿舍里一个人都不认识。」', '|「凌晨的时候我走到市政厅底下，对着钟楼说了一句话……那天钟好像也停了一下。还是我记错了？」', '|下面一行新写的字：「……骗你的，不怕黑。快点来。」']); bt.addClue('lastyear'); this.busy = false; },
+      note2: async () => { this.temp = Math.min(100, this.temp + 25); bt.UI.toast('还找到了', '一包暖宝宝 · 体温 +25'); this.busy = true; await bt.say(['|一张旧一点的纸条，像是在口袋里放了很久。', '|「九月刚到曼城那晚，飞机晚点，我拖着箱子迷了路，一个人都不认识。」', '|「凌晨的时候我走到市政厅底下，对着钟楼说了一句话……那天钟好像也停了一下。还是我记错了？」', '|下面一行新写的字：「……骗你的，不怕黑。快点来。」']); bt.addClue('lastyear'); this.busy = false; },
     };
     await L[s.item](); if (!bt.alive(tok)) return;
   }
@@ -180,9 +180,9 @@ export class Survival extends Phaser.Scene {
     if (i === 1) this.temp = Math.min(100, this.temp + 40); if (i === 2) this.fuel = Math.min(100, this.fuel + 35); this.paintBench(); }
   sideStep(light: boolean, fire: boolean, ice: boolean) {
     const p = this.p, bt = BT(); if (this.busy) return; this.temp = Math.min(100, this.temp + .02); // she runs warm
-    if (ice) this.tip('noice', '冰是他的。我只会烧。');
+    if (ice) this.tip('noice', '冰不归我管。我只会烧。');
     if (light) { const q = this.lamps.find(q => !q.on && Math.hypot(q.x - p.x, q.y + 170 - p.y) < 190); if (q) { q.on = true; q.glow.setVisible(true); this.litN++; bt.AU.sfx('pickup', .7); this.cameras.main.flash(120, 255, 200, 120);
-        const L = ['……走散了。他手里有我的提灯，应该不会有事吧。', '我点一盏灯，他就能少走一段黑路。', '九月刚来的时候，我也是这样，一个人在路灯下面找路。', '那时候没人给我点灯。所以这次，换我来。', '手套……我把剩下那只也留在小店里了。他会看到的吧。', '他一定会跟着灯走。比任何定位算法都准。', '……其实我有点怕黑。别告诉他。', '如果他走错了路呢？……那就多点几盏。', '再往前就是钟楼了。'];
+        const L = ['……走散了。还好提灯留在那边，应该不会有事吧。', '我点一盏灯，那边就能少走一段黑路。', '九月刚来的时候，我也是这样，一个人在路灯下面找路。', '那时候没人给我点灯。所以这次，换我来。', '手套……我把剩下那只也留在小店里了。会被看到的吧。', '一定会跟着灯走过来的。比任何定位算法都准。', '……其实我有点怕黑。别说出去。', '要是走错了路呢？……那就多点几盏。', '再往前就是钟楼了。'];
         bt.bark(L[Math.min(L.length - 1, this.litN - 1)], 'yao', 3.5); } }
     if (fire) { if (!this.duo.ready(this.duo.fire)) return; if (this.fuel < 10) { this.tip('nofuel2', '火……快烧不动了。'); return; } this.duo.use(this.duo.fire); this.fuel -= 10;
       let n = 0; for (const m of this.mons) { const d = Math.hypot(m.x - p.x, m.y - p.y); if (d < 460) { m.frz = 2.5; m.x += (m.x - p.x) / (d || 1) * 220; m.y += (m.y - p.y) / (d || 1) * 220; n++; } }

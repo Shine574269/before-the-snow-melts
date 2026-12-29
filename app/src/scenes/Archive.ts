@@ -15,7 +15,7 @@ const EV: Record<string, { n: string; d: string }> = {
   legend: { n: '钟楼传说', d: '若钟停止跳动，城市将被大雪掩埋' }, watch: { n: '停住的怀表', d: '表针停在凌晨三点十七分' }, huygens: { n: '惠更斯的两座钟', d: '同一根梁上的钟会自己同步' },
   fire: { n: 'Dream 手心的火', d: '今晚之前从没这样过' }, wish: { n: '烟花下的愿望', d: '「要是时间能停在这一刻」' }, gear: { n: '刻蜜蜂的齿轮', d: '从钟楼里掉出来的' },
   lastyear: { n: '九月的纸条', d: '「凌晨对着钟楼说了一句话」' }, blueprint: { n: '钟楼设计图', d: 'Two beats keep time.' },
-  guard: { n: '守夜人的证词', d: '九月有个凌晨四点多，钟停过一下' }, notebook: { n: '值夜记录本', d: '「9 月 20 日 03:17，钟停一秒，旁边有个拖着行李箱的女孩」' }, gran: { n: '奶奶的证词', d: '秋天开始钟总是慢，九月某个凌晨停过' }, busk: { n: '街头艺人的证词', d: '昨晚所有人突然不动了一秒' },
+  guard: { n: '守夜人的证词', d: '九月有个凌晨 03:17，钟停过一下' }, notebook: { n: '值夜记录本', d: '「9 月 20 日 03:17，钟停一秒，旁边有个拖着行李箱的女孩」' }, gran: { n: '奶奶的证词', d: '秋天开始钟总是慢，九月某个凌晨停过' }, busk: { n: '街头艺人的证词', d: '昨晚所有人突然不动了一秒' },
 };
 const LINKS: [string, string, string][] = [
   ['watch', 'guard', '怀表停住的那一分钟，就是九月那晚钟楼停下的那一分钟。'], ['lastyear', 'guard', '她说「那天钟好像停了一下，还是我记错了」——守夜人的本子证明她没记错。'],
@@ -144,7 +144,7 @@ export class Archive extends Phaser.Scene {
     if (!bt.alive(tok)) return; this.c.destroy();
     const allClues = ['watch', 'lastyear', 'guard', 'huygens', 'blueprint', 'wish'].every(k => have.includes(k));
     await bt.say(['yao|……所以，钟是被我的愿望按住的。', 'yao|一座钟自己走，会越走越偏，然后停下。一个人也是。', 'me|那就给它两个节拍。', 'yao|……嗯。']); if (!bt.alive(tok)) return;
-    if (allClues && wrong <= 2) { bt.addAch && bt.addAch('detective'); await bt.say(['|【隐藏场景 · 九月，到曼城的第一夜】', '|凌晨四点，时差让人睡不着。Albert Square 空无一人。一个拖着行李箱的女生站在钟楼下，手里握着一块怀表。', '|「要是时间停下来就好了。那样我就不算一个人来到这座城市，只是……还没开始。」', '|钟楼的指针，轻轻顿了一下。', 'yao|……原来你连这个都看到了。', 'yao|那时候我谁都不认识。现在不一样了——有人陪我把它修好。']); if (!bt.alive(tok)) return; }
+    if (allClues && wrong <= 2) { bt.addAch && bt.addAch('detective'); await bt.say(['|【隐藏场景 · 九月，到曼城的第一夜】', '|凌晨三点十七分。飞机晚点，手机也没电了。Albert Square 空无一人，一个拖着行李箱的女生站在钟楼下，手里握着一块怀表。', '|「要是时间停下来就好了。那样我就不算一个人来到这座城市，只是……还没开始。」', '|钟楼的指针，轻轻顿了一下。', 'yao|……原来你连这个都看到了。', 'yao|那时候我谁都不认识。现在不一样了——有人陪我把它修好。']); if (!bt.alive(tok)) return; }
     await bt.fade(1, .6); if (!bt.alive(tok)) return; this.scene.start('Undercroft');
   }
 }

@@ -59,7 +59,7 @@ export class Festival extends Phaser.Scene {
   async intro() {
     const bt = BT(), tok = this.tok; await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('CHAPTER 04', '圣诞庆典', 'Christmas at Albert Square', 2.6); if (!bt.alive(tok)) return;
-    await bt.say(['|Albert Square。市政厅的钟楼下，圣诞市集正热闹。', 'yao|……哇。来曼城三个月了，天天泡在 lab，第一次来这儿逛圣诞市集。', 'yao|下一班车要等午夜之后。在那之前——比赛、做饭、听音乐会，最后一起放烟花！', 'yao|今天谁也别提 deadline。']);
+    await bt.say(['|Albert Square。市政厅的钟楼下，圣诞市集正热闹。', 'yao|……哇，比刚才那个市集大多了。来曼城三个月了，天天泡在 lab，还是第一次看见 Albert Square 这么亮。', 'yao|夜车 04:36 才开。在那之前——打雪仗、上台演出、开碰碰车，最后一起放烟花！', 'yao|今天谁也别提 deadline。']);
     if (!bt.alive(tok)) return; this.busy = false; this.setObj();
   }
   // a scene that plays on top of the square; resolves when it hands back
@@ -134,7 +134,7 @@ export class Festival extends Phaser.Scene {
   moreHint() { (this as any).hintLv = Math.min(4, ((this as any).hintLv || 0) + 1); BT().AU.sfx('blip', 1100); this.refreshPad(); }
   refreshPad() { const lv = Math.max((this as any).hintLv || 0, Math.min(4, (this as any).tries || 0)); const shown = (this.code + '····').slice(0, 4).split('').join(' ');
     this.prompt.setText('🔒  ' + shown + '   （点密码锁上的数字，或按数字键 · Esc 放弃）'); const d = (this as any).padDisp; if (d) d.setText(shown);
-    const H = ['标签上写着「不是今天」，所以不是 1225。\n密码是一个日期，四位数：先月后日。\n比如 8 月 5 日就是 0805。', '和 Dream 有关的日子——她的生日？', '还记得冰湖那晚的极光吗？她认出了自己的星座：白羊座。', '白羊座的生日在 3 月 21 日到 4 月 19 日之间。', '四月，前十天里的某一天。开头是 04。'];
+    const H = ['标签上写着「不是今天」，所以不是 1225。\n密码是一个日期，四位数：先月后日。\n比如 8 月 5 日就是 0805。', '和 Dream 有关的日子——她的生日？', '还记得刚才冰湖上的极光吗？她认出了自己的星座：白羊座。', '白羊座的生日在 3 月 21 日到 4 月 19 日之间。', '四月，前十天里的某一天。开头是 04。'];
     const h = (this as any).padHint; if (h) h.setText('💡 ' + H.slice(0, lv + 1).slice(-2).join('\n💡 ')); }
   async tryCode() {
     const bt = BT(), tok = this.tok; const c = this.code; this.code = ''; this.refreshPad();
