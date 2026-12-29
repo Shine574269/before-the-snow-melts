@@ -55,11 +55,16 @@ export class GestureDance implements Mini {
       const v = document.createElement('video'); v.playsInline = true; v.muted = true; v.style.cssText = 'position:fixed;right:2%;bottom:3%;width:22%;max-width:320px;border-radius:14px;transform:scaleX(-1);z-index:30;border:3px solid #ffd47a;box-shadow:0 6px 24px #0008';
       this.stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' }, audio: false }); if (this.dead) return this.stopCam();
       v.srcObject = this.stream; document.body.appendChild(v); await v.play(); this.video = v;
-      const url = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-      const mp: any = await import(/* @vite-ignore */ url + '/vision_bundle.mjs'); if (this.dead) return this.stopCam();
-      const fs = await mp.FilesetResolver.forVisionTasks(url + '/wasm');
-      const mk = (delegate: string) => mp.GestureRecognizer.createFromOptions(fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task', delegate }, runningMode: 'VIDEO', numHands: 2 });
-      try { this.rec = await mk('GPU'); } catch (e) { this.rec = await mk('CPU'); } // some phones have no usable GPU path
+      // the recogniser ships with the game (assets/mediapipe, Apache 2.0); the public copies are only a fallback, e.g. when index.html is opened on its own
+      const own = new URL('assets/mediapipe/', document.baseURI).href, cdn = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/';
+      const load = async (lib: string, wasm: string, model: string) => {
+        const mp: any = await import(/* @vite-ignore */ lib); if (this.dead) return null;
+        const fs = await mp.FilesetResolver.forVisionTasks(wasm);
+        const mk = (delegate: string) => mp.GestureRecognizer.createFromOptions(fs, { baseOptions: { modelAssetPath: model, delegate }, runningMode: 'VIDEO', numHands: 2 });
+        try { return await mk('GPU'); } catch (e) { return await mk('CPU'); } // some phones have no usable GPU path
+      };
+      try { this.rec = await load(own + 'vision_bundle.js', own + 'wasm', own + 'gesture_recognizer.task'); }
+      catch (e) { if (this.dead) return this.stopCam(); this.rec = await load(cdn + 'vision_bundle.mjs', cdn + 'wasm', 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task'); }
       if (this.dead) return this.stopCam(); this.cam = true; this.begin();
     } catch (e) { this.stopCam(); this.big.setText('摄像头没打开（可能是没有点「允许」，或者网络加载不到识别模型）。\n手势舞必须用摄像头才能继续。\n\nJ  再试一次（浏览器问的时候点「允许」）· Esc 先回到市集' + ((window as any).__WX ? WXTIP : '')); this.mode = 'menu'; (this as any).camFail = true; BT().keyLegend && BT().keyLegend('<b>J</b> 再试一次 · <b>Esc</b> 回到市集'); }
   }
