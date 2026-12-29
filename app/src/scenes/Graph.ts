@@ -63,12 +63,12 @@ export class Graph extends Phaser.Scene {
   // the two of them reached valley / summit number `turn`
   arrive() {
     const quiet = this.fast;
-    const x = LOW + this.turn * Math.PI, top = this.turn % 2 === 1, n = this.turn++; this.hold = n ? .45 : 2.6; const t = this.add.text(0, 0, top ? '顶峰 · 相见' : '低谷 · 陪伴', F(36, top ? '#ffe7b0' : '#cfe6ff')).setOrigin(.5).setDepth(7).setAlpha(0); this.tags.push({ t, x, top }); this.tweens.add({ targets: t, alpha: 1, duration: 500 });
+    const x = LOW + this.turn * Math.PI, top = this.turn % 2 === 1, n = this.turn++; this.hold = n ? 1.3 : 3.2; const t = this.add.text(0, 0, top ? '顶峰 · 相见' : '低谷 · 陪伴', F(36, top ? '#ffe7b0' : '#cfe6ff')).setOrigin(.5).setDepth(7).setAlpha(0); this.tags.push({ t, x, top }); this.tweens.add({ targets: t, alpha: 1, duration: 500 });
     if (quiet) return; const lines = ['低谷的时候，我们靠得最近。', '你看，山顶上又是一个点。', '下山的路也不一样。没关系，谷底有人等。', '又见面了。', '再低一次也不怕。']; if (n && n < 5) this.cap.setText('Dream：' + lines[n]); else if (!n) this.time.delayedCall(2500, () => { if (this.S.k === 'meet' && this.state === 'play' && this.turn === 1) this.cap.setText('Dream：' + lines[0]); });
     const P = this.at(x, 0); if (top) { BT().AU.sfx('perfect', .45); this.burst([P], 16); } else BT().AU.sfx('blip', 262);
   }
   walk(dt: number) {
-    if (this.state === 'play') { const c = Math.cos(this.ph); if (this.hold > 0 && !this.fast) this.hold -= dt; else this.ph = Math.min(TOP, this.ph + dt * (this.fast ? 14 : 1.35 * (.55 + .45 * c * c)));
+    if (this.state === 'play') { const c = Math.cos(this.ph); if (this.hold > 0 && !this.fast) this.hold -= dt; else this.ph = Math.min(TOP, this.ph + dt * (this.fast ? 14 : .82 * (.55 + .45 * c * c)));
       while (this.turn < 6 && this.ph >= LOW + this.turn * Math.PI - .02) this.arrive(); if (this.ph >= TOP) this.done(); }
     const t = this.time.now, up = this.at(this.ph, 1), lo = this.at(this.ph, -1), side = 1 - Math.min(1, (lo[1] - up[1]) / 95), hop = this.state === 'play' ? (this.hold > 0 ? 0 : Math.abs(Math.sin(t / 110)) * 6) : Math.abs(Math.sin(t / 260)) * 6;
     // both stand on the same x; only where the lines touch do they step aside to make room for each other
