@@ -34,6 +34,7 @@ function syl(line: string) { // one syllable per Chinese character, or per hyphe
 const HOOK = [76, 0, 79, 76, 74, 0, 72, 74, 76, 0, 76, 79, 81, 79, 76, 0, 72, 0, 76, 72, 69, 0, 72, 74, 74, 0, 71, 74, 79, 77, 74, 0];
 const CH = [[48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59]];
 
+const WXTIP = '\n\n微信里打不开的话，点右上角的三个点，用浏览器打开再试。';
 export class GestureDance implements Mini {
   s: Phaser.Scene; done: (n: number, m: string) => void; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; big: Phaser.GameObjects.Text; pool: Phaser.GameObjects.Text[] = [];
   mode: 'menu' | 'loading' | 'play' | 'end' = 'menu'; cam = false; video: HTMLVideoElement | null = null; stream: MediaStream | null = null; rec: any = null; seen = ''; seenT = 0; formed = -99; lastVid = -1;
@@ -42,7 +43,7 @@ export class GestureDance implements Mini {
     this.s = s; this.done = done; this.g = s.add.graphics(); this.t = s.add.text(40, 30, '', F(28)); this.big = s.add.text(W / 2, 460, '', F(40, '#ffffff', { align: 'center', lineSpacing: 14, wordWrap: { width: 1500 } })).setOrigin(.5);
     for (let i = 0; i < 40; i++) this.pool.push(s.add.text(0, 0, '', F(30)).setOrigin(.5).setVisible(false));
     const canCam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && !(window as any).claude;
-    this.big.setText('手势舞\n\n跟着节拍，在手势图标落到圈里的那一刻，摆出同样的手势。\n先学五个：✋ 张开手 · ✊ 握拳 · ✌️ 比耶 · 👍 点赞 · ☝️ 食指朝上\n第二段加上 👎 倒赞；最后一段要用两只手：🙌 双手举高 · 💗 双手比心\n\n' + (canCam ? 'J  打开摄像头开始（画面只在你的设备上处理，不会上传）' : '这里打不开摄像头。\n手势舞必须用摄像头才能继续：请换一台带摄像头的电脑或手机，\n或者检查浏览器有没有禁止这个网页使用摄像头。\n\nEsc 先回到市集') + '\n\nEsc 退出');
+    this.big.setText('手势舞\n\n跟着节拍，在手势图标落到圈里的那一刻，摆出同样的手势。\n先学五个：✋ 张开手 · ✊ 握拳 · ✌️ 比耶 · 👍 点赞 · ☝️ 食指朝上\n第二段加上 👎 倒赞；最后一段要用两只手：🙌 双手举高 · 💗 双手比心\n\n' + (canCam ? 'J  打开摄像头开始（画面只在你的设备上处理，不会上传）' : '这里打不开摄像头。\n手势舞必须用摄像头才能继续：请换一台带摄像头的电脑或手机，\n或者检查浏览器有没有禁止这个网页使用摄像头。\n\nEsc 先回到市集') + '\n\nEsc 退出' + (canCam || !(window as any).__WX ? '' : WXTIP));
     BT().keyLegend && BT().keyLegend(canCam ? '<b>J</b> 打开摄像头 · <b>Esc</b> 退出' : '<b>Esc</b> 回到市集');
     (this as any).canCam = canCam;
   }
@@ -60,7 +61,7 @@ export class GestureDance implements Mini {
       const mk = (delegate: string) => mp.GestureRecognizer.createFromOptions(fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task', delegate }, runningMode: 'VIDEO', numHands: 2 });
       try { this.rec = await mk('GPU'); } catch (e) { this.rec = await mk('CPU'); } // some phones have no usable GPU path
       if (this.dead) return this.stopCam(); this.cam = true; this.begin();
-    } catch (e) { this.stopCam(); this.big.setText('摄像头没打开（可能是没有点「允许」，或者网络加载不到识别模型）。\n手势舞必须用摄像头才能继续。\n\nJ  再试一次（浏览器问的时候点「允许」）· Esc 先回到市集'); this.mode = 'menu'; (this as any).camFail = true; BT().keyLegend && BT().keyLegend('<b>J</b> 再试一次 · <b>Esc</b> 回到市集'); }
+    } catch (e) { this.stopCam(); this.big.setText('摄像头没打开（可能是没有点「允许」，或者网络加载不到识别模型）。\n手势舞必须用摄像头才能继续。\n\nJ  再试一次（浏览器问的时候点「允许」）· Esc 先回到市集' + ((window as any).__WX ? WXTIP : '')); this.mode = 'menu'; (this as any).camFail = true; BT().keyLegend && BT().keyLegend('<b>J</b> 再试一次 · <b>Esc</b> 回到市集'); }
   }
   skip() { (this.s as any).played = true; (this.s as any).lastScore = 0; (this.s as any).leave(); } // no camera: this part is skipped, scored 0
   stopCam() { try { this.stream?.getTracks().forEach(t => t.stop()); } catch (e) { } this.video?.remove(); this.video = null; this.stream = null; try { this.rec?.close(); } catch (e) { } this.rec = null; }

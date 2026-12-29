@@ -5897,5 +5897,8 @@
 "顶峰 · 相见": "Peak · we meet",
 "空格 / 点一下 · 跳过": "Space / tap · skip",
 "<b>空格</b> / 点击 跳过": "<b>Space</b> / tap to skip",
-"跳过": "Skip"
+"跳过": "Skip",
+"\\n\\n微信里打不开的话，点右上角的三个点，用浏览器打开再试。": "\\n\\nIf it won't open in WeChat, tap the three dots at the top right and open the game in your browser.",
+"左手拖动走路，右手按按钮。屏幕不跟着转的话，先在微信的「设置」-「通用」里打开横屏模式。": "Left hand drags to walk, right hand taps the buttons. If the screen doesn't turn, switch on landscape mode in WeChat under Settings → General.",
+"左手拖动走路，右手按按钮。苹果手机的微信可能转不过来，那就点右上角的三个点，用浏览器打开。": "Left hand drags to walk, right hand taps the buttons. WeChat on iPhone may not turn; if so, tap the three dots at the top right and open in your browser."
 }

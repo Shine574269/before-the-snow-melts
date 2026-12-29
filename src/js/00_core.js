@@ -52,6 +52,7 @@ $('#stage').addEventListener('pointerdown',()=>AU.init());
  setInterval(()=>{const ui=!$('#menu').hidden||!!document.querySelector('#stage .pe:not([hidden]):not(#pauseBtn)');document.body.classList.toggle('ui',ui);if(ui&&id!==null)end()},150)}
 // portrait phones: ask to rotate; try fullscreen + landscape lock where the browser allows it
 {const rot=$('#rot');const fs=async()=>{try{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'})}catch(e){}try{await screen.orientation.lock('landscape')}catch(e){}};
+ if(rot&&window.__WX)rot.querySelector('p').textContent=/iPhone|iPad/.test(navigator.userAgent)?'左手拖动走路，右手按按钮。苹果手机的微信可能转不过来，那就点右上角的三个点，用浏览器打开。':'左手拖动走路，右手按按钮。屏幕不跟着转的话，先在微信的「设置」-「通用」里打开横屏模式。';
  if(rot){$('#rotFs').onclick=async()=>{AU.init();await fs();setTimeout(()=>{if(matchMedia('(orientation:portrait)').matches)rot.querySelector('p').textContent='这个浏览器不能自动横屏，请打开手机的自动旋转后把手机横过来'},600)};$('#rotNo').onclick=()=>{rot.classList.add('no')}}
  addEventListener('orientationchange',()=>{if(COARSE&&document.fullscreenElement==null&&screen.orientation&&screen.orientation.type.startsWith('landscape'))fs()});
  if(COARSE){ // phones: go full screen on the first tap on a menu button, keep the screen on, and unlock sound on touch end (iOS)

@@ -22,7 +22,8 @@ s=open('index.html',encoding='utf-8').read()
 m='<meta charset="utf-8">'
 s=s.replace(m,'',1)
 i=s.index('>',s.lower().index('<html'))+1
-open('index.html','w',encoding='utf-8').write(s[:i]+m+s[i:])
+wx=open('src/wechat.js',encoding='utf-8').read() # the "open in your browser" note for WeChat must show before the big script has loaded
+open('index.html','w',encoding='utf-8').write(s[:i]+m+'<script>'+wx+'</script>'+s[i:])
 PY
 # test build: same game plus a chapter-jump panel (own save, no shared leaderboard)
 python3 - <<'PY'
