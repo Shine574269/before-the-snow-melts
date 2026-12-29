@@ -4,6 +4,7 @@
 import Phaser from 'phaser';
 import { makeTownTextures } from '../townArt';
 import { ruleCard, EASY, quick } from '../core';
+import { HillArt } from '../hillArt';
 
 const BT = () => (window as any).BT;
 const G = 1500, GROUND = 760;
@@ -17,13 +18,13 @@ interface Pick { x: number; k: 'cocoa' | 'flake'; y: number; got?: boolean; air?
 
 export class HillSled extends Phaser.Scene {
   constructor() { super('HillSled'); }
-  tok = 0; gr!: Phaser.GameObjects.Graphics; bg!: Phaser.GameObjects.Graphics; keys: any; busy = true; st = 0; seed = 0; picks: Pick[] = []; checks: number[] = []; ramps: number[] = []; big = new Set<number>();
+  art!: HillArt; tok = 0; gr!: Phaser.GameObjects.Graphics; bg!: Phaser.GameObjects.Graphics; keys: any; busy = true; st = 0; seed = 0; picks: Pick[] = []; checks: number[] = []; ramps: number[] = []; big = new Set<number>();
   s = { x: 200, y: 0, vx: 0, vy: 0, ang: 0, av: 0, ground: true, speed: 0, spin: 0 }; fxp: any[] = []; fchain = 0; flastT = -9; tricks = 0; trickPts = 0; warm = 100; flakes = 0; flips = 0; perfect = 0; cp = 0; me: any; dr: any; hud: any = {}; tm = 0; tips = new Set<string>(); prevHeld: Record<string, boolean> = {};
   create() {
     const bt = BT(); this.tok = bt.tok(); makeTownTextures(this);
     bt.touchLabels && bt.touchLabels({ jump: null, shoot: null, dash: null, act: null, throw: null, finisher: null, tactic: null, swap: null, swappos: null });
     Object.assign(this, { busy: true, st: 0, warm: 100, flakes: 0, flips: 0, perfect: 0, cp: 0, tm: 0, tricks: 0, trickPts: 0 }); this.tips.clear();
-    this.bg = this.add.graphics().setScrollFactor(0).setDepth(-10); this.gr = this.add.graphics().setDepth(0);
+    this.bg = this.add.graphics().setScrollFactor(0).setDepth(-10); this.gr = this.add.graphics().setDepth(2); this.art = new HillArt(this);
     this.dr = this.add.image(0, 0, 'tDream').setOrigin(.5, .9).setScale(.5).setDepth(5); this.me = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .9).setScale(.5).setDepth(6);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE', false);
     const stl = (z: number, c = '#ffffff') => ({ fontFamily: '"Fredoka","Kuaile",sans-serif', fontSize: z + 'px', color: c, stroke: '#101830', strokeThickness: 6 });
@@ -112,30 +113,39 @@ export class HillSled extends Phaser.Scene {
     await bt.say(['|雪橇冲下最后一道冰坡，一路滑到了运河边。', 'yao|呼……我们刚才……飞起来了好几次吧？', 'yao|雪花捡了 ' + this.flakes + ' 片，漂亮落地 ' + this.perfect + ' 次。', '|可前面的路被雪埋了，只能横穿 Castlefield 那片冻住的运河湖。']); if (!bt.alive(tok)) return;
     await bt.fade(1, .4); if (!bt.alive(tok)) return; if (bt.sub) bt.sub.set('iceLv', 0); this.scene.start('IceMaze', { fromHill: true }); }
   draw() {
-    const g = this.gr, bg = this.bg, cam = this.cameras.main, t = this.tm, S = STAGES[this.st]; g.clear(); bg.clear();
+    const g = this.gr, bg = this.bg, cam = this.cameras.main, t = this.tm, S = STAGES[this.st]; g.clear(); bg.clear(); const A = this.art, art = A.ready; if (art) A.frame(cam, x => this.h(x), this.st, S.ice);
+    const halo = (x: number, y: number, r: number, c: number, a: number) => { for (let i = 0; i < 6; i++) g.fillStyle(c, a / 5).fillCircle(x, y, r * (1 - i / 6.5)); }; // soft light: pick-ups stand out from the falling snow
+    if (!art) {
     bg.fillGradientStyle(0x1a2050, 0x1a2050, 0x6a6ab0, 0x6a6ab0, 1).fillRect(0, 0, 1920, 1080);
     for (let i = 0; i < 14; i++) { const x = ((i * 190 - cam.scrollX * .15) % 2100 + 2100) % 2100 - 100, hh = 120 + (i * 53 % 160); bg.fillStyle(0x2a2a68, 1).fillRect(x, 560 - hh, 120, hh + 600); for (let w = 0; w < 6; w++) bg.fillStyle(0xffd87a, .5).fillRect(x + 14 + (w % 3) * 34, 580 - hh + Math.floor(w / 3) * 40, 14, 18); }
     for (let i = 0; i < 9; i++) { const x = ((i * 300 - cam.scrollX * .4) % 2700 + 2700) % 2700 - 200; bg.fillStyle(0x3a3a80, 1).fillTriangle(x - 260, 1080, x, 600 + (i * 37 % 120), x + 260, 1080); bg.fillStyle(0xeef4ff, .7).fillTriangle(x - 60, 680 + (i * 37 % 120), x, 600 + (i * 37 % 120), x + 60, 680 + (i * 37 % 120)); }
+    }
     // terrain
     const x0 = cam.scrollX - 40, x1 = cam.scrollX + 1960, pts: { x: number; y: number }[] = [];
     for (let x = x0; x <= x1; x += 24) pts.push({ x, y: this.h(x) });
-    g.fillStyle(S.ice ? 0x7aa8d8 : 0x5a6a9a, 1).fillPoints([...pts, { x: x1, y: 3000 }, { x: x0, y: 3000 }], true);
+    if (!art) g.fillStyle(S.ice ? 0x7aa8d8 : 0x5a6a9a, 1).fillPoints([...pts, { x: x1, y: 3000 }, { x: x0, y: 3000 }], true);
     // jump ramps: red and white stripes along the kicker, a little flag on the lip
-    for (const r of this.ramps) { if (r < x0 - 300 || r > x1 + 300) continue; const B = this.big.has(r), U = B ? 360 : 260, c2 = B ? 0xffc83a : 0xe8403a; for (let i = 0; i < 10; i++) { const xa = r - U + i * U / 10, xb = xa + U / 10; g.lineStyle(B ? 14 : 10, i % 2 ? 0xffffff : c2, 1).lineBetween(xa, this.h(xa), xb, this.h(xb)); }
+    for (const r of this.ramps) { if (r < x0 - 300 || r > x1 + 300) continue; const B = this.big.has(r), U = B ? 360 : 260, c2 = B ? 0xffc83a : 0xe8403a; if (art) { const rp: { x: number; y: number }[] = []; for (let i = 0; i <= 20; i++) { const xa = r - U + i * U / 20; rp.push({ x: xa, y: this.h(xa) + 9 }); } g.lineStyle(20, 0x1c2450, .55).strokePoints(rp, false); } for (let i = 0; i < 10; i++) { const xa = r - U + i * U / 10, xb = xa + U / 10; g.lineStyle(B ? 14 : 10, i % 2 ? 0xffffff : c2, 1).lineBetween(xa, this.h(xa), xb, this.h(xb)); }
+      if (art) { const n = B ? 'flagG' : 'flagR', im = A.put('r' + r, n, r + 18, this.h(r - 2) + 4, B ? 96 : 64, 1.5); im.setRotation(Math.sin(t * 2.2 + r) * .03); g.lineStyle(3, 0xffffff, .55).lineBetween(r - U * .5, this.h(r - U * .5) - 5, r, this.h(r) - 5); if (B) halo(r + 30, this.h(r - 2) - 132, 70, 0xffe27a, .28 + .12 * Math.sin(t * 5)); continue; }
       const ly = this.h(r - 2), fh = B ? 110 : 70; g.lineStyle(4, 0x3a2a1a, 1).lineBetween(r, ly, r, ly - fh); g.fillStyle(c2, 1).fillTriangle(r, ly - fh, r + 36, ly - fh + 10, r, ly - fh + 20); if (B) { g.fillStyle(0xffe27a, .25 + .15 * Math.sin(this.tm * 5)).fillCircle(r, ly - fh + 10, 34); } }
-    g.lineStyle(26, S.ice ? 0xc8ecff : 0xf4f8ff, 1).strokePoints(pts, false); g.lineStyle(6, 0xffffff, .8).strokePoints(pts.map(p => ({ x: p.x, y: p.y - 10 })), false);
+    if (!art) g.lineStyle(26, S.ice ? 0xc8ecff : 0xf4f8ff, 1).strokePoints(pts, false); g.lineStyle(art ? 4 : 6, 0xffffff, .8).strokePoints(pts.map(p => ({ x: p.x, y: p.y - 10 })), false);
     // trees, checkpoints, finish flag, pick-ups
-    for (let x = Math.floor(x0 / 420) * 420; x < x1; x += 420) { if ((x / 420) % 3 === 1) { const y = this.h(x) + 6; g.fillStyle(0x2a5a4a, 1).fillTriangle(x - 40, y, x, y - 130, x + 40, y); g.fillStyle(0xeef4ff, 1).fillTriangle(x - 18, y - 80, x, y - 130, x + 18, y - 80); } }
-    for (const c of this.checks) if (c > x0 && c < x1) { const y = this.h(c); g.fillStyle(0x9affb0, .8).fillRect(c, y - 120, 6, 120); }
-    { const fx = S.len - 200; if (fx > x0 && fx < x1) { const y = this.h(fx); g.fillStyle(0xdfe8ff, 1).fillRect(fx, y - 220, 8, 220); g.fillStyle(0xe8303a, 1).fillTriangle(fx + 8, y - 220, fx + 110 + Math.sin(t * 4) * 6, y - 190, fx + 8, y - 160); } }
+    if (art) A.scenery(x0, x1, x => this.h(x), this.seed, x => this.ramps.some(q => x > q - 380 && x < q + 90) || this.checks.some(c => Math.abs(c - x) < 120) || Math.abs(x - S.len + 200) < 320);
+    else for (let x = Math.floor(x0 / 420) * 420; x < x1; x += 420) { if ((x / 420) % 3 === 1) { const y = this.h(x) + 6; g.fillStyle(0x2a5a4a, 1).fillTriangle(x - 40, y, x, y - 130, x + 40, y); g.fillStyle(0xeef4ff, 1).fillTriangle(x - 18, y - 80, x, y - 130, x + 18, y - 80); } }
+    for (const c of this.checks) if (c > x0 && c < x1) { const y = this.h(c); if (art) { const on = this.checks.indexOf(c) < this.cp; A.put('c' + c, 'lantern', c, y + 6, 96, -.5).setTint(on ? 0xffffff : 0xb8c0e0); if (on) halo(c + 48, y - 150, 90, 0xffd890, .3 + .06 * Math.sin(t * 3)); } else g.fillStyle(0x9affb0, .8).fillRect(c, y - 120, 6, 120); }
+    { const fx = S.len - 200; if (fx > x0 && fx < x1) { const y = this.h(fx); if (art) A.put('gate', 'gate', fx, Math.max(y, this.h(fx - 156), this.h(fx + 156)) + 10, 92, -.4); else g.fillStyle(0xdfe8ff, 1).fillRect(fx, y - 220, 8, 220); if (!art) g.fillStyle(0xe8303a, 1).fillTriangle(fx + 8, y - 220, fx + 110 + Math.sin(t * 4) * 6, y - 190, fx + 8, y - 160); } }
     for (const p of this.picks) { if (p.got || p.x < x0 || p.x > x1) continue; const y = (p.air ? p.y : this.h(p.x) - 70) + Math.sin(t * 3 + p.x) * 6;
+      if (art) { const co = p.k === 'cocoa', id = 'p' + p.x.toFixed(1); halo(p.x, y, co ? 64 : 58, co ? 0xffb060 : 0x5ad0ff, (co ? .4 : .62) + .08 * Math.sin(t * 4 + p.x)); if (!co) g.lineStyle(2.5, 0xc8f2ff, .75).strokeCircle(p.x, y, 34); A.put(id, p.k, p.x, y + (co ? 26 : 0), co ? 76 : 58, 3).setRotation(co ? Math.sin(t * 2 + p.x) * .08 : t * .8); if (!co) A.put(id, 'flake', p.x, y, 58, 3).setOrigin(.5).setRotation(t * .8); else for (let i = 0; i < 2; i++) { const u = (t * .6 + i * .5) % 1; g.fillStyle(0xffffff, .28 * (1 - u)).fillCircle(p.x - 6 + i * 12 + Math.sin(t * 2 + i * 2) * 4, y - 34 - u * 34, 5 + u * 8); } continue; }
       if (p.k === 'cocoa') { g.fillStyle(0xffffff, 1).fillRoundedRect(p.x - 20, y - 24, 40, 46, 8); g.lineStyle(5, 0xffffff, 1).strokeCircle(p.x + 24, y, 10); g.fillStyle(0x6a3a1a, 1).fillEllipse(p.x, y - 20, 32, 8); g.lineStyle(3, 0xffffff, .7).lineBetween(p.x - 6, y - 36, p.x - 2, y - 50).lineBetween(p.x + 6, y - 36, p.x + 10, y - 50); }
       else { g.lineStyle(4, 0xffffff, 1); for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3 + t; g.lineBetween(p.x - Math.cos(a) * 16, y - Math.sin(a) * 16, p.x + Math.cos(a) * 16, y + Math.sin(a) * 16); } } }
     // the sled with the two of you on it
     const s = this.s, ca = Math.cos(s.ang), sa = Math.sin(s.ang), P = (dx: number, dy: number) => ({ x: s.x + dx * ca - dy * sa, y: s.y + dx * sa + dy * ca });
-    const a1 = P(-80, -8), a2 = P(80, -8), b1 = P(-80, -30), b2 = P(80, -30); g.fillStyle(0xb03a2a, 1).fillPoints([b1, b2, a2, a1], true);
+    this.me.setVisible(!art); this.dr.setVisible(!art);
+    if (art) { const f = BT().G.gender === 'f' ? '_f' : '', gy = this.h(s.x), up = Math.max(0, gy - s.y); A.shadow(s.x, gy - 4, this.slope(s.x), up); A.put('ride', (s.ground ? 'ride' : 'rideAir') + f, s.x, s.y + 3 + (s.ground ? Math.sin(t * 22) * Math.min(1.6, Math.abs(s.speed) / 500) : 0), 100, 5).setRotation(s.ang);
+      if (s.ground && Math.abs(s.speed) > 260 && !this.busy) for (let i = 0; i < 2; i++) { const b = P(-70, -4); this.fxp.push({ x: b.x, y: b.y, vx: -s.speed * .1 - Math.random() * 120, vy: -60 - Math.random() * 200 * Math.min(1, s.speed / 900), t: .35 + Math.random() * .3, c: 0xf4f8ff, r: 3 + Math.random() * 6 }); } A.done(); }
+    else { const a1 = P(-80, -8), a2 = P(80, -8), b1 = P(-80, -30), b2 = P(80, -30); g.fillStyle(0xb03a2a, 1).fillPoints([b1, b2, a2, a1], true);
     g.lineStyle(6, 0xd8c8a8, 1).lineBetween(P(-90, 0).x, P(-90, 0).y, P(90, 0).x, P(90, 0).y); g.lineBetween(P(90, 0).x, P(90, 0).y, P(104, -22).x, P(104, -22).y);
-    const pm = P(28, -26), pd = P(-30, -26); this.me.setPosition(pm.x, pm.y).setRotation(s.ang); this.dr.setPosition(pd.x, pd.y).setRotation(s.ang);
+    const pm = P(28, -26), pd = P(-30, -26); this.me.setPosition(pm.x, pm.y).setRotation(s.ang); this.dr.setPosition(pd.x, pd.y).setRotation(s.ang); }
     // pickup effects: sparkles for snowflakes, a warm burst (hearts and steam) for hot cocoa
     { const dt = 1 / 60; for (const f of this.fxp) { f.t -= dt; f.x += f.vx * dt; f.y += f.vy * dt; if (!f.steam && !f.ring) f.vy += 600 * dt; else if (f.steam) { f.r += 20 * dt; }
         const al = Math.max(0, Math.min(1, f.t * 2));
