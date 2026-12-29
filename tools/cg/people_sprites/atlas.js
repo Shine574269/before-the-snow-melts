@@ -7,4 +7,4 @@ if(!only||only==='t'){for(const w of['boy','girl','beanie','dream'])for(const p 
 for(const w of['boy','girl','beanie','dream'])J.push({n:`t_${w}_back`,a:[w,'A','idle',Math.PI,384,576,T]});
 for(const k in N){const o={star:false,clip:false,...N[k]},w=o.hat?(o.girl?'dream':'beanie'):o.girl?'girl':'boy';J.push({n:`t_${k}`,a:[w,'A','idle',.25,384,576,{...T,...(k==='nKid'?{h:144/98,c:[0,.55*118/98]}:{}),p:{over:{duffle:true,...o,girl:!!o.girl}}}]})}}
 if(!only||only==='p')for(const w of['boy','girl','beanie','dream'])for(const e of['smile','happy','wink','shy','wow','glad'])J.push({n:`p_${w}_${e}`,a:[w,'A','idle',.22,540,630,{c:[0,.80],h:.72,p:{ex:e}}]});
-const A=+process.argv[3]||0,B=+process.argv[4]||1;require('./run.js')(J.filter((_,i)=>i%B===A))
+const A=+process.argv[3]||0,B=+process.argv[4]||1;require('./run.js')(J.filter(j=>!process.argv[5]||process.argv[5].split(',').includes(j.a[0])).filter((_,i)=>i%B===A))
