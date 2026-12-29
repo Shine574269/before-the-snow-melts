@@ -30,6 +30,7 @@ const HALLG=[
  [5,'train','列车雪球大作战','放雪球炸弹，清空四节车厢。',{sc:'TrainDef',t:1}],
  [5,'riddle','脑筋急转弯','机器人列车员的八道怪题。',{sc:'Arcade',data:{only:'riddle'}}],
  [5,'math','圣诞奥数','鸡兔同笼又来了，两轮八题。',{sc:'Arcade',data:{only:'math'}}],
+ [5,'draughts','国际跳棋','和 Dream 下一局，短局、整盘都行。',{sc:'Draughts'}],
  [6,'surv','暴风雪里找路','看好体温和灯油，跟着灯走到钟楼。',{sc:'Survival',t:1}],
  [6,'link','连连看','两个一样的，最多拐两个弯。',{sc:'Arcade',data:{only:'link'}}],
  [6,'dreamside','番外 · 那几盏灯','操作 Dream，把路灯一盏一盏点亮。',{mode:'dreamside',talk:1}],
@@ -53,8 +54,8 @@ function hallPlay(it){AU.init();$('#hall').hidden=true;$('#hallRes').hidden=true
  const dif=HALLREC().diff;if(dif)G.diff=dif;G.last=it.ch;G.sub=null;G.chSnap=null;G.jrNext=null;delete G.jr;G.run={play:0,perf:0,joints:0,full:false};
  if(it.mode){HALLM=it;startMode(it.mode);return} // boss, endless, time trial, Dream's side: they end in modeDone()
  $('#fade').style.transition='none';$('#fade').style.opacity=1;AU.useCustom('c'+it.ch);go(PhaserCh(it.sc,Object.assign({},it.data)));S.isCh=true;$('#pauseBtn').hidden=false;
- if(['Arcade','Dumpling','Guzheng','Latin','Graph'].includes(it.sc))fade(0,.4);
- if(['Dumpling','Guzheng','Latin'].includes(it.sc)&&BT.touchKeys)BT.touchKeys({joy:false,esc:null})}
+ if(['Arcade','Dumpling','Guzheng','Draughts','Latin','Graph'].includes(it.sc))fade(0,.4);
+ if(['Dumpling','Guzheng','Draughts','Latin'].includes(it.sc)&&BT.touchKeys)BT.touchKeys({joy:false,esc:null})}
 // called by replayEnd() with the real save, before it is put back: what a visit to the hall may change
 function hallCarry(keep){const h=keep.hall=keep.hall||{};if(G.arcade)keep.arcade=G.arcade;if(G.best)keep.best=G.best;if(G.duoSeen)keep.duoSeen=G.duoSeen;if((G.diff||'normal')!==(h.diff||keep.diff||'normal'))h.diff=G.diff;G.mem=keep.mem.slice()}
 function hallDrop(){if(REP&&REP.hall)replayEnd(false);MODE=null;HALLM=null;$('#pTitle').textContent='回到标题';$('#pRestart').textContent='重新开始本章'}

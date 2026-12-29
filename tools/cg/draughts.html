@@ -1,0 +1,37 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#000">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// The draughts board on the train (assets/bg/draughts.webp) and its pieces (draughts_men.webp: blue man, blue king, pink man, pink king).
+// Serve a folder that holds this file and node_modules/three, then: python3 draughts.py <that folder's address> <repo>
+import * as THREE from 'three'; import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'; import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+let s = 7; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; document.body.append(r.domElement);
+const env = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture;
+// grain along x
+function wood(base, dark, w = 1024, h = 256, n = 90) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { const y = R() * h, a = 2 + R() * 7, k = R() * 6; g.strokeStyle = dark; g.globalAlpha = .05 + R() * .16; g.lineWidth = .6 + R() * 2.4; g.beginPath(); for (let x = 0; x <= w; x += 16) g.lineTo(x, y + Math.sin(x * .006 + k) * a); g.stroke(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; }
+const world = (e) => { const sc = new THREE.Scene(); sc.environment = env; sc.environmentIntensity = e; const L = new THREE.DirectionalLight('#ffe2b8', 2.6); L.position.set(-6, 14, -8); L.castShadow = true; L.shadow.mapSize.set(4096, 4096); L.shadow.radius = 5; Object.assign(L.shadow.camera, { left: -13, right: 13, top: 9, bottom: -9 }); sc.add(L); return sc; };
+// one unit = one square (88 px of 1920); the picture's middle is the origin, x right, z down
+const px = (x, y) => [(x - 960) / 88, (y - 540) / 88], top = (w, h, y = 30) => { const c = new THREE.OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, .1, 60); c.position.set(0, y, 0); c.up.set(0, 0, -1); c.lookAt(0, 0, 0); return c; };
+window.board = () => { r.setSize(1920, 1080); r.toneMappingExposure = .95; const sc = world(.32);
+  const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; sc.add(o); return o; };
+  for (let i = 0; i < 9; i++) { const t = wood('#2c2440', '#120c20'); add(new RoundedBoxGeometry(24, .3, 1.42, 3, .05), new THREE.MeshStandardMaterial({ map: t, roughness: .75 }), 0, -.5, -5.8 + i * 1.45); } // the carriage wall, dark and calm
+  const brass = new THREE.MeshStandardMaterial({ color: '#c89850', metalness: .9, roughness: .35 }), [bx, bz] = px(540, 540), fr = new THREE.MeshStandardMaterial({ map: wood('#5a2e1a', '#2a1008'), roughness: .5 });
+  for (const [w, d, x, z] of [[10.9, .45, 0, -5.24], [10.9, .45, 0, 5.24], [.45, 10.05, -5.24, 0], [.45, 10.05, 5.24, 0]]) add(new RoundedBoxGeometry(w, .5, d, 4, .1), fr, bx + x, .05, bz + z);
+  for (const a of [-1, 1]) for (const b of [-1, 1]) { add(new RoundedBoxGeometry(.62, .56, .62, 4, .1), brass, bx + a * 5.24, .06, bz + b * 5.24); add(new THREE.SphereGeometry(.12, 24, 16), brass, bx + a * 5.24, .34, bz + b * 5.24); }
+  const lt = [0, 1, 2].map(() => new THREE.MeshStandardMaterial({ map: wood('#dcc096', '#a07840', 256, 256, 26), roughness: .55 })), dk = [0, 1, 2].map(() => new THREE.MeshStandardMaterial({ map: wood('#5c3826', '#2c140a', 256, 256, 26), roughness: .55 }));
+  for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) { const o = add(new THREE.BoxGeometry(.985, .2, .985), ((x + y) % 2 ? dk : lt)[(R() * 3) | 0], bx - 4.5 + x, 0, bz - 4.5 + y); o.castShadow = false; }
+  for (const [x, z] of [[1040, 30], [1880, 30], [1040, 1050], [1880, 1050]].map(p => px(...p))) add(new THREE.SphereGeometry(.13, 20, 12), brass, x, -.33, z);
+  r.render(sc, top(1920 / 88, 1080 / 88)); return r.domElement.toDataURL(); };
+window.men = () => { r.setSize(1536, 384); r.toneMappingExposure = 1.1; const sc = world(.55), C = [['#2f74cc', '#dff0ff'], ['#e8609a', '#fff2f7']], gold = new THREE.MeshStandardMaterial({ color: '#f0a400', metalness: .2, roughness: .4 });
+  for (let k = 0; k < 4; k++) { const [a, w] = C[k >> 1], x = k - 1.5, M = new THREE.MeshPhysicalMaterial({ color: a, roughness: .3, clearcoat: .6 }), I = new THREE.MeshStandardMaterial({ color: w, roughness: .5 });
+    const disc = (y, q) => { const P = [[0, 0], [.36, 0], [.4, .03], [.4, .15], [.37, .2], [.31, .2], [.29, .165], [0, .165]].map(p => new THREE.Vector2(p[0] * q, p[1] + y)); const o = new THREE.Mesh(new THREE.LatheGeometry(P, 96), M); o.position.x = x; o.castShadow = o.receiveShadow = true; sc.add(o); const t = new THREE.Mesh(new THREE.TorusGeometry(.3 * q, .012, 12, 96), I); t.rotation.x = Math.PI / 2; t.position.set(x, y + .19, 0); sc.add(t); };
+    disc(0, 1); let y = .17; if (k % 2) { disc(.2, .92); y = .37; }
+    const sh = new THREE.Shape(), put = (P) => P.forEach((p, i) => i ? sh.lineTo(p[0], p[1]) : sh.moveTo(p[0], p[1]));
+    if (k % 2) put([[-.17, -.13], [-.2, .1], [-.09, .02], [0, .17], [.09, .02], [.2, .1], [.17, -.13]]); // a king wears a crown
+    else if (k === 0) { const P = []; for (let i = 0; i < 24; i++) { const u = i / 24 * Math.PI * 2, q = i % 4 === 0 ? .2 : i % 4 === 2 ? .055 : .07; P.push([Math.sin(u) * q, Math.cos(u) * q]); } put(P); } // ice for you
+    else { sh.moveTo(0, .2); sh.bezierCurveTo(.04, .08, .16, .04, .13, -.08); sh.bezierCurveTo(.1, -.2, -.1, -.2, -.13, -.08); sh.bezierCurveTo(-.15, .02, -.07, .03, -.06, .1); sh.bezierCurveTo(-.02, .08, 0, .12, 0, .2); } // fire for Dream
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .025, bevelEnabled: true, bevelSize: .01, bevelThickness: .01, bevelSegments: 3, curveSegments: 20 }), k % 2 ? gold : I); m.rotation.x = -Math.PI / 2; m.position.set(x, y, 0); m.castShadow = true; sc.add(m); }
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(8, 3), new THREE.ShadowMaterial({ opacity: .5 })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; sc.add(f); // its own soft shadow
+  r.render(sc, top(4, 1)); return r.domElement.toDataURL(); };
+window.ready = true;
+</script>

@@ -34,7 +34,7 @@ if(window.__GUEST){(()=>{
   ['新加坡',1.35,103.82,'下雨前的味道。','希望学会骑自行车。',2,'设计','National University of Singapore']];
  {const load0=BT.homes.load;BT.homes.load=async()=>{await load0();HOMES.list=DEMO.map((d,i)=>homeClean({id:'demo'+i,name:'例子',city:d[0],lat:d[1],lon:d[2],msg:d[3],wish:d[4],tree:d[5],major:d[6],school:d[7]})).concat(HOMES.list.filter(r=>r.id==='me'));return HOMES.list}}
  const STEP=['HomeMap','WishTree','MajorTree','SchoolMap','Invite']; // the quiet parts of the ending: not games
- const OVER=['Arcade','HomeMap','WishTree','MajorTree','SchoolMap','Invite','Graph','Dumpling','Guzheng','Latin'];
+ const OVER=['Arcade','HomeMap','WishTree','MajorTree','SchoolMap','Invite','Graph','Dumpling','Guzheng','Draughts','Latin'];
  G.unlocked=9;if(!G.gender||!HAD_SAVE)G.gender='n';G.run=G.run||{};G.run.full=false;G.done=false;G.guest=G.guest||{};if(G.guest.tour)G.sub=G.guest.sub||null;for(const k of ['q','tour','sub'])delete G.guest[k];if(!G.guest.easy){G.guest.easy=1;G.diff='story'}save();
  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
  const btn=(c,x,f)=>{const b=el('button',c,x);b.type='button';b.onclick=e=>{e.stopPropagation();AU.init();f()};return b};
