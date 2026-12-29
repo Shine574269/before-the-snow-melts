@@ -2,6 +2,8 @@
 // stops you (or soft snow catches you). Find the route to the pier. Every level is generated and checked by a solver,
 // so it always has a route; the solver also gives the H hint and the par for the stars.
 import Phaser from 'phaser';
+import { Kit } from '../art/kit';
+import { FRAMES } from '../atlas/tile';
 import { starPick } from '../stars';
 import { makeTownTextures } from '../townArt';
 import { ruleCard } from '../core';
@@ -49,12 +51,14 @@ export class IceMaze extends Phaser.Scene {
   constructor() { super('IceMaze'); }
   tok = 0; gr!: Phaser.GameObjects.Graphics; keys: any; busy = true; n = 0; g: C[][] = []; par = 0; x = 0; y = 0; sx = 0; sy = 0; moves = 0; hist: { x: number; y: number; got: string[] }[] = []; got = new Set<string>();
   anim: { path: [number, number][]; t: number; d: number } | null = null; me: any; dr: any; hud: any = {}; stars: number[] = []; giftsTotal = 0; giftsGot = 0; prevHeld: Record<string, boolean> = {}; tm = 0; face = 1; queued = -1;
+  kit!: Kit;
   create() {
     const bt = BT(); this.tok = bt.tok(); makeTownTextures(this);
     bt.touchLabels && bt.touchLabels({ jump: '撤销', shoot: null, dash: '重来', act: null, throw: null, finisher: null, tactic: null, swap: null, swappos: null });
     Object.assign(this, { busy: true, n: 0, stars: [], giftsTotal: 0, giftsGot: 0, tm: 0, anim: null });
     this.add.graphics().setDepth(-10).fillGradientStyle(0x2a3a7a, 0x2a3a7a, 0x8a9ad8, 0x8a9ad8, 1).fillRect(0, 0, 1920, 1080);
     this.gr = this.add.graphics().setDepth(0);
+    this.kit = new Kit(this, ['lake', 'tile_things'], 'tile_things', FRAMES, () => { this.add.image(0, 0, 'lake').setOrigin(0).setDisplaySize(1920, 1080).setDepth(-5); });
     this.me = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .85).setScale(.5).setDepth(20);
     this.dr = this.add.image(0, 0, 'tDream').setOrigin(.5, .85).setScale(.5).setDepth(19);
     this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,Z,R,BACKSPACE,SPACE,K', false);
@@ -112,8 +116,11 @@ export class IceMaze extends Phaser.Scene {
   }
   draw() {
     const g = this.gr, t = this.tm; g.clear(); if (!this.g.length) return;
-    g.fillStyle(0xeef4ff, 1).fillRoundedRect(OX - 30, OY - 30, CW * CS + 60, CH * CS + 60, 30);
+    const kit = this.kit, on = kit.ready; if (on) kit.begin(); else g.fillStyle(0xeef4ff, 1).fillRoundedRect(OX - 30, OY - 30, CW * CS + 60, CH * CS + 60, 30);
     for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) { const X = OX + x * CS, Y = OY + y * CS, c = this.g[y][x];
+      if (on) { const k = x + ',' + y, cx = X + CS / 2, d = 1 + y - .2; if (c === '#') kit.put(k, 'irock' + (1 + (x * 5 + y * 3) % 3), cx, Y + CS - 12, 90, d).setFlipX((x + y) % 2 > 0); else if (c === 'S') kit.put(k, 'ispatch', cx, Y + CS - 6, 92, .1);
+        else if (c === 'E') { kit.put(k, 'idock', cx, Y + CS - 2, 96, .5); const fx = X + CS - 13, fy = Y - 62; g.fillStyle(0xd8dcec, 1).fillRect(fx - 2, fy, 5, 60); g.fillStyle(0xe8303a, 1).fillPoints([{ x: fx + 3, y: fy }, { x: fx + 30, y: fy + 7 + Math.sin(t * 4) * 3 }, { x: fx + 54, y: fy + 14 + Math.sin(t * 4 + 1) * 5 }, { x: fx + 30, y: fy + 24 + Math.sin(t * 4) * 3 }, { x: fx + 3, y: fy + 30 }], true); }
+        else if (c === 'G' && !this.got.has(k)) { kit.glow('gg' + k, cx, Y + 52, 120, 90, 0xffe28a, .4 + .15 * Math.sin(t * 3 + x), .2); kit.put(k, 'tgift', cx, Y + 74 + Math.sin(t * 3 + x) * 3, 96, d); } continue; }
       g.fillStyle((x + y) % 2 ? 0x9fd0f4 : 0xa8d8f8, 1).fillRect(X, Y, CS, CS); g.lineStyle(2, 0xd8f0ff, .5).lineBetween(X + 14, Y + 20 + (x * 7 % 30), X + 50, Y + 30 + (y * 11 % 30));
       if (c === '#') { g.fillStyle(0x000000, .15).fillEllipse(X + CS / 2 + 6, Y + CS - 18, CS * .8, 22); g.fillStyle(0x6a7088, 1).fillEllipse(X + CS / 2, Y + CS / 2 + 6, CS * .8, CS * .66); g.fillStyle(0x8a90a8, 1).fillEllipse(X + CS / 2 - 8, Y + CS / 2, CS * .5, CS * .36); g.fillStyle(0xffffff, 1).fillEllipse(X + CS / 2 - 4, Y + CS / 2 - 18, CS * .5, 18); }
       else if (c === 'S') { g.fillStyle(0xffffff, 1).fillEllipse(X + CS / 2, Y + CS / 2 + 10, CS * .9, CS * .5); g.fillStyle(0xe8f0fa, 1).fillEllipse(X + CS / 2 + 10, Y + CS / 2 + 16, CS * .5, CS * .26); }
@@ -124,7 +131,8 @@ export class IceMaze extends Phaser.Scene {
     // the sled, mid-slide or resting
     let px = this.x, py = this.y; if (this.anim) { const a = this.anim, i = Math.min(a.path.length - 1, Math.floor(a.t)), f = a.t - Math.floor(a.t), from = i === 0 ? [this.x, this.y] : a.path[i - 1], to = a.path[i]; px = from[0] + (to[0] - from[0]) * f; py = from[1] + (to[1] - from[1]) * f; }
     const X = OX + px * CS + CS / 2, Y = OY + py * CS + CS / 2;
-    { const f = this.face, sl = this.anim ? Math.sin(this.tm * 30) * 1.5 : 0; g.fillStyle(0x000000, .22).fillEllipse(X, Y + 38, 104, 18);
+    const dep = on ? 1 + py + .3 : 20; this.me.setDepth(dep + .01); this.dr.setDepth(dep); if (on) { kit.put('sled', 'isled', X, Y + 40 + (this.anim ? Math.sin(t * 30) * 1.5 : 0), 100, dep - .05).setFlipX(this.face < 0); if (this.anim) for (let i = 0; i < 5; i++) kit.glow('sp' + i, X - (56 + i * 13) * (this.anim.d === 1 ? 1 : this.anim.d === 3 ? -1 : 0), Y + 34 - (this.anim.d === 0 ? -1 : this.anim.d === 2 ? 1 : 0) * (20 + i * 11), 34 - i * 4, 26 - i * 3, 0xffffff, .8 - i * .14, dep - .1, false); kit.end(); }
+    else { const f = this.face, sl = this.anim ? Math.sin(this.tm * 30) * 1.5 : 0; g.fillStyle(0x000000, .22).fillEllipse(X, Y + 38, 104, 18);
       // runners with a curled front
       g.lineStyle(5, 0x8a96a8, 1); g.beginPath(); g.moveTo(X - 48 * f, Y + 34); g.lineTo(X + 34 * f, Y + 34); g.strokePath(); g.beginPath(); g.arc(X + 34 * f, Y + 22, 12, f > 0 ? Math.PI / 2 : Math.PI / 2, f > 0 ? -Math.PI / 2 : Math.PI * 1.5, f > 0); g.strokePath();
       g.lineStyle(4, 0x6a4a2a, 1); for (const sx of [-30, 0, 24]) g.lineBetween(X + sx * f, Y + 22, X + sx * f, Y + 34);

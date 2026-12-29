@@ -1,6 +1,8 @@
 // CHAPTER 08 — 钟楼镜廊 · a five-layer mirror puzzle: two agents, one controller.
 // Layers: sync · mirrored · take turns · frictionless gravity with portals · a time echo of yourself.
 import Phaser from 'phaser';
+import { Kit } from '../art/kit';
+import { FRAMES } from '../atlas/tile';
 import ALL_LEVELS from '../mirror_levels.json';
 const LSUF: Record<string, string> = { '同步': '同步', '镜像': '镜像', '交替': '交替', '重力': '重力', '冰与火': '冰与火', '回声': '回声', '同步进阶': '同步 · 进阶', '镜像进阶': '镜像 · 进阶', '重力进阶': '重力 · 进阶', '同步大师': '同步 · 大师' };
 // ten layers, easy to hard: sync, mirror, take turns, sync+, slide, mirror+, ice & fire, echo, slide+, sync master (every layer checked solvable by a search)
@@ -45,11 +47,13 @@ export class Mirror extends Phaser.Scene {
   rec: { on: boolean; start: any; moves: string[] } = { on: false, start: null, moves: [] }; echo: { pos: V; moves: string[]; i: number } | null = null; latched = false;
   g!: Phaser.GameObjects.Graphics; ps!: Phaser.GameObjects.Image; ds!: Phaser.GameObjects.Image; es!: Phaser.GameObjects.Image; hud!: Phaser.GameObjects.Text; keys: any;
 
+  kit!: Kit;
   create() {
     const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: '切换', shoot: null, dash: '撤销', act: '录制', throw: '重来', finisher: null, tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>↑↓←→</b> 移动 · <b>Z</b> 撤销 · <b>R</b> 重来'); this.tok = bt.tok(); makeTownTextures(this); this.lv = 0;
     this.add.rectangle(0, 0, 1920, 1080, 0x1a1238).setOrigin(0).setDepth(-10);
     for (let i = 0; i < 40; i++) this.add.circle(Phaser.Math.Between(0, 1920), Phaser.Math.Between(0, 1080), Phaser.Math.Between(1, 3), 0xffe7b0, .5).setDepth(-9);
     this.g = this.add.graphics();
+    this.kit = new Kit(this, ['mhall', 'tile_things'], 'tile_things', FRAMES, () => { this.add.image(0, 0, 'mhall').setOrigin(0).setDisplaySize(1920, 1080).setDepth(-8); });
     this.ps = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .85).setScale(.75).setDepth(10);
     this.ds = this.add.image(0, 0, 'tDream').setOrigin(.5, .85).setScale(.75).setDepth(10).setFlipX(true);
     this.es = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .85).setScale(.75).setDepth(9).setAlpha(.45).setTint(0x9fd8ff).setVisible(false);
@@ -229,27 +233,31 @@ export class Mirror extends Phaser.Scene {
   draw() {
     this.guide();
     const g = this.g; g.clear(); if (!this.L) return; const t = this.time.now / 1000;
+    const kit = this.kit, kon = kit.ready; if (kon) kit.begin();
     [this.gl, this.gr].forEach((grid, side) => {
       const ox = GX[side], warm = side === 0;
-      g.fillStyle(warm ? 0x3a2a5a : 0x2a3a6a, 1).fillRoundedRect(ox - 16, GY - 16, 9 * T + 32, 9 * T + 32, 24);
-      g.lineStyle(6, warm ? 0xffd47a : 0x9fd8ff, .9).strokeRoundedRect(ox - 16, GY - 16, 9 * T + 32, 9 * T + 32, 24);
+      if (!kon) { g.fillStyle(warm ? 0x3a2a5a : 0x2a3a6a, 1).fillRoundedRect(ox - 16, GY - 16, 9 * T + 32, 9 * T + 32, 24);
+      g.lineStyle(6, warm ? 0xffd47a : 0x9fd8ff, .9).strokeRoundedRect(ox - 16, GY - 16, 9 * T + 32, 9 * T + 32, 24); }
       grid.forEach((row, y) => [...row].forEach((c, x) => {
         const X = ox + x * T, Y = GY + y * T;
+        const put = (f: string, dy = 0, d = 1 + y - .2, k = 100) => kit.put(side + '_' + x + '_' + y, f, X + T / 2, Y + T - dy, k, d);
+        if (c === '#' && kon) { put(warm ? 'mwL' : 'mwR', 4); return; }
         if (c === '#') { g.fillStyle(warm ? 0x6a4a8a : 0x4a6aa8, 1).fillRoundedRect(X + 3, Y + 3, T - 6, T - 6, 14); g.fillStyle(0xffffff, .18).fillRoundedRect(X + 8, Y + 6, T - 16, 12, 6); return; }
-        g.fillStyle((x + y) % 2 ? (warm ? 0xfff0d8 : 0xe0f0ff) : (warm ? 0xffe6c4 : 0xd0e6ff), 1).fillRect(X, Y, T, T);
+        if (!kon) g.fillStyle((x + y) % 2 ? (warm ? 0xfff0d8 : 0xe0f0ff) : (warm ? 0xffe6c4 : 0xd0e6ff), 1).fillRect(X, Y, T, T);
         if (c === 'G') { g.fillStyle(warm ? 0xffd47a : 0x9fd8ff, .55 + .25 * Math.sin(t * 3)).fillCircle(X + T / 2, Y + T / 2, 36); g.lineStyle(4, 0xffffff, 1).strokeCircle(X + T / 2, Y + T / 2, 36); }
-        if (c === 'a' || c === 'b' || c === 'x') { const on = (c === 'b' && this.at([x, y], this.p)) || (c === 'a' && this.at([x, y], this.d)) || (c === 'x' && ((side === 0 && (this.at([x, y], this.p) || (this.echo && this.at([x, y], this.echo.pos)))) || (side === 1 && this.at([x, y], this.d)))); g.fillStyle(on ? 0x5affa0 : 0xff8a5a, 1).fillRoundedRect(X + 18, Y + 18, T - 36, T - 36, 10); g.lineStyle(3, 0x3a2a3a, .5).strokeRoundedRect(X + 18, Y + 18, T - 36, T - 36, 10); }
-        if (c === 'A' || c === 'B' || c === 'D') { const open = this.doorOpen(c === 'B' ? 'R' : c === 'A' ? 'L' : (side ? 'R' : 'L')); if (!open) { g.fillStyle(0x9fe0ff, .9).fillRoundedRect(X + 6, Y + 6, T - 12, T - 12, 8); g.lineStyle(3, 0xffffff, .8); for (let i = 0; i < 3; i++) g.lineBetween(X + 20 + i * 25, Y + 10, X + 10 + i * 25, Y + T - 10); } else { g.lineStyle(3, 0x9fe0ff, .5).strokeRoundedRect(X + 6, Y + 6, T - 12, T - 12, 8); } }
-        if (c === 'F') { g.fillStyle(0xbfe8ff, .95).fillRoundedRect(X + 6, Y + 6, T - 12, T - 12, 12); g.fillStyle(0xffffff, .7).fillTriangle(X + 20, Y + 20, X + 50, Y + 20, X + 20, Y + 60); }
+        if (c === 'a' || c === 'b' || c === 'x') { const on = (c === 'b' && this.at([x, y], this.p)) || (c === 'a' && this.at([x, y], this.d)) || (c === 'x' && ((side === 0 && (this.at([x, y], this.p) || (this.echo && this.at([x, y], this.echo.pos)))) || (side === 1 && this.at([x, y], this.d)))); if (kon) put(on ? 'mplate1' : 'mplate0', 0, .2); else g.fillStyle(on ? 0x5affa0 : 0xff8a5a, 1).fillRoundedRect(X + 18, Y + 18, T - 36, T - 36, 10); g.lineStyle(3, 0x3a2a3a, .5).strokeRoundedRect(X + 18, Y + 18, T - 36, T - 36, 10); }
+        if (c === 'A' || c === 'B' || c === 'D') { const open = this.doorOpen(c === 'B' ? 'R' : c === 'A' ? 'L' : (side ? 'R' : 'L')); if (!open && kon) put('mdoor', 6); else if (!open) { g.fillStyle(0x9fe0ff, .9).fillRoundedRect(X + 6, Y + 6, T - 12, T - 12, 8); g.lineStyle(3, 0xffffff, .8); for (let i = 0; i < 3; i++) g.lineBetween(X + 20 + i * 25, Y + 10, X + 10 + i * 25, Y + T - 10); } else { g.lineStyle(3, 0x9fe0ff, .5).strokeRoundedRect(X + 6, Y + 6, T - 12, T - 12, 8); } }
+        if (c === 'F' && kon) put('tice', 6, 1 + y - .2, 102); else if (c === 'F') { g.fillStyle(0xbfe8ff, .95).fillRoundedRect(X + 6, Y + 6, T - 12, T - 12, 12); g.fillStyle(0xffffff, .7).fillTriangle(X + 20, Y + 20, X + 50, Y + 20, X + 20, Y + 60); }
         if (c === 'f') { g.fillStyle(0xbfe8ff, .25).fillCircle(X + T / 2, Y + T / 2, 30); }
-        if (c === 'W') { g.fillStyle(0x3a7ad8, .9).fillRect(X, Y, T, T); g.lineStyle(3, 0x9fd8ff, .8); for (let i = 0; i < 3; i++) g.lineBetween(X + 10, Y + 25 + i * 25 + Math.sin(t * 3 + i) * 4, X + T - 10, Y + 25 + i * 25 + Math.sin(t * 3 + i + 1) * 4); }
-        if (c === 'i') { g.fillStyle(0xd8f0ff, 1).fillRect(X, Y, T, T); g.lineStyle(2, 0xffffff, .9).lineBetween(X + 15, Y + 20, X + 60, Y + 70); }
-        if (c === 'c') { g.fillStyle(0x9fd8ff, .9).fillTriangle(X + T / 2, Y + 14, X + 22, Y + T / 2, X + T - 22, Y + T / 2).fillTriangle(X + T / 2, Y + T - 14, X + 22, Y + T / 2, X + T - 22, Y + T / 2); }
-        if (c === 'h') { g.fillStyle(0x6a3a2a, 1).fillRoundedRect(X + 22, Y + 56, T - 44, 26, 8); g.fillStyle(0xff9a4a, .9).fillTriangle(X + 30, Y + 58, X + T - 30, Y + 58, X + T / 2, Y + 18 + Math.sin(t * 9) * 5); }
+        if (c === 'W') { if (kon) put('mwater', 0, .1); else g.fillStyle(0x3a7ad8, .9).fillRect(X, Y, T, T); g.lineStyle(3, 0x9fd8ff, .8); for (let i = 0; i < 3; i++) g.lineBetween(X + 10, Y + 25 + i * 25 + Math.sin(t * 3 + i) * 4, X + T - 10, Y + 25 + i * 25 + Math.sin(t * 3 + i + 1) * 4); }
+        if (c === 'i' && kon) put('mice', 0, .1); else if (c === 'i') { g.fillStyle(0xd8f0ff, 1).fillRect(X, Y, T, T); g.lineStyle(2, 0xffffff, .9).lineBetween(X + 15, Y + 20, X + 60, Y + 70); }
+        if (c === 'c' && kon) put('mcrys', 14); else if (c === 'c') { g.fillStyle(0x9fd8ff, .9).fillTriangle(X + T / 2, Y + 14, X + 22, Y + T / 2, X + T - 22, Y + T / 2).fillTriangle(X + T / 2, Y + T - 14, X + 22, Y + T / 2, X + T - 22, Y + T / 2); }
+        if (c === 'h') { if (kon) { put('mbraz', 14); kit.glow('hf' + x + '_' + y, X + T / 2, Y + 40, 120, 120, 0xff8a3a, .5 + .15 * Math.sin(t * 9), 1 + y); } else g.fillStyle(0x6a3a2a, 1).fillRoundedRect(X + 22, Y + 56, T - 44, 26, 8); g.fillStyle(0xff9a4a, .9).fillTriangle(X + 30, Y + 58, X + T - 30, Y + 58, X + T / 2, Y + 18 + Math.sin(t * 9) * 5); }
         if (c === 'O') { for (let i = 0; i < 4; i++) { g.lineStyle(5, 0xc08aff, .9 - i * .2).strokeCircle(X + T / 2, Y + T / 2, 12 + i * 9 + Math.sin(t * 4 + i) * 3); } }
         if (c === 'P') { }
       }));
     });
+    if (kon) { kit.end(); this.ps.setDepth(1 + (this.ps.y - GY) / T - .35); this.ds.setDepth(1 + (this.ds.y - GY) / T - .35); this.es.setDepth(1 + (this.es.y - GY) / T - .36); }
     // which one is controlled
     if (this.L.rule === 'switch' || this.L.rule === 'elem') { const q = this.ctrl === 0 ? this.px(0, this.p) : this.px(1, this.d); g.lineStyle(5, 0xffffff, .9).strokeCircle(q.x, q.y + 10, 46 + Math.sin(t * 6) * 4); }
     if (this.rec.on) { g.fillStyle(0xff3a4a, .6 + .4 * Math.sin(t * 8)).fillCircle(GX[0] + 30, GY - 60, 14); }

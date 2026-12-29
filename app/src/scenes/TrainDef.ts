@@ -1,6 +1,8 @@
 // CHAPTER 05 — 列车上的雪球大作战 · a top-down snowball-bomb chapter across three freight cars.
 // Drop snowball bombs: they burst in a cross, break ice blocks, freeze snow wraiths. Clear a car and the door opens.
 import Phaser from 'phaser';
+import { Kit, calm } from '../art/kit';
+import { FRAMES } from '../atlas/tile';
 import { requireMini } from './Arcade';
 import { makeTownTextures } from '../townArt';
 import { ruleCard, EASY, quick, byDiff } from '../core';
@@ -26,6 +28,7 @@ export class TrainDef extends Phaser.Scene {
   tok = 0; g!: Phaser.GameObjects.Graphics; keys: any; busy = true; done = false; car = 0;
   map: Cell[][] = []; gifts = new Set<string>(); pups = new Map<string, string>(); foes: Foe[] = []; bombs: Bomb[] = []; blasts: Blast[] = [];
   p = { x: 0, y: 0, face: 1, hp: 3, inv: 0, maxB: 1, range: 2, sp: 330, spr: null as any }; d = { x: 0, y: 0, spr: null as any };
+  kit!: Kit; land: Phaser.GameObjects.TileSprite | null = null; firs: { x: number; y: number; k: number }[] = [];
   meltCd = 0; giftN = 0; hud: any = {}; prevHeld: Record<string, boolean> = {}; doorOpen = false; stuckT = 0; tips = new Set<string>(); labels: Phaser.GameObjects.Text[] = [];
 
   create() {
@@ -35,6 +38,8 @@ export class TrainDef extends Phaser.Scene {
     level(); Object.assign(this, { busy: true, done: false, car: 0, foes: [], bombs: [], blasts: [], giftN: 0, doorOpen: false }); this.tips.clear(); this.labels = [];
     this.p = { x: 0, y: 0, face: 1, hp: HP, inv: 0, maxB: 1, range: 2, sp: 330, spr: null }; this.d = { x: 0, y: 0, spr: null };
     this.g = this.add.graphics();
+    // the luggage van with its roof off, rolling past snowy fields; crates, ice and wraiths are rendered pictures at the same places
+    this.land = null; this.firs = []; this.kit = new Kit(this, ['tcar', 'top_snow', 'tile_things'], 'tile_things', FRAMES, () => { this.land = this.add.tileSprite(0, 0, W, H, 'top_snow').setOrigin(0).setDepth(-90).setTint(0x8c98d8); for (let i = 0; i < 18; i++) { const top = i % 2 === 0; this.firs.push({ x: i * 127, y: top ? 40 + (i * 37) % 70 : 1000 + (i * 53) % 90, k: 48 + (i * 7) % 22 }); } this.add.image(0, 0, 'tcar').setOrigin(0).setDisplaySize(W, H).setDepth(-70); this.g.setDepth(30); });
     this.p.spr = this.add.image(0, 0, (bt.G.gender === 'f' ? 'tMeF' : bt.G.gender === 'n' ? 'tMeN' : 'tMe')).setOrigin(.5, .9).setScale(.58).setDepth(50);
     this.d.spr = this.add.image(0, 0, 'tDream').setOrigin(.5, .9).setScale(.62).setDepth(49);
     const kb = this.input.keyboard!; this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,J,K,E,SPACE,Q', false);
@@ -197,14 +202,27 @@ export class TrainDef extends Phaser.Scene {
     bt.AU.sfx('rumble'); this.cameras.main.shake(1200, .02); await bt.say(['yao|……那是什么声音？', '|山坡上的积雪整片滑了下来，直直冲向桥面。', 'me|Dream！抓紧——']); if (!bt.alive(tok)) return;
     await bt.fade(1, .4, '#f4f8ff'); bt.nextCh(6);
   }
+  // one cell in rendered pictures; false: leave it to the drawn look
+  tile(c: number, r: number, v: Cell | undefined, t: number, L: (x: number, y: number, s: string, c?: string) => void) {
+    const kit = this.kit, k = c + ',' + r, X = OX + c * CS + CS / 2, Y = OY + r * CS + CS - 5, d = 2 + r - .3;
+    if (v === 1) { if (r > 0 && c > 0 && r < ROWS - 1 && c < COLS - 1) kit.put('t' + k, 'tcrate', X, Y, 94, d); return true; }
+    const gift = this.gifts.has(k);
+    if (v === 2) { kit.put('t' + k, gift ? 'ticeg' : 'tice', X, Y, 94, d); if (gift) kit.glow('tg' + k, X, Y - 46, 190, 170, 0xffc860, .3 + .16 * Math.sin(t * 4), d - .05); return true; }
+    if (gift) kit.put('t' + k, 'tgift', X, Y - 12, 96, d);
+    const pu = this.pups.get(k); if (pu) { kit.put('p' + k, 'pu' + pu, X, Y - 4 + Math.sin(t * 4) * 3, 84, d); L(X, Y + 9, pu === 'bomb' ? '+炸弹' : pu === 'fire' ? '+威力' : '+速度', '#ffe066'); }
+    return true;
+  }
   draw() {
     const g = this.g, t = this.time.now / 1000; g.clear(); this.labels.forEach(l => l.setVisible(false)); let li = 0;
     const L = (x: number, y: number, s: string, c = '#ffffff') => { const l = this.labels[li++]; if (l) l.setPosition(x, y).setText(s).setColor(c).setVisible(true); };
+    const kit = this.kit, on = kit.ready; if (on) { kit.begin(); const go = calm() ? 0 : t * 260; this.land!.tilePositionX = go; this.firs.forEach((f, i) => kit.put('f' + i, 'mfir', ((f.x - go) % 2300 + 2300) % 2300 - 190, f.y, f.k, -85 + f.y * .005).setTint(0xb8c0f0)); }
+    else {
     // night sky and the moving countryside behind the car
     g.fillStyle(0x0d1330, 1).fillRect(0, 0, W, H); g.fillStyle(0x1a2450, 1); for (let i = 0; i < 9; i++) { const x = ((i * 260 - t * 120) % (W + 260) + W + 260) % (W + 260) - 130; g.fillTriangle(x - 160, OY + ROWS * CS + 120, x, OY + ROWS * CS - 30, x + 160, OY + ROWS * CS + 120); }
     // car body
-    g.fillStyle(0x5a2a22, 1).fillRoundedRect(OX - 24, OY - 24, COLS * CS + 48, ROWS * CS + 48, 26);
+    g.fillStyle(0x5a2a22, 1).fillRoundedRect(OX - 24, OY - 24, COLS * CS + 48, ROWS * CS + 48, 26); }
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const x = OX + c * CS, y = OY + r * CS, v = this.map[r]?.[c];
+      if (on && this.tile(c, r, v, t, L)) continue;
       if (v === 1 && (r === 0 || c === 0 || r === ROWS - 1 || c === COLS - 1)) { g.fillStyle(0x7a3a2e, 1).fillRect(x, y, CS, CS); g.fillStyle(0x8e4a3a, 1).fillRect(x + 4, y + 4, CS - 8, CS - 8); if ((r === 0 || r === ROWS - 1) && c % 3 === 1) { g.fillStyle(0xffd890, .35 + .1 * Math.sin(t * 2 + c)).fillRoundedRect(x + 14, y + 24, CS - 28, CS - 48, 8); } continue; }
       g.fillStyle((r + c) % 2 ? 0xb88a5a : 0xc4965f, 1).fillRect(x, y, CS, CS); g.lineStyle(2, 0x9a6e42, .5).lineBetween(x, y + CS / 2, x + CS, y + CS / 2);
       if (v === 1) { g.fillStyle(0x6a4424, 1).fillRoundedRect(x + 6, y + 6, CS - 12, CS - 12, 8); g.fillStyle(0x8a5a30, 1).fillRoundedRect(x + 12, y + 12, CS - 24, CS - 24, 6); g.fillStyle(0xd84a3a, 1).fillRect(x + CS / 2 - 6, y + 8, 12, CS - 16).fillRect(x + 8, y + CS / 2 - 6, CS - 16, 12); g.fillStyle(0xffd23a, 1).fillCircle(x + CS / 2, y + CS / 2, 10); }
@@ -216,26 +234,30 @@ export class TrainDef extends Phaser.Scene {
           else { g.fillStyle(0x8a5a30, 1).fillRoundedRect(X - 10, Y - 20, 16, 30, 4).fillRoundedRect(X - 10, Y + 4, 30, 12, 5); g.fillStyle(0xffffff, 1).fillRect(X - 10, Y - 20, 16, 6); }
           L(X, Y + 50, pu === 'bomb' ? '+炸弹' : pu === 'fire' ? '+威力' : '+速度', '#ffe066'); } } }
     // door
-    { const x = OX + (COLS - 1) * CS, y = OY + 4 * CS; g.fillStyle(this.doorOpen ? 0x9affb0 : 0x3a2a2a, 1).fillRect(x + 10, y + 4, CS - 20, CS - 8); if (this.doorOpen) { g.fillStyle(0xffffff, .3 + .3 * Math.sin(t * 6)).fillRect(x + 10, y + 4, CS - 20, CS - 8); L(x + CS / 2, y - 18, '出口 →', '#9affb0'); } else L(x + CS / 2, y - 18, '门（锁着）', '#c8a0a0'); }
+    { const x = OX + (COLS - 1) * CS, y = OY + 4 * CS; if (on) { kit.put('door', this.doorOpen ? 'tdoor1' : 'tdoor0', x + CS / 2, y + CS - 6, 80, 0); if (this.doorOpen) kit.glow('dg', x + CS / 2, y + CS / 2, 200, 200, 0x8affb0, .4 + .25 * Math.sin(t * 6), 1); L(x + CS / 2, y - 30, this.doorOpen ? '出口 →' : '门（锁着）', this.doorOpen ? '#9affb0' : '#c8a0a0'); }
+      else { g.fillStyle(this.doorOpen ? 0x9affb0 : 0x3a2a2a, 1).fillRect(x + 10, y + 4, CS - 20, CS - 8); if (this.doorOpen) { g.fillStyle(0xffffff, .3 + .3 * Math.sin(t * 6)).fillRect(x + 10, y + 4, CS - 20, CS - 8); L(x + CS / 2, y - 18, '出口 →', '#9affb0'); } else L(x + CS / 2, y - 18, '门（锁着）', '#c8a0a0'); } }
     // bombs, fuse spark, danger cross preview
     for (const b of this.bombs) { const x = this.cx(b.c), y = this.cy(b.r), s = 1 + .08 * Math.sin(t * (b.t < .7 ? 30 : 10));
       if (b.t < 1.2) { g.fillStyle(0xff6a6a, .12); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let i = 1; i <= b.range; i++) { const c = b.c + dx * i, r = b.r + dy * i; if (!this.map[r] || this.map[r][c] === 1 || this.map[r][c] === undefined) break; g.fillRect(OX + c * CS + 6, OY + r * CS + 6, CS - 12, CS - 12); if (this.map[r][c] === 2) break; } }
+      if (on) { kit.put('b' + b.c + '_' + b.r, 'tbomb', x, y + 32, 88 * s, 2 + b.r); kit.glow('bs' + b.c + '_' + b.r, x + 5, y - 54, 46 + 16 * Math.sin(t * 40), 46 + 16 * Math.sin(t * 40), 0xffc040, 1, 28); continue; }
       g.fillStyle(0x000000, .2).fillEllipse(x, y + 30, 64, 18); g.fillStyle(0xf4faff, 1).fillCircle(x, y, 32 * s); g.fillStyle(0xcfe4f8, 1).fillCircle(x + 8, y + 8, 18 * s); g.fillStyle(0xffffff, 1).fillCircle(x - 10, y - 12, 8); g.fillStyle(0x8a5a30, 1).fillRect(x - 3, y - 46, 6, 16); g.fillStyle(0xffd23a, 1).fillCircle(x, y - 48, 7 + 3 * Math.sin(t * 40)); }
     for (const x of this.blasts) { const a = Math.min(1, x.t / .3); g.fillStyle(0xdff4ff, .85 * a).fillRoundedRect(OX + x.c * CS + 8, OY + x.r * CS + 8, CS - 16, CS - 16, 20); g.fillStyle(0xffffff, a).fillCircle(this.cx(x.c), this.cy(x.r), 22); }
     // foes
     for (const f of this.foes) { if (f.dead) continue; const s = f.kind === 'boss' ? 1.45 : 1, bob = Math.sin(t * 5 + f.x * .01) * 5, x = f.x, y = f.y - 10 + bob, flash = f.hurt > 0 && Math.floor(t * 20) % 2 === 0;
       const col = flash ? 0xffffff : f.kind === 'fast' ? 0x7ad0ff : f.kind === 'armor' ? 0xb0c4e8 : f.kind === 'boss' ? 0x9aa8ff : 0xe8f0ff;
-      g.fillStyle(0x000000, .18).fillEllipse(x, f.y + 34, 60 * s, 14 * s); g.fillStyle(col, .95).fillCircle(x, y - 6 * s, 34 * s).fillRect(x - 34 * s, y - 6 * s, 68 * s, 34 * s);
+      if (on) { const im = kit.put('w' + this.foes.indexOf(f), f.kind === 'boss' ? 'gboss' : f.kind === 'fast' ? 'gfast' : f.kind === 'armor' && f.hp > 1 ? 'garmor' : 'gwraith', x, f.y + 38 + bob * .6, 84, 2 + (f.y - OY) / CS).setAlpha(.96); if (flash) im.setTintFill(0xffffff); if (f.dx < 0) im.setFlipX(true); else im.setFlipX(false); }
+      else { g.fillStyle(0x000000, .18).fillEllipse(x, f.y + 34, 60 * s, 14 * s); g.fillStyle(col, .95).fillCircle(x, y - 6 * s, 34 * s).fillRect(x - 34 * s, y - 6 * s, 68 * s, 34 * s);
       for (let i = 0; i < 4; i++) g.fillTriangle(x - 34 * s + i * 17 * s, y + 28 * s, x - 34 * s + (i + 1) * 17 * s, y + 28 * s, x - 34 * s + (i + .5) * 17 * s, y + (40 + 4 * Math.sin(t * 8 + i)) * s);
       g.fillStyle(0x1a1a3a, 1).fillCircle(x - 12 * s, y - 10 * s, 6 * s).fillCircle(x + 12 * s, y - 10 * s, 6 * s); g.fillStyle(0x1a1a3a, 1).fillEllipse(x, y + 8 * s, 14 * s, 8 * s);
-      if (f.kind === 'armor' && f.hp > 1) { g.lineStyle(5, 0x5a8ad8, 1).strokeCircle(x, y - 6, 40); }
-      if (f.kind === 'boss') { g.fillStyle(0xffd23a, 1).fillTriangle(x - 30, y - 50, x - 18, y - 76, x - 6, y - 50).fillTriangle(x - 8, y - 52, x, y - 84, x + 8, y - 52).fillTriangle(x + 6, y - 50, x + 18, y - 76, x + 30, y - 50); for (let i = 0; i < 3; i++) g.fillStyle(i < f.hp ? 0xff6a7a : 0x3a2a4a, 1).fillCircle(x - 24 + i * 24, y - 100, 9); } }
+      if (f.kind === 'armor' && f.hp > 1) { g.lineStyle(5, 0x5a8ad8, 1).strokeCircle(x, y - 6, 40); } }
+      if (f.kind === 'boss') { if (!on) g.fillStyle(0xffd23a, 1).fillTriangle(x - 30, y - 50, x - 18, y - 76, x - 6, y - 50).fillTriangle(x - 8, y - 52, x, y - 84, x + 8, y - 52).fillTriangle(x + 6, y - 50, x + 18, y - 76, x + 30, y - 50); for (let i = 0; i < 3; i++) g.fillStyle(i < f.hp ? 0xff6a7a : 0x3a2a4a, 1).fillCircle(x - 24 + i * 24, y - 100, 9); } }
+    if (on) kit.end();
     // you and Dream (she stays by the door you came in, then hops along)
-    const p = this.p; p.spr.setPosition(p.x, p.y + 30).setAlpha(p.inv > 0 && Math.floor(t * 12) % 2 === 0 ? .4 : 1).setFlipX(p.face < 0).setDepth(50);
+    const p = this.p; p.spr.setPosition(p.x, p.y + 30).setAlpha(p.inv > 0 && Math.floor(t * 12) % 2 === 0 ? .4 : 1).setFlipX(p.face < 0).setDepth(on ? 2 + (p.y - OY) / CS : 50);
     if (this.dIce) { const X = this.cx(this.dIce.c), Y = this.cy(this.dIce.r), u = this.dIce.t / this.dIce.max; this.d.x = X; this.d.spr.setPosition(X + Math.sin(t * 30) * 2, Y + 30).setTint(0x9fd8ff);
       g.fillStyle(0xbfe8ff, .55).fillRoundedRect(X - CS / 2 + 4, Y - CS / 2 - 30, CS - 8, CS + 26, 14); g.lineStyle(4, 0xffffff, .8).strokeRoundedRect(X - CS / 2 + 4, Y - CS / 2 - 30, CS - 8, CS + 26, 14);
       g.fillStyle(0x1a1030, .7).fillRoundedRect(X - 50, Y - CS / 2 - 52, 100, 12, 6); g.fillStyle(u > .35 ? 0x9affb0 : 0xff6a6a, 1).fillRoundedRect(X - 50, Y - CS / 2 - 52, 100 * u, 12, 6); L(X, Y - CS / 2 - 80, '救 Dream！' + Math.ceil(this.dIce.t) + ' 秒', u > .35 ? '#bfe8ff' : '#ff9a9a'); }
-    else { this.d.spr.clearTint(); this.dBack = Math.max(0, this.dBack - 1 / 60); const hx = Math.min(p.x - 80, this.cx(0) + 30); this.d.x += (hx - this.d.x) * (this.dBack > 0 ? .12 : .05); this.d.spr.setPosition(this.d.x, this.cy(1) + 30); }
+    else { this.d.spr.clearTint(); this.dBack = Math.max(0, this.dBack - 1 / 60); const hx = Math.min(p.x - 80, this.cx(0) + 30); this.d.x += (hx - this.d.x) * (this.dBack > 0 ? .12 : .05); this.d.spr.setPosition(this.d.x, this.cy(1) + 30); } if (on) this.d.spr.setDepth(this.dIce ? 29 : 3.4);
     L(p.x, p.y - 74, '你', '#bfe8ff');
     // hud
     const live = this.foes.filter(f => !f.dead).length;
