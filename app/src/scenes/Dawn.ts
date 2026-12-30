@@ -9,11 +9,11 @@ const W = 1920, H = 1080, GY = 840;
 
 export class Dawn extends Phaser.Scene {
   constructor() { super('Dawn'); }
-  tok = 0; g!: Phaser.GameObjects.Graphics; fx!: Phaser.GameObjects.Graphics; me!: Phaser.GameObjects.Image; yao!: Phaser.GameObjects.Image; train = { x: 2400, tx: 2400, v: 0, out: false }; flash = 0; stay = false; stayT = 0; lineT = 14; sun = 0; flakes: any[] = [];
+  tok = 0; g!: Phaser.GameObjects.Graphics; fx!: Phaser.GameObjects.Graphics; me!: Phaser.GameObjects.Image; yao!: Phaser.GameObjects.Image; train = { x: 2400, tx: 2400, v: 0, out: false }; stay = false; stayT = 0; lineT = 14; sun = 0; flakes: any[] = [];
   kit!: Kit; trainPic!: Phaser.GameObjects.Image;
   get vis() { const w = (window as any).BT.who ? (window as any).BT.who() : null; return !!w && !w.uom; }
   create() {
-    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: null, shoot: null, dash: null, act: '相册', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>E</b> 翻看相册'); this.tok = bt.tok(); makeTownTextures(this); Object.assign(this, { train: { x: 2400, tx: 2400, v: 0, out: false }, flash: 0, stay: false, sun: 0 });
+    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: null, shoot: null, dash: null, act: '相册', throw: null, finisher: null, tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend('<b>E</b> 翻看相册'); this.tok = bt.tok(); makeTownTextures(this); Object.assign(this, { train: { x: 2400, tx: 2400, v: 0, out: false }, stay: false, sun: 0 });
     this.kit = new Kit(this, ['dawnbg', 'dawntrain', 'dawn_things'], 'dawn_things', FRAMES, () => { this.add.image(0, 0, 'dawnbg').setOrigin(0).setDisplaySize(W, H).setDepth(-4); this.trainPic = this.add.image(0, 838, 'dawntrain').setOrigin(0, 1).setDisplaySize(1560, 260).setDepth(-2); this.trainPic.setCrop(0, 0, 9999, this.trainPic.height * .855); // the wheels are down behind the platform edge
       this.kit.put('b', 'dbench', 1040, 852, 100, -1); this.kit.put('c', 'dclock', 1507, 838, 92, -1); this.kit.put('t', 'dbox', 350, 834, 104, -1); });
     this.g = this.add.graphics(); this.fx = this.add.graphics().setDepth(40);
@@ -49,13 +49,14 @@ export class Dawn extends Phaser.Scene {
     if ((bt.G.mem || []).includes('soup')) { await bt.say(['yao|对了，还有这个。', '|她从背包里拿出保温杯，倒了两小杯。还是温的。', 'yao|……咦？怎么只剩甜味了？', 'me|其他味道，路上都尝过了吧。']); if (!ok()) return; }
     // one last game while the train is still twenty minutes away
     await bt.say(['|离发车还有二十分钟。', '|候车厅角落的长椅上，两个穿着雪人和驯鹿玩偶服的人在打牌——圣诞市集刚下班的吉祥物。', 'yao|……是碰碰车场上那两个！', '|驯鹿抬头：「哟，撞我们的那对。三缺一……不对，二缺二。来不来？」', 'yao|来！我们一队。', 'me|你会打？', 'yao|对家打牌，三局两胜，每局 13 墩拿 7 墩就赢。我看你出牌，你看我出牌——今晚我们不是一直这样吗。']); if (!ok()) return;
+    if (bt.boothLoad) bt.boothLoad();
     { const r: any = await this.arcade('cards'); if (!ok()) return; if (bt.G.run && r && r.score) bt.G.run.pts = (bt.G.run.pts || 0) + r.score;
       await bt.say(r && /赢了|and Dream win/.test(String(r.msg || '')) ? ['|雪人把头套摘下来，叹了口气：「你们俩是不是串通好了。」', 'yao|没有。我们就是知道对方要出什么。', 'me|……一晚上练出来的。'] : ['|驯鹿笑得鹿角直晃：「下次再来！」', 'yao|输了。不过最后那一墩，你接得真好。', 'me|是你牌出得好。']); if (!ok()) return; }
     await bt.say(['yao|那边有一台老式拍照机！最后拍一张吧。', 'me|现在？', 'yao|就现在。三、二——']); if (!ok()) return;
-    for (let i = 0; i < 4; i++) { bt.AU.sfx('photo'); this.flash = 1; await this.wait(.7); } if (!ok()) return; bt.addMem('booth');
+    await bt.booth(); if (!ok()) return; bt.addMem('booth'); // the four prints stay up while they talk about them
     { const ch = bt.G.cho || {}, m = ch.meet ?? 0;
-      await bt.say([...[['yao|……第四张，我们比了同一个手势。', 'me|没商量过。', 'yao|嗯。所以那张最好。'], ['yao|……第三张你闭眼了。', 'me|第四张你没看镜头。', 'yao|那张最好。'], ['yao|……第四张，你是不是一直在看我有没有站稳？', 'me|习惯了。', 'yao|笨蛋。那张最好。']][m],
-        ...(ch.attic === 0 ? ['yao|对了，阁楼里那段录音发我。……飞机上想听。'] : ch.attic === 1 ? ['yao|那张「两座钟」的照片也发我一份，留作纪念。'] : ch.attic === 2 ? ['yao|回头去看看，阁楼那扇天窗还钉着没。'] : []),
+      await bt.say([...[['yao|……第四张，我们比了同一个手势。', 'me|没商量过。', 'yao|嗯。所以那张最好。'], ['yao|……第三张你闭眼了。', 'me|第四张你没看镜头。', 'yao|那张最好。'], ['yao|……第四张，你是不是一直在看我有没有站稳？', 'me|习惯了。', 'yao|笨蛋。那张最好。']][m]]); bt.prop(null); if (!ok()) return;
+      await bt.say([...(ch.attic === 0 ? ['yao|对了，阁楼里那段录音发我。……飞机上想听。'] : ch.attic === 1 ? ['yao|那张「两座钟」的照片也发我一份，留作纪念。'] : ch.attic === 2 ? ['yao|回头去看看，阁楼那扇天窗还钉着没。'] : []),
         '|远处传来列车的汽笛声。']); } if (!ok()) return; bt.AU.sfx('whistleFar');
     this.train.tx = 200; await this.wait(3.2); if (!ok()) return;
     await bt.say(['yao|你的车到了。', 'me|你呢？', 'yao|我的在对面。去机场，回家过圣诞。']); if (!ok()) return;
@@ -150,6 +151,5 @@ export class Dawn extends Phaser.Scene {
     g.fillStyle(0xd8303a, 1).fillRoundedRect(280, 640, 140, 180, 16); g.fillStyle(0xfff4d8, 1).fillRect(300, 670, 100, 70);
     }
     const f = this.fx; f.clear(); for (const fl of this.flakes) { fl.y += (20 + fl.z * 40) * dt; fl.x += Math.sin(t + fl.z * 6) * 10 * dt; if (fl.y > H) { fl.y = -10; fl.x = Math.random() * W; } f.fillStyle(0xffffff, .5 + fl.z * .4).fillCircle(fl.x, fl.y, 2 + fl.z * 3); }
-    if (this.flash > 0) { this.flash -= dt * 3; f.fillStyle(0xffffff, Math.max(0, this.flash)).fillRect(0, 0, W, H); }
   }
 }

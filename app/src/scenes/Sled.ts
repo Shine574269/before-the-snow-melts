@@ -39,7 +39,7 @@ export class Sled extends Phaser.Scene {
   duo: any; pid = { kp: 2.4, ki: .4, kd: .9 }; yaw = 0; eInt = 0; ePrev = 0; pts = START; rescued = false; skipped = false; drift = 0; driftOn = false; boost = 0; boostT = 0; air = 0; airMax = 0; pitch = 0; raceT = 0; stage = 0; avaZ = 0; meltG = 1; busy = true; tuning = false; cp = 0; rescue: any = null; shake = 0; nearN = 0; landN = 0; crashT = 0; sled!: Phaser.GameObjects.Image; sky!: Phaser.GameObjects.Image; mtn!: Phaser.GameObjects.TileSprite; flash = 0; said = new Set<string>(); stageStart: number[] = [];
 
   create() {
-    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: null, shoot: null, dash: '漂移', act: '融冰', throw: '冰路', finisher: null, tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend(SLED_KEYS[0]); this.tok = bt.tok(); makeSledTextures(this); makeTownTextures(this);
+    const bt = BT(); bt.touchLabels && bt.touchLabels({ jump: null, shoot: null, dash: '漂移', act: '融冰', throw: '冰路', finisher: null, tactic: null, swap: null, swappos: null }); bt.keyLegend && bt.keyLegend(SLED_KEYS[0]); this.tok = bt.tok(); if (!this.trial() && bt.film) bt.film('rope'); makeSledTextures(this); makeTownTextures(this);
     Object.assign(this, { crashes: 0, pos: 0, speed: 0, px: 0, yaw: 0, eInt: 0, pts: START, rescued: false, skipped: false, crashT: 0, boostT: 0, mini: null, drift: 0, boost: 0, air: 0, raceT: 0, stage: 0, avaZ: 0, avaStart: 0, shake: 0, meltG: 1, busy: true, cp: 0, rescue: null, nearN: 0, landN: 0 });
     this.said.clear(); this.pool = [];
     if (bt.G.pid) Object.assign(this.pid, bt.G.pid);
@@ -279,13 +279,15 @@ export class Sled extends Phaser.Scene {
     if (n === 3) this.startAva();
     this.busy = false;
   }
-  startRescue() { const bt = BT(); this.rescue = { t: 7, ten: .5, ok: 0, v: 0 }; bt.AU.sfx('iceBig'); bt.bark('啊——冰裂了！我掉下去了！绳子——拉住绳子！'); bt.hint('Dream 掉进冰窟窿，被绳子拖在后面：用 <kbd>↑</kbd><kbd>↓</kbd> 把绳子张力保持在绿色区间', 7); }
+  // the fall and the throw of the rope are a short film (in the story only), then the rope is in your hands
+  async startRescue() { const bt = BT(), tok = this.tok; if (!this.trial()) { this.busy = true; bt.AU.sfx('iceBig'); await bt.clip('rope', 0, 1.95, '', [[.75, 'crash', .5], [1.25, 'whoosh', .6]]); if (!bt.alive(tok)) return; this.busy = false; } this.rope(); }
+  rope() { const bt = BT(); this.rescue = { t: 7, ten: .5, ok: 0, v: 0 }; bt.AU.sfx('iceBig'); bt.bark('啊——冰裂了！我掉下去了！绳子——拉住绳子！'); bt.hint('Dream 掉进冰窟窿，被绳子拖在后面：用 <kbd>↑</kbd><kbd>↓</kbd> 把绳子张力保持在绿色区间', 7); }
   updRescue(dt: number) {
     const r = this.rescue, k = this.keys, bt = BT(); r.t -= dt; r.v += ((Math.random() - .5) * 2.4 - (r.ten - .5) * .3) * dt; r.v *= .985; if (k.UP.isDown || k.W.isDown || bt.held('up')) r.v += dt * .9; if (k.DOWN.isDown || k.S.isDown || bt.held('down')) r.v -= dt * .9; r.ten = Phaser.Math.Clamp(r.ten + r.v * dt * 2, 0, 1); if (r.ten > .38 && r.ten < .66) r.ok += dt;
     this.speed = Math.min(this.speed, MAXV * .55);
     if (r.ten >= 1 || r.ten <= 0) r.v *= -.5;
     if (r.t <= 0) { const good = EASY || r.ok > 4; this.rescue = null; this.hud.rope.clear(); bt.hint('', .01);
-      if (good) { bt.AU.sfx('pickup'); bt.G.bond = Math.min(100, (bt.G.bond || 0) + 4); bt.save(); this.busy = true; this.saved().then(() => { this.busy = false; }); }
+      if (good) { bt.AU.sfx('pickup'); bt.G.bond = Math.min(100, (bt.G.bond || 0) + 4); bt.save(); this.busy = true; const tok = this.tok; (async () => { if (!this.trial()) await bt.clip('rope', 1.95, 4.5, '', [[2.0, 'whoosh', .4], [2.7, 'whoosh', .4], [3.4, 'whoosh', .5]]); if (!bt.alive(tok)) return; await this.saved(); if (bt.alive(tok)) this.busy = false; })(); }
       else { this.rescued = true; this.lose(60, '绳子没拉稳'); bt.say(['yao|……我自己爬上来了。', 'yao|绳子刚才忽紧忽松的，勒得我手疼。', 'me|对不起。', 'yao|没事。下次稳一点。']); } }
   }
   saved() { this.rescued = true; return BT().say(['yao|……冷、冷死了！', 'me|抓紧，上来了。', 'yao|你刚才……是不是想都没想就伸手了？', 'me|那不然呢。', 'yao|……谢了。这次换你救我了。']); }

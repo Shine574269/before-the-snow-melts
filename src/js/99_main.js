@@ -90,7 +90,7 @@ async function pickGender(g){if(PICKING)return;PICKING=true;try{
  // a different person on this browser starts from a clean slate (their own unlocks, album and achievements)
  if(k!==cur&&(G.name||HAD_SAVE)){const keep=JSON.parse(G0);for(const x of Object.keys(G))if(x!=='set'&&x!=='lang')delete G[x];Object.assign(G,keep)}
  if(n)G.name=n;G.major=mj;G.deg=dg;G.sex=sx;G.school=sch;
- G.gender=g;G.coat='';G.diff=PICK.diff;/* a resumed save keeps its own */runReset();G.mem=[];G.clues=[];G.snowman=false;G.fails=0;G.done=false;HAD_SAVE=true;save();showPick(false);startCh(0)}finally{PICKING=false}}
+ G.gender=g;G.coat='';G.diff=PICK.diff;/* a resumed save keeps its own */runReset();G.mem=[];G.clues=[];G.about=[];G.snowman=false;G.fails=0;G.done=false;HAD_SAVE=true;save();showPick(false);startCh(0)}finally{PICKING=false}}
 function askResume(n,f){return new Promise(res=>{const b=$('#pickResume');if(!b){res('new');return}b.hidden=false;$('#prTxt').textContent='找到「'+(n||'你')+'」的存档：'+(f.done?'已经通关':(f.last?`第 ${f.last} 章`:'序章')+(CHN[f.last]?'《'+CHN[f.last]+'》':''))+'。要接着玩吗？';const done=v=>{b.hidden=true;res(v)};$('#prGo').onclick=()=>done('resume');$('#prNew').onclick=()=>done('new');$('#prBack').onclick=()=>done('back')})}
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;realT+=dt;

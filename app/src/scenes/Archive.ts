@@ -143,7 +143,7 @@ export class Archive extends Phaser.Scene {
     await this.wait(() => { const a = this.pressAny(); if (a === 'left') s2 = (s2 + 2) % 3; if (a === 'right') s2 = (s2 + 1) % 3; if (a === 'ok') { if (sh[s2] === got.length) { got.push(sh[s2]); bt.AU.sfx('blip', 1000); } else bt.AU.sfx('miss', .4); } if (a) p2(); return got.length === 3; });
     if (!bt.alive(tok)) return; this.c.destroy();
     const allClues = ['watch', 'lastyear', 'guard', 'huygens', 'blueprint', 'wish'].every(k => have.includes(k));
-    await bt.say(['yao|……所以，钟是被我的愿望按住的。', 'yao|一座钟自己走，会越走越偏，然后停下。一个人也是。', 'me|那就给它两个节拍。', 'yao|……嗯。']); if (!bt.alive(tok)) return;
+    await bt.say(['yao|……所以，钟是被我的愿望按住的。', 'yao|一座钟自己走，会越走越偏，然后停下。一个人也是。', 'me|那就给它两个节拍。', 'yao|……嗯。']); if (!bt.alive(tok)) return; bt.about('wish');
     if (allClues && wrong <= 2) { bt.addAch && bt.addAch('detective'); await bt.say(['|【隐藏场景 · 九月，到曼城的第一夜】', '|凌晨三点十七分。飞机晚点，手机也没电了。Albert Square 空无一人，一个拖着行李箱的女生站在钟楼下，手里握着一块怀表。', '|「要是时间停下来就好了。那样我就不算一个人来到这座城市，只是……还没开始。」', '|钟楼的指针，轻轻顿了一下。', 'yao|……原来你连这个都看到了。', 'yao|那时候我谁都不认识。现在不一样了——有人陪我把它修好。']); if (!bt.alive(tok)) return; }
     await bt.fade(1, .6); if (!bt.alive(tok)) return; if (bt.hall) { bt.hall.end(); return; } this.scene.start('Undercroft');
   }
