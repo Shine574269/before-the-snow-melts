@@ -290,7 +290,7 @@ export class Sled extends Phaser.Scene {
       if (good) { bt.AU.sfx('pickup'); bt.G.bond = Math.min(100, (bt.G.bond || 0) + 4); bt.save(); this.busy = true; const tok = this.tok; (async () => { if (!this.trial()) await bt.clip('rope', 1.95, 4.5, '', [[2.0, 'whoosh', .4], [2.7, 'whoosh', .4], [3.4, 'whoosh', .5]]); if (!bt.alive(tok)) return; await this.saved(); if (bt.alive(tok)) this.busy = false; })(); }
       else { this.rescued = true; this.lose(60, '绳子没拉稳'); bt.say(['yao|……我自己爬上来了。', 'yao|绳子刚才忽紧忽松的，勒得我手疼。', 'me|对不起。', 'yao|没事。下次稳一点。']); } }
   }
-  saved() { this.rescued = true; return BT().say(['yao|……冷、冷死了！', 'me|抓紧，上来了。', 'yao|你刚才……是不是想都没想就伸手了？', 'me|那不然呢。', 'yao|……谢了。这次换你救我了。']); }
+  saved() { this.rescued = true; return BT().stage([['lk0', ['yao|……冷、冷死了！', 'me|抓紧，上来了。', 'yao|你刚才……是不是想都没想就伸手了？']], ['au2', ['me|那不然呢。', 'yao|……谢了。这次换你救我了。']]]); }
   // guest edition: the shop first, then up to the ice where Dream falls in, then to the end
   skipGame() {
     if (this.mini) return () => { if (this.mini) this.mini.tapOut = true; };

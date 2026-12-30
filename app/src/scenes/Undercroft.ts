@@ -699,7 +699,7 @@ export class Undercroft extends Phaser.Scene {
     await new Promise(r => this.time.delayedCall(1400, r)); if (!bt.alive(tok)) return;
     await bt.say(['|齿轮守卫碎成了一地黄铜和冰。它身后，那枚裂开的钟芯慢慢合上了。', 'yao|呼……刚才那一下融化，你看到了吗？', 'me|看到了。冰火两重天。', '|你的技能：' + ([...this.skills.keys()].length) + ' 项 · 最高评价：' + RANKS[this.best]]); if (!bt.alive(tok)) return;
     // the clock-tower top is the last fight again: climb up to the five-phase heartbeat boss
-    await bt.say(['|可钟楼还是没有响。头顶传来一声沉闷的「咔」——像是什么东西卡住了指针。', '|机房深处，一道螺旋楼梯一直通向钟楼顶端。', 'yao|上面……还有东西。', 'me|最后一段了。', 'yao|嗯。这次一起上去。']); if (!bt.alive(tok)) return;
+    await bt.say(['|可钟楼还是没有响。头顶传来一声沉闷的「咔」——像是什么东西卡住了指针。', '|机房深处，一道螺旋楼梯一直通向钟楼顶端。']); if (!bt.alive(tok)) return; await bt.stage([['tn3', ['yao|上面……还有东西。', 'me|最后一段了。', 'yao|嗯。这次一起上去。']]]); if (!bt.alive(tok)) return;
     await bt.fade(1, .8); if (!bt.alive(tok)) return; if (bt.hall) { bt.hall.end(); return; } this.scene.start('Boss');
   }
 

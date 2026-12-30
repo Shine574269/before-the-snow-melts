@@ -79,7 +79,7 @@ export class Sewer extends Phaser.Scene {
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
     if (s0 > 0) { this.legend(); this.loadLv(Math.min(LEVELS.length - 1, s0)); bt.bark('从 ' + LEVELS[this.lv].name + ' 接着来！'); return; }
     await bt.card('CHAPTER 07', '地下管道', 'Down the Frozen Pipes', 2.8); if (!bt.alive(tok)) return;
-    await bt.say(['|钟楼的正门被冰封死了。Dream 在路边掀开一块铸铁井盖。', 'yao|维多利亚时代的下水道，一直通到市政厅底下。', 'yao|走管道，从地基里钻进去。', 'me|……我们为什么总是在钻洞。', 'yao|因为正门都被冻住了呀。', '|Dream 刚迈下梯子，脚下一滑，「嘶」了一声。', 'yao|……脚踝扭了一下。没事，能走。', 'me|上来。我背你。', 'yao|……就这一段啊。不许说我重。', '|她趴到你背上，两只手搭在你肩膀前面。']); if (!bt.alive(tok)) return;
+    await bt.stage([['tn', ['|钟楼的正门被冰封死了。Dream 在路边掀开一块铸铁井盖。', 'yao|维多利亚时代的下水道，一直通到市政厅底下。', 'yao|走管道，从地基里钻进去。', 'me|……我们为什么总是在钻洞。', 'yao|因为正门都被冻住了呀。']]]); if (!bt.alive(tok)) return; await bt.say(['|Dream 刚迈下梯子，脚下一滑，「嘶」了一声。', 'yao|……脚踝扭了一下。没事，能走。', 'me|上来。我背你。', 'yao|……就这一段啊。不许说我重。', '|她趴到你背上，两只手搭在你肩膀前面。']); if (!bt.alive(tok)) return;
     await ruleCard('sewer', ['横版闯关，一共 4 小关，走到每一关尽头的红围巾旗杆就过关。', '← → 跑，空格（或 ↑）跳；在空中再按一次可以二段跳（Dream 托你一把）。', '从上面踩雪团怪就能踩扁它；侧面碰到会受伤。掉进坑里会从检查点重来。', '从下面顶「?」方块：会掉雪花、Dream 的手套（变大，多挨一下）或她的火苗（按 J 扔火球）。']); if (!bt.alive(tok)) return;
     this.legend(); this.loadLv(0);
   }
@@ -170,7 +170,7 @@ export class Sewer extends Phaser.Scene {
   async finish() {
     const bt = BT(), tok = this.tok; this.ended = true; bt.bond(3); bt.coins(20 + this.flakes); if (this.deaths === 0) bt.addAch('sewer0');
     await bt.say(['|管道的尽头是一扇铸铁小门。门后，是市政厅地下的旧锅炉房。', '|墙角的木箱里有一卷用油布包着的图纸，边角已经脆了。']); if (!bt.alive(tok)) return;
-    bt.prop('plan'); await bt.say(['|「曼彻斯特市政厅 · 钟楼机械结构 · 1877」', '|钟芯旁边画着两个并排的摆锤。页边有一行褪色的铅笔字：Two beats keep time.', 'yao|……两个心跳，才能让时间走下去。', 'yao|原来不是传说。是设计图。']); bt.prop(null); if (!bt.alive(tok)) return;
+    bt.prop('plan'); await bt.say(['|「曼彻斯特市政厅 · 钟楼机械结构 · 1877」', '|钟芯旁边画着两个并排的摆锤。页边有一行褪色的铅笔字：Two beats keep time.']); bt.prop(null); if (!bt.alive(tok)) return; await bt.stage([['tnb', ['yao|……两个心跳，才能让时间走下去。', 'yao|原来不是传说。是设计图。']]]); if (!bt.alive(tok)) return;
     await bt.say(['yao|一路捡了 ' + this.flakes + ' 片雪花。上面就是钟楼了——先穿过那条镜子长廊。']); if (!bt.alive(tok)) return;
     bt.addClue('blueprint'); await bt.fade(1, .6); bt.nextCh(8);
   }

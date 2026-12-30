@@ -202,18 +202,17 @@ export class Boss extends Phaser.Scene {
   }
   async freeDream() {
     const bt = BT(), tok = this.tok; this.d.frozen = false; this.busy = true; bt.AU.sfx('iceBig'); bt.AU.amb(null); bt.AU.play(null, 3); /* from here on only the heartbeat keeps time */ bt.bond(3); this.shared = this.sharedMax; this.beatT = 0; this.usedBeat = {};
-    await bt.say(['|冰晶碎开。Dream 跌进你怀里，手冰得像雪。', 'yao|……你来了。', 'yao|它的节拍乱了。一座钟自己走，只会越来越乱。', 'me|那就给它两个节拍。', 'yao|从现在起，我们只有一条命了——别离我太远。', 'yao|心跳对上的时候按 Q，我们一起打！']); if (!bt.alive(tok)) return;
+    await bt.stage([['ck', ['|冰晶碎开。Dream 跌进你怀里，手冰得像雪。', 'yao|……你来了。', 'yao|它的节拍乱了。一座钟自己走，只会越来越乱。', 'me|那就给它两个节拍。', 'yao|从现在起，我们只有一条命了——别离我太远。', 'yao|心跳对上的时候按 Q，我们一起打！']]]); if (!bt.alive(tok)) return;
     this.phase = 4; this.banner('第四阶段 · 共享心跳'); this.busy = false; bt.hint('两人共享一条生命 · 离太远会流失 · 靠近 Dream、在心跳上按 <kbd>Q</kbd> 合击 · <kbd>E</kbd> ' + (this.lv('phoenix') ? '凤凰突袭' : 'Dream 的火'), 10);
   }
   async finale() {
     const bt = BT(), tok = this.tok; if (this.done) return; this.done = true; this.busy = true; this.shots = []; this.hp = 0; bt.AU.sfx('joint', 1.4); this.cameras.main.flash(900, 255, 255, 255); punch(this, .14, 400); slowmo(this, .3, 900); this.bell.setVisible(false);
     await new Promise(r => this.time.delayedCall(1400, r)); if (!bt.alive(tok)) return; bt.AU.sfx('toll'); bt.AU.play('resolve', 3);
-    await bt.cg('relight', '钟声重新响起。整座曼彻斯特的灯，一片一片亮了回来。', 7); if (!bt.alive(tok)) return;
     this.night?.setWeather('dawn');
     if (bt.G.run) { bt.G.run.perf = (bt.G.run.perf || 0) + this.perfect + this.syncHits; }
-    await bt.say(['|钟声重新响了起来。一下，又一下，和心跳一样的节奏。', '|窗外，整座曼彻斯特的灯，一片一片地亮了回来。', 'yao|……我们，还活着？', 'me|嗯。两个人都在。']); if (!bt.alive(tok)) return;
+    await bt.stage([['rl1', ['|钟声重新响了起来。一下，又一下，和心跳一样的节奏。', '|窗外，整座曼彻斯特的灯，一片一片地亮了回来。', 'yao|……我们，还活着？', 'me|嗯。两个人都在。'], 'relight']]); if (!bt.alive(tok)) return;
     bt.prop('watch:run'); await bt.say(['|Dream 口袋里那块停住的怀表，滴答一声，重新走了起来。', 'yao|……它动了。']); bt.prop(null); if (!bt.alive(tok)) return;
-    await bt.say(['me|那你手里的火呢？', 'yao|是在屋顶上拉住你的时候，才开始烫的。……大概是因为，今晚不是一个人了吧。', '|你低头看了看自己的手。指尖那层霜，不知什么时候已经化了。', 'yao|谢谢你今晚陪我把时间修好，搭档。']); if (!bt.alive(tok)) return;
+    await bt.stage([['rl2', ['me|那你手里的火呢？', 'yao|是在屋顶上拉住你的时候，才开始烫的。……大概是因为，今晚不是一个人了吧。']], ['rl3', ['|你低头看了看自己的手。指尖那层霜，不知什么时候已经化了。', 'yao|谢谢你今晚陪我把时间修好，搭档。']]]); if (!bt.alive(tok)) return;
     if (bt.mode() === 'boss') { await bt.fade(1, 1.2); bt.modeDone('boss', { t: this.elapsed }); return; }
     bt.addMem('heart'); bt.bond(10); await bt.fade(1, 1.2); bt.nextCh(9);
   }

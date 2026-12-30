@@ -61,7 +61,7 @@ export class Festival extends Phaser.Scene {
     { const f = bt.sub && bt.sub.get('fest'); if (f) { this.done = { ...f }; if (f.lock) this.giftLid.setPosition(2104, 1140).setAngle(68); this.setObj(); await bt.fade(0, .8); if (!bt.alive(tok)) return; this.busy = false; bt.bark('接着逛！玩过的都算数。'); return; } }
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('CHAPTER 04', '圣诞庆典', 'Christmas at Albert Square', 2.6); if (!bt.alive(tok)) return;
-    await bt.say(['|Albert Square。市政厅的钟楼下，圣诞市集正热闹。', 'yao|……哇，比刚才那个市集大多了。来曼城三个月了，天天泡在 lab，还是第一次看见 Albert Square 这么亮。', 'yao|夜车 04:36 才开。在那之前——打雪仗、上台演出、开碰碰车，最后一起放烟花！', 'yao|今天谁也别提 deadline。', '|放烟花的大叔塞过来一张卡片：「集章卡，拿着！五个摊位都盖满章，今晚压轴的烟花就交给你们设计。」', 'yao|压轴的！走，盖章去。']);
+    await bt.stage([['sq', ['|Albert Square。市政厅的钟楼下，圣诞市集正热闹。', 'yao|……哇，比刚才那个市集大多了。来曼城三个月了，天天泡在 lab，还是第一次看见 Albert Square 这么亮。', 'yao|夜车 04:36 才开。在那之前——打雪仗、上台演出、开碰碰车，最后一起放烟花！', 'yao|今天谁也别提 deadline。', '|放烟花的大叔塞过来一张卡片：「集章卡，拿着！五个摊位都盖满章，今晚压轴的烟花就交给你们设计。」', 'yao|压轴的！走，盖章去。']]]);
     if (!bt.alive(tok)) return; this.busy = false; this.setObj();
   }
   // a scene that plays on top of the square; resolves when it hands back
@@ -201,17 +201,16 @@ export class Festival extends Phaser.Scene {
         if (s.side === 1 && y <= ty) fire(); else if (s.side === 0 && y <= ty) fire(); else if (y < 60) fire(); }
       if (t > (2 + 12) * spb + 3) { ev.remove(); res(); } } }); });
     TLF({ jump: null, shoot: null, act: '互动' }); c.destroy(); under.forEach(o => o.active && o.setVisible(true)); if (!bt.alive(tok)) return; if (bt.hall) { bt.hall.end({ note: '同步引爆 ' + sync + ' 次' }); return; } bt.addMem('firework'); bt.bond(good + sync >= 4 ? 4 : 2);
-    bt.AU.sfx('fw', 1); bt.AU.sfx('cheer', 1); await bt.cg('fireworks', '最后一发，是一颗金色的心。'); if (!bt.alive(tok)) return;
-    await bt.say(['|最后一发是大叔自己放的。一颗巨大的金色心形，在钟楼上方慢慢散开。', 'yao|……今天是我来曼城以后，最开心的一天。', 'me|才过了半个晚上。', 'yao|那也算。', 'yao|要是时间能停在这一刻就好了。']); if (!bt.alive(tok)) return;
+    bt.AU.sfx('fw', 1); bt.AU.sfx('cheer', 1); await bt.stage([['fw', ['|最后一发是大叔自己放的。一颗巨大的金色心形，在钟楼上方慢慢散开。', 'yao|……今天是我来曼城以后，最开心的一天。', 'me|才过了半个晚上。', 'yao|那也算。', 'yao|要是时间能停在这一刻就好了。'], 'fireworks']]); if (!bt.alive(tok)) return;
     { const c = await bt.choose(['别乱许愿。圣诞节许的愿会成真的。', '……我也是。', '时间停了，你的飞机怎么办？']); if (!bt.alive(tok)) return; bt.G.cho = bt.G.cho || {}; bt.G.cho.wish = c; bt.save();
       await bt.say([['yao|切，迷信。', 'yao|……嗯。', 'yao|……你真的很会破坏气氛。'][c]]); if (!bt.alive(tok)) return; }
     this.stopped = true; bt.AU.cut(); bt.AU.amb && bt.AU.amb(null); bt.AU.sfx('toll', .8); this.cameras.main.shake(400, .006);
     this.bulbs.forEach((l, i) => this.time.delayedCall(i * 25, () => l.setAlpha(.05)));
-    await bt.say(['|——咚。', '|市政厅的钟敲了一下，然后停住了。指针停在一个不是任何整点的位置。', '|广场上的灯，一串一串地暗了下去。', 'yao|……钟停了。你听，连风声都没有了。']); if (!bt.alive(tok)) return;
+    await bt.stage([['cs1', ['|——咚。', '|市政厅的钟敲了一下，然后停住了。指针停在一个不是任何整点的位置。', '|广场上的灯，一串一串地暗了下去。', 'yao|……钟停了。你听，连风声都没有了。']]]); if (!bt.alive(tok)) return;
     await bt.cg('clockstop', '时间停住了。雪从四面八方压过来，雪里有几十双冷光的眼睛。', 5); if (!bt.alive(tok)) return;
     { const n = (this as any).night; if (n) { n.lights.forEach((l: any) => n.off(l)); n.setWeather('blizzard'); } }
     bt.addClue('wish'); bt.AU.sfx('rumble', .8); bt.AU.wind(.3); bt.AU.amb && bt.AU.amb('storm', .4); this.cameras.main.shake(1200, .015); this.cameras.main.flash(600, 230, 240, 255);
-    await bt.say(['|下一秒，暴雪从城市的每一个方向压过来。雪里有几十双发着冷光的眼睛。', 'yao|雪魇……刚才那些人、那些灯、那锅汤、那场音乐会……', 'me|我们去把时间拿回来。', 'yao|……嗯。Piccadilly 方向还有一列货运列车在等信号。这次，换我们守护它们了。']); if (!bt.alive(tok)) return;
+    await bt.stage([['cs2', ['|下一秒，暴雪从城市的每一个方向压过来。雪里有几十双发着冷光的眼睛。', 'yao|雪魇……刚才那些人、那些灯、那锅汤、那场音乐会……', 'me|我们去把时间拿回来。', 'yao|……嗯。Piccadilly 方向还有一列货运列车在等信号。这次，换我们守护它们了。']]]); if (!bt.alive(tok)) return;
     await bt.fade(1, .8, '#f4f8ff'); bt.nextCh(5);
   }
   preview(g: Phaser.GameObjects.Graphics, x: number, y: number, p: any, s: number) { const col = COLS[p.col]; const pts = this.shapePts(p.shape, 26); for (const [dx, dy] of pts) g.fillStyle(col, 1).fillCircle(x + dx * 90 * s, y - (p.h - .5) * 200 * s + dy * 90 * s, 5 * s); }

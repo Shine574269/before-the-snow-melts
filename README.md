@@ -74,7 +74,7 @@
 - 剧情插图与远景：用 three.js 搭的 3D 场景渲染（`tools/cg.html`），模型来自 [Kenney Holiday Kit](https://kenney.nl/assets/holiday-kit)
 - 字体：[霞鹜文楷 LXGW WenKai](https://github.com/lxgw/LxgwWenKai)、[站酷快乐体 ZCOOL KuaiLe](https://fonts.google.com/specimen/ZCOOL+KuaiLe)、[Fredoka](https://fonts.google.com/specimen/Fredoka)（均为 SIL OFL，按用到的字裁剪后内嵌）
 - 手写字：[Long Cang](https://github.com/googlefonts/longcang)（中文）、[Caveat](https://github.com/googlefonts/caveat)（英文），SIL OFL，按用到的字裁剪（`tools/hand.py`）
-- 抓绳子的短片（`assets/cg/film/`）和拍照机的照片（`assets/cg/booth/`）：用同一套 three.js 场景渲染
+- 剧情动画（`assets/cg/film/`，`_f` 是长发主角）和拍照机的照片（`assets/cg/booth/`）：用同一套 three.js 场景渲染
 - 古筝录音：[XSXB-Band-Samples](https://github.com/sparklecatta-lang/XSXB-Band-Samples)（CC0），原始录音为 Freesound 上 [Pufermufin 的古筝](https://freesound.org/people/Pufermufin/sounds/396868/)（CC0），截短后放在 `assets/audio/guzheng/`；弹的曲子《风雪》是原创的（`app/src/guzhengTune.ts`）
 - 恰恰伴奏：原创编曲（`tools/audio/chacha.py`），用 [VCSL](https://github.com/sgossner/VCSL) 和 VSCO 2 Community Edition 的录音合成，均为 CC0
 - 粒子、音效、冰雪素材：[Kenney](https://kenney.nl/)（Particle Pack、Smoke Particles、RPG Audio、Platformer Art Winter），CC0

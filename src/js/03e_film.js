@@ -21,6 +21,38 @@ function clip(k,a,b,cap,snd=[]){return new Promise(res=>{const el=$('#cg');if(!e
   if(PAUSED){if(!v.paused)v.pause();return}if(v.paused&&!v.ended)v.play().catch(()=>fin());while(Q.length&&v.currentTime>=Q[0][0]){const q=Q.shift();AU.sfx(q[1],q[2])}
   still=v.currentTime===lt?still+1:0;lt=v.currentTime;if(v.currentTime>=b||v.ended||still>75)fin()},40)})}
 
+// ---- story films under the conversation: BT.stage([[film, lines, still], ...]) ----
+// Each film plays once while its lines are read. It slows down towards its end, then the last picture stays and comes slowly closer.
+// The words move to the bottom so that the faces stay free. If a film cannot be shown (not loaded, memory arcade, reduced motion) the lines run as before, after the still picture if there is one.
+const FLCH={0:['c0'],1:['c1','st1','st2','mk'],2:['c2','rf1','rf2','at','rn'],3:['c3','hd','hd2','lk0','au2','au3','lk'],4:['c4','sq','fw','cs1','cs2'],5:['c5','tr'],6:['c6','bz1','bz2','re1','re2'],7:['c7','tn','tnb'],8:['c8','mr','sep','tn3','ck','rl1','rl2','rl3'],9:['c9','dn3','dn2','bd']};
+const FLM={el:null,v:null,k:null,raf:0,on:false},FLV={};
+const flKey=k=>k+(typeof G!=='undefined'&&G.gender==='f'&&!/^c[1245-9]$/.test(k)?'_f':''); // c1 ... show nobody: one file for both
+function flLoad(k){k=flKey(k);if(FLV[k])return FLV[k];const o={v:null,ok:false,bad:false};FLV[k]=o;const v=o.v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.preload='auto';
+ const T=v.canPlayType('video/mp4; codecs="avc1.640028"')?'mp4':'webm';o.p=new Promise(r=>{v.addEventListener('loadeddata',()=>{o.ok=true;r(true)});v.addEventListener('error',()=>{o.bad=true;r(false)});setTimeout(()=>r(o.ok),20000)});v.src='assets/cg/film/'+k+'.'+T;v.load();return o}
+const flNeed=n=>(FLCH[n]||[]).concat((FLCH[n+1]||[]).slice(0,1)); // and the title of the next chapter
+async function flPreload(n){if(LIVCALM())return;for(const k of flNeed(n))await flLoad(k).p}
+function flFree(k){const o=FLV[k];if(!o)return;delete FLV[k];o.v.pause();o.v.removeAttribute('src');o.v.load();o.v.remove()}
+function filmOff(now){if(!FLM.el)return;const el=FLM.el;FLM.on=false;FLM.k=null;cancelAnimationFrame(FLM.raf);$('#ui').classList.remove('filmui');clearTimeout(FLM.tm);el.style.opacity=0;const end=()=>{el.hidden=true;[...el.querySelectorAll('video')].forEach(v=>{v.pause();v.remove()});FLM.v=null};if(now)end();else FLM.tm=setTimeout(end,600)}
+// true once it is on the screen
+async function film(k){if(!k){filmOff();return false}if(filmQuiet()||LIVCALM())return false;const o=flLoad(k);if(!o.ok&&!o.bad)await Promise.race([o.p,wait(3)]);if(!o.ok)return false;
+ if(!FLM.el){const e=document.createElement('div');e.id='flm';e.hidden=true;$('#ui').before(e);FLM.el=e}
+ const el=FLM.el,v=o.v,old=FLM.v,key=flKey(k);clearTimeout(FLM.tm);if(!FLM.on)[...el.children].forEach(q=>q.remove());v.className='';v.style.cssText='';v.currentTime=0;v.style.opacity=old&&FLM.on?0:1;el.appendChild(v);el.hidden=false;void el.offsetWidth;v.style.opacity=1;el.style.opacity=1;
+ $('#ui').classList.add('filmui');FLM.on=true;FLM.v=v;FLM.k=key;try{await v.play()}catch(e){if(FLM.v===v)filmOff();return false}
+ if(old&&old!==v)setTimeout(()=>{if(FLM.v!==old){old.pause();old.remove()}},700);
+ cancelAnimationFrame(FLM.raf);v.playbackRate=1;
+ const f=()=>{if(FLM.v!==v||!FLM.on)return;FLM.raf=requestAnimationFrame(f);if(PAUSED){if(!v.paused)v.pause();return}
+  const left=v.duration-v.currentTime;if(v.ended||left<.05){if(!v.classList.contains('hold')){v.pause();v.classList.add('hold')}return}
+  const r=left<1?.5:1;if(v.playbackRate!==r)v.playbackRate=r;if(v.paused)v.play().catch(()=>{})};
+ f();return true}
+async function stage(L){const tok=sceneTok;let skipped=false;for(const [k,lines,pic] of L){if(skipped)break;let ls=lines;const on=await film(k);if(tok!==sceneTok)return;if(!on){filmOff();if(pic){await cg(pic,ls[0].replace(/^\|/,''));if(tok!==sceneTok)return;ls=ls.slice(1)}}
+  const n=UI.skips|0;if(ls.length)await say(ls);if(tok!==sceneTok)return;skipped=(UI.skips|0)!==n}
+ filmOff()}
+{const K=UI.skipAll;UI.skipAll=function(){if(UI.lines)UI.skips=(UI.skips|0)+1;K()};const R=UI.reset;UI.reset=function(){R();filmOff(true)}}
+// the moving picture behind a chapter's title; false (and the still picture stays) while it is not loaded
+const CARDFILM={'PROLOGUE':'c0','CHAPTER 01':'c1','CHAPTER 02':'c2','CHAPTER 03':'c3','CHAPTER 04':'c4','CHAPTER 05':'c5','CHAPTER 06':'c6','CHAPTER 07':'c7','CHAPTER 08':'c8','CHAPTER 09':'c9'};
+function cardFilm(art,no){const k=CARDFILM[no],o=k&&!LIVCALM()&&flLoad(k);if(!o||!o.ok)return false;const v=o.v;v.className='cardf';v.currentTime=0;v.playbackRate=.5;art.appendChild(v);v.play().catch(()=>{});return()=>{v.pause();v.remove()}}
+{const P=cgPreload;cgPreload=function(n){P(n);for(const k in FLV)if(k!==FLM.k&&!flNeed(n).some(q=>flKey(q)===k))flFree(k);flPreload(n)}}
+
 // ---- things drawn close up ----
 const PROP={cv:null,k:null,raf:0,t:0,o:{},tm:0};
 function prop(k,o={}){clearTimeout(PROP.tm);if(k&&filmQuiet())return;if(!PROP.cv){const c=document.createElement('canvas');c.id='prop';c.width=1920;c.height=1080;c.hidden=true;$('#ui').before(c);PROP.cv=c}

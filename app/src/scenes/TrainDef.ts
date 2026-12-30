@@ -205,7 +205,7 @@ export class TrainDef extends Phaser.Scene {
   async win() {
     const bt = BT(), tok = this.tok; if (bt.giveItem && !(bt.hasItem && bt.hasItem('steady'))) bt.giveItem('steady'); this.done = true; this.busy = true; this.cameras.main.flash(500, 255, 240, 220); bt.bond(5); if (this.giftN >= 12) bt.addAch('steamturret'); if (this.killT > 0 && this.killT <= 150) bt.addAch('trainfast');
     await bt.say(['|首领碎掉的地方，叮当一声掉下一枚黄铜齿轮。上面刻着一只蜜蜂——曼彻斯特的标志。', 'yao|这是……钟楼里的零件？它们是从钟里出来的。', (this.giftN >= 12 ? 'yao|十二份礼物，一份不落。Piccadilly 那边的小朋友，明天早上都能拆到了。' : this.giftN ? 'yao|礼物找回来 ' + this.giftN + ' 份，送到 Piccadilly 能让 ' + this.giftN + ' 个小朋友开心一早上。' : 'yao|礼物一份都没捡到？……算了，人没事就好。'), 'yao|列车马上就要过运河上的那座桥了，过了桥就是——']); if (!bt.alive(tok)) return; bt.addClue('gear');
-    bt.AU.sfx('rumble'); this.cameras.main.shake(1200, .02); await bt.say(['yao|……那是什么声音？', '|山坡上的积雪整片滑了下来，直直冲向桥面。', 'me|Dream！抓紧——']); if (!bt.alive(tok)) return;
+    bt.AU.sfx('rumble'); this.cameras.main.shake(1200, .02); await bt.stage([['tr', ['yao|……那是什么声音？', '|山坡上的积雪整片滑了下来，直直冲向桥面。', 'me|Dream！抓紧——']]]); if (!bt.alive(tok)) return;
     await bt.fade(1, .4, '#f4f8ff'); bt.nextCh(6);
   }
   // one cell in rendered pictures; false: leave it to the drawn look

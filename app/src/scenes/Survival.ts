@@ -65,7 +65,7 @@ export class Survival extends Phaser.Scene {
       await bt.say(['|【番外 · Dream 视角】雪崩过后，Dream 一个人醒在另一条街上。', 'yao|……人呢？', `yao|提灯在${nm()}手里。至少那边是亮的。`, `yao|我看不见${nm()}。可灯是看得见的。`, 'yao|——那我就把回钟楼的路，一盏一盏点亮。']); if (!bt.alive(tok)) return;
       this.busy = false; return; }
     await bt.card('CHAPTER 06', '失散', 'Alone in the Blizzard', 2.6); if (!bt.alive(tok)) return;
-    await bt.say(['|雪崩过后，你一个人醒在陌生的街口。', '|Dream 不见了。手里只剩她塞给你的提灯。', '|风雪里，远处有一盏灯亮着。又一盏。——是她点的吗？', 'me|……Dream？']); if (!bt.alive(tok)) return;
+    await bt.stage([['bz1', ['|雪崩过后，你一个人醒在陌生的街口。', '|Dream 不见了。手里只剩她塞给你的提灯。', '|风雪里，远处有一盏灯亮着。又一盏。——是她点的吗？', 'me|……Dream？']]]); if (!bt.alive(tok)) return;
     await ruleCard('surv', ['Dream 不在身边，但她的火在你手里的提灯里。这一章，冰和火变成了三样要分配的资源：体温、灯油、光。', '按 J：冰封。把身边的怪物冻住几秒——但寒气会带走你的体温。', '按 K：把灯油倒进提灯里猛烧一阵，体温大幅回升——但灯油是照明用的。', '开着灯安全，但会引来飞蛾、更费油；按 F 关灯省油，但影子会靠近。怎么分，由你决定。', '目标：跟着亮着的路灯（Dream 一路点的）走到最上面的钟楼。右上角的小罗盘一直指着钟楼。', '冷了就进有火桶的避风处（怪物进不来）；路边的「废弃小店」站在门口按住 E 能搜到灯油、药和材料——9 家全搜完是本章挑战。红眼睛的高个子打不过，关灯绕开它。']); if (!bt.alive(tok)) return;
     this.busy = false; this.tip('temp', '好冷……体温在往下掉。前面有个避风处，里面有火。');
   }
@@ -131,7 +131,7 @@ export class Survival extends Phaser.Scene {
       fuel: async () => { this.fuel = Math.min(100, this.fuel + 45); bt.UI.toast('找到了', '灯油 +45'); },
       med: async () => { this.hp = Math.min(5, this.hp + 2); bt.UI.toast('找到了', '急救包 · 生命 +2'); },
       warm: async () => { this.temp = Math.min(100, this.temp + 40); bt.UI.toast('找到了', '暖宝宝 · 体温 +40'); },
-      glove: async () => { this.busy = true; await bt.say(['|柜台上放着一只手套。', '|是 Dream 借你的那只……不，这是另一只。她把自己剩下的那只也留在这儿了。', '|手套里塞着一张纸条：「戴上。别冻着。」']); bt.addMem('glove'); const c = await bt.choose(['戴上。（体温回满）', '揣进口袋，留着当面还给她。']); bt.G.cho = bt.G.cho || {}; bt.G.cho.glove = c; bt.save(); if (c === 0) this.temp = 100; else { bt.bond(3); bt.bark('……手冻得发疼。但还是想亲手还给她。'); } this.busy = false; },
+      glove: async () => { this.busy = true; await bt.stage([['bz2', ['|柜台上放着一只手套。', '|是 Dream 借你的那只……不，这是另一只。她把自己剩下的那只也留在这儿了。', '|手套里塞着一张纸条：「戴上。别冻着。」']]]); bt.addMem('glove'); const c = await bt.choose(['戴上。（体温回满）', '揣进口袋，留着当面还给她。']); bt.G.cho = bt.G.cho || {}; bt.G.cho.glove = c; bt.save(); if (c === 0) this.temp = 100; else { bt.bond(3); bt.bark('……手冻得发疼。但还是想亲手还给她。'); } this.busy = false; },
       note1: async () => { this.fuel = Math.min(100, this.fuel + 20); bt.UI.toast('还找到了', '半罐灯油 · 灯油 +20'); this.busy = true; await bt.say(['|门上贴着一张纸条，字迹被冻得有点抖。', '|「这边好黑。我把灯一盏一盏点着，你应该看得到吧。顺着灯走。」', '|「其实我有点怕黑。……不许笑。」']); bt.about('dark'); this.busy = false; },
       note2: async () => { this.temp = Math.min(100, this.temp + 25); bt.UI.toast('还找到了', '一包暖宝宝 · 体温 +25'); this.busy = true; await bt.say(['|一张旧一点的纸条，像是在口袋里放了很久。', '|「九月刚到曼城那晚，飞机晚点，我拖着箱子迷了路，一个人都不认识。」', '|「凌晨的时候我走到市政厅底下，对着钟楼说了一句话……那天钟好像也停了一下。还是我记错了？」', '|下面一行新写的字：「……骗你的，不怕黑。快点来。」']); bt.addClue('lastyear'); bt.about('wish'); this.busy = false; },
     };
@@ -200,8 +200,7 @@ export class Survival extends Phaser.Scene {
     await bt.say(['|钟楼底下，雪魇从四面八方围了过来。', '|提灯的火苗缩成了一粒豆。', 'me|……被包围了。']); if (!bt.alive(tok)) return;
     this.cameras.main.flash(500, 255, 160, 80); bt.AU.sfx('boom', .8); this.lamp = true; this.fuel = 100; this.temp = 100;
     await new Promise(r => this.time.delayedCall(900, r)); if (!bt.alive(tok)) return;
-    await bt.cg('reunion', '一道火光从背后扫过来。有人提着灯，跑了回来。'); if (!bt.alive(tok)) return;
-    bt.bond(4); bt.about('lamps'); await bt.say(['|一道火光从背后扫过来，雪魇尖叫着散开。', 'yao|怎么又把自己搞成这样？', 'yao|在钟楼下面等你半天，看你那盏灯一直不动，就跑回来了。', ...((bt.G.cho?.glove === 1) ? ['|你从口袋里掏出那只手套，塞回她手里。', 'yao|……你没戴？手都冻紫了！', 'me|说好了要当面还的。', 'yao|笨蛋。……谢谢。'] : ['me|手套。你剩下的那只，你也留给我了。', 'yao|……你一路捡过来的？留着吧，到站再还。']), 'yao|我就知道你会跟着灯走。比任何导航都准。', '|你打开技能界面——那些灰掉的格子，一格一格重新亮了起来。', 'yao|钟楼的大门被冰封死了。……市政厅地下有维多利亚时代的检修隧道，一直通到钟楼底部。', 'yao|我提灯，你开路。']);
+    bt.bond(4); bt.about('lamps'); await bt.stage([['re1', ['|一道火光从背后扫过来，雪魇尖叫着散开。', 'yao|怎么又把自己搞成这样？', 'yao|在钟楼下面等你半天，看你那盏灯一直不动，就跑回来了。', ...((bt.G.cho?.glove === 1) ? ['|你从口袋里掏出那只手套，塞回她手里。', 'yao|……你没戴？手都冻紫了！', 'me|说好了要当面还的。', 'yao|笨蛋。……谢谢。'] : ['me|手套。你剩下的那只，你也留给我了。', 'yao|……你一路捡过来的？留着吧，到站再还。'])], 'reunion'], ['re2', ['yao|我就知道你会跟着灯走。比任何导航都准。', '|你打开技能界面——那些灰掉的格子，一格一格重新亮了起来。', 'yao|钟楼的大门被冰封死了。……市政厅地下有维多利亚时代的检修隧道，一直通到钟楼底部。', 'yao|我提灯，你开路。']]]);
     if (!bt.alive(tok)) return; await bt.fade(1, .6); bt.nextCh(7);
   }
   drawSnow(dt: number) { const g = this.snow; g.clear(); for (const f of this.flakes) { f.x -= (300 + this.wind * 900) * dt * (.5 + f.z); f.y += (120 + f.z * 200) * dt; if (f.x < 0) f.x += 1920; if (f.y > 1080) f.y -= 1080; g.fillStyle(0xffffff, .5 + f.z * .5).fillRect(f.x, f.y, 2 + f.z * 6 + this.wind * 8, 2 + f.z * 2); } }

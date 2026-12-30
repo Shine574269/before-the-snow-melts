@@ -114,8 +114,7 @@ export class IceMaze extends Phaser.Scene {
     if (bt.hall) { bt.hall.end({ note: '一共 ' + total + ' 颗星' }); return; }
     await bt.say(['|雪橇最后一下撞上码头的木桩，稳稳停住了。', 'yao|过来了！五片冰面，一共 ' + total + ' 颗星，礼物捡了 ' + this.giftsGot + ' / ' + this.giftsTotal + '。', 'yao|你看天上——']); if (!bt.alive(tok)) return;
     const won = (bt.G.ach || []).includes('aries') ? true : await starPick(this, { sky: true, scale: 1.6, time: 20, depth: 9000 }); if (!bt.alive(tok)) return;
-    await bt.cg('aurora', '曼彻斯特很少能看见极光。今晚它在头顶亮了很久。'); if (!bt.alive(tok)) return;
-    await bt.say([won ? 'yao|……你真的认出来了。我还以为没人记得住白羊座长什么样。' : 'yao|看，那四颗连成一个钩子的——那才是白羊座，我的星座。', '|她举起手机拍了一张。糊了，但是拍下来了。', '|那段路又冷又长，可谁都不想它结束。', '|湖对岸，市政厅的钟楼下灯火通明。', 'yao|是 Albert Square 的大市集！居然还没散！', 'yao|离下一班车还早……去逛逛？', 'me|你已经在往那边走了。', 'yao|——快点跟上！']); if (!bt.alive(tok)) return;
+    await bt.stage([['au3', ['|' + '曼彻斯特很少能看见极光。今晚它在头顶亮了很久。', won ? 'yao|……你真的认出来了。我还以为没人记得住白羊座长什么样。' : 'yao|看，那四颗连成一个钩子的——那才是白羊座，我的星座。', '|她举起手机拍了一张。糊了，但是拍下来了。'], 'aurora'], ['lk', ['|那段路又冷又长，可谁都不想它结束。', '|湖对岸，市政厅的钟楼下灯火通明。', 'yao|是 Albert Square 的大市集！居然还没散！', 'yao|离下一班车还早……去逛逛？', 'me|你已经在往那边走了。', 'yao|——快点跟上！']]]); if (!bt.alive(tok)) return;
     await bt.fade(1, .5); bt.nextCh(4);
   }
   draw() {

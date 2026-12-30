@@ -71,7 +71,7 @@ export class Dawn extends Phaser.Scene {
     keep(2); }
     if (at < 3) {
     bt.AU.play('calm', 2.5); await this.wait(2); if (!ok()) return;
-    await bt.say(['yao|对了——', 'yao|如果没有错过那班车，你会不会觉得今天更好一点？']); if (!ok()) return;
+    await bt.stage([['dn3', ['yao|对了——', 'yao|如果没有错过那班车，你会不会觉得今天更好一点？']]]); if (!ok()) return;
     const c = await bt.choose(['还是今天比较有意思。', '至少认识了一个不错的队友。', '要不，再待一会儿吧。']); if (!ok()) return;
     if (c === 0) await bt.say(['yao|嗯。我也这么觉得。']);
     else if (c === 1) await bt.say(['yao|只是「不错」？……好吧，我接受。', 'yao|你也是。不错的那种。']);
@@ -98,7 +98,7 @@ export class Dawn extends Phaser.Scene {
     await bt.say(['|天边的第一道光，从那颗心里透了进来。', 'yao|等雾散了，它就没了。', 'me|方程还在。', 'yao|……对。方程还在，随时都能再画一遍。']); if (!ok()) return;
     await bt.say(['yao|天快亮了。', 'yao|……不对呀，曼彻斯特的冬天，要八点多才天亮的。', 'me|钟停过的那些时间，大概都还回来了吧。', 'yao|等太阳出来，雪就会化。曼彻斯特又会变回平常那个下雨的曼彻斯特。', 'yao|不过——今晚还挺好玩的，对吧？']); if (!ok()) return;
     if ((bt.G.mem || []).includes('glove')) { const gl = (bt.G.cho || {}).glove;
-      await bt.say(gl === 1 ? ['yao|手套我收好了。……另一只，你留着吧。', 'me|你不是说到站再还？', 'yao|你已经当面还过一次了。这次是送的。'] : gl === 0 ? ['me|到站了。手套还你——被我戴了一路，有点旧了。', 'yao|旧了才好。一只留着吧。', (this.vis ? 'yao|以后看到它，就会想起今晚。' : 'yao|下学期在实验室看到它，就会想起今晚。')] : ['me|到站了。手套，还你。', 'yao|……一只留着吧。', (this.vis ? 'yao|以后看到它，就会想起今晚。' : 'yao|下学期在实验室看到它，就会想起今晚。')]); if (!ok()) return; }
+      await bt.stage([['dn2', gl === 1 ? ['yao|手套我收好了。……另一只，你留着吧。', 'me|你不是说到站再还？', 'yao|你已经当面还过一次了。这次是送的。'] : gl === 0 ? ['me|到站了。手套还你——被我戴了一路，有点旧了。', 'yao|旧了才好。一只留着吧。', (this.vis ? 'yao|以后看到它，就会想起今晚。' : 'yao|下学期在实验室看到它，就会想起今晚。')] : ['me|到站了。手套，还你。', 'yao|……一只留着吧。', (this.vis ? 'yao|以后看到它，就会想起今晚。' : 'yao|下学期在实验室看到它，就会想起今晚。')]]]); if (!ok()) return; }
     await bt.say(['yao|对了，这个给你。', '|她撕下一张便签，在上面写了几行字。', [(this.vis ? 'yao|「下次来曼城找我。我请你吃辣椒炒肉——不放香菜。」' : 'yao|「下学期 lab 见。我请你吃辣椒炒肉——不放香菜。」'), (this.vis ? 'yao|「下次来曼城找我。说好了，下次换你请。（不放香菜）」' : 'yao|「下学期 lab 见。说好了，下次换你请。（不放香菜）」'), (this.vis ? 'yao|「下次来曼城找我。捞小鸭我教你，辣椒炒肉你请——不放香菜。」' : 'yao|「下学期 lab 见。捞小鸭我教你，辣椒炒肉你请——不放香菜。」')][(bt.G.cho || {}).meet ?? 0] || (this.vis ? 'yao|「下次来曼城找我。我请你吃辣椒炒肉——不放香菜。」' : 'yao|「下学期 lab 见。我请你吃辣椒炒肉——不放香菜。」'), 'yao|别弄丢了，这是约定。']); if (!ok()) return; bt.addMem('promise');
     // 许愿：the tree in the station hall
     await bt.say(['yao|等等，走之前还有一件事。', '|大厅中央立着一棵光秃秃的圣诞树，旁边一块小白板：「用代码画一棵树，再挂上你的愿望」。', 'yao|……这一看就是哪个写代码的人干的。', 'yao|实验室那棵树顶还空着呢，就在这里补上吧。']); if (!ok()) return;
@@ -115,8 +115,8 @@ export class Dawn extends Phaser.Scene {
     await this.overlay('SchoolMap'); if (!ok()) return;
     keep(5); }
     await bt.say(['yao|我有时候会想，大家拼成这样，到底是为了什么。', 'me|为了毕业？', 'yao|……也算。', 'yao|可能就是想多学一点，再带回去一点。让在乎的人过得好一点，让我们长大的那个地方，也好一点。', 'yao|小时候觉得「家国」是课本里的词。今晚看着这张地图，忽然觉得它很近——就是这些灯笼，一盏挨着一盏。', 'me|每一盏都亮一点，就很亮了。']); if (!ok()) return;
-    await bt.say(['yao|说起来……一年的硕士真的很短。九月才来，转眼一个学期就没了，明年这个时候，大家就散在世界各地了。', 'me|嗯。', 'yao|可是人生很长啊。', 'yao|一年很短，但我希望——我们能做一辈子的朋友。', 'me|……一辈子很长。', 'yao|所以才要从今晚开始算。', 'me|「海内存知己，天涯若比邻。」', 'yao|……你还会背诗？', 'me|刚好记得这一句。']); if (!ok()) return;
-    await bt.say(['yao|那——就到这里吧。', 'yao|梦结束了，也不代表发生过的事情就不存在了。', 'yao|……对了，这个给你。差点忘了。']); if (!ok()) return;
+    await bt.say(['yao|说起来……一年的硕士真的很短。九月才来，转眼一个学期就没了，明年这个时候，大家就散在世界各地了。', 'me|嗯。', 'yao|可是人生很长啊。', 'yao|一年很短，但我希望——我们能做一辈子的朋友。', 'me|……一辈子很长。', 'yao|所以才要从今晚开始算。']); if (!ok()) return; await bt.stage([['bd', ['me|「海内存知己，天涯若比邻。」', 'yao|……你还会背诗？', 'me|刚好记得这一句。']]]); if (!ok()) return;
+    await bt.say(['yao|那——就到这里吧。', 'yao|还记得我名字里的那个「梦」字吗？今晚这一路，就当是我请你做的一场梦。', 'yao|梦结束了，也不代表发生过的事情就不存在了。', 'yao|……对了，这个给你。差点忘了。']); if (!ok()) return;
     await this.overlay('Invite'); if (!ok()) return; bt.AU.play('ending', 2);
     await bt.say(['yao|不是梦里的那种冒险——是真的。', 'yao|地图上那么多图钉，我们一个一个去。', 'yao|一路顺风，队友。', (this.vis ? 'yao|下次来曼城，记得找我。' : 'yao|下学期实验室见。别再让 TurtleBot 撞墙了。'), 'me|……你也是。']); if (!ok()) return;
     this.me.y = GY; this.tweens.add({ targets: this.me, x: 420, duration: 2600 }); await this.wait(2.8); if (!ok()) return; this.me.setVisible(false);

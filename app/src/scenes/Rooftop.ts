@@ -51,7 +51,7 @@ export class Rooftop extends Phaser.Scene {
     if (c0 > 0) { this.speed = 24 + c0 * 4; await bt.fade(0, .8); if (!bt.alive(tok)) return; this.legend(); this.startSection(Math.min(SECTIONS - 1, c0)); bt.bark('从第 ' + (this.sec + 1) + ' 段接着跑！'); return; }
     await bt.fade(0, .8); if (!bt.alive(tok)) return;
     await bt.card('CHAPTER 02', '屋顶狂奔', 'Run Through the Night', 2.6); if (!bt.alive(tok)) return;
-    await bt.say(['|你们翻上了市集背后的屋顶。身后，一堵白色的暴风雪墙正吞掉一条又一条街。', 'yao|老板没追上来……但那个追上来了！', '|你伸手扶住屋檐，指尖碰到的雪一下子凝成了冰。', '|Dream 拉住你的手——她的手心烫得吓人。', 'yao|……你的手好冰。我的怎么这么烫？', 'me|先别管了。跑！']); if (!bt.alive(tok)) return;
+    await bt.stage([['rf1', ['|你们翻上了市集背后的屋顶。身后，一堵白色的暴风雪墙正吞掉一条又一条街。', 'yao|老板没追上来……但那个追上来了！', '|你伸手扶住屋檐，指尖碰到的雪一下子凝成了冰。']], ['rf2', ['|Dream 拉住你的手——她的手心烫得吓人。', 'yao|……你的手好冰。我的怎么这么烫？', 'me|先别管了。跑！']]]); if (!bt.alive(tok)) return;
     await ruleCard('roof3', ['自动往前跑，屋顶上有三条道。按 ← → 换道。', '烟囱：按 ↑（或空格）跳过去。空中再按一次，Dream 会托你一下（二段跳）。', '低垂的招牌：跳不过去，按 ↓（或 K）滑铲钻过去。', '冰墙挡住整条道：换道，或者按 E 让 Dream 一把火烧开（要等一会儿才能再用）。屋顶断开的地方只能跳。', '路上的金色雪花可以收集。还会有道具：雪花磁铁、弹簧靴、双倍雪花、Dream 的暖风（飞一小段）、暖宝宝护盾。碰到就能用。', byDiff('撞到东西会踉跄一下，暴风雪就追近一步；短时间里撞三次就会被追上，从这一段开头重来。一共 5 段，越跑越快。', '撞到东西会踉跄一下，暴风雪就追近一步；短时间里撞两次就会被追上，从这一段开头重来。一共 5 段，越跑越快。', '撞到东西会踉跄一下，暴风雪就追近一步；短时间里撞两次就会被追上，从这一段开头重来。一共 5 段，越跑越快。')]); if (!bt.alive(tok)) return;
     this.legend(); this.startSection(0);
   }
@@ -175,7 +175,7 @@ export class Rooftop extends Phaser.Scene {
     await bt.say(['yao|……响了。是《平安夜》。', 'yao|前几天冬至，我忙着赶报告，过完了才想起来。', 'yao|有句老话说：「冬至不端饺子碗，冻掉耳朵没人管」。', 'yao|九月来了以后就没回过家。']); if (!bt.alive(tok)) return;
     bt.prop('beam:two'); await bt.say(['|阁楼角落有一本旧书，书签夹在一页插图上：两座摆钟挂在同一根木梁上。', 'yao|惠更斯，1665 年。挂在同一根梁上的两座钟，过一夜会自己对上节拍。耦合振子。', 'me|那一座钟自己走呢？']); if (!bt.alive(tok)) return;
     bt.prop('beam:one'); await bt.say(['yao|有一点扰动就会越走越偏……最后停下来。']); bt.prop(null); if (!bt.alive(tok)) return;
-    await bt.say(['|她把一只手套塞给你。「借你的。到站再还。」']); if (!bt.alive(tok)) return;
+    await bt.stage([['at', ['|她把一只手套塞给你。「借你的。到站再还。」']]]); if (!bt.alive(tok)) return;
     await bt.say(['|窗外的风声越来越近。', 'yao|它快追上来了。走之前……只来得及再做一件事。']); if (!bt.alive(tok)) return;
     { const c2 = await bt.choose(['用手机把八音盒的旋律录下来', '把书上那页「两座钟」拍下来', '先把天窗钉牢，拖住风雪']); if (!bt.alive(tok)) return; bt.G.cho = bt.G.cho || {}; bt.G.cho.attic = c2; bt.save();
       await bt.say([['yao|录好了。……以后想家的时候可以听。', 'yao|拍它干嘛？……算了，你就爱存资料是吧。', 'yao|钉牢了！这下它至少得绕一会儿。'][c2]]); if (!bt.alive(tok)) return; }
@@ -183,7 +183,7 @@ export class Rooftop extends Phaser.Scene {
   }
   async finish() {
     const bt = BT(), tok = this.tok; this.ended = true; this.busy = true; bt.addMem('bell'); bt.bond(2); if (this.shardN >= 5) bt.addAch('roofshard');
-    await bt.cg('roof', 'Northern Quarter 的屋顶上，雪是横着飞的。整座城在脚下亮着。'); if (!bt.alive(tok)) return;
+    await bt.stage([['rn', ['|' + 'Northern Quarter 的屋顶上，雪是横着飞的。整座城在脚下亮着。'], 'roof']]); if (!bt.alive(tok)) return;
     await bt.say(['|最后一个屋顶的尽头挂着一串小铃铛。Dream 顺手摘了下来。', 'yao|一路捡了 ' + this.flakes + ' 片雪花、' + this.shardN + ' 块星星碎片。……可以啊，有点东西。', 'yao|前面就是 Deansgate。下面停着一架雪橇——']); if (!bt.alive(tok)) return; await bt.fade(1, .5); bt.nextCh(3);
   }
   // ----- drawing: a road-style projection, the camera just behind and above you -----
